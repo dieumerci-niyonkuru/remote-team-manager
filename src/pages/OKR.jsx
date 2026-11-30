@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
 import { okr, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
-import { Target, CheckCircle2, Circle, Minus, Plus, Trash2, Pencil, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { Target, CheckCircle2, Circle, Minus, Plus, Trash2, Pencil, X, ChevronDown, ChevronUp, Search, TrendingUp, AlertTriangle, RefreshCw, BarChart3, Zap } from 'lucide-react';
 import Modal from '../components/common/Modal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
@@ -12,7 +12,8 @@ import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import ProgressRing from '../components/common/ProgressRing';
 
-const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: tokens.radius.lg, padding: 'clamp(16px,2vw,20px)' };
+const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' };
+const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius: 10, border: '1px solid var(--border)' };
 const inputStyle = { width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
 
 const KR_STATUS = {
@@ -38,6 +39,8 @@ export default function OKR() {
   const [showKRModal, setShowKRModal] = useState(null);
   const [krForm, setKrForm] = useState({ title: '', status: 'on_track', target_value: '', current_value: '' });
   const [creatingKR, setCreatingKR] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
 
@@ -169,23 +172,114 @@ export default function OKR() {
     }
   };
 
+  const stats = useMemo(() => {
+    const totalKRs = objectives.reduce((sum, o) => sum + (o.key_results?.length || 0), 0);
+    const avgProgress = objectives.length > 0 ? Math.round(objectives.reduce((sum, o) => sum + progress(o), 0) / objectives.length) : 0;
+    const onTrackKRs = objectives.reduce((sum, o) => sum + (o.key_results?.filter(kr => kr.status === 'on_track').length || 0), 0);
+    const atRiskKRs = objectives.reduce((sum, o) => sum + (o.key_results?.filter(kr => kr.status === 'at_risk').length || 0), 0);
+    const offTrackKRs = objectives.reduce((sum, o) => sum + (o.key_results?.filter(kr => kr.status === 'off_track').length || 0), 0);
+    return { totalKRs, avgProgress, onTrackKRs, atRiskKRs, offTrackKRs };
+  }, [objectives]);
+
+  const filteredObjectives = useMemo(() => {
+    let list = objectives;
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      list = list.filter(o => (o.title || o.objective || '').toLowerCase().includes(q) || (o.description || '').toLowerCase().includes(q) || o.key_results?.some(kr => (kr.title || kr.name || '').toLowerCase().includes(q)));
+    }
+    if (statusFilter !== 'all') {
+      list = list.filter(o => {
+        const p = progress(o);
+        if (statusFilter === 'on_track') return p >= 60;
+        if (statusFilter === 'at_risk') return p >= 30 && p < 60;
+        if (statusFilter === 'off_track') return p < 30;
+        return true;
+      });
+    }
+    return list;
+  }, [objectives, search, statusFilter]);
+
   return (
     <div className="p-4 md:p-6 space-y-5" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{t('okr.title', 'OKRs')}</h1>
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{objectives.length} objectives</p>
+          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{objectives.length} objectives, {stats.totalKRs} key results</p>
         </div>
-        <Button variant="primary" leftIcon={<Target size={14} />} onClick={() => setShowObjModal(true)}>New Objective</Button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <Button variant="ghost" size="sm" leftIcon={<RefreshCw size={12} />} onClick={load}>Refresh</Button>
+          <Button variant="primary" leftIcon={<Target size={14} />} onClick={() => setShowObjModal(true)}>New Objective</Button>
+        </div>
       </div>
+
+      {/* Stats */}
+      <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
+        {[
+          { label: 'Objectives', value: objectives.length, icon: <Target size={12} />, color: 'var(--brand)' },
+          { label: 'Key Results', value: stats.totalKRs, icon: <BarChart3 size={12} />, color: '#8b5cf6' },
+          { label: 'Avg Progress', value: `${stats.avgProgress}%`, icon: <TrendingUp size={12} />, color: stats.avgProgress >= 60 ? '#10b981' : stats.avgProgress >= 30 ? '#f59e0b' : '#ef4444' },
+          { label: 'On Track', value: stats.onTrackKRs, icon: <CheckCircle2 size={12} />, color: '#10b981' },
+          { label: 'At Risk', value: stats.atRiskKRs, icon: <AlertTriangle size={12} />, color: '#f59e0b' },
+          { label: 'Off Track', value: stats.offTrackKRs, icon: <Circle size={12} />, color: '#ef4444' },
+        ].map((s, i) => (
+          <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
+            <span style={{ color: s.color }}>{s.icon}</span>
+            <span style={{ fontSize: 11, color: 'var(--text3)' }}>{s.label}</span>
+            <span style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Search + Filter */}
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ position: 'relative', flex: '1 1 200px', maxWidth: 280 }}>
+          <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search objectives..."
+            style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px 8px 30px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+        </div>
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+          {[
+            { key: 'all', label: 'All' },
+            { key: 'on_track', label: 'On Track', color: '#10b981' },
+            { key: 'at_risk', label: 'At Risk', color: '#f59e0b' },
+            { key: 'off_track', label: 'Off Track', color: '#ef4444' },
+          ].map(f => (
+            <button key={f.key} onClick={() => setStatusFilter(f.key)}
+              style={{
+                padding: '6px 12px', borderRadius: 6,
+                border: statusFilter === f.key ? '1px solid var(--brand)' : '1px solid var(--border)',
+                background: statusFilter === f.key ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                color: statusFilter === f.key ? 'var(--brand)' : 'var(--text3)',
+                fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
+              }}>
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Overall Progress Bar */}
+      {objectives.length > 0 && (
+        <div style={{ padding: '14px 18px', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>Overall OKR Progress</span>
+            <span style={{ fontSize: 14, fontWeight: 800, color: stats.avgProgress >= 60 ? '#10b981' : stats.avgProgress >= 30 ? '#f59e0b' : '#ef4444' }}>{stats.avgProgress}%</span>
+          </div>
+          <div style={{ width: '100%', height: 8, background: 'var(--bg3)', borderRadius: 4, overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${stats.avgProgress}%`, background: stats.avgProgress >= 60 ? '#10b981' : stats.avgProgress >= 30 ? '#f59e0b' : '#ef4444', borderRadius: 4, transition: 'width 0.5s ease' }} />
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="flex items-center justify-center py-20"><LoadingSpinner size={28} /></div>
       ) : objectives.length === 0 ? (
-        <EmptyState icon={<Target size={24} />} title="No OKRs yet" description="Set your first objective and key results." />
+        <EmptyState icon={<Target size={24} />} title="No OKRs yet" description="Set your first objective and key results." actionLabel="New Objective" onAction={() => setShowObjModal(true)} />
+      ) : filteredObjectives.length === 0 ? (
+        <EmptyState icon={<Search size={24} />} title="No matching objectives" description="Try adjusting your search or filters." />
       ) : (
         <div className="space-y-4">
-          {objectives.map((obj, i) => {
+          {filteredObjectives.map((obj, i) => {
             const p = progress(obj);
             const isExpanded = expandedObj === obj.id;
             return (
@@ -331,7 +425,7 @@ export default function OKR() {
                     <button key={s} type="button" onClick={() => setKrForm({ ...krForm, status: s })}
                       style={{ flex: 1, padding: '8px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: '0.15s',
                         background: krForm.status === s ? 'var(--brand-bg)' : 'var(--bg3)',
-                        border: krForm.status === s ? '1px solid rgba(51,102,255,0.3)' : '1px solid var(--border)',
+                        border: krForm.status === s ? '1px solid rgba(8,145,178,0.3)' : '1px solid var(--border)',
                         color: krForm.status === s ? 'var(--brand)' : 'var(--text3)' }}>
                       {KR_STATUS[s].label}
                     </button>
