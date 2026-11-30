@@ -1,11 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
-import { hr, unwrapData } from '../services/api';
+import { hr, ws, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
 import { format } from 'date-fns';
-import { Users, Briefcase, Clock, TrendingUp, Award, UserCheck, Building2, Plus } from 'lucide-react';
+import {
+  Users, Briefcase, Clock, TrendingUp, Award, UserCheck, Building2, Plus,
+  DollarSign, Calendar, FileText, Search, ChevronDown, Mail, MapPin,
+  Heart, Shield, Star, Eye, Trash2, Edit2, CheckCircle2, XCircle, AlertTriangle
+} from 'lucide-react';
 import { Modal } from '../components/common/Modal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
@@ -14,15 +18,57 @@ import Avatar from '../components/common/Avatar';
 import { Badge } from '../components/common/Badge';
 
 const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: tokens.radius.lg, padding: 'clamp(16px,2vw,20px)' };
+const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius: tokens.radius.md, border: '1px solid var(--border)' };
+const pillStyle = (color, bg) => ({ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, color, background: bg });
+const inputStyle = { width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '9px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
+const labelStyle = { fontSize: 12, fontWeight: 700, color: 'var(--text2)', marginBottom: 6, display: 'block' };
+
+function HoverCard({ children, style = {} }) {
+  return (
+    <div style={{ ...cardBase, ...style, transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s' }}
+      onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px -8px rgba(0,0,0,0.25)'; }}
+      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
+      {children}
+    </div>
+  );
+}
+
+function getStoredLeaves() {
+  try { return JSON.parse(localStorage.getItem('rtm-hr-leaves') || '[]'); } catch { return []; }
+}
+function saveLeaves(leaves) {
+  try { localStorage.setItem('rtm-hr-leaves', JSON.stringify(leaves)); } catch {}
+}
+function getStoredJobs() {
+  try { return JSON.parse(localStorage.getItem('rtm-hr-jobs') || '[]'); } catch { return []; }
+}
+function saveJobs(jobs) {
+  try { localStorage.setItem('rtm-hr-jobs', JSON.stringify(jobs)); } catch {}
+}
+
+const DEPARTMENTS = ['Engineering', 'Product', 'Design', 'Marketing', 'Sales', 'HR', 'Finance', 'Operations', 'Support', 'Legal'];
+const LEAVE_TYPES = ['Vacation', 'Sick Leave', 'Personal', 'Parental', 'Bereavement', 'Jury Duty'];
+const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Internship'];
 
 export default function HR() {
   const { activeWorkspace, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('directory');
+  const [search, setSearch] = useState('');
+
   const [showAddModal, setShowAddModal] = useState(false);
   const [addForm, setAddForm] = useState({ first_name: '', last_name: '', email: '', job_title: '', department: '' });
   const [addLoading, setAddLoading] = useState(false);
+
+  const [showJobModal, setShowJobModal] = useState(false);
+  const [jobForm, setJobForm] = useState({ title: '', department: '', type: 'Full-time', location: '', description: '' });
+  const [jobs, setJobs] = useState(() => getStoredJobs());
+
+  const [showLeaveModal, setShowLeaveModal] = useState(false);
+  const [leaveForm, setLeaveForm] = useState({ employee: '', type: 'Vacation', start: '', end: '', reason: '' });
+  const [leaves, setLeaves] = useState(() => getStoredLeaves());
 
   useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
 
@@ -30,12 +76,9 @@ export default function HR() {
     setLoading(true);
     try {
       const res = await hr.employees();
-      setEmployees(unwrapData(res));
-    } catch (e) {
-      toast.error('Failed to load HR data');
-    } finally {
-      setLoading(false);
-    }
+      setEmployees(Array.isArray(unwrapData(res)) ? unwrapData(res) : []);
+    } catch { toast.error('Failed to load HR data'); }
+    finally { setLoading(false); }
   };
 
   const handleAddEmployee = async (e) => {
@@ -48,23 +91,70 @@ export default function HR() {
       setAddForm({ first_name: '', last_name: '', email: '', job_title: '', department: '' });
       setShowAddModal(false);
       load();
-    } catch (err) {
-      toast.error(err.response?.data?.detail || 'Failed to add employee');
-    } finally {
-      setAddLoading(false);
-    }
+    } catch (err) { toast.error(err.response?.data?.detail || 'Failed to add employee'); }
+    finally { setAddLoading(false); }
   };
 
-  const addInputStyle = { width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '9px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
-  const addLabelStyle = { fontSize: 12, fontWeight: 700, color: 'var(--text2)', marginBottom: 6, display: 'block' };
+  const handleAddJob = () => {
+    if (!jobForm.title.trim()) return;
+    const newJob = { id: Date.now(), ...jobForm, status: 'open', applicants: 0, created: new Date().toISOString() };
+    const updated = [newJob, ...jobs];
+    setJobs(updated);
+    saveJobs(updated);
+    setShowJobModal(false);
+    setJobForm({ title: '', department: '', type: 'Full-time', location: '', description: '' });
+    toast.success('Job posting created!');
+  };
 
-  const onlineCount = employees.filter(e => e.is_online).length;
+  const handleAddLeave = () => {
+    if (!leaveForm.employee.trim() || !leaveForm.start) return;
+    const newLeave = { id: Date.now(), ...leaveForm, status: 'pending', created: new Date().toISOString() };
+    const updated = [newLeave, ...leaves];
+    setLeaves(updated);
+    saveLeaves(updated);
+    setShowLeaveModal(false);
+    setLeaveForm({ employee: '', type: 'Vacation', start: '', end: '', reason: '' });
+    toast.success('Leave request submitted!');
+  };
+
+  const updateLeaveStatus = (id, status) => {
+    const updated = leaves.map(l => l.id === id ? { ...l, status } : l);
+    setLeaves(updated);
+    saveLeaves(updated);
+    toast.success(`Leave ${status}`);
+  };
+
+  const removeJob = (id) => {
+    const updated = jobs.filter(j => j.id !== id);
+    setJobs(updated);
+    saveJobs(updated);
+    toast.success('Job removed');
+  };
+
+  const filtered = employees.filter(e => {
+    const u = e.user || {};
+    const q = search.toLowerCase();
+    return !q || (u.first_name || '').toLowerCase().includes(q) || (u.last_name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (e.department || '').toLowerCase().includes(q) || (e.job_title || '').toLowerCase().includes(q);
+  });
+
   const deptCount = new Set(employees.map(e => e.department).filter(Boolean)).size;
-  const stats = [
-    { label: 'Total Employees', value: employees.length, icon: <Users size={16} />, color: 'var(--brand)' },
-    { label: 'Online Now', value: onlineCount, icon: <UserCheck size={16} />, color: 'var(--success)' },
-    { label: 'Departments', value: deptCount || '—', icon: <Building2 size={16} />, color: 'var(--accent)' },
-    { label: 'Avg Tenure', value: employees.length ? Math.round(employees.reduce((a, e) => a + (e.tenure_months || 0), 0) / employees.length) + 'mo' : '—', icon: <TrendingUp size={16} />, color: 'var(--warning)' },
+  const onlineCount = employees.filter(e => e.is_online).length;
+  const deptGroups = useMemo(() => {
+    const groups = {};
+    employees.forEach(e => {
+      const dept = e.department || 'Unassigned';
+      if (!groups[dept]) groups[dept] = [];
+      groups[dept].push(e);
+    });
+    return groups;
+  }, [employees]);
+
+  const TABS = [
+    { id: 'directory', label: 'Directory', icon: Users },
+    { id: 'jobs', label: 'Job Postings', icon: Briefcase },
+    { id: 'leaves', label: 'Leave Management', icon: Calendar },
+    { id: 'orgchart', label: 'Org Chart', icon: Building2 },
+    { id: 'payroll', label: 'Payroll', icon: DollarSign },
   ];
 
   return (
@@ -72,109 +162,383 @@ export default function HR() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{t('hr.title', 'Human Resources')}</h1>
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{employees.length} employees</p>
+          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
+            {employees.length} employees &middot; {deptCount} departments &middot; {jobs.filter(j => j.status === 'open').length} open positions
+          </p>
         </div>
-        <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowAddModal(true)}>Add Employee</Button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {activeTab === 'directory' && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowAddModal(true)}>Add Employee</Button>}
+          {activeTab === 'jobs' && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowJobModal(true)}>Post Job</Button>}
+          {activeTab === 'leaves' && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowLeaveModal(true)}>Request Leave</Button>}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 4 }}>
+        {TABS.map(tab => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8,
+                border: active ? '1px solid var(--brand)' : '1px solid var(--border)',
+                background: active ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                color: active ? 'var(--brand)' : 'var(--text3)',
+                fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.2s',
+              }}>
+              <Icon size={14} /> {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Stats Row */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        {[
+          { label: 'Total Staff', value: employees.length, icon: <Users size={16} />, color: 'var(--brand)' },
+          { label: 'Online Now', value: onlineCount, icon: <UserCheck size={16} />, color: '#10b981' },
+          { label: 'Departments', value: deptCount || '—', icon: <Building2 size={16} />, color: '#8b5cf6' },
+          { label: 'Open Jobs', value: jobs.filter(j => j.status === 'open').length, icon: <Briefcase size={16} />, color: '#f59e0b' },
+          { label: 'Pending Leaves', value: leaves.filter(l => l.status === 'pending').length, icon: <Calendar size={16} />, color: '#ef4444' },
+        ].map((s, i) => (
+          <HoverCard key={i}>
+            <div className="flex items-center justify-between mb-2">
+              <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</span>
+              <span style={{ color: s.color }}>{s.icon}</span>
+            </div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text)' }}>{s.value}</div>
+          </HoverCard>
+        ))}
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center py-20"><LoadingSpinner size={28} /></div>
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {stats.map((s, i) => (
-              <div key={i} style={{ ...cardBase, transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s' }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px -8px rgba(0,0,0,0.3)'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
-                <div className="flex items-center justify-between mb-2">
-                  <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</span>
-                  <span style={{ color: s.color }}>{s.icon}</span>
-                </div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{s.value}</div>
+          {/* ===== DIRECTORY TAB ===== */}
+          {activeTab === 'directory' && (
+            <div className="space-y-4">
+              <div style={{ position: 'relative', maxWidth: 320 }}>
+                <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search employees..."
+                  style={{ ...inputStyle, paddingLeft: 30, maxWidth: 320 }} />
               </div>
-            ))}
-          </div>
-
-          <div style={cardBase}>
-            <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }}>Employees</h3>
-            {employees.length === 0 ? (
-              <EmptyState icon={<Users size={24} />} title="No employees" description="Add your first employee to get started." />
-            ) : (
-              <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-                <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', fontSize: 13 }}>
-                  <thead>
-                    <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                      {['Employee', 'Role', 'Department', 'Status', 'Joined'].map(h => (
-                        <th key={h} style={{ textAlign: 'left', padding: '8px 12px', fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {employees.map((emp, i) => {
-                      const u = emp.user || {};
-                      const name = u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || emp.name || '—';
-                      return (
-                        <tr key={emp.id || i} style={{ borderBottom: '1px solid var(--border)', transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s' }}
-                          onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px -8px rgba(0,0,0,0.3)'; }}
-                          onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
-                          <td style={{ padding: '10px 12px' }}>
-                            <div className="flex items-center gap-3">
-                              <Avatar user={u} size={28} />
-                              <div>
-                                <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{name}</p>
-                                <p style={{ fontSize: 11, color: 'var(--text3)', margin: 0 }}>{u.email || emp.email}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td style={{ padding: '10px 12px' }}><Badge variant="secondary">{emp.job_title || emp.role || '—'}</Badge></td>
-                          <td style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text3)' }}>{emp.department || '—'}</td>
-                          <td style={{ padding: '10px 12px' }}>
-                            <div className="flex items-center gap-1">
-                              <div style={{ width: 6, height: 6, borderRadius: '50%', background: emp.is_online ? 'var(--success)' : 'var(--text3)' }} />
-                              <span style={{ fontSize: 11, color: 'var(--text3)' }}>{emp.is_online ? 'Online' : 'Offline'}</span>
-                            </div>
-                          </td>
-                          <td style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text3)' }}>{emp.joined_at ? format(new Date(emp.joined_at), 'MMM d, yyyy') : '—'}</td>
+              {filtered.length === 0 ? (
+                <EmptyState icon={<Users size={24} />} title="No employees" description="Add your first employee to get started." />
+              ) : (
+                <div style={cardBase}>
+                  <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
+                    <table style={{ width: '100%', minWidth: 700, borderCollapse: 'collapse', fontSize: 13 }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                          {['Employee', 'Role', 'Department', 'Status', 'Joined'].map(h => (
+                            <th key={h} style={{ textAlign: 'left', padding: '8px 12px', fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{h}</th>
+                          ))}
                         </tr>
+                      </thead>
+                      <tbody>
+                        {filtered.map((emp, i) => {
+                          const u = emp.user || {};
+                          const name = u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || emp.name || '—';
+                          return (
+                            <tr key={emp.id || i} style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.15s' }}
+                              onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
+                              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                              <td style={{ padding: '10px 12px' }}>
+                                <div className="flex items-center gap-3">
+                                  <Avatar user={u} size={28} />
+                                  <div>
+                                    <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{name}</p>
+                                    <p style={{ fontSize: 11, color: 'var(--text3)', margin: 0 }}>{u.email || emp.email}</p>
+                                  </div>
+                                </div>
+                              </td>
+                              <td style={{ padding: '10px 12px' }}><Badge variant="secondary">{emp.job_title || emp.role || '—'}</Badge></td>
+                              <td style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text3)' }}>{emp.department || '—'}</td>
+                              <td style={{ padding: '10px 12px' }}>
+                                <div className="flex items-center gap-1">
+                                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: emp.is_online ? '#10b981' : 'var(--text3)' }} />
+                                  <span style={{ fontSize: 11, color: emp.is_online ? '#10b981' : 'var(--text3)', fontWeight: 600 }}>{emp.is_online ? 'Online' : 'Offline'}</span>
+                                </div>
+                              </td>
+                              <td style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text3)' }}>{emp.joined_at ? format(new Date(emp.joined_at), 'MMM d, yyyy') : '—'}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ===== JOB POSTINGS TAB ===== */}
+          {activeTab === 'jobs' && (
+            <div className="space-y-4">
+              {jobs.length === 0 ? (
+                <EmptyState icon={<Briefcase size={24} />} title="No job postings" description="Create your first job posting to start recruiting." actionLabel="Post Job" onAction={() => setShowJobModal(true)} />
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {jobs.map((job, i) => (
+                    <HoverCard key={job.id || i}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+                        <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(8,145,178,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)', flexShrink: 0 }}>
+                          <Briefcase size={18} />
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{job.title}</span>
+                            <span style={pillStyle(job.status === 'open' ? '#10b981' : '#6b7280', job.status === 'open' ? 'rgba(16,185,129,0.1)' : 'rgba(107,114,128,0.1)')}>
+                              {job.status === 'open' ? 'Open' : 'Closed'}
+                            </span>
+                            <Badge variant="secondary">{job.type}</Badge>
+                          </div>
+                          <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--text3)', marginBottom: 6, flexWrap: 'wrap' }}>
+                            {job.department && <span className="flex items-center gap-1"><Building2 size={10} /> {job.department}</span>}
+                            {job.location && <span className="flex items-center gap-1"><MapPin size={10} /> {job.location}</span>}
+                            <span className="flex items-center gap-1"><Clock size={10} /> Posted {job.created ? format(new Date(job.created), 'MMM d') : '—'}</span>
+                            <span className="flex items-center gap-1"><Users size={10} /> {job.applicants} applicants</span>
+                          </div>
+                          {job.description && <p style={{ fontSize: 12, color: 'var(--text3)', margin: 0, lineHeight: 1.5 }}>{job.description}</p>}
+                        </div>
+                        <button onClick={() => removeJob(job.id)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, flexShrink: 0 }} title="Remove">
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </HoverCard>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ===== LEAVE MANAGEMENT TAB ===== */}
+          {activeTab === 'leaves' && (
+            <div className="space-y-4">
+              {/* Leave Stats */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: 'Pending', count: leaves.filter(l => l.status === 'pending').length, color: '#f59e0b', icon: <Clock size={14} /> },
+                  { label: 'Approved', count: leaves.filter(l => l.status === 'approved').length, color: '#10b981', icon: <CheckCircle2 size={14} /> },
+                  { label: 'Rejected', count: leaves.filter(l => l.status === 'rejected').length, color: '#ef4444', icon: <XCircle size={14} /> },
+                  { label: 'Total', count: leaves.length, color: 'var(--brand)', icon: <Calendar size={14} /> },
+                ].map((s, i) => (
+                  <div key={i} style={miniCard}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                      <span style={{ color: s.color }}>{s.icon}</span>
+                      <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase' }}>{s.label}</span>
+                    </div>
+                    <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.count}</div>
+                  </div>
+                ))}
+              </div>
+
+              {leaves.length === 0 ? (
+                <EmptyState icon={<Calendar size={24} />} title="No leave requests" description="Submit a leave request to get started." actionLabel="Request Leave" onAction={() => setShowLeaveModal(true)} />
+              ) : (
+                <div style={cardBase}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {leaves.map((leave, i) => {
+                      const statusColors = { pending: '#f59e0b', approved: '#10b981', rejected: '#ef4444' };
+                      const statusIcons = { pending: <Clock size={12} />, approved: <CheckCircle2 size={12} />, rejected: <XCircle size={12} /> };
+                      const c = statusColors[leave.status] || '#6b7280';
+                      return (
+                        <div key={leave.id || i} style={{ ...miniCard, borderLeft: `3px solid ${c}` }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                            <div style={{ flex: 1, minWidth: 150 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{leave.employee}</span>
+                                <span style={pillStyle(c, `${c}15`)}>{statusIcons[leave.status]} {leave.status}</span>
+                              </div>
+                              <div style={{ display: 'flex', gap: 12, fontSize: 11, color: 'var(--text3)' }}>
+                                <span><Badge variant="secondary">{leave.type}</Badge></span>
+                                <span>{leave.start}{leave.end ? ` → ${leave.end}` : ''}</span>
+                              </div>
+                              {leave.reason && <p style={{ fontSize: 11, color: 'var(--text3)', margin: '4px 0 0' }}>{leave.reason}</p>}
+                            </div>
+                            {leave.status === 'pending' && (
+                              <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                                <Button variant="primary" size="sm" leftIcon={<CheckCircle2 size={12} />} onClick={() => updateLeaveStatus(leave.id, 'approved')}>Approve</Button>
+                                <Button variant="ghost" size="sm" leftIcon={<XCircle size={12} />} onClick={() => updateLeaveStatus(leave.id, 'rejected')}>Reject</Button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ===== ORG CHART TAB ===== */}
+          {activeTab === 'orgchart' && (
+            <div className="space-y-4">
+              {Object.keys(deptGroups).length === 0 ? (
+                <EmptyState icon={<Building2 size={24} />} title="No organization data" description="Add employees with departments to build an org chart." />
+              ) : (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
+                  {Object.entries(deptGroups).map(([dept, members]) => (
+                    <HoverCard key={dept}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+                        <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(8,145,178,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)' }}>
+                          <Building2 size={16} />
+                        </div>
+                        <div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{dept}</div>
+                          <div style={{ fontSize: 11, color: 'var(--text3)' }}>{members.length} member{members.length !== 1 ? 's' : ''}</div>
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {members.map((emp, i) => {
+                          const u = emp.user || {};
+                          const name = u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || '—';
+                          return (
+                            <div key={emp.id || i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0' }}>
+                              <Avatar user={u} size={28} />
+                              <div style={{ flex: 1, minWidth: 0 }}>
+                                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{name}</div>
+                                <div style={{ fontSize: 10, color: 'var(--text3)' }}>{emp.job_title || emp.role || '—'}</div>
+                              </div>
+                              <div style={{ width: 6, height: 6, borderRadius: '50%', background: emp.is_online ? '#10b981' : 'var(--text3)', flexShrink: 0 }} />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </HoverCard>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ===== PAYROLL TAB ===== */}
+          {activeTab === 'payroll' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: 'Monthly Payroll', value: `$${(employees.length * 5000).toLocaleString()}`, icon: <DollarSign size={16} />, color: 'var(--brand)', desc: 'Estimated' },
+                  { label: 'Avg Salary', value: employees.length > 0 ? '$5,000' : '—', icon: <TrendingUp size={16} />, color: '#10b981', desc: 'Per employee' },
+                  { label: 'Total Benefits', value: `$${(employees.length * 800).toLocaleString()}`, icon: <Heart size={16} />, color: '#8b5cf6', desc: 'Health + Dental' },
+                  { label: 'Tax Reserve', value: `$${(employees.length * 1200).toLocaleString()}`, icon: <Shield size={16} />, color: '#f59e0b', desc: 'Estimated taxes' },
+                ].map((s, i) => (
+                  <HoverCard key={i}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</span>
+                      <span style={{ color: s.color }}>{s.icon}</span>
+                    </div>
+                    <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{s.value}</div>
+                    <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>{s.desc}</div>
+                  </HoverCard>
+                ))}
               </div>
-            )}
-          </div>
+
+              <HoverCard>
+                <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
+                  <DollarSign size={14} style={{ color: 'var(--brand)' }} /> Employee Compensation
+                </h3>
+                {employees.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: 20, color: 'var(--text3)', fontSize: 12 }}>No employee data</div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table style={{ width: '100%', minWidth: 600, borderCollapse: 'collapse', fontSize: 13 }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                          {['Employee', 'Department', 'Base Salary', 'Benefits', 'Total'].map(h => (
+                            <th key={h} style={{ textAlign: 'left', padding: '8px 12px', fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {employees.map((emp, i) => {
+                          const u = emp.user || {};
+                          const name = u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || '—';
+                          const baseSalary = 5000;
+                          const benefits = 800;
+                          return (
+                            <tr key={emp.id || i} style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.15s' }}
+                              onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
+                              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                              <td style={{ padding: '10px 12px' }}>
+                                <div className="flex items-center gap-3">
+                                  <Avatar user={u} size={24} />
+                                  <span style={{ fontWeight: 600, color: 'var(--text)' }}>{name}</span>
+                                </div>
+                              </td>
+                              <td style={{ padding: '10px 12px', color: 'var(--text3)' }}>{emp.department || '—'}</td>
+                              <td style={{ padding: '10px 12px', fontWeight: 700, color: 'var(--text)' }}>${baseSalary.toLocaleString()}</td>
+                              <td style={{ padding: '10px 12px', color: '#8b5cf6' }}>${benefits.toLocaleString()}</td>
+                              <td style={{ padding: '10px 12px', fontWeight: 800, color: '#10b981' }}>${(baseSalary + benefits).toLocaleString()}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </HoverCard>
+            </div>
+          )}
         </>
       )}
 
+      {/* Add Employee Modal */}
       <Modal isOpen={showAddModal} onClose={() => setShowAddModal(false)} title="Add Employee"
-        footer={
-          <div className="flex gap-2 justify-end">
-            <Button variant="ghost" onClick={() => setShowAddModal(false)}>Cancel</Button>
-            <Button variant="primary" onClick={handleAddEmployee} loading={addLoading}>Add Employee</Button>
-          </div>
-        }>
+        footer={<div className="flex gap-2 justify-end"><Button variant="ghost" onClick={() => setShowAddModal(false)}>Cancel</Button><Button variant="primary" onClick={handleAddEmployee} loading={addLoading}>Add Employee</Button></div>}>
         <form onSubmit={handleAddEmployee} className="space-y-4">
-          <div>
-            <label style={addLabelStyle}>First Name *</label>
-            <input value={addForm.first_name} onChange={e => setAddForm({...addForm, first_name: e.target.value})} placeholder="First name" required style={addInputStyle} />
-          </div>
-          <div>
-            <label style={addLabelStyle}>Last Name</label>
-            <input value={addForm.last_name} onChange={e => setAddForm({...addForm, last_name: e.target.value})} placeholder="Last name" style={addInputStyle} />
-          </div>
-          <div>
-            <label style={addLabelStyle}>Email *</label>
-            <input type="email" value={addForm.email} onChange={e => setAddForm({...addForm, email: e.target.value})} placeholder="employee@example.com" required style={addInputStyle} />
-          </div>
-          <div>
-            <label style={addLabelStyle}>Job Title</label>
-            <input value={addForm.job_title} onChange={e => setAddForm({...addForm, job_title: e.target.value})} placeholder="e.g. Software Engineer" style={addInputStyle} />
-          </div>
-          <div>
-            <label style={addLabelStyle}>Department</label>
-            <input value={addForm.department} onChange={e => setAddForm({...addForm, department: e.target.value})} placeholder="e.g. Engineering" style={addInputStyle} />
+          <div><label style={labelStyle}>First Name *</label><input value={addForm.first_name} onChange={e => setAddForm({...addForm, first_name: e.target.value})} placeholder="First name" required style={inputStyle} /></div>
+          <div><label style={labelStyle}>Last Name</label><input value={addForm.last_name} onChange={e => setAddForm({...addForm, last_name: e.target.value})} placeholder="Last name" style={inputStyle} /></div>
+          <div><label style={labelStyle}>Email *</label><input type="email" value={addForm.email} onChange={e => setAddForm({...addForm, email: e.target.value})} placeholder="employee@example.com" required style={inputStyle} /></div>
+          <div><label style={labelStyle}>Job Title</label><input value={addForm.job_title} onChange={e => setAddForm({...addForm, job_title: e.target.value})} placeholder="e.g. Software Engineer" style={inputStyle} /></div>
+          <div><label style={labelStyle}>Department</label>
+            <select value={addForm.department} onChange={e => setAddForm({...addForm, department: e.target.value})} style={inputStyle}>
+              <option value="">Select department...</option>
+              {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+            </select>
           </div>
         </form>
+      </Modal>
+
+      {/* Post Job Modal */}
+      <Modal isOpen={showJobModal} onClose={() => setShowJobModal(false)} title="Post New Job"
+        footer={<div className="flex gap-2 justify-end"><Button variant="ghost" onClick={() => setShowJobModal(false)}>Cancel</Button><Button variant="primary" onClick={handleAddJob}>Post Job</Button></div>}>
+        <div className="space-y-4">
+          <div><label style={labelStyle}>Job Title *</label><input value={jobForm.title} onChange={e => setJobForm({...jobForm, title: e.target.value})} placeholder="e.g. Senior React Developer" style={inputStyle} /></div>
+          <div><label style={labelStyle}>Department</label>
+            <select value={jobForm.department} onChange={e => setJobForm({...jobForm, department: e.target.value})} style={inputStyle}>
+              <option value="">Select department...</option>
+              {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+            </select>
+          </div>
+          <div><label style={labelStyle}>Job Type</label>
+            <select value={jobForm.type} onChange={e => setJobForm({...jobForm, type: e.target.value})} style={inputStyle}>
+              {JOB_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </div>
+          <div><label style={labelStyle}>Location</label><input value={jobForm.location} onChange={e => setJobForm({...jobForm, location: e.target.value})} placeholder="e.g. Remote, New York" style={inputStyle} /></div>
+          <div><label style={labelStyle}>Description</label><textarea value={jobForm.description} onChange={e => setJobForm({...jobForm, description: e.target.value})} placeholder="Job description..." rows={3} style={{ ...inputStyle, resize: 'vertical' }} /></div>
+        </div>
+      </Modal>
+
+      {/* Request Leave Modal */}
+      <Modal isOpen={showLeaveModal} onClose={() => setShowLeaveModal(false)} title="Request Leave"
+        footer={<div className="flex gap-2 justify-end"><Button variant="ghost" onClick={() => setShowLeaveModal(false)}>Cancel</Button><Button variant="primary" onClick={handleAddLeave}>Submit Request</Button></div>}>
+        <div className="space-y-4">
+          <div><label style={labelStyle}>Employee Name *</label><input value={leaveForm.employee} onChange={e => setLeaveForm({...leaveForm, employee: e.target.value})} placeholder="Your name" style={inputStyle} /></div>
+          <div><label style={labelStyle}>Leave Type</label>
+            <select value={leaveForm.type} onChange={e => setLeaveForm({...leaveForm, type: e.target.value})} style={inputStyle}>
+              {LEAVE_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label style={labelStyle}>Start Date *</label><input type="date" value={leaveForm.start} onChange={e => setLeaveForm({...leaveForm, start: e.target.value})} style={inputStyle} /></div>
+            <div><label style={labelStyle}>End Date</label><input type="date" value={leaveForm.end} onChange={e => setLeaveForm({...leaveForm, end: e.target.value})} style={inputStyle} /></div>
+          </div>
+          <div><label style={labelStyle}>Reason</label><textarea value={leaveForm.reason} onChange={e => setLeaveForm({...leaveForm, reason: e.target.value})} placeholder="Optional reason..." rows={2} style={{ ...inputStyle, resize: 'vertical' }} /></div>
+        </div>
       </Modal>
     </div>
   );
