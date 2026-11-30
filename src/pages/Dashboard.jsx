@@ -19,6 +19,7 @@ import StandupBot from '../components/dashboard/StandupBot';
 import KudosWall from '../components/dashboard/KudosWall';
 import ProductivityScore from '../components/dashboard/ProductivityScore';
 import DecisionLog from '../components/dashboard/DecisionLog';
+import WorkLifeBalance from '../components/dashboard/WorkLifeBalance';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -364,8 +365,11 @@ export default function Dashboard() {
           <KudosWall userName={firstName} teamMembers={members} />
         </div>
 
-        {/* ── Decision Log ── */}
-        <DecisionLog />
+        {/* ── Decision Log + Work-Life Balance ── */}
+        <div className="dash-two-col">
+          <DecisionLog />
+          <WorkLifeBalance />
+        </div>
 
         {/* ── Team Health & Risk Alerts ── */}
         <div className="dash-two-col">
