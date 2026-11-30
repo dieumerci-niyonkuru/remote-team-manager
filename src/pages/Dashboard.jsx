@@ -22,6 +22,7 @@ import DecisionLog from '../components/dashboard/DecisionLog';
 import WorkLifeBalance from '../components/dashboard/WorkLifeBalance';
 import MeetingCost from '../components/dashboard/MeetingCost';
 import TeamTimezones from '../components/dashboard/TeamTimezones';
+import QuickNotes from '../components/dashboard/QuickNotes';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -461,6 +462,9 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+
+        {/* ── Quick Notes ── */}
+        <QuickNotes />
 
         {/* ── Meeting Cost + Team Timezones ── */}
         <div className="dash-two-col">
