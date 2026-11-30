@@ -13,6 +13,8 @@ import {
   Heart, Shield, Flame, AlertTriangle, Scale, Globe
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import FocusTimerWidget from '../components/dashboard/FocusTimer';
+import TeamPulse from '../components/dashboard/TeamPulse';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -289,6 +291,12 @@ export default function Dashboard() {
               </Link>
             ))}
           </div>
+        </div>
+
+        {/* ── Pomodoro Timer + Daily Pulse ── */}
+        <div className="dash-two-col">
+          <FocusTimerWidget />
+          <TeamPulse userName={firstName} />
         </div>
 
         {/* ── Activity + Insights ── */}
