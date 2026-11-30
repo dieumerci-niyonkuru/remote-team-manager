@@ -17,6 +17,7 @@ import FocusTimerWidget from '../components/dashboard/FocusTimer';
 import TeamPulse from '../components/dashboard/TeamPulse';
 import StandupBot from '../components/dashboard/StandupBot';
 import KudosWall from '../components/dashboard/KudosWall';
+import ProductivityScore from '../components/dashboard/ProductivityScore';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -300,6 +301,9 @@ export default function Dashboard() {
           <FocusTimerWidget />
           <TeamPulse userName={firstName} />
         </div>
+
+        {/* ── Productivity Score ── */}
+        <ProductivityScore tasks={tasks} projects={projects} />
 
         {/* ── Activity + Insights ── */}
         <div className="dash-two-col">
