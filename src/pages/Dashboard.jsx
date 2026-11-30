@@ -20,6 +20,8 @@ import KudosWall from '../components/dashboard/KudosWall';
 import ProductivityScore from '../components/dashboard/ProductivityScore';
 import DecisionLog from '../components/dashboard/DecisionLog';
 import WorkLifeBalance from '../components/dashboard/WorkLifeBalance';
+import MeetingCost from '../components/dashboard/MeetingCost';
+import TeamTimezones from '../components/dashboard/TeamTimezones';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -458,6 +460,12 @@ export default function Dashboard() {
               ))}
             </div>
           </div>
+        </div>
+
+        {/* ── Meeting Cost + Team Timezones ── */}
+        <div className="dash-two-col">
+          <MeetingCost />
+          <TeamTimezones teamMembers={members} />
         </div>
 
         {/* ── Team Online ── */}
