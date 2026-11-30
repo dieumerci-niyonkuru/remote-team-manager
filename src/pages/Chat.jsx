@@ -4,7 +4,7 @@ import { useStore } from '../store';
 import api, { chat, ws as wsApi, presence, calls, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
-import { Hash, Send, Plus, MessageSquare, X, Users, Search, Reply, ChevronLeft, Video, Trash2, Smile, LogOut, Paperclip, Pin } from 'lucide-react';
+import { Hash, Send, Plus, MessageSquare, X, Users, Search, Reply, ChevronLeft, Video, Trash2, Smile, LogOut, Paperclip, Pin, Bookmark, BookmarkCheck } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { Avatar } from '../components/common/Avatar';
 
@@ -62,6 +62,12 @@ export default function Chat() {
   const [showEmojiPicker, setShowEmojiPicker] = useState(null);
   const [messageReactions, setMessageReactions] = useState({});
 
+  const [typingTimeout, setTypingTimeout] = useState(null);
+  const [isTyping, setIsTyping] = useState(false);
+  const [typingUsers, setTypingUsers] = useState([]);
+  const [savedMessages, setSavedMessages] = useState(() => { try { return JSON.parse(localStorage.getItem('rtm-saved-msgs') || '[]'); } catch { return []; } });
+  const [showSaved, setShowSaved] = useState(false);
+  const [unreadCounts, setUnreadCounts] = useState({});
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
@@ -178,6 +184,15 @@ export default function Chat() {
           if (msg.reactions) {
             setMessageReactions(prev => ({ ...prev, [msg.id]: msg.reactions }));
           }
+        }
+        if (data.type === 'typing' && data.user) {
+          setTypingUsers(prev => {
+            const filtered = prev.filter(u => u.name !== data.user);
+            return [...filtered, { name: data.user, time: Date.now() }];
+          });
+          setTimeout(() => {
+            setTypingUsers(prev => prev.filter(u => Date.now() - u.time < 3000));
+          }, 3500);
         }
       } catch {}
     };
@@ -363,6 +378,27 @@ export default function Chat() {
     }
   };
 
+  const handleTyping = useCallback(() => {
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
+    try { wsRef.current.send(JSON.stringify({ type: 'typing', user: user?.first_name || user?.username || 'Someone' })); } catch {}
+  }, [user]);
+
+  const handleInputChange = (e) => {
+    setNewMsg(e.target.value);
+    handleTyping();
+  };
+
+  const toggleSaveMessage = (msg) => {
+    setSavedMessages(prev => {
+      const exists = prev.find(s => s.id === msg.id);
+      const next = exists ? prev.filter(s => s.id !== msg.id) : [...prev, { ...msg, savedAt: Date.now(), channelName: activeChannel?.name }];
+      try { localStorage.setItem('rtm-saved-msgs', JSON.stringify(next.slice(-50))); } catch {}
+      return next;
+    });
+  };
+
+  const isSaved = (msgId) => savedMessages.some(s => s.id === msgId);
+
   const openDm = async (dm) => {
     const other = dm.participants?.find(p => p.id !== user?.id) || dm.participants?.[0];
     const name = other?.full_name || [other?.first_name, other?.last_name].filter(Boolean).join(' ') || other?.username || dm.name || 'Direct Message';
@@ -521,6 +557,12 @@ export default function Chat() {
                 <Pin size={12} />
               </button>
             )}
+            <button onClick={() => toggleSaveMessage(msg)} style={{ background: 'none', border: 'none', color: isSaved(msg.id) ? '#f59e0b' : 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
+              onMouseEnter={e => { if (!isSaved(msg.id)) e.currentTarget.style.color = '#f59e0b'; }}
+              onMouseLeave={e => { if (!isSaved(msg.id)) e.currentTarget.style.color = 'var(--text3)'; }}
+              title={isSaved(msg.id) ? 'Unsave message' : 'Save message'}>
+              {isSaved(msg.id) ? <BookmarkCheck size={12} /> : <Bookmark size={12} />}
+            </button>
             {showEmojiPicker === msg.id && (
               <div onClick={e => e.stopPropagation()}
                 style={{ position: 'absolute', bottom: '100%', [isMe ? 'right' : 'left']: 0, background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: 8, display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 2, zIndex: 20, boxShadow: '0 4px 16px rgba(0,0,0,0.3)', marginBottom: 4 }}>
@@ -641,6 +683,12 @@ export default function Chat() {
                   <Search size={15} />
                 </button>
               )}
+              {!threadMsg && (
+                <button onClick={() => setShowSaved(!showSaved)} title={`Saved messages (${savedMessages.length})`} style={{ width: 32, height: 32, borderRadius: 8, background: showSaved ? '#f59e0b' : 'var(--bg3)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: showSaved ? '#fff' : 'var(--text3)', flexShrink: 0, position: 'relative' }}>
+                  <Bookmark size={15} />
+                  {savedMessages.length > 0 && <span style={{ position: 'absolute', top: -2, right: -2, width: 14, height: 14, borderRadius: '50%', background: '#f59e0b', color: '#fff', fontSize: 8, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{savedMessages.length}</span>}
+                </button>
+              )}
               {!threadMsg && activeChannel && !activeChannel.is_dm && (
                 <button onClick={handleLeaveChannel} title="Leave channel" style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg3)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text3)', flexShrink: 0 }}
                   onMouseEnter={e => e.currentTarget.style.color = 'var(--danger)'}
@@ -695,6 +743,44 @@ export default function Chat() {
                 )}
               </div>
 
+              {/* Saved messages panel */}
+              {showSaved && !threadMsg && (
+                <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: isMobile ? 280 : 300, background: 'var(--bg2)', borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column', zIndex: 15, boxShadow: '-4px 0 16px rgba(0,0,0,0.3)' }}>
+                  <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 6 }}><BookmarkCheck size={14} style={{ color: '#f59e0b' }} /> Saved ({savedMessages.length})</span>
+                    <button onClick={() => setShowSaved(false)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 2, display: 'flex' }}><X size={14} /></button>
+                  </div>
+                  <div style={{ flex: 1, overflowY: 'auto', padding: '8px 10px' }}>
+                    {savedMessages.length === 0 ? (
+                      <div style={{ textAlign: 'center', padding: 20 }}>
+                        <Bookmark size={20} style={{ color: 'var(--text3)', margin: '0 auto 8px', display: 'block', opacity: 0.5 }} />
+                        <p style={{ fontSize: 12, color: 'var(--text3)', margin: 0 }}>No saved messages yet</p>
+                        <p style={{ fontSize: 10, color: 'var(--text3)', margin: '4px 0 0' }}>Click the bookmark icon on any message to save it</p>
+                      </div>
+                    ) : (
+                      [...savedMessages].reverse().map((msg, i) => {
+                        const sender = msg.sender || msg.user || {};
+                        return (
+                          <div key={msg.id || i} style={{ padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, marginBottom: 6, border: '1px solid var(--border)', borderLeft: '3px solid #f59e0b' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>{sender.first_name || sender.username || 'Unknown'}</span>
+                                {msg.channelName && <span style={{ fontSize: 9, color: 'var(--brand)', background: 'rgba(8,145,178,0.08)', padding: '1px 5px', borderRadius: 4 }}>#{msg.channelName}</span>}
+                              </div>
+                              <button onClick={() => toggleSaveMessage(msg)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: 2, fontSize: 10 }}>
+                                <X size={10} />
+                              </button>
+                            </div>
+                            <p style={{ fontSize: 12, color: 'var(--text2)', margin: 0, lineHeight: 1.4 }}>{msg.content}</p>
+                            <span style={{ fontSize: 9, color: 'var(--text3)', marginTop: 3, display: 'block' }}>{msg.created_at ? new Date(msg.created_at).toLocaleDateString() : ''}</span>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Members panel — overlay on mobile, side panel on desktop */}
               {showMembers && !threadMsg && (
                 <div style={isMobile ? {
@@ -733,6 +819,17 @@ export default function Chat() {
             </div>
 
             {/* Input */}
+            {/* Typing indicator */}
+            {!threadMsg && typingUsers.length > 0 && (
+              <div style={{ padding: '2px 16px', fontSize: 11, color: 'var(--text3)', fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ display: 'inline-flex', gap: 2 }}>
+                  <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--brand)', animation: 'typingDot 1.2s infinite', animationDelay: '0s' }} />
+                  <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--brand)', animation: 'typingDot 1.2s infinite', animationDelay: '0.2s' }} />
+                  <span style={{ width: 4, height: 4, borderRadius: '50%', background: 'var(--brand)', animation: 'typingDot 1.2s infinite', animationDelay: '0.4s' }} />
+                </span>
+                {typingUsers.map(u => u.name).join(', ')} {typingUsers.length === 1 ? 'is' : 'are'} typing...
+              </div>
+            )}
             {!threadMsg ? (
               <form onSubmit={handleSend} style={{ padding: isMobile ? '8px 10px' : '10px 16px', borderTop: '1px solid var(--border)', display: 'flex', gap: 8, alignItems: 'center' }}>
                 <input type="file" ref={fileInputRef} onChange={handleFileSelect} style={{ display: 'none' }} />
@@ -741,7 +838,7 @@ export default function Chat() {
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Paperclip size={isMobile ? 18 : 16} />
                 </button>
-                <input value={newMsg} onChange={e => setNewMsg(e.target.value)} onKeyDown={handleKeyDown}
+                <input value={newMsg} onChange={handleInputChange} onKeyDown={handleKeyDown}
                   placeholder={activeChannel ? `Message #${activeChannel.name}...` : 'Select a channel'}
                   disabled={!activeChannel || sending}
                   style={{ ...inputStyle, flex: 1, opacity: activeChannel ? 1 : 0.5, fontSize: isMobile ? 15 : 13, padding: isMobile ? '10px 12px' : '8px 12px' }}
@@ -797,6 +894,7 @@ export default function Chat() {
           </div>
         </div>
       )}
+      <style>{`@keyframes typingDot { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }`}</style>
     </div>
   );
 }
