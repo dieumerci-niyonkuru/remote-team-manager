@@ -15,6 +15,8 @@ import {
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import FocusTimerWidget from '../components/dashboard/FocusTimer';
 import TeamPulse from '../components/dashboard/TeamPulse';
+import StandupBot from '../components/dashboard/StandupBot';
+import KudosWall from '../components/dashboard/KudosWall';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -349,6 +351,12 @@ export default function Dashboard() {
               <p className="dash-empty-text">No recommendations available right now.</p>
             )}
           </div>
+        </div>
+
+        {/* ── Standup + Kudos ── */}
+        <div className="dash-two-col">
+          <StandupBot userName={firstName} teamMembers={members} />
+          <KudosWall userName={firstName} teamMembers={members} />
         </div>
 
         {/* ── Team Health & Risk Alerts ── */}
