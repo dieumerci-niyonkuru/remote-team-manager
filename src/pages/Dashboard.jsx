@@ -23,6 +23,7 @@ import WorkLifeBalance from '../components/dashboard/WorkLifeBalance';
 import MeetingCost from '../components/dashboard/MeetingCost';
 import TeamTimezones from '../components/dashboard/TeamTimezones';
 import QuickNotes from '../components/dashboard/QuickNotes';
+import HabitTracker from '../components/dashboard/HabitTracker';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -463,8 +464,11 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* ── Quick Notes ── */}
-        <QuickNotes />
+        {/* ── Quick Notes + Habit Tracker ── */}
+        <div className="dash-two-col">
+          <QuickNotes />
+          <HabitTracker />
+        </div>
 
         {/* ── Meeting Cost + Team Timezones ── */}
         <div className="dash-two-col">
