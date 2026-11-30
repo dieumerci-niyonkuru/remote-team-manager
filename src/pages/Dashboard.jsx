@@ -8,7 +8,8 @@ import { format } from 'date-fns';
 import {
   CheckSquare, FolderKanban, Users, TrendingUp, Clock,
   ArrowRight, MessageSquare, LayoutDashboard, RefreshCw,
-  BarChart3, Lightbulb
+  BarChart3, Lightbulb, Video, Calendar, Target, BookOpen,
+  Sparkles, Mail, FolderOpen, Zap, Search, Phone, Activity
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 
@@ -19,20 +20,19 @@ function getGreeting() {
   return 'Good evening';
 }
 
-const card = {
-  background: 'var(--bg2)',
-  border: '1px solid var(--border)',
-  borderRadius: 12,
-  padding: 'clamp(16px, 2vw, 20px)',
-  transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s',
-};
-
 const quickActions = [
-  { label: 'Projects', to: '/projects', icon: FolderKanban, color: 'var(--brand)' },
-  { label: 'Tasks', to: '/tasks', icon: CheckSquare, color: 'var(--accent)' },
-  { label: 'Chat', to: '/chat', icon: MessageSquare, color: 'var(--success)' },
-  { label: 'Team', to: '/team', icon: Users, color: 'var(--warning)' },
-  { label: 'Analytics', to: '/analytics', icon: BarChart3, color: 'var(--brand)' },
+  { label: 'Projects', to: '/projects', icon: FolderKanban, color: '#0891b2', bg: 'rgba(8,145,178,0.08)' },
+  { label: 'Tasks', to: '/tasks', icon: CheckSquare, color: '#06b6d4', bg: 'rgba(6,182,212,0.08)' },
+  { label: 'Chat', to: '/chat', icon: MessageSquare, color: '#10b981', bg: 'rgba(16,185,129,0.08)' },
+  { label: 'Video Call', to: '/call', icon: Video, color: '#3b82f6', bg: 'rgba(59,130,246,0.08)' },
+  { label: 'Team', to: '/team', icon: Users, color: '#f59e0b', bg: 'rgba(245,158,11,0.08)' },
+  { label: 'Calendar', to: '/calendar', icon: Calendar, color: '#ef4444', bg: 'rgba(239,68,68,0.08)' },
+  { label: 'OKRs', to: '/okr', icon: Target, color: '#8b5cf6', bg: 'rgba(139,92,246,0.08)' },
+  { label: 'Wiki', to: '/wiki', icon: BookOpen, color: '#0891b2', bg: 'rgba(8,145,178,0.08)' },
+  { label: 'AI', to: '/ai', icon: Sparkles, color: '#06b6d4', bg: 'rgba(6,182,212,0.08)' },
+  { label: 'Analytics', to: '/analytics', icon: BarChart3, color: '#10b981', bg: 'rgba(16,185,129,0.08)' },
+  { label: 'Files', to: '/files', icon: FolderOpen, color: '#f59e0b', bg: 'rgba(245,158,11,0.08)' },
+  { label: 'Invitations', to: '/invitations', icon: Mail, color: '#3b82f6', bg: 'rgba(59,130,246,0.08)' },
 ];
 
 export default function Dashboard() {
@@ -100,16 +100,10 @@ export default function Dashboard() {
       try {
         const wid = activeWorkspace.id;
         const [tasksRes, projRes, memRes, actRes, sumRes, insRes] = await Promise.allSettled([
-          task.list(wid),
-          proj.list(wid),
-          ws.members(wid),
-          ws.activity(wid),
-          ai.summary(),
-          ai.insights(),
+          task.list(wid), proj.list(wid), ws.members(wid),
+          ws.activity(wid), ai.summary(), ai.insights(),
         ]);
-
         if (cancelled) return;
-
         if (tasksRes.status === 'fulfilled') setTasks(unwrapData(tasksRes.value));
         if (projRes.status === 'fulfilled') setProjects(unwrapData(projRes.value));
         if (memRes.status === 'fulfilled') setMembers(unwrapData(memRes.value));
@@ -122,7 +116,6 @@ export default function Dashboard() {
         if (!cancelled) setLoading(false);
       }
     }
-
     load();
     return () => { cancelled = true; };
   }, [activeWorkspace, lang]);
@@ -130,7 +123,6 @@ export default function Dashboard() {
   useEffect(() => {
     if (!activeWorkspace) return;
     let cancelled = false;
-
     async function syncTimer() {
       try {
         const res = await timer.logs();
@@ -145,7 +137,6 @@ export default function Dashboard() {
         }
       } catch {}
     }
-
     syncTimer();
     return () => { cancelled = true; };
   }, [activeWorkspace, startInterval]);
@@ -167,17 +158,14 @@ export default function Dashboard() {
   if (!activeWorkspace) {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ textAlign: 'center', maxWidth: 380 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 14, background: 'var(--brand-bg, var(--brand)15)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-            <LayoutDashboard size={26} style={{ color: 'var(--brand)' }} />
+        <div style={{ textAlign: 'center', maxWidth: 400 }}>
+          <div className="dash-empty-icon">
+            <LayoutDashboard size={28} style={{ color: 'var(--brand)' }} />
           </div>
-          <h2 style={{ fontSize: 17, fontWeight: 800, color: 'var(--text)', marginBottom: 6 }}>No Workspace Selected</h2>
-          <p style={{ fontSize: 13, color: 'var(--text3)', marginBottom: 20 }}>Create or select a workspace to get started.</p>
-          <Link to="/workspaces" style={{ background: 'linear-gradient(135deg, var(--brand), var(--accent))', color: '#fff', padding: '10px 24px', borderRadius: 10, fontSize: 13, fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, boxShadow: '0 8px 24px rgba(51,102,255,0.3)', transition: 'transform 0.2s, box-shadow 0.2s' }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 32px rgba(51,102,255,0.45)'; }}
-              onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 24px rgba(51,102,255,0.3)'; }}
-            >
-            Go to Workspaces
+          <h2 className="dash-empty-title">No Workspace Selected</h2>
+          <p className="dash-empty-desc">Create or select a workspace to get started.</p>
+          <Link to="/workspaces" className="dash-empty-btn">
+            Go to Workspaces <ArrowRight size={14} />
           </Link>
         </div>
       </div>
@@ -193,95 +181,133 @@ export default function Dashboard() {
   }
 
   return (
-    <div style={{ background: 'var(--bg)', minHeight: '100vh', overflowY: 'auto' }}>
-      <div style={{ padding: 'clamp(16px, 3vw, 24px)', maxWidth: 1200, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div className="dash-root">
+      <div className="dash-container">
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+        {/* ── Header ── */}
+        <div className="dash-header">
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text)', margin: 0 }}>
-              {getGreeting()}, {firstName}
-            </h1>
-            <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
-              {format(new Date(), 'EEEE, MMMM d')}
+            <h1 className="dash-greeting">{getGreeting()}, {firstName}</h1>
+            <p className="dash-date">
+              {format(new Date(), 'EEEE, MMMM d, yyyy')} &middot; {activeWorkspace?.name}
             </p>
           </div>
-          <button onClick={() => window.location.reload()} style={{ ...card, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', border: '1px solid var(--border)', fontSize: 12, fontWeight: 700, color: 'var(--text2)' }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.color = 'var(--brand)'; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)'; }}
-          >
-            <RefreshCw size={14} /> Refresh
-          </button>
+          <div className="dash-header-actions">
+            <button onClick={() => window.location.reload()} className="dash-refresh-btn">
+              <RefreshCw size={14} /> Refresh
+            </button>
+          </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 'clamp(8px, 1.5vw, 12)' }}>
+        {/* ── Stat Cards ── */}
+        <div className="dash-stats-grid">
           {[
-            { label: 'Total Tasks', value: totalTasks, icon: CheckSquare, color: 'var(--brand)' },
-            { label: 'Completed', value: doneTasks, icon: TrendingUp, color: 'var(--success)' },
-            { label: 'In Progress', value: inProgressTasks, icon: Clock, color: 'var(--accent)' },
-            { label: 'Review', value: reviewTasks, icon: Clock, color: 'var(--warning)' },
-            { label: 'To Do', value: todoTasks, icon: CheckSquare, color: 'var(--text3)' },
-            { label: 'Projects', value: projectCount, icon: FolderKanban, color: 'var(--brand)' },
+            { label: 'Total Tasks', value: totalTasks, icon: CheckSquare, color: '#0891b2' },
+            { label: 'Completed', value: doneTasks, icon: TrendingUp, color: '#10b981' },
+            { label: 'In Progress', value: inProgressTasks, icon: Clock, color: '#06b6d4' },
+            { label: 'In Review', value: reviewTasks, icon: Activity, color: '#f59e0b' },
+            { label: 'To Do', value: todoTasks, icon: CheckSquare, color: '#64748b' },
+            { label: 'Projects', value: projectCount, icon: FolderKanban, color: '#3b82f6' },
           ].map(s => (
-            <div key={s.label} style={card}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = s.color; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px -8px rgba(0,0,0,0.3)'; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}
+            <div key={s.label} className="dash-stat-card"
+              onMouseEnter={e => { e.currentTarget.style.borderColor = s.color; e.currentTarget.style.transform = 'translateY(-3px)'; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'clamp(6px, 1.5vw, 10)' }}>
-                <span style={{ fontSize: 'clamp(10px, 1.2vw, 11)', fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{s.label}</span>
-                <span style={{ width: 'clamp(24px, 3vw, 28)', height: 'clamp(24px, 3vw, 28)', borderRadius: 8, background: `${s.color}15`, border: `1px solid ${s.color}20`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: s.color }}>
-                  <s.icon size={14} />
+              <div className="dash-stat-top">
+                <span className="dash-stat-label">{s.label}</span>
+                <span className="dash-stat-icon" style={{ background: `${s.color}12`, borderColor: `${s.color}25`, color: s.color }}>
+                  <s.icon size={15} />
                 </span>
               </div>
-              <div style={{ fontSize: 'clamp(18px, 3vw, 24)', fontWeight: 800, color: 'var(--text)', lineHeight: 1 }}>{s.value}</div>
+              <div className="dash-stat-value">{s.value}</div>
+              <div className="dash-stat-bar-wrap">
+                <div className="dash-stat-bar" style={{ width: `${totalTasks ? Math.min((s.value / totalTasks) * 100, 100) : 0}%`, background: s.color }} />
+              </div>
             </div>
           ))}
         </div>
 
-        <div style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: focusActive ? 'var(--success)15' : 'var(--brand)15', border: `1px solid ${focusActive ? 'var(--success)30' : 'var(--brand)30'}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Clock size={20} style={{ color: focusActive ? 'var(--success)' : 'var(--brand)' }} />
-            </div>
-            <div>
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Focus Timer</span>
-              <div style={{ fontSize: 28, fontWeight: 800, color: focusActive ? 'var(--success)' : 'var(--text)', lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>{formatTime(timerSeconds)}</div>
+        {/* ── Focus Timer + Completion ── */}
+        <div className="dash-two-col">
+          <div className="dash-card dash-timer-card">
+            <div className="dash-timer-row">
+              <div className="dash-timer-icon" style={{ background: focusActive ? 'rgba(16,185,129,0.1)' : 'rgba(8,145,178,0.1)', borderColor: focusActive ? 'rgba(16,185,129,0.25)' : 'rgba(8,145,178,0.25)' }}>
+                <Clock size={22} style={{ color: focusActive ? '#10b981' : '#0891b2' }} />
+              </div>
+              <div>
+                <span className="dash-timer-label">Focus Timer</span>
+                <div className="dash-timer-time" style={{ color: focusActive ? '#10b981' : 'var(--text)' }}>{formatTime(timerSeconds)}</div>
+              </div>
+              <button onClick={handleToggleFocus} className="dash-timer-btn" style={{
+                background: focusActive ? '#ef4444' : 'linear-gradient(135deg, #0891b2, #06b6d4)',
+                boxShadow: focusActive ? '0 4px 12px rgba(239,68,68,0.3)' : '0 4px 12px rgba(8,145,178,0.3)',
+              }}>
+                {focusActive ? 'Stop' : 'Start'}
+              </button>
             </div>
           </div>
-          <button
-            onClick={handleToggleFocus}
-            style={{ padding: '10px 20px', borderRadius: 10, border: 'none', fontSize: 13, fontWeight: 700, cursor: 'pointer', color: '#fff', background: focusActive ? 'var(--danger, #e53e3e)' : 'linear-gradient(135deg, var(--brand), var(--accent))', boxShadow: focusActive ? '0 4px 12px rgba(229,62,62,0.3)' : '0 4px 12px rgba(51,102,255,0.3)', transition: 'all 0.2s' }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-1px)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = ''; }}
-          >
-            {focusActive ? 'Stop Focus' : 'Start Focus'}
-          </button>
+
+          <div className="dash-card">
+            <div className="dash-completion-header">
+              <span className="dash-card-label">Completion Rate</span>
+              <span className="dash-completion-pct">{Math.round(completionRate)}%</span>
+            </div>
+            <div className="dash-progress-track">
+              <div className="dash-progress-fill" style={{ width: `${Math.min(completionRate, 100)}%` }} />
+            </div>
+            <div className="dash-completion-breakdown">
+              {[
+                { label: 'Done', count: doneTasks, color: '#10b981' },
+                { label: 'In Progress', count: inProgressTasks, color: '#0891b2' },
+                { label: 'Review', count: reviewTasks, color: '#f59e0b' },
+                { label: 'To Do', count: todoTasks, color: '#64748b' },
+              ].map(s => (
+                <div key={s.label} className="dash-breakdown-item">
+                  <span className="dash-breakdown-dot" style={{ background: s.color }} />
+                  <span className="dash-breakdown-label">{s.label}</span>
+                  <span className="dash-breakdown-count" style={{ color: s.color }}>{s.count}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div style={card}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text2)' }}>Completion Rate</span>
-            <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--brand)' }}>{Math.round(completionRate)}%</span>
-          </div>
-          <div style={{ height: 8, borderRadius: 4, background: 'var(--bg3, var(--border))', overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${Math.min(completionRate, 100)}%`, borderRadius: 4, background: 'var(--brand)', transition: 'width 0.5s ease' }} />
+        {/* ── Quick Actions Grid ── */}
+        <div className="dash-card">
+          <h3 className="dash-card-title">Quick Actions</h3>
+          <div className="dash-quick-grid">
+            {quickActions.map(a => (
+              <Link key={a.label} to={a.to} className="dash-quick-item"
+                onMouseEnter={e => { e.currentTarget.style.borderColor = a.color; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; }}
+              >
+                <div className="dash-quick-icon" style={{ background: a.bg, color: a.color }}>
+                  <a.icon size={18} />
+                </div>
+                <span className="dash-quick-label">{a.label}</span>
+              </Link>
+            ))}
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 'clamp(10px, 2vw, 14)' }}>
-
-          <div style={{ ...card, display: 'flex', flexDirection: 'column' }}>
-            <h3 style={{ fontSize: 13, fontWeight: 800, color: 'var(--text)', margin: '0 0 12px' }}>Recent Activity</h3>
-            <div style={{ flex: 1, overflowY: 'auto', maxHeight: 300, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {activity.length === 0 && <p style={{ fontSize: 12, color: 'var(--text3)' }}>No recent activity</p>}
-              {activity.slice(0, 10).map((a, i) => (
-                <div key={a.id || i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '8px 0', borderBottom: i < activity.slice(0, 10).length - 1 ? '1px solid var(--border)' : 'none' }}>
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--brand)', marginTop: 5, flexShrink: 0 }} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: 12, color: 'var(--text2)', margin: 0, lineHeight: 1.5 }}>
+        {/* ── Activity + Insights ── */}
+        <div className="dash-two-col">
+          <div className="dash-card dash-card-scroll">
+            <div className="dash-card-header">
+              <h3 className="dash-card-title">Recent Activity</h3>
+              <Link to="/activity" className="dash-card-link">View all <ArrowRight size={12} /></Link>
+            </div>
+            <div className="dash-activity-list">
+              {activity.length === 0 && <p className="dash-empty-text">No recent activity</p>}
+              {activity.slice(0, 8).map((a, i) => (
+                <div key={a.id || i} className="dash-activity-item">
+                  <div className="dash-activity-dot" />
+                  <div className="dash-activity-body">
+                    <p className="dash-activity-desc">
                       {a.description || a.action || JSON.stringify(a)}
                     </p>
                     {a.timestamp && (
-                      <span style={{ fontSize: 11, color: 'var(--text3)' }}>
+                      <span className="dash-activity-time">
                         {format(new Date(a.timestamp), 'MMM d, h:mm a')}
                       </span>
                     )}
@@ -291,87 +317,46 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div style={{ ...card, display: 'flex', flexDirection: 'column' }}>
-            <h3 style={{ fontSize: 13, fontWeight: 800, color: 'var(--text)', margin: '0 0 12px' }}>Quick Actions</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 'clamp(6px, 1.2vw, 10)', flex: 1 }}>
-              {quickActions.map(a => (
-                <Link key={a.label} to={a.to} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(4px, 0.8vw, 6)', padding: 'clamp(10px, 2vw, 14px) clamp(4px, 0.8vw, 6px)', borderRadius: 10, background: 'var(--bg)', border: '1px solid var(--border)', cursor: 'pointer', transition: 'all 0.2s' }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = a.color; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 16px -6px rgba(0,0,0,0.3)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}
-                >
-                  <a.icon size={18} style={{ color: a.color }} />
-                  <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text2)' }}>{a.label}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {tasks.length > 0 && (
-          <div style={card}>
-            <h3 style={{ fontSize: 13, fontWeight: 800, color: 'var(--text)', margin: '0 0 12px' }}>Task Breakdown</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: 'clamp(6px, 1.2vw, 12)' }}>
-              {[
-                { label: 'To Do', count: todoTasks, color: 'var(--text3)' },
-                { label: 'In Progress', count: inProgressTasks, color: 'var(--brand)' },
-                { label: 'Review', count: reviewTasks, color: 'var(--warning)' },
-                { label: 'Done', count: doneTasks, color: 'var(--success)' },
-              ].map(s => (
-                <div key={s.label} style={{ padding: 'clamp(8px, 1.5vw, 10px) clamp(10px, 2vw, 14px)', borderRadius: 8, background: 'var(--bg)', border: '1px solid var(--border)', transition: 'border-color 0.2s' }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = s.color; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; }}
-                >
-                  <div style={{ fontSize: 'clamp(10px, 1.2vw, 11)', fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>{s.label}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 'clamp(16px, 2.5vw, 20)', fontWeight: 800, color: s.color }}>{s.count}</span>
-                    <div style={{ flex: 1, height: 4, borderRadius: 2, background: 'var(--bg3)' }}>
-                      <div style={{ height: '100%', width: `${totalTasks ? (s.count / totalTasks) * 100 : 0}%`, borderRadius: 2, background: s.color }} />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {insights && (
-          <div style={card}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <Lightbulb size={16} style={{ color: 'var(--warning)' }} />
-              <h3 style={{ fontSize: 13, fontWeight: 800, color: 'var(--text)', margin: 0 }}>Productivity Insights</h3>
-              {insights.score != null && (
-                <span style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 800, color: 'var(--brand)' }}>
-                  Score: {insights.score}
-                </span>
+          <div className="dash-card dash-card-scroll">
+            <div className="dash-card-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Lightbulb size={16} style={{ color: '#f59e0b' }} />
+                <h3 className="dash-card-title">AI Insights</h3>
+              </div>
+              {insights?.score != null && (
+                <span className="dash-insight-score">Score: {insights.score}</span>
               )}
             </div>
-            {insights.recommendations?.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {insights?.recommendations?.length > 0 ? (
+              <div className="dash-insight-list">
                 {insights.recommendations.map((r, i) => (
-                  <div key={i} style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.6, padding: '6px 0', borderBottom: i < insights.recommendations.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                    {typeof r === 'string' ? r : r.text || r.message || JSON.stringify(r)}
+                  <div key={i} className="dash-insight-item">
+                    <Sparkles size={12} style={{ color: '#0891b2', flexShrink: 0, marginTop: 2 }} />
+                    <span>{typeof r === 'string' ? r : r.text || r.message || JSON.stringify(r)}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p style={{ fontSize: 12, color: 'var(--text3)', margin: 0 }}>No recommendations available right now.</p>
+              <p className="dash-empty-text">No recommendations available right now.</p>
             )}
           </div>
-        )}
+        </div>
 
+        {/* ── Team Online ── */}
         {onlineMembers.length > 0 && (
-          <div style={card}>
-            <h3 style={{ fontSize: 13, fontWeight: 800, color: 'var(--text)', margin: '0 0 12px' }}>
-              Team Online ({onlineMembers.length})
-            </h3>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(6px, 1.2vw, 10)' }}>
+          <div className="dash-card">
+            <div className="dash-card-header">
+              <h3 className="dash-card-title">Team Online ({onlineMembers.length})</h3>
+              <Link to="/team" className="dash-card-link">Manage <ArrowRight size={12} /></Link>
+            </div>
+            <div className="dash-team-list">
               {onlineMembers.map(m => (
-                <div key={m.id || m.user} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 'clamp(4px, 0.8vw, 6px) clamp(8px, 1.5vw, 10px)', borderRadius: 8, background: 'var(--bg)', border: '1px solid var(--border)', transition: 'border-color 0.2s' }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--success)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; }}
-                >
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--success)' }} />
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text2)' }}>
+                <div key={m.id || m.user} className="dash-team-member">
+                  <div className="dash-team-avatar">
+                    {(m.user_name || m.first_name || m.name || 'U').charAt(0).toUpperCase()}
+                    <span className="dash-team-online-dot" />
+                  </div>
+                  <span className="dash-team-name">
                     {m.user_name || m.first_name || m.name || `User ${m.id}`}
                   </span>
                 </div>
@@ -382,6 +367,483 @@ export default function Dashboard() {
 
         <div style={{ height: 40 }} />
       </div>
+
+      <style>{`
+        .dash-root {
+          background: var(--bg);
+          min-height: 100vh;
+          overflow-y: auto;
+        }
+        .dash-container {
+          padding: clamp(16px, 3vw, 28px);
+          max-width: 1200px;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        /* ── Header ── */
+        .dash-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+        .dash-greeting {
+          font-size: clamp(20px, 3vw, 26px);
+          font-weight: 800;
+          color: var(--text);
+          margin: 0;
+          letter-spacing: -0.02em;
+        }
+        .dash-date {
+          font-size: 13px;
+          color: var(--text3);
+          margin: 4px 0 0;
+        }
+        .dash-header-actions {
+          display: flex;
+          gap: 8px;
+        }
+        .dash-refresh-btn {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 8px 14px;
+          border-radius: 10px;
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          color: var(--text2);
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.2s;
+          font-family: inherit;
+        }
+        .dash-refresh-btn:hover {
+          border-color: var(--brand);
+          color: var(--brand);
+        }
+
+        /* ── Stat cards ── */
+        .dash-stats-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+          gap: clamp(10px, 1.5vw, 14px);
+        }
+        .dash-stat-card {
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          border-radius: 14px;
+          padding: clamp(14px, 2vw, 18px);
+          transition: all 0.2s;
+          cursor: default;
+        }
+        .dash-stat-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 10px;
+        }
+        .dash-stat-label {
+          font-size: 11px;
+          font-weight: 700;
+          color: var(--text3);
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+        }
+        .dash-stat-icon {
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          border: 1px solid;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .dash-stat-value {
+          font-size: clamp(22px, 3.5vw, 28px);
+          font-weight: 800;
+          color: var(--text);
+          line-height: 1;
+          margin-bottom: 10px;
+          font-variant-numeric: tabular-nums;
+        }
+        .dash-stat-bar-wrap {
+          height: 4px;
+          border-radius: 2px;
+          background: var(--bg3);
+          overflow: hidden;
+        }
+        .dash-stat-bar {
+          height: 100%;
+          border-radius: 2px;
+          transition: width 0.6s ease;
+        }
+
+        /* ── Cards ── */
+        .dash-card {
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          border-radius: 14px;
+          padding: clamp(16px, 2.5vw, 22px);
+          transition: border-color 0.2s;
+        }
+        .dash-card:hover {
+          border-color: rgba(8,145,178,0.2);
+        }
+        .dash-card-scroll {
+          max-height: 380px;
+          overflow-y: auto;
+        }
+        .dash-card-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 14px;
+        }
+        .dash-card-title {
+          font-size: 14px;
+          font-weight: 800;
+          color: var(--text);
+          margin: 0;
+        }
+        .dash-card-label {
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--text2);
+        }
+        .dash-card-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 12px;
+          font-weight: 700;
+          color: var(--brand);
+          text-decoration: none;
+          transition: gap 0.2s;
+        }
+        .dash-card-link:hover { gap: 8px; }
+
+        /* ── Layout ── */
+        .dash-two-col {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+          gap: clamp(10px, 2vw, 16px);
+        }
+
+        /* ── Focus Timer ── */
+        .dash-timer-card { display: flex; align-items: center; }
+        .dash-timer-row {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          width: 100%;
+        }
+        .dash-timer-icon {
+          width: 48px;
+          height: 48px;
+          border-radius: 14px;
+          border: 1px solid;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        .dash-timer-label {
+          font-size: 11px;
+          font-weight: 700;
+          color: var(--text3);
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          display: block;
+        }
+        .dash-timer-time {
+          font-size: clamp(28px, 4vw, 36px);
+          font-weight: 800;
+          line-height: 1.1;
+          font-variant-numeric: tabular-nums;
+        }
+        .dash-timer-btn {
+          margin-left: auto;
+          padding: 10px 24px;
+          border-radius: 10px;
+          border: none;
+          font-size: 13px;
+          font-weight: 700;
+          color: #fff;
+          cursor: pointer;
+          transition: all 0.2s;
+          font-family: inherit;
+          flex-shrink: 0;
+        }
+        .dash-timer-btn:hover { transform: translateY(-1px); }
+
+        /* ── Completion ── */
+        .dash-completion-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 10px;
+        }
+        .dash-completion-pct {
+          font-size: 20px;
+          font-weight: 800;
+          color: #0891b2;
+        }
+        .dash-progress-track {
+          height: 8px;
+          border-radius: 4px;
+          background: var(--bg3);
+          overflow: hidden;
+          margin-bottom: 16px;
+        }
+        .dash-progress-fill {
+          height: 100%;
+          border-radius: 4px;
+          background: linear-gradient(90deg, #0891b2, #06b6d4);
+          transition: width 0.6s ease;
+        }
+        .dash-completion-breakdown {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+          gap: 8px;
+        }
+        .dash-breakdown-item {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 8px 10px;
+          border-radius: 8px;
+          background: var(--bg);
+          border: 1px solid var(--border);
+        }
+        .dash-breakdown-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          flex-shrink: 0;
+        }
+        .dash-breakdown-label {
+          font-size: 11px;
+          font-weight: 600;
+          color: var(--text3);
+          flex: 1;
+        }
+        .dash-breakdown-count {
+          font-size: 14px;
+          font-weight: 800;
+        }
+
+        /* ── Quick actions ── */
+        .dash-quick-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+          gap: clamp(8px, 1.2vw, 10px);
+        }
+        .dash-quick-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+          padding: clamp(12px, 2vw, 16px) 8px;
+          border-radius: 12px;
+          background: var(--bg);
+          border: 1px solid var(--border);
+          text-decoration: none;
+          transition: all 0.2s;
+          cursor: pointer;
+        }
+        .dash-quick-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: transform 0.2s;
+        }
+        .dash-quick-item:hover .dash-quick-icon { transform: scale(1.1); }
+        .dash-quick-label {
+          font-size: 11px;
+          font-weight: 700;
+          color: var(--text2);
+          text-align: center;
+        }
+
+        /* ── Activity ── */
+        .dash-activity-list {
+          display: flex;
+          flex-direction: column;
+          gap: 0;
+        }
+        .dash-activity-item {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          padding: 10px 0;
+          border-bottom: 1px solid var(--border);
+        }
+        .dash-activity-item:last-child { border-bottom: none; }
+        .dash-activity-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #0891b2;
+          margin-top: 5px;
+          flex-shrink: 0;
+        }
+        .dash-activity-body { flex: 1; min-width: 0; }
+        .dash-activity-desc {
+          font-size: 13px;
+          color: var(--text2);
+          margin: 0;
+          line-height: 1.5;
+        }
+        .dash-activity-time {
+          font-size: 11px;
+          color: var(--text3);
+          font-weight: 500;
+        }
+
+        /* ── Insights ── */
+        .dash-insight-score {
+          font-size: 13px;
+          font-weight: 800;
+          color: #0891b2;
+        }
+        .dash-insight-list {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+        .dash-insight-item {
+          display: flex;
+          align-items: flex-start;
+          gap: 8px;
+          font-size: 13px;
+          color: var(--text2);
+          line-height: 1.6;
+          padding: 8px 0;
+          border-bottom: 1px solid var(--border);
+        }
+        .dash-insight-item:last-child { border-bottom: none; }
+
+        /* ── Team ── */
+        .dash-team-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        .dash-team-member {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 12px 6px 6px;
+          border-radius: 10px;
+          background: var(--bg);
+          border: 1px solid var(--border);
+          transition: border-color 0.2s;
+        }
+        .dash-team-member:hover { border-color: #10b981; }
+        .dash-team-avatar {
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          background: linear-gradient(135deg, #0891b2, #06b6d4);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #fff;
+          font-size: 12px;
+          font-weight: 800;
+          position: relative;
+          flex-shrink: 0;
+        }
+        .dash-team-online-dot {
+          position: absolute;
+          bottom: -2px;
+          right: -2px;
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: #10b981;
+          border: 2px solid var(--bg2);
+        }
+        .dash-team-name {
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--text2);
+        }
+
+        /* ── Empty states ── */
+        .dash-empty-text {
+          font-size: 13px;
+          color: var(--text3);
+          margin: 0;
+        }
+        .dash-empty-icon {
+          width: 60px;
+          height: 60px;
+          border-radius: 16px;
+          background: rgba(8,145,178,0.08);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 0 auto 16px;
+        }
+        .dash-empty-title {
+          font-size: 18px;
+          font-weight: 800;
+          color: var(--text);
+          margin-bottom: 6px;
+        }
+        .dash-empty-desc {
+          font-size: 14px;
+          color: var(--text3);
+          margin-bottom: 20px;
+        }
+        .dash-empty-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background: linear-gradient(135deg, #0891b2, #06b6d4);
+          color: #fff;
+          padding: 10px 24px;
+          border-radius: 10px;
+          font-size: 14px;
+          font-weight: 700;
+          text-decoration: none;
+          box-shadow: 0 8px 24px rgba(8,145,178,0.3);
+          transition: all 0.2s;
+        }
+        .dash-empty-btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 12px 32px rgba(8,145,178,0.45);
+        }
+
+        @media (max-width: 768px) {
+          .dash-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+          .dash-quick-grid {
+            grid-template-columns: repeat(4, 1fr);
+          }
+        }
+        @media (max-width: 480px) {
+          .dash-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+          .dash-quick-grid {
+            grid-template-columns: repeat(3, 1fr);
+          }
+          .dash-timer-row {
+            flex-wrap: wrap;
+          }
+        }
+      `}</style>
     </div>
   );
 }

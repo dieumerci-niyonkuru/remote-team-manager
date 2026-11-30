@@ -1,26 +1,35 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import Dashboard from './Dashboard';
 import {
   Zap, Shield, Globe, MessageSquare, Video, BarChart2, Target,
-  Check, Star, ArrowRight, ChevronRight, Users, Layers, Sparkles,
-  ChevronDown
+  Check, Star, ArrowRight, Users, Layers, Sparkles,
+  ChevronDown, Monitor, Lock, Cpu, Calendar, FileText
 } from 'lucide-react';
 
 const FEATURES = [
-  { icon: <Zap size={22} />, title: 'Real-time Collaboration', desc: 'WebSocket-powered boards and live cursors keep every team member in sync, anywhere.', color: 'var(--brand)' },
-  { icon: <Target size={22} />, title: 'AI Task Intelligence', desc: 'AI prioritises, assigns, and surfaces the work that matters before it becomes a blocker.', color: 'var(--accent)' },
-  { icon: <MessageSquare size={22} />, title: 'Enterprise Chat', desc: 'Threaded channels, direct messages, reactions and rich media — all in one inbox.', color: 'var(--success)' },
-  { icon: <Video size={22} />, title: 'Video Meetings', desc: 'One-click HD video calls with screen sharing, recording, and meeting notes.', color: 'var(--warning)' },
-  { icon: <Shield size={22} />, title: 'OKR Tracking', desc: 'Cascade objectives to every task and watch progress build in real time.', color: 'var(--info)' },
-  { icon: <BarChart2 size={22} />, title: 'Advanced Analytics', desc: 'Velocity charts, burn-downs, and dashboards that turn data into clear decisions.', color: 'var(--danger)' },
+  { icon: <Zap size={22} />, title: 'Real-time Collaboration', desc: 'WebSocket-powered boards and live cursors keep every team member in sync, anywhere.', color: '#0891b2' },
+  { icon: <Target size={22} />, title: 'AI Task Intelligence', desc: 'AI prioritises, assigns, and surfaces the work that matters before it becomes a blocker.', color: '#06b6d4' },
+  { icon: <MessageSquare size={22} />, title: 'Enterprise Chat', desc: 'Threaded channels, direct messages, reactions and rich media — all in one inbox.', color: '#10b981' },
+  { icon: <Video size={22} />, title: 'Video Meetings', desc: 'One-click HD video calls with screen sharing, recording, and meeting notes.', color: '#f59e0b' },
+  { icon: <Shield size={22} />, title: 'OKR Tracking', desc: 'Cascade objectives to every task and watch progress build in real time.', color: '#3b82f6' },
+  { icon: <BarChart2 size={22} />, title: 'Advanced Analytics', desc: 'Velocity charts, burn-downs, and dashboards that turn data into clear decisions.', color: '#ef4444' },
+];
+
+const CAPABILITIES = [
+  { icon: <Monitor size={18} />, label: 'Kanban Boards' },
+  { icon: <Calendar size={18} />, label: 'Gantt & Schedule' },
+  { icon: <FileText size={18} />, label: 'Wiki & Docs' },
+  { icon: <Lock size={18} />, label: 'Role-based Access' },
+  { icon: <Cpu size={18} />, label: 'AI Assistant' },
+  { icon: <Globe size={18} />, label: '3 Languages' },
 ];
 
 const STEPS = [
-  { num: '01', icon: <Users size={24} />, title: 'Invite your team', desc: 'Add members by email or share a link. Everyone gets their own workspace instantly.' },
-  { num: '02', icon: <Layers size={24} />, title: 'Set up projects', desc: 'Create boards, assign tasks, and configure workflows in minutes — no training required.' },
-  { num: '03', icon: <Sparkles size={24} />, title: 'Ship faster with AI', desc: 'Let AI prioritise work, surface blockers, and keep your team moving toward every deadline.' },
+  { num: '01', icon: <Users size={24} />, title: 'Create your workspace', desc: 'Sign up in seconds and set up your team\'s workspace with a name and description.' },
+  { num: '02', icon: <Layers size={24} />, title: 'Invite & organise', desc: 'Add team members by email, create projects, and configure roles and workflows.' },
+  { num: '03', icon: <Sparkles size={24} />, title: 'Ship faster with AI', desc: 'Let AI prioritise work, surface blockers, and keep everyone moving toward every deadline.' },
 ];
 
 const STATS = [
@@ -40,16 +49,6 @@ const TESTIMONIALS = [
   { quote: 'RemoteTeam completely transformed our engineering velocity. We ship 40% faster and our on-call rotations are a breeze.', name: 'Sarah Jenkins', title: 'VP Engineering', company: 'Acme Corp', initials: 'SJ' },
   { quote: 'The real-time sync is flawless. We finally have one source of truth across 12 time zones.', name: 'David Chen', title: 'CTO', company: 'GlobalTech', initials: 'DC' },
   { quote: 'Best-in-class UI and incredible performance. My team refused to go back after the first week.', name: 'Elena Rodriguez', title: 'Product Lead', company: 'Quantum', initials: 'ER' },
-];
-
-/* Real screens captured from the running product. */
-const SHOWCASE = [
-  { img: '/shots/dashboard.jpg', title: 'Dashboard', desc: 'Every metric, deadline and team update in a single view.' },
-  { img: '/shots/projects.jpg',  title: 'Projects',  desc: 'Track each project’s status, owners and progress at a glance.' },
-  { img: '/shots/tasks.jpg',     title: 'Tasks',     desc: 'Assign work with priorities, stages and clear ownership.' },
-  { img: '/shots/chat.jpg',      title: 'Team Chat', desc: 'Real-time channels that keep decisions where the work is.' },
-  { img: '/shots/call.jpg',      title: 'Video Calls', desc: 'Start an HD stand-up straight from your workspace.' },
-  { img: '/shots/ai.jpg',        title: 'AI Assistant', desc: 'Instant summaries and insights across your workspace.' },
 ];
 
 const FAQ = [
@@ -75,27 +74,25 @@ function useReveal(threshold = 0.15) {
   return { visible, ref };
 }
 
-
-
 /* ─── Section header ─── */
-function SectionHeader({ eyebrow, eyebrowColor, title, subtitle }) {
+function SectionHeader({ eyebrow, title, subtitle }) {
   const { visible, ref } = useReveal();
   return (
     <div ref={ref} style={{
-      textAlign: 'center', marginBottom: 'clamp(32px,5vw,52px)', maxWidth: 580, margin: '0 auto',
+      textAlign: 'center', marginBottom: 'clamp(32px,5vw,52px)', maxWidth: 600, margin: '0 auto clamp(32px,5vw,52px)',
       opacity: visible ? 1 : 0, transform: visible ? 'translateY(0)' : 'translateY(24px)',
       transition: 'all 0.7s cubic-bezier(0.4,0,0.2,1)',
     }}>
       {eyebrow && (
-        <p style={{ fontSize: 12, fontWeight: 700, color: eyebrowColor || 'var(--brand)', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 12px' }}>
+        <p style={{ fontSize: 12, fontWeight: 800, color: '#0891b2', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 12px' }}>
           {eyebrow}
         </p>
       )}
-      <h2 style={{ fontSize: 'clamp(22px,4vw,44px)', fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 14px', color: 'var(--text)', lineHeight: 1.15 }}>
+      <h2 style={{ fontSize: 'clamp(24px,4vw,44px)', fontWeight: 800, letterSpacing: '-0.03em', margin: '0 0 14px', color: 'var(--text)', lineHeight: 1.15, fontFamily: 'var(--font-display)' }}>
         {title}
       </h2>
       {subtitle && (
-        <p style={{ fontSize: 'clamp(14px,1.6vw,16px)', lineHeight: 1.7, color: 'var(--text3)', maxWidth: 480, margin: '0 auto' }}>
+        <p style={{ fontSize: 'clamp(14px,1.6vw,16px)', lineHeight: 1.7, color: 'var(--text3)', maxWidth: 500, margin: '0 auto' }}>
           {subtitle}
         </p>
       )}
@@ -135,7 +132,7 @@ function StatItem({ stat }) {
   const { count, ref } = useCountUp(stat.end);
   return (
     <div ref={ref} style={{ textAlign: 'center', flex: '1 1 100px', minWidth: 80 }}>
-      <p style={{ fontSize: 'clamp(28px,4vw,48px)', fontWeight: 800, letterSpacing: '-0.04em', color: 'var(--text)', lineHeight: 1, margin: 0 }}>
+      <p style={{ fontSize: 'clamp(28px,4vw,48px)', fontWeight: 800, letterSpacing: '-0.04em', color: 'var(--text)', lineHeight: 1, margin: 0, fontFamily: 'var(--font-display)' }}>
         {count}{stat.suffix}
       </p>
       <p style={{ fontSize: 11, fontWeight: 600, color: 'var(--text3)', marginTop: 6, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
@@ -145,11 +142,10 @@ function StatItem({ stat }) {
   );
 }
 
-/* ─── Feature card with reveal ─── */
+/* ─── Feature card ─── */
 function FeatureCard({ feature, index }) {
   const [hovered, setHovered] = useState(false);
   const { visible, ref } = useReveal();
-  const color = feature.color || 'var(--brand)';
   return (
     <div
       ref={ref}
@@ -157,20 +153,20 @@ function FeatureCard({ feature, index }) {
       onMouseLeave={() => setHovered(false)}
       style={{
         background: 'var(--bg-card)',
-        border: `1px solid ${hovered ? color : 'var(--border)'}`,
+        border: `1px solid ${hovered ? feature.color : 'var(--border)'}`,
         borderRadius: 16, padding: 'clamp(20px,3vw,28px)',
         transform: visible ? (hovered ? 'translateY(-6px)' : 'translateY(0)') : 'translateY(30px)',
         opacity: visible ? 1 : 0,
-        boxShadow: hovered ? '0 20px 50px -12px rgba(0,0,0,0.5)' : 'var(--shadow-sm)',
+        boxShadow: hovered ? `0 20px 50px -12px ${feature.color}30` : 'var(--shadow-sm)',
         transition: `all 0.6s cubic-bezier(0.4,0,0.2,1) ${index * 0.08}s`,
         cursor: 'default',
       }}
     >
       <div style={{
         width: 48, height: 48, borderRadius: 12,
-        background: `${color}15`, border: `1px solid ${color}25`,
+        background: `${feature.color}15`, border: `1px solid ${feature.color}25`,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color, marginBottom: 16,
+        color: feature.color, marginBottom: 16,
         transition: 'transform 0.3s', transform: hovered ? 'scale(1.1)' : 'scale(1)',
       }}>
         {feature.icon}
@@ -194,15 +190,15 @@ function StepCard({ step, index }) {
     }}>
       <div style={{
         fontSize: 'clamp(32px,4vw,44px)', fontWeight: 800, fontFamily: 'var(--font-display)',
-        background: 'linear-gradient(180deg, var(--brand), transparent)',
+        background: 'linear-gradient(180deg, #0891b2, transparent)',
         WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
         position: 'absolute', top: 12, right: 16, lineHeight: 1,
       }}>{step.num}</div>
       <div style={{
         width: 52, height: 52, borderRadius: 14,
-        background: 'var(--brand-bg)', border: '1px solid rgba(51,102,255,0.2)',
+        background: 'rgba(8,145,178,0.1)', border: '1px solid rgba(8,145,178,0.2)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: 'var(--brand)', margin: '0 auto 20px',
+        color: '#0891b2', margin: '0 auto 20px',
       }}>{step.icon}</div>
       <h3 style={{ fontSize: 'clamp(15px,1.6vw,17px)', fontWeight: 800, color: 'var(--text)', margin: '0 0 10px', fontFamily: 'var(--font-display)' }}>{step.title}</h3>
       <p style={{ fontSize: 'clamp(13px,1.4vw,14px)', lineHeight: 1.7, color: 'var(--text2)', margin: 0 }}>{step.desc}</p>
@@ -218,14 +214,15 @@ function TestimonialCard({ t }) {
       padding: 'clamp(20px,3vw,24px)', display: 'flex', flexDirection: 'column', gap: 16,
     }}>
       <div style={{ display: 'flex', gap: 3 }}>
-        {[...Array(5)].map((_, i) => <Star key={i} size={14} fill="var(--warning)" color="var(--warning)" />)}
+        {[...Array(5)].map((_, i) => <Star key={i} size={14} fill="#f59e0b" color="#f59e0b" />)}
       </div>
       <p style={{ fontSize: 'clamp(13px,1.4vw,14px)', lineHeight: 1.75, color: 'var(--text2)', margin: 0, fontStyle: 'italic' }}>
         "{t.quote}"
       </p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{
-          width: 40, height: 40, borderRadius: '50%', background: 'var(--brand)',
+          width: 40, height: 40, borderRadius: '50%',
+          background: 'linear-gradient(135deg, #0891b2, #06b6d4)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontWeight: 800, fontSize: 13, color: '#fff', flexShrink: 0,
         }}>{t.initials}</div>
@@ -249,24 +246,24 @@ function PricingCard({ plan }) {
       style={{
         position: 'relative',
         background: plan.popular ? 'var(--bg2)' : 'var(--bg-card)',
-        border: `1px solid ${plan.popular ? 'var(--brand)' : hovered ? 'var(--brand)' : 'var(--border)'}`,
+        border: `1.5px solid ${plan.popular ? '#0891b2' : hovered ? '#0891b2' : 'var(--border)'}`,
         borderRadius: 16, padding: 'clamp(24px,3vw,32px)',
         transform: plan.popular ? 'scale(1.02)' : hovered ? 'translateY(-6px)' : 'none',
-        boxShadow: plan.popular ? 'var(--shadow-brand)' : hovered ? 'var(--shadow-lg)' : 'var(--shadow-sm)',
+        boxShadow: plan.popular ? '0 8px 40px rgba(8,145,178,0.25)' : hovered ? 'var(--shadow-lg)' : 'var(--shadow-sm)',
         transition: 'all 0.3s ease', display: 'flex', flexDirection: 'column', height: '100%',
       }}
     >
       {plan.popular && (
         <div style={{
           position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
-          background: 'var(--brand)', color: '#fff', fontSize: 10, fontWeight: 800,
-          letterSpacing: '0.1em', padding: '4px 14px', borderRadius: 20, textTransform: 'uppercase', whiteSpace: 'nowrap',
+          background: 'linear-gradient(135deg, #0891b2, #06b6d4)', color: '#fff', fontSize: 10, fontWeight: 800,
+          letterSpacing: '0.1em', padding: '5px 16px', borderRadius: 20, textTransform: 'uppercase', whiteSpace: 'nowrap',
         }}>Most Popular</div>
       )}
       <div style={{ marginBottom: 20 }}>
-        <h3 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: '0 0 10px' }}>{plan.name}</h3>
+        <h3 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: '0 0 10px', fontFamily: 'var(--font-display)' }}>{plan.name}</h3>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 6 }}>
-          <span style={{ fontSize: 'clamp(32px,4vw,40px)', fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.03em', lineHeight: 1 }}>{plan.price}</span>
+          <span style={{ fontSize: 'clamp(32px,4vw,40px)', fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.03em', lineHeight: 1, fontFamily: 'var(--font-display)' }}>{plan.price}</span>
           {plan.period && <span style={{ fontSize: 14, color: 'var(--text3)', fontWeight: 600 }}>{plan.period}</span>}
         </div>
         <p style={{ fontSize: 13, color: 'var(--text3)', margin: 0 }}>{plan.desc}</p>
@@ -274,23 +271,23 @@ function PricingCard({ plan }) {
       <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
         {plan.features.map(f => (
           <li key={f} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: 'var(--text2)', fontWeight: 500 }}>
-            <span style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--brand-bg)', border: '1px solid rgba(51,102,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Check size={10} color="var(--brand)" />
+            <span style={{ width: 18, height: 18, borderRadius: '50%', background: 'rgba(8,145,178,0.1)', border: '1px solid rgba(8,145,178,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Check size={10} color="#0891b2" />
             </span>
             {f}
           </li>
         ))}
       </ul>
       <button
-        onClick={() => navigate(plan.name === 'Enterprise' ? '/contact' : '/register')}
+        onClick={() => navigate(plan.name === 'Enterprise' ? '/about' : '/register')}
         style={{
           width: '100%', padding: '12px', borderRadius: 10,
-          background: plan.popular ? 'linear-gradient(135deg, var(--brand), var(--accent))' : 'var(--bg3)',
-          border: `1px solid ${plan.popular ? 'var(--brand)' : 'var(--border)'}`,
-          color: plan.popular ? '#fff' : 'var(--brand)',
+          background: plan.popular ? 'linear-gradient(135deg, #0891b2, #06b6d4)' : 'var(--bg3)',
+          border: `1px solid ${plan.popular ? '#0891b2' : 'var(--border)'}`,
+          color: plan.popular ? '#fff' : '#0891b2',
           fontSize: 14, fontWeight: 700, cursor: 'pointer',
           transition: 'all 0.2s', fontFamily: 'var(--font-body)',
-          boxShadow: plan.popular ? '0 8px 30px rgba(51,102,255,0.35)' : 'none',
+          boxShadow: plan.popular ? '0 8px 30px rgba(8,145,178,0.35)' : 'none',
         }}
         onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; }}
         onMouseLeave={e => { e.currentTarget.style.transform = ''; }}
@@ -307,7 +304,7 @@ function FAQItem({ item, index }) {
   const { visible, ref } = useReveal();
   return (
     <div ref={ref} style={{
-      background: 'var(--bg-card)', border: `1px solid ${open ? 'var(--brand)' : 'var(--border)'}`,
+      background: 'var(--bg-card)', border: `1px solid ${open ? '#0891b2' : 'var(--border)'}`,
       borderRadius: 14, overflow: 'hidden',
       opacity: visible ? 1 : 0, transform: visible ? 'translateY(0)' : 'translateY(20px)',
       transition: `all 0.5s cubic-bezier(0.4,0,0.2,1) ${index * 0.08}s`,
@@ -320,154 +317,77 @@ function FAQItem({ item, index }) {
         <span style={{ fontSize: 'clamp(14px,1.5vw,15px)', fontWeight: 700, color: 'var(--text)' }}>{item.q}</span>
         <ChevronDown size={16} style={{ color: 'var(--text3)', flexShrink: 0, transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'none' }} />
       </button>
-      {open && (
+      <div style={{
+        maxHeight: open ? 200 : 0, overflow: 'hidden',
+        transition: 'max-height 0.3s ease',
+      }}>
         <div style={{ padding: '0 clamp(16px,2vw,20px) clamp(14px,2vw,18px)', fontSize: 'clamp(13px,1.4vw,14px)', lineHeight: 1.7, color: 'var(--text2)' }}>
           {item.a}
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
-/* ─── CTA section ─── */
-function CTASection() {
-  const navigate = useNavigate();
-  const { visible, ref } = useReveal();
-  return (
-    <section ref={ref} style={{
-      padding: 'clamp(48px,8vw,100px) clamp(16px,4vw,24px)',
-      background: 'linear-gradient(180deg, var(--bg2), var(--bg))',
-      borderTop: '1px solid var(--border)', textAlign: 'center',
-      opacity: visible ? 1 : 0, transform: visible ? 'translateY(0)' : 'translateY(24px)',
-      transition: 'all 0.7s cubic-bezier(0.4,0,0.2,1)',
-    }}>
-      <div style={{ maxWidth: 600, margin: '0 auto' }}>
-        <h2 style={{ fontSize: 'clamp(24px,4vw,44px)', fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.03em', lineHeight: 1.1, margin: '0 0 14px', fontFamily: 'var(--font-display)' }}>
-          Start building with your team today
-        </h2>
-        <p style={{ fontSize: 'clamp(14px,1.6vw,16px)', color: 'var(--text3)', margin: '0 0 36px', lineHeight: 1.6 }}>
-          Free for teams up to 5. No credit card required.
-        </p>
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button onClick={() => navigate('/register')} style={{
-            padding: 'clamp(12px,2vw,15px) clamp(24px,3vw,32px)', borderRadius: 12,
-            background: 'linear-gradient(135deg, var(--brand), var(--accent))',
-            color: '#fff', fontWeight: 700, fontSize: 'clamp(14px,1.5vw,15px)', border: 'none', cursor: 'pointer',
-            boxShadow: '0 8px 30px rgba(51,102,255,0.35)', transition: 'transform 0.2s, box-shadow 0.2s', fontFamily: 'var(--font-body)',
-          }}
-            onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(51,102,255,0.5)'; }}
-            onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 30px rgba(51,102,255,0.35)'; }}
-          >
-            Get Started Free <ArrowRight size={14} style={{ display: 'inline', verticalAlign: 'middle', marginLeft: 4 }} />
-          </button>
-          <button onClick={() => navigate('/login')} style={{
-            padding: 'clamp(12px,2vw,15px) clamp(20px,3vw,28px)', borderRadius: 12,
-            background: 'var(--bg2)', border: '1px solid var(--border)',
-            color: 'var(--text)', fontWeight: 700, fontSize: 'clamp(14px,1.5vw,15px)', cursor: 'pointer',
-            transition: 'all 0.2s', fontFamily: 'var(--font-body)',
-          }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; }}
-          >
-            Sign In
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ─── Product screenshot card ─── */
-function ShowcaseCard({ item, index }) {
-  const [hovered, setHovered] = useState(false);
+/* ─── Dashboard preview (CSS-only mockup) ─── */
+function DashboardPreview() {
   const { visible, ref } = useReveal(0.1);
   return (
-    <div
-      ref={ref}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        background: 'var(--bg-card)',
-        border: `1px solid ${hovered ? 'var(--brand)' : 'var(--border)'}`,
-        borderRadius: 16, overflow: 'hidden',
-        transform: visible ? (hovered ? 'translateY(-6px)' : 'translateY(0)') : 'translateY(24px)',
-        opacity: visible ? 1 : 0,
-        transition: `opacity .6s ease ${index * 0.07}s, transform .35s cubic-bezier(.4,0,.2,1)`,
-        boxShadow: hovered ? '0 20px 48px -12px rgba(51,102,255,0.35)' : '0 2px 12px rgba(0,0,0,0.18)',
-        display: 'flex', flexDirection: 'column',
-      }}
-    >
-      <div style={{ position: 'relative', overflow: 'hidden', borderBottom: '1px solid var(--border)', background: 'var(--bg2)' }}>
-        <img
-          src={item.img}
-          alt={`${item.title} screen in RemoteTeam Manager`}
-          loading="lazy"
-          style={{
-            display: 'block', width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', objectPosition: 'top left',
-            transform: hovered ? 'scale(1.04)' : 'scale(1)', transition: 'transform .5s cubic-bezier(.4,0,.2,1)',
-          }}
-        />
+    <div ref={ref} className="dash-preview" style={{
+      opacity: visible ? 1 : 0,
+      transform: visible ? 'translateY(0) perspective(1200px) rotateX(2deg)' : 'translateY(40px) perspective(1200px) rotateX(8deg)',
+      transition: 'all 0.9s cubic-bezier(0.4,0,0.2,1) 0.3s',
+    }}>
+      {/* Browser chrome */}
+      <div className="dash-chrome">
+        <div className="dash-dots">
+          <span style={{ background: '#ef4444' }} />
+          <span style={{ background: '#f59e0b' }} />
+          <span style={{ background: '#10b981' }} />
+        </div>
+        <div className="dash-url">remoteteam.app/dashboard</div>
       </div>
-      <div style={{ padding: 'clamp(14px,2vw,18px)' }}>
-        <h3 style={{ fontSize: 'clamp(15px,1.7vw,17px)', fontWeight: 800, color: 'var(--text)', margin: '0 0 6px', letterSpacing: '-0.01em' }}>
-          {item.title}
-        </h3>
-        <p style={{ fontSize: 'clamp(12.5px,1.4vw,13.5px)', color: 'var(--text3)', lineHeight: 1.6, margin: 0 }}>
-          {item.desc}
-        </p>
+      {/* Mockup content */}
+      <div className="dash-body">
+        <div className="dash-sidebar-mock">
+          <div className="dash-sidebar-logo" />
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="dash-sidebar-item" style={{ width: `${60 + Math.random() * 30}%`, opacity: i === 0 ? 1 : 0.4 }} />
+          ))}
+        </div>
+        <div className="dash-main-mock">
+          <div className="dash-topbar" />
+          <div className="dash-cards-row">
+            {[{ c: '#0891b2', w: '24%' }, { c: '#10b981', w: '32%' }, { c: '#f59e0b', w: '18%' }, { c: '#06b6d4', w: '45%' }].map((s, i) => (
+              <div key={i} className="dash-stat-card">
+                <div className="dash-stat-bar" style={{ background: s.c, width: s.w }} />
+                <div className="dash-stat-line" />
+                <div className="dash-stat-line short" />
+              </div>
+            ))}
+          </div>
+          <div className="dash-chart-area">
+            <svg viewBox="0 0 400 100" className="dash-chart-svg">
+              <defs>
+                <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0891b2" stopOpacity="0.3" />
+                  <stop offset="100%" stopColor="#0891b2" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 80 Q50 60 100 50 T200 35 T300 45 T400 20 V100 H0Z" fill="url(#cg)" />
+              <path d="M0 80 Q50 60 100 50 T200 35 T300 45 T400 20" fill="none" stroke="#0891b2" strokeWidth="2" />
+            </svg>
+          </div>
+          <div className="dash-tasks-row">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="dash-task-item">
+                <div className="dash-task-check" style={{ background: i === 0 ? '#0891b2' : 'transparent' }} />
+                <div className="dash-task-line" style={{ width: `${50 + Math.random() * 40}%` }} />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
-  );
-}
-
-/* ─── Hero background video ───
-   Decorative looping footage behind the hero. Muted + playsInline so mobile
-   browsers allow autoplay, and it degrades to a static poster whenever motion
-   is unwanted (reduced-motion, Data Saver) or the file fails to load. */
-function HeroVideoBackground() {
-  const [play, setPlay] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const saveData = navigator.connection?.saveData;
-    if (!reduced && !saveData) setPlay(true);
-  }, []);
-
-  const layer = {
-    position: 'absolute', inset: 0,
-    width: '100%', height: '100%', objectFit: 'cover',
-  };
-
-  return (
-    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
-      {play && !failed ? (
-        <video
-          autoPlay loop muted playsInline preload="metadata"
-          poster="/hero-bg-poster.jpg"
-          onError={() => setFailed(true)}
-          style={{ ...layer, opacity: 0.85, filter: 'saturate(1.2)' }}
-        >
-          <source src="/hero-bg.mp4" type="video/mp4" />
-        </video>
-      ) : (
-        <img src="/hero-bg-poster.jpg" alt="" style={{ ...layer, opacity: 0.7, filter: 'saturate(1.2)' }} />
-      )}
-      {/* Brand wash ties the stock footage into the product palette */}
-      <div style={{
-        position: 'absolute', inset: 0, mixBlendMode: 'multiply',
-        background: 'linear-gradient(135deg, rgba(51,102,255,0.55), rgba(139,92,246,0.42))',
-      }} />
-      {/* Scrim — bright particle footage needs solid cover for the copy */}
-      <div style={{
-        position: 'absolute', inset: 0,
-        background: 'linear-gradient(to bottom, rgba(var(--bg-rgb),0.60) 0%, rgba(var(--bg-rgb),0.52) 38%, rgba(var(--bg-rgb),0.86) 82%, var(--bg) 100%)',
-      }} />
-      {/* Vignette concentrated behind the headline block */}
-      <div style={{
-        position: 'absolute', inset: 0,
-        background: 'radial-gradient(ellipse 58% 44% at 50% 46%, rgba(var(--bg-rgb),0.62), transparent 74%)',
-      }} />
     </div>
   );
 }
@@ -481,108 +401,60 @@ export default function Home() {
   return (
     <div style={{ background: 'var(--bg)', color: 'var(--text)', overflowX: 'hidden', minHeight: '100vh', fontFamily: 'inherit' }}>
 
-      {/* HERO */}
-      <section style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'clamp(80px,12vh,140px) clamp(16px,4vw,24px) clamp(40px,6vw,60px)', textAlign: 'center', overflow: 'hidden' }}>
-        <HeroVideoBackground />
-        <div style={{ maxWidth: 840, position: 'relative', zIndex: 1 }}>
-          <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            background: 'var(--brand-bg)', border: '1px solid rgba(51,102,255,0.2)',
-            borderRadius: 24, padding: '5px 14px', marginBottom: 'clamp(20px,3vw,32px)',
-            animation: 'heroBadgeIn 0.8s cubic-bezier(0.4,0,0.2,1) both',
-          }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--success)', boxShadow: '0 0 8px var(--success)', display: 'inline-block' }} />
-            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--brand)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Now in General Availability</span>
+      {/* ═══ HERO ═══ */}
+      <section className="home-hero">
+        {/* Decorative background */}
+        <div className="home-hero-bg" aria-hidden="true">
+          <div className="home-hero-gradient" />
+          <div className="home-hero-grid" />
+          <div className="home-hero-orb home-hero-orb-1" />
+          <div className="home-hero-orb home-hero-orb-2" />
+          <div className="home-hero-orb home-hero-orb-3" />
+        </div>
+
+        <div className="home-hero-content">
+          {/* Badge */}
+          <div className="home-hero-badge">
+            <span className="home-hero-badge-dot" />
+            <span>Open Source & Free to Use</span>
           </div>
 
-          <h1 style={{
-            fontSize: 'clamp(32px,7vw,76px)', fontWeight: 800, letterSpacing: '-0.04em',
-            lineHeight: 1.05, margin: '0 0 24px', fontFamily: 'var(--font-display)',
-            animation: 'heroTextIn 0.9s cubic-bezier(0.4,0,0.2,1) 0.1s both',
-          }}>
-            The All-in-One Platform{' '}
-            <br className="hero-br" />
-            for{' '}
-            <span style={{
-              background: 'linear-gradient(135deg, var(--brand), var(--accent), #ec4899)',
-              WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-            }}>Remote Teams</span>
+          <h1 className="home-hero-h1">
+            The All-in-One<br className="hero-br" /> Platform for{' '}
+            <span className="home-hero-gradient-text">Remote Teams</span>
           </h1>
 
-          <p style={{
-            fontSize: 'clamp(14px,2vw,18px)', lineHeight: 1.7, color: 'var(--text2)',
-            maxWidth: 580, margin: '0 auto clamp(28px,4vw,40px)',
-            animation: 'heroTextIn 0.9s cubic-bezier(0.4,0,0.2,1) 0.25s both',
-          }}>
+          <p className="home-hero-sub">
             Unify projects, tasks, chat, OKRs and analytics in one intelligent workspace.
             Built for teams that move fast and stay connected across any distance.
           </p>
 
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', animation: 'heroTextIn 0.9s cubic-bezier(0.4,0,0.2,1) 0.4s both' }}>
-            <button onClick={() => navigate('/register')} style={{
-              padding: 'clamp(13px,2vw,15px) clamp(24px,3vw,32px)', borderRadius: 12,
-              background: 'linear-gradient(135deg, var(--brand), var(--accent))',
-              color: '#fff', fontWeight: 700, fontSize: 'clamp(14px,1.5vw,15px)', border: 'none', cursor: 'pointer',
-              boxShadow: '0 8px 30px rgba(51,102,255,0.35)', transition: 'transform 0.2s, box-shadow 0.2s', fontFamily: 'var(--font-body)',
-            }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 12px 40px rgba(51,102,255,0.5)'; }}
-              onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 30px rgba(51,102,255,0.35)'; }}
-            >
-              Get Started Free
+          {/* Capability pills */}
+          <div className="home-hero-pills">
+            {CAPABILITIES.map(c => (
+              <div key={c.label} className="home-hero-pill">
+                {c.icon}
+                <span>{c.label}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* CTA buttons */}
+          <div className="home-hero-actions">
+            <button onClick={() => navigate('/register')} className="home-hero-cta-primary">
+              Get Started Free <ArrowRight size={15} />
+            </button>
+            <button onClick={() => navigate('/login')} className="home-hero-cta-secondary">
+              Sign In
             </button>
           </div>
         </div>
+
+        {/* Dashboard preview */}
+        <DashboardPreview />
       </section>
 
-      {/* INSIDE THE PRODUCT — real screens */}
-      <section style={{ padding: 'clamp(48px,8vw,96px) clamp(16px,4vw,24px)', background: 'var(--bg2)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
-        <SectionHeader
-          eyebrow="Inside RemoteTeam"
-          title="See the actual product"
-          subtitle="Real screens from the live app — not mockups. This is exactly what your team works in every day."
-        />
-        <div className="showcase-grid" style={{ maxWidth: 1140, margin: '0 auto' }}>
-          {SHOWCASE.map((item, i) => (
-            <ShowcaseCard key={item.title} item={item} index={i} />
-          ))}
-        </div>
-      </section>
-
-      {/* TRUSTED BY */}
-      <section style={{ padding: 'clamp(20px,3vw,24px) clamp(16px,4vw,24px)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)', background: 'var(--bg2)' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto', textAlign: 'center' }}>
-          <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 16 }}>
-            Trusted by engineering teams at
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 'clamp(12px,4vw,48px)', flexWrap: 'wrap', opacity: 0.3 }}>
-            {['Acme Corp', 'GlobalTech', 'Quantum', 'Nexus AI', 'Stark Industries'].map(name => (
-              <span key={name} style={{ fontSize: 'clamp(12px,2vw,18px)', fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>{name}</span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FEATURES */}
-      <section style={{ padding: 'clamp(48px,8vw,100px) clamp(16px,4vw,24px)', background: 'var(--bg)' }}>
-        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
-          <SectionHeader eyebrow="Everything you need" title="One platform, every workflow." subtitle="Replace a dozen scattered tools with a single source of truth." />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: 'clamp(12px,2vw,16px)' }}>
-            {FEATURES.map((f, i) => <FeatureCard key={f.title} feature={f} index={i} />)}
-          </div>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section style={{ padding: 'clamp(48px,8vw,100px) clamp(16px,4vw,24px)', background: 'var(--bg2)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <SectionHeader eyebrow="How it works" eyebrowColor="var(--accent)" title="Up and running in minutes" subtitle="Three simple steps from signup to your team's first shipped sprint." />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: 'clamp(12px,2vw,20px)' }}>
-            {STEPS.map((step, i) => <StepCard key={step.num} step={step} index={i} />)}
-          </div>
-        </div>
-      </section>
-
-      {/* STATS */}
+      {/* ═══ STATS ═══ */}
       <section style={{ padding: 'clamp(32px,5vw,48px) clamp(16px,4vw,24px)', background: 'var(--bg2)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
         <div className="hero-stats" style={{ maxWidth: 900, margin: '0 auto', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 'clamp(16px,3vw,0)' }}>
           {STATS.map((stat, i) => (
@@ -596,8 +468,28 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
+      {/* ═══ FEATURES ═══ */}
+      <section style={{ padding: 'clamp(48px,8vw,100px) clamp(16px,4vw,24px)', background: 'var(--bg)' }}>
+        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
+          <SectionHeader eyebrow="Everything you need" title="One platform, every workflow." subtitle="Replace a dozen scattered tools with a single source of truth." />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: 'clamp(12px,2vw,16px)' }}>
+            {FEATURES.map((f, i) => <FeatureCard key={f.title} feature={f} index={i} />)}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ HOW IT WORKS ═══ */}
       <section style={{ padding: 'clamp(48px,8vw,100px) clamp(16px,4vw,24px)', background: 'var(--bg2)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <SectionHeader eyebrow="How it works" title="Up and running in minutes" subtitle="Three simple steps from signup to your team's first shipped sprint." />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: 'clamp(12px,2vw,20px)' }}>
+            {STEPS.map((step, i) => <StepCard key={step.num} step={step} index={i} />)}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ TESTIMONIALS ═══ */}
+      <section style={{ padding: 'clamp(48px,8vw,100px) clamp(16px,4vw,24px)', background: 'var(--bg)' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
           <SectionHeader eyebrow="Testimonials" title="Teams love RemoteTeam" subtitle="Don't just take our word for it." />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: 'clamp(12px,2vw,16px)' }}>
@@ -606,8 +498,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PRICING */}
-      <section style={{ padding: 'clamp(48px,8vw,100px) clamp(16px,4vw,24px)', background: 'var(--bg)' }}>
+      {/* ═══ PRICING ═══ */}
+      <section style={{ padding: 'clamp(48px,8vw,100px) clamp(16px,4vw,24px)', background: 'var(--bg2)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
           <SectionHeader eyebrow="Simple pricing" title="Choose your plan" subtitle="Start free. Upgrade when you're ready." />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: 'clamp(12px,2vw,16px)', alignItems: 'stretch' }}>
@@ -616,8 +508,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section style={{ padding: 'clamp(48px,8vw,100px) clamp(16px,4vw,24px)', background: 'var(--bg2)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
+      {/* ═══ FAQ ═══ */}
+      <section style={{ padding: 'clamp(48px,8vw,100px) clamp(16px,4vw,24px)', background: 'var(--bg)' }}>
         <div style={{ maxWidth: 700, margin: '0 auto' }}>
           <SectionHeader eyebrow="FAQ" title="Frequently asked questions" subtitle="Everything you need to know about RemoteTeam." />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -626,10 +518,406 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA */}
-      <CTASection />
+      {/* ═══ FINAL CTA ═══ */}
+      <section className="home-cta-final">
+        <div className="home-cta-final-bg" aria-hidden="true" />
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
+          <h2 style={{ fontSize: 'clamp(24px,4vw,44px)', fontWeight: 800, color: '#fff', letterSpacing: '-0.03em', lineHeight: 1.1, margin: '0 0 14px', fontFamily: 'var(--font-display)' }}>
+            Start building with your team today
+          </h2>
+          <p style={{ fontSize: 'clamp(14px,1.6vw,16px)', color: 'rgba(255,255,255,0.75)', margin: '0 0 36px', lineHeight: 1.6 }}>
+            Free for teams up to 5. No credit card required.
+          </p>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button onClick={() => navigate('/register')} className="home-cta-btn-light">
+              Get Started Free <ArrowRight size={14} />
+            </button>
+            <button onClick={() => navigate('/login')} className="home-cta-btn-outline">
+              Sign In
+            </button>
+          </div>
+        </div>
+      </section>
 
+      {/* ═══ STYLES ═══ */}
       <style>{`
+        /* ── Hero ── */
+        .home-hero {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: clamp(60px,10vh,120px) clamp(16px,4vw,24px) clamp(48px,6vw,80px);
+          overflow: hidden;
+        }
+        .home-hero-bg {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          z-index: 0;
+        }
+        .home-hero-gradient {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(145deg, rgba(8,145,178,0.12) 0%, rgba(6,182,212,0.06) 40%, transparent 70%);
+        }
+        .home-hero-grid {
+          position: absolute;
+          inset: 0;
+          background-image:
+            linear-gradient(rgba(8,145,178,0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(8,145,178,0.04) 1px, transparent 1px);
+          background-size: 60px 60px;
+          mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent);
+          -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent);
+        }
+        .home-hero-orb {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(80px);
+        }
+        .home-hero-orb-1 {
+          width: 500px; height: 500px;
+          top: -150px; left: -100px;
+          background: rgba(8,145,178,0.12);
+        }
+        .home-hero-orb-2 {
+          width: 400px; height: 400px;
+          top: 50%; right: -100px;
+          background: rgba(6,182,212,0.08);
+        }
+        .home-hero-orb-3 {
+          width: 300px; height: 300px;
+          bottom: -80px; left: 30%;
+          background: rgba(8,145,178,0.06);
+        }
+
+        .home-hero-content {
+          position: relative;
+          z-index: 1;
+          max-width: 800px;
+          text-align: center;
+          margin-bottom: clamp(32px,5vw,56px);
+        }
+        .home-hero-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: rgba(8,145,178,0.1);
+          border: 1px solid rgba(8,145,178,0.2);
+          border-radius: 24px;
+          padding: 6px 16px;
+          margin-bottom: clamp(20px,3vw,32px);
+          animation: heroBadgeIn 0.8s cubic-bezier(0.4,0,0.2,1) both;
+        }
+        .home-hero-badge span:last-child {
+          font-size: 12px;
+          font-weight: 700;
+          color: #0891b2;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+        }
+        .home-hero-badge-dot {
+          width: 7px; height: 7px;
+          border-radius: 50%;
+          background: #10b981;
+          box-shadow: 0 0 8px #10b981;
+          display: inline-block;
+        }
+        .home-hero-h1 {
+          font-size: clamp(32px,7vw,72px);
+          font-weight: 800;
+          letter-spacing: -0.04em;
+          line-height: 1.05;
+          margin: 0 0 24px;
+          font-family: var(--font-display);
+          color: var(--text);
+          animation: heroTextIn 0.9s cubic-bezier(0.4,0,0.2,1) 0.1s both;
+        }
+        .home-hero-gradient-text {
+          background: linear-gradient(135deg, #0891b2, #06b6d4, #22d3ee);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+        .home-hero-sub {
+          font-size: clamp(14px,2vw,18px);
+          line-height: 1.7;
+          color: var(--text2);
+          max-width: 580px;
+          margin: 0 auto clamp(24px,3vw,32px);
+          animation: heroTextIn 0.9s cubic-bezier(0.4,0,0.2,1) 0.25s both;
+        }
+
+        .home-hero-pills {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 8px;
+          margin-bottom: clamp(24px,3vw,36px);
+          animation: heroTextIn 0.9s cubic-bezier(0.4,0,0.2,1) 0.35s both;
+        }
+        .home-hero-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 14px;
+          border-radius: 20px;
+          background: rgba(8,145,178,0.08);
+          border: 1px solid rgba(8,145,178,0.15);
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--text2);
+          transition: all 0.2s;
+        }
+        .home-hero-pill:hover {
+          background: rgba(8,145,178,0.15);
+          border-color: rgba(8,145,178,0.3);
+          color: #0891b2;
+        }
+        .home-hero-pill svg {
+          color: #0891b2;
+          flex-shrink: 0;
+        }
+
+        .home-hero-actions {
+          display: flex;
+          gap: 12px;
+          justify-content: center;
+          flex-wrap: wrap;
+          animation: heroTextIn 0.9s cubic-bezier(0.4,0,0.2,1) 0.45s both;
+        }
+        .home-hero-cta-primary {
+          padding: clamp(13px,2vw,15px) clamp(24px,3vw,32px);
+          border-radius: 12px;
+          background: linear-gradient(135deg, #0891b2, #06b6d4);
+          color: #fff;
+          font-weight: 700;
+          font-size: clamp(14px,1.5vw,15px);
+          border: none;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          box-shadow: 0 8px 30px rgba(8,145,178,0.35);
+          transition: transform 0.2s, box-shadow 0.2s;
+          font-family: var(--font-body);
+        }
+        .home-hero-cta-primary:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 12px 40px rgba(8,145,178,0.5);
+        }
+        .home-hero-cta-secondary {
+          padding: clamp(13px,2vw,15px) clamp(20px,3vw,28px);
+          border-radius: 12px;
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          color: var(--text);
+          font-weight: 700;
+          font-size: clamp(14px,1.5vw,15px);
+          cursor: pointer;
+          transition: all 0.2s;
+          font-family: var(--font-body);
+        }
+        .home-hero-cta-secondary:hover {
+          border-color: #0891b2;
+          color: #0891b2;
+        }
+
+        /* ── Dashboard preview ── */
+        .dash-preview {
+          position: relative;
+          z-index: 1;
+          max-width: 900px;
+          width: 100%;
+          border-radius: 16px;
+          overflow: hidden;
+          border: 1px solid var(--border);
+          box-shadow: 0 40px 100px -20px rgba(8,145,178,0.2), 0 0 0 1px rgba(8,145,178,0.1);
+        }
+        .dash-chrome {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 10px 16px;
+          background: var(--bg2);
+          border-bottom: 1px solid var(--border);
+        }
+        .dash-dots {
+          display: flex;
+          gap: 6px;
+        }
+        .dash-dots span {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+        }
+        .dash-url {
+          font-size: 11px;
+          color: var(--text3);
+          background: var(--bg3);
+          padding: 4px 12px;
+          border-radius: 6px;
+          flex: 1;
+          max-width: 220px;
+          font-weight: 500;
+          font-family: monospace;
+        }
+        .dash-body {
+          display: flex;
+          background: var(--bg);
+          min-height: 240px;
+        }
+        .dash-sidebar-mock {
+          width: 180px;
+          padding: 16px 12px;
+          background: var(--bg2);
+          border-right: 1px solid var(--border);
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          flex-shrink: 0;
+        }
+        .dash-sidebar-logo {
+          width: 28px;
+          height: 28px;
+          border-radius: 8px;
+          background: linear-gradient(135deg, #0891b2, #06b6d4);
+          margin-bottom: 12px;
+        }
+        .dash-sidebar-item {
+          height: 8px;
+          border-radius: 4px;
+          background: var(--text3);
+        }
+        .dash-main-mock {
+          flex: 1;
+          padding: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          overflow: hidden;
+        }
+        .dash-topbar {
+          height: 10px;
+          width: 40%;
+          border-radius: 5px;
+          background: var(--text3);
+          opacity: 0.4;
+        }
+        .dash-cards-row {
+          display: flex;
+          gap: 10px;
+        }
+        .dash-stat-card {
+          flex: 1;
+          padding: 12px;
+          border-radius: 10px;
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+        .dash-stat-bar {
+          height: 6px;
+          border-radius: 3px;
+        }
+        .dash-stat-line {
+          height: 6px;
+          width: 70%;
+          border-radius: 3px;
+          background: var(--text3);
+          opacity: 0.2;
+        }
+        .dash-stat-line.short {
+          width: 45%;
+        }
+        .dash-chart-area {
+          border-radius: 10px;
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          padding: 12px;
+          flex: 1;
+        }
+        .dash-chart-svg {
+          width: 100%;
+          height: 80px;
+        }
+        .dash-tasks-row {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+        .dash-task-item {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 0;
+        }
+        .dash-task-check {
+          width: 14px;
+          height: 14px;
+          border-radius: 4px;
+          border: 2px solid rgba(8,145,178,0.4);
+          flex-shrink: 0;
+        }
+        .dash-task-line {
+          height: 6px;
+          border-radius: 3px;
+          background: var(--text3);
+          opacity: 0.2;
+        }
+
+        /* ── Final CTA ── */
+        .home-cta-final {
+          position: relative;
+          padding: clamp(60px,10vw,120px) clamp(16px,4vw,24px);
+          overflow: hidden;
+        }
+        .home-cta-final-bg {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(145deg, #0891b2 0%, #0e7490 50%, #065f73 100%);
+        }
+        .home-cta-btn-light {
+          padding: clamp(13px,2vw,15px) clamp(24px,3vw,32px);
+          border-radius: 12px;
+          background: #fff;
+          color: #0891b2;
+          font-weight: 700;
+          font-size: clamp(14px,1.5vw,15px);
+          border: none;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+          transition: transform 0.2s, box-shadow 0.2s;
+          font-family: var(--font-body);
+        }
+        .home-cta-btn-light:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 12px 36px rgba(0,0,0,0.25);
+        }
+        .home-cta-btn-outline {
+          padding: clamp(13px,2vw,15px) clamp(20px,3vw,28px);
+          border-radius: 12px;
+          background: transparent;
+          border: 1px solid rgba(255,255,255,0.3);
+          color: #fff;
+          font-weight: 700;
+          font-size: clamp(14px,1.5vw,15px);
+          cursor: pointer;
+          transition: all 0.2s;
+          font-family: var(--font-body);
+        }
+        .home-cta-btn-outline:hover {
+          border-color: #fff;
+          background: rgba(255,255,255,0.1);
+        }
+
+        /* ── Animations ── */
         @keyframes heroBadgeIn {
           from { opacity: 0; transform: translateY(-16px) scale(0.95); }
           to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -638,18 +926,7 @@ export default function Home() {
           from { opacity: 0; transform: translateY(24px); }
           to   { opacity: 1; transform: translateY(0); }
         }
-        /* Product screenshot grid: 3 up on desktop, 2 on tablet, 1 on phones */
-        .showcase-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: clamp(14px, 2vw, 22px);
-        }
-        @media (max-width: 1024px) {
-          .showcase-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 640px) {
-          .showcase-grid { grid-template-columns: 1fr; }
-        }
+
         .hero-br { display: block; }
         @media (max-width: 768px) {
           .hero-br { display: none; }
@@ -659,6 +936,13 @@ export default function Home() {
             grid-template-columns: repeat(2, 1fr);
             gap: 20px 12px;
           }
+          .dash-sidebar-mock { display: none; }
+          .dash-cards-row { flex-wrap: wrap; }
+          .dash-stat-card { min-width: 80px; }
+        }
+        @media (max-width: 480px) {
+          .home-hero-pills { gap: 6px; }
+          .home-hero-pill { font-size: 11px; padding: 5px 10px; }
         }
       `}</style>
     </div>

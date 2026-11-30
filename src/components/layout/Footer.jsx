@@ -2,212 +2,367 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 const GithubIcon = () => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
     <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z" />
   </svg>
 );
 const TwitterIcon = () => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 );
 const LinkedInIcon = () => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
   </svg>
 );
 
 const SOCIALS = [
-  { icon: <GithubIcon />, href: 'https://github.com/dieumerci-niyonkuru/remote-team-manager', label: 'GitHub' },
-  { icon: <TwitterIcon />, href: 'https://x.com/dieumercin21', label: 'Twitter / X' },
+  { icon: <TwitterIcon />, href: 'https://x.com/dieumercin21', label: 'X' },
   { icon: <LinkedInIcon />, href: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', label: 'LinkedIn' },
+  { icon: <GithubIcon />, href: 'https://github.com/dieumerci-niyonkuru/remote-team-manager', label: 'GitHub' },
 ];
 
 const YEAR = new Date().getFullYear();
 
-const PRODUCT_LINKS = [
-  { label: 'Dashboard', to: '/dashboard' },
-  { label: 'Projects', to: '/projects' },
-  { label: 'Tasks', to: '/tasks' },
-  { label: 'Team Chat', to: '/chat' },
-  { label: 'Video Calls', to: '/call' },
-  { label: 'Wiki / Docs', to: '/wiki' },
-  { label: 'OKR Tracker', to: '/okr' },
-  { label: 'Analytics', to: '/analytics' },
+const FOOTER_COLS = [
+  {
+    title: 'PRODUCT',
+    links: [
+      { label: 'Dashboard', to: '/dashboard' },
+      { label: 'Projects', to: '/projects' },
+      { label: 'Tasks', to: '/tasks' },
+      { label: 'Team Chat', to: '/chat' },
+      { label: 'Video Calls', to: '/call' },
+      { label: 'Voice Calls', to: '/call' },
+      { label: 'Threads', to: '/chat' },
+      { label: 'File Sharing', to: '/files' },
+    ],
+  },
+  {
+    title: 'FEATURES',
+    links: [
+      { label: 'AI Assistant', to: '/ai' },
+      { label: 'OKR Tracking', to: '/okr' },
+      { label: 'Advanced Analytics', to: '/analytics' },
+      { label: 'Wiki & Docs', to: '/wiki' },
+      { label: 'Automations', to: '/automations' },
+      { label: 'Calendar', to: '/calendar' },
+      { label: 'Activity Feed', to: '/activity' },
+      { label: 'Notifications', to: '/notifications' },
+    ],
+  },
+  {
+    title: 'SOLUTIONS',
+    links: [
+      { label: 'Engineering', to: '/projects' },
+      { label: 'Product Teams', to: '/okr' },
+      { label: 'Marketing', to: '/tasks' },
+      { label: 'HR & People', to: '/hr' },
+      { label: 'Customer Service', to: '/chat' },
+      { label: 'Project Management', to: '/projects' },
+      { label: 'Goal Tracking', to: '/okr' },
+      { label: 'Workflow Automation', to: '/automations' },
+    ],
+  },
+  {
+    title: 'RESOURCES',
+    links: [
+      { label: 'Workspaces', to: '/workspaces' },
+      { label: 'Team Management', to: '/team' },
+      { label: 'Integrations', to: '/integrations' },
+      { label: 'HR Module', to: '/hr' },
+      { label: 'Schedule Planner', to: '/schedule' },
+      { label: 'Search', to: '/search' },
+      { label: 'Invitations', to: '/invitations' },
+      { label: 'Settings', to: '/settings' },
+    ],
+  },
+  {
+    title: 'COMPANY',
+    links: [
+      { label: 'About Us', to: '/about' },
+      { label: 'Privacy Policy', to: '/about' },
+      { label: 'Terms of Service', to: '/about' },
+      { label: 'Contact', to: '/about' },
+      { label: 'Careers', to: '/about' },
+      { label: 'Open Source', href: 'https://github.com/dieumerci-niyonkuru/remote-team-manager' },
+    ],
+  },
 ];
 
-const COMPANY_LINKS = [
-  { label: 'About Us', to: '/about' },
-  { label: 'Integrations', to: '/integrations' },
-  { label: 'AI Assistant', to: '/ai' },
-  { label: 'Privacy Policy', to: '/about' },
-  { label: 'Terms of Service', to: '/about' },
-];
-
-function NewsletterForm() {
-  const [email, setEmail] = React.useState('');
-  const [done, setDone] = React.useState(false);
-
-  if (done) {
-    return (
-      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--success)', background: 'var(--success-subtle)', border: '1px solid rgba(16,185,129,0.15)', padding: '8px 14px', borderRadius: 8, animation: 'ftFadeIn 0.4s ease' }}>
-        Subscribed — thank you!
-      </div>
-    );
-  }
+function ScrollToTop() {
   return (
-    <form onSubmit={e => { e.preventDefault(); if (email) setDone(true); }} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', maxWidth: 360 }}>
-      <input
-        type="email" required value={email} onChange={e => setEmail(e.target.value)}
-        placeholder="your@email.com"
-        style={{
-          flex: 1, minWidth: 120,
-          background: 'var(--bg3)', border: '1px solid var(--border)',
-          borderRadius: 8, padding: '8px 12px',
-          color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit',
-          transition: 'border-color 0.2s, box-shadow 0.2s',
-        }}
-        onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(51,102,255,0.1)'; }}
-        onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; }}
-      />
-      <button type="submit" style={{
-        background: 'linear-gradient(135deg, var(--brand), var(--accent))', color: '#fff', border: 'none',
-        borderRadius: 8, padding: '8px 14px', fontSize: 12,
-        fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
-        transition: 'transform 0.2s, box-shadow 0.2s',
-        boxShadow: '0 4px 12px rgba(51,102,255,0.25)',
-      }}
-        onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 6px 16px rgba(51,102,255,0.35)'; }}
-        onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 4px 12px rgba(51,102,255,0.25)'; }}
-      >
-        Subscribe
-      </button>
-    </form>
+    <button
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      className="ft-scroll-top"
+      aria-label="Scroll to top"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+    </button>
   );
 }
 
 export default function Footer() {
   return (
-    <footer style={{ background: 'var(--bg2)', color: 'var(--text)', fontFamily: 'inherit', borderTop: '1px solid var(--border)' }}>
+    <footer className="ft-root">
       <style>{`
-        .ft-grid {
-          max-width: 1100px; margin: 0 auto;
-          padding: clamp(24px,4vw,40px) clamp(16px,4vw,32px);
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
-          gap: clamp(20px,3vw,32px) clamp(16px,3vw,24px);
+        .ft-root {
+          font-family: var(--font-body);
         }
+
+        /* ── Main footer links ── */
+        .ft-main {
+          background: var(--bg);
+          border-top: 1px solid var(--border);
+          padding: clamp(40px, 6vw, 72px) clamp(16px, 4vw, 32px) clamp(32px, 4vw, 48px);
+        }
+        .ft-main-inner {
+          max-width: 1200px;
+          margin: 0 auto;
+          display: flex;
+          gap: clamp(24px, 4vw, 48px);
+        }
+
+        /* Brand column */
+        .ft-brand-col {
+          flex: 0 0 220px;
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+        .ft-brand-name {
+          font-family: var(--font-display);
+          font-size: 22px;
+          font-weight: 900;
+          letter-spacing: -0.03em;
+          color: var(--text);
+          line-height: 1;
+        }
+        .ft-brand-name span {
+          color: #0891b2;
+        }
+        .ft-brand-desc {
+          font-size: 13px;
+          color: var(--text3);
+          line-height: 1.6;
+        }
+        .ft-brand-socials {
+          display: flex;
+          gap: 8px;
+          margin-top: 8px;
+        }
+
+        /* Link columns */
+        .ft-cols {
+          flex: 1;
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: clamp(16px, 3vw, 32px);
+        }
+        .ft-col-title {
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          margin: 0 0 16px;
+          color: var(--text);
+        }
+        .ft-col-list {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .ft-col-link {
+          color: var(--text3);
+          text-decoration: none;
+          font-size: 13px;
+          font-weight: 500;
+          transition: color 0.15s;
+          display: inline-block;
+        }
+        .ft-col-link:hover {
+          color: #0891b2;
+        }
+
+        /* ── Bottom bar ── */
         .ft-bottom {
-          display: flex; align-items: center;
+          background: var(--bg2);
+          border-top: 1px solid var(--border);
+        }
+        .ft-bottom-inner {
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 16px clamp(16px, 4vw, 32px);
+          display: flex;
+          align-items: center;
           justify-content: space-between;
-          flex-wrap: wrap; gap: 12px;
+          gap: 16px;
+          flex-wrap: wrap;
+        }
+        .ft-copyright {
+          font-size: 12px;
+          color: var(--text3);
+        }
+        .ft-bottom-links {
+          display: flex;
+          gap: 20px;
+          flex-wrap: wrap;
+        }
+        .ft-bottom-link {
+          color: var(--text3);
+          text-decoration: none;
+          font-size: 12px;
+          font-weight: 500;
+          transition: color 0.15s;
+        }
+        .ft-bottom-link:hover {
+          color: #0891b2;
+        }
+        .ft-bottom-right {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .ft-social {
+          width: 34px;
+          height: 34px;
+          border-radius: 8px;
+          background: var(--bg3);
+          border: 1px solid var(--border);
+          color: var(--text3);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          text-decoration: none;
+          transition: all 0.2s;
         }
         .ft-social:hover {
-          background: var(--brand) !important;
-          color: #fff !important;
-          border-color: var(--brand) !important;
-          box-shadow: 0 6px 16px rgba(51,102,255,0.3);
+          background: #0891b2;
+          color: #fff;
+          border-color: #0891b2;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(8,145,178,0.3);
         }
-        .ft-link:hover {
-          color: var(--brand) !important;
-          padding-left: 4px;
+        .ft-scroll-top {
+          width: 34px;
+          height: 34px;
+          border-radius: 8px;
+          background: var(--bg3);
+          border: 1px solid var(--border);
+          color: var(--text3);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.2s;
         }
-        @keyframes ftFadeIn {
-          from { opacity: 0; transform: translateY(6px); }
-          to   { opacity: 1; transform: translateY(0); }
+        .ft-scroll-top:hover {
+          background: #0891b2;
+          color: #fff;
+          border-color: #0891b2;
+          transform: translateY(-2px);
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+          .ft-main-inner {
+            flex-direction: column;
+          }
+          .ft-brand-col {
+            flex: none;
+            flex-direction: row;
+            align-items: center;
+            gap: 20px;
+          }
+          .ft-brand-desc { display: none; }
+          .ft-cols {
+            grid-template-columns: repeat(3, 1fr);
+          }
         }
         @media (max-width: 640px) {
-          .ft-bottom { flex-direction: column; align-items: center; text-align: center; }
-          .ft-grid { grid-template-columns: 1fr 1fr; }
-          .ft-tagline { display: none; }
+          .ft-cols {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px 16px;
+          }
+          .ft-bottom-inner {
+            flex-direction: column;
+            text-align: center;
+          }
+          .ft-bottom-links {
+            justify-content: center;
+          }
+          .ft-bottom-right {
+            justify-content: center;
+          }
         }
-        @media (max-width: 360px) {
-          .ft-grid { grid-template-columns: 1fr; }
-          .ft-desc { display: none; }
+        @media (max-width: 400px) {
+          .ft-cols {
+            grid-template-columns: 1fr;
+          }
         }
       `}</style>
 
-      {/* Top strip */}
-      <div style={{ borderBottom: '1px solid var(--border)' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: 'clamp(16px,3vw,20px) clamp(16px,4vw,32px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', flexShrink: 0 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 8, background: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 6, overflow: 'hidden', flexShrink: 0 }}>
-              <img src="/logo.png" alt="RemoteTeam" style={{ width: '100%', height: '100%', objectFit: 'contain' }} onError={e => { e.target.style.display = 'none'; }} />
-            </div>
+      {/* ── Main Footer ── */}
+      <div className="ft-main">
+        <div className="ft-main-inner">
+          <div className="ft-brand-col">
             <div>
-              <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-                Remote<span style={{ color: 'var(--brand)' }}>Team</span>
-              </span>
-              <div className="ft-tagline" style={{ fontSize: 9, fontWeight: 600, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 1 }}>Enterprise Workspace OS</div>
+              <div className="ft-brand-name">
+                Remote<span>Team</span>
+              </div>
+              <p className="ft-brand-desc">
+                The all-in-one workspace for remote teams. Projects, chat, video, wiki, and AI — unified.
+              </p>
+              <div className="ft-brand-socials">
+                {SOCIALS.map(s => (
+                  <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="ft-social">
+                    {s.icon}
+                  </a>
+                ))}
+              </div>
             </div>
-          </Link>
+          </div>
 
-          <p className="ft-desc" style={{ fontSize: 12, color: 'var(--text3)', maxWidth: 260, lineHeight: 1.6, margin: 0, flex: '1 1 160px' }}>
-            The all-in-one platform for distributed teams — projects, chat, video, analytics & AI.
-          </p>
-
-          <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-            {SOCIALS.map(s => (
-              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-                className="ft-social"
-                style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg3)', border: '1px solid var(--border)', color: 'var(--text3)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', transition: 'all .25s' }}
-              >
-                {s.icon}
-              </a>
+          <div className="ft-cols">
+            {FOOTER_COLS.map(col => (
+              <div key={col.title}>
+                <h4 className="ft-col-title">{col.title}</h4>
+                <ul className="ft-col-list">
+                  {col.links.map(l => (
+                    <li key={l.label}>
+                      {l.href ? (
+                        <a href={l.href} target="_blank" rel="noopener noreferrer" className="ft-col-link">{l.label}</a>
+                      ) : (
+                        <Link to={l.to} className="ft-col-link">{l.label}</Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Main grid */}
-      <div className="ft-grid">
-        <div>
-          <h4 style={{ fontSize: 10, fontWeight: 700, color: 'var(--brand)', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 14px' }}>Product</h4>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {PRODUCT_LINKS.map(l => (
-              <li key={l.label}>
-                <Link to={l.to} className="ft-link" style={{ color: 'var(--text3)', textDecoration: 'none', fontSize: 13, fontWeight: 500, transition: 'color .2s, padding-left .2s', display: 'inline-block' }}
-                >{l.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h4 style={{ fontSize: 10, fontWeight: 700, color: 'var(--brand)', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 14px' }}>Company</h4>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {COMPANY_LINKS.map(l => (
-              <li key={l.label}>
-                <Link to={l.to} className="ft-link" style={{ color: 'var(--text3)', textDecoration: 'none', fontSize: 13, fontWeight: 500, transition: 'color .2s, padding-left .2s', display: 'inline-block' }}
-                >{l.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div style={{ gridColumn: 'span 1' }}>
-          <h4 style={{ fontSize: 10, fontWeight: 700, color: 'var(--brand)', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 14px' }}>Stay Updated</h4>
-          <p style={{ fontSize: 12, color: 'var(--text3)', lineHeight: 1.6, margin: '0 0 12px' }}>
-            Get product updates & remote work insights — no spam.
-          </p>
-          <NewsletterForm />
-        </div>
-      </div>
-
-      {/* Bottom bar */}
-      <div style={{ borderTop: '1px solid var(--border)', margin: '0 clamp(16px,4vw,32px)' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '16px 0' }}>
-          <div className="ft-bottom">
-            <p style={{ fontSize: 12, color: 'var(--text3)', margin: 0 }}>
-              &copy; {YEAR} RemoteTeam Manager. All rights reserved.
-            </p>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-              {['Privacy Policy', 'Terms of Service', 'Cookie Policy'].map(item => (
-                <Link key={item} to="/about"
-                  style={{ fontSize: 12, color: 'var(--text3)', textDecoration: 'none', transition: 'color .2s' }}
-                  onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}
-                >{item}</Link>
-              ))}
-            </div>
+      {/* ── Bottom Bar ── */}
+      <div className="ft-bottom">
+        <div className="ft-bottom-inner">
+          <span className="ft-copyright">&copy; {YEAR} RemoteTeam Manager. All rights reserved.</span>
+          <div className="ft-bottom-links">
+            <Link to="/about" className="ft-bottom-link">Privacy Policy</Link>
+            <Link to="/about" className="ft-bottom-link">Terms of Service</Link>
+            <Link to="/about" className="ft-bottom-link">Cookie Settings</Link>
+            <a href="https://github.com/dieumerci-niyonkuru/remote-team-manager" target="_blank" rel="noopener noreferrer" className="ft-bottom-link">Report an Issue</a>
+          </div>
+          <div className="ft-bottom-right">
+            <ScrollToTop />
           </div>
         </div>
       </div>

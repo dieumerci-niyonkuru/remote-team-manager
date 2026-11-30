@@ -1,6 +1,6 @@
 export const colors = {
-  brand: '#0ea5e9', // example brand color
-  accentViolet: '#8b5cf6',
+  brand: '#0891b2',
+  accentViolet: '#06b6d4',
   backgroundLight: '#ffffff',
   backgroundDark: '#0d1425',
   textPrimary: '#ffffff',

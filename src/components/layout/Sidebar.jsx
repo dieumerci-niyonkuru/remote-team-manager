@@ -9,7 +9,8 @@ import {
   LayoutDashboard, Briefcase, FolderKanban, CheckSquare, Hash,
   MessageSquare, Calendar, CalendarDays, FolderOpen, BookOpen,
   Bell, Blocks, Settings, Menu, X, ChevronLeft, ChevronDown,
-  Users, Mail, PieChart, LogOut, Target, Sparkles,
+  Users, Mail, PieChart, LogOut, Target, Sparkles, Video, Phone,
+  Activity, Search, Zap,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -35,30 +36,37 @@ export default function Sidebar() {
   const mainLinks = [
     { to: '/dashboard', label: t('nav.dashboard', 'Dashboard'), icon: <LayoutDashboard size={18} /> },
     { to: '/workspaces', label: t('nav.workspaces', 'Workspaces'), icon: <Briefcase size={18} /> },
-    { to: `/workspaces/${activeWorkspace?.id}`, label: t('nav.workspace_details', 'Workspace Details'), icon: <Blocks size={18} /> },
     { to: '/projects', label: t('nav.projects', 'Projects'), icon: <FolderKanban size={18} /> },
     { to: '/tasks', label: t('nav.tasks', 'Tasks'), icon: <CheckSquare size={18} /> },
     { to: '/schedule', label: t('nav.schedule', 'Schedule'), icon: <CalendarDays size={18} /> },
-    { to: '/team', label: t('nav.team', 'Team'), icon: <Users size={18} /> },
-    { to: '/invitations', label: t('invitations.title', 'Invitations'), icon: <Mail size={18} />, badge: true },
   ];
 
   const adminLinks = isAdmin ? [
     { to: '/settings', label: t('nav.settings', 'Settings'), icon: <Settings size={18} /> },
     { to: '/analytics', label: t('nav.analytics', 'Analytics'), icon: <PieChart size={18} /> },
+    { to: '/activity', label: 'Activity', icon: <Activity size={18} /> },
   ] : [];
 
   const commLinks = [
-    { to: '/chat', label: t('nav.chat', 'Chat'), icon: <Hash size={18} /> },
+    { to: '/chat', label: t('nav.chat', 'Chat'), icon: <MessageSquare size={18} /> },
+    { to: '/call', label: 'Video Call', icon: <Video size={18} /> },
     { to: '/calendar', label: t('nav.calendar', 'Calendar'), icon: <Calendar size={18} /> },
-    { to: '/files', label: t('nav.files', 'Files'), icon: <FolderOpen size={18} /> },
+  ];
+
+  const teamLinks = [
+    { to: '/team', label: t('nav.team', 'Team'), icon: <Users size={18} /> },
+    { to: '/invitations', label: t('invitations.title', 'Invitations'), icon: <Mail size={18} />, badge: true },
+    { to: '/hr', label: 'HR', icon: <Users size={18} /> },
   ];
 
   const toolsLinks = [
     { to: '/wiki', label: t('nav.wiki', 'Wiki'), icon: <BookOpen size={18} /> },
+    { to: '/files', label: t('nav.files', 'Files'), icon: <FolderOpen size={18} /> },
     { to: '/okr', label: t('okr.title', 'OKRs'), icon: <Target size={18} /> },
+    { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },
+    { to: '/search', label: 'Search', icon: <Search size={18} /> },
   ];
 
   const bottomLinks = [
@@ -139,7 +147,11 @@ export default function Sidebar() {
         {!collapsed && <div className="px-4 mt-5 mb-1" style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Communication</div>}
         {collapsed && <div style={{ height: 1, background: 'var(--border)', margin: '16px 16px' }}></div>}
         <NavGroup links={commLinks} collapsed={collapsed} />
-        
+
+        {!collapsed && <div className="px-4 mt-5 mb-1" style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Team</div>}
+        {collapsed && <div style={{ height: 1, background: 'var(--border)', margin: '16px 16px' }}></div>}
+        <NavGroup links={teamLinks} collapsed={collapsed} />
+
         {!collapsed && <div className="px-4 mt-5 mb-1" style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Tools</div>}
         {collapsed && <div style={{ height: 1, background: 'var(--border)', margin: '16px 16px' }}></div>}
         <NavGroup links={toolsLinks} collapsed={collapsed} />
@@ -184,7 +196,7 @@ export default function Sidebar() {
                       title={l.c.toUpperCase()}
                        style={{
                          background: (lang||'en')===l.c ? 'var(--brand-bg)' : 'transparent',
-                         border: `1px solid ${(lang||'en')===l.c ? 'rgba(51,102,255,0.3)' : 'transparent'}`,
+                         border: `1px solid ${(lang||'en')===l.c ? 'rgba(8,145,178,0.3)' : 'transparent'}`,
                          borderRadius:4, padding:'4px 6px', fontSize:10, cursor:'pointer', transition:'0.15s', lineHeight: 1
                        }}>{l.f}</button>
                   ))}

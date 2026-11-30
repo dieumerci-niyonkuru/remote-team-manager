@@ -68,7 +68,7 @@ export default function Layout({ showFooter = true }) {
       <div id="main-content" className={`${theme} min-h-screen bg-[var(--bg)] text-[var(--text)] transition-colors duration-500`}>
       {isAuth ? (
         // Authenticated Dashboard Layout
-        <div className="flex flex-col md:flex-row h-screen overflow-hidden bg-[#0b1429] dark:bg-[#060b18]">
+        <div className="flex flex-col md:flex-row h-screen overflow-hidden" style={{ background: 'var(--bg)' }}>
           <Sidebar />
           
           <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
@@ -166,7 +166,7 @@ export default function Layout({ showFooter = true }) {
         // Public Marketing Layout
         <div className="flex flex-col min-h-screen relative">
           <Header />
-          <main className="flex-1" style={{ paddingTop: 80 }}>
+          <main className="flex-1" style={{ paddingTop: 72 }}>
             <ErrorBoundary>
               <Outlet />
             </ErrorBoundary>
