@@ -1,10 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
-import { ws, unwrapData } from '../services/api';
+import { ws, task, proj, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
-import { Users, Plus, Search, Crown, Mail } from 'lucide-react';
+import {
+  Users, Plus, Search, Crown, Mail, Shield, Globe, Clock, Briefcase, Award,
+  TrendingUp, AlertTriangle, Heart, Star, ChevronDown, ChevronUp, Zap,
+  CheckCircle2, BarChart2, Target, Code, Palette, MessageSquare, Settings
+} from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
 import { Button } from '../components/common/Button';
@@ -12,26 +16,181 @@ import { Avatar } from '../components/common/Avatar';
 import { Badge } from '../components/common/Badge';
 import InviteMemberModal from '../components/team/InviteMemberModal';
 
-const cardBase = {
-  background: 'var(--bg2)',
-  border: '1px solid var(--border)',
-  borderRadius: tokens.radius.lg,
-  padding: 'clamp(16px,2vw,20px)',
-};
+const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: tokens.radius.lg, padding: 'clamp(16px,2vw,20px)' };
+const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius: tokens.radius.md, border: '1px solid var(--border)' };
+const pillStyle = (color, bg) => ({ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, color, background: bg });
 
-const ROLE_VARIANT = {
-  owner: 'primary',
-  admin: 'warning',
-  member: 'secondary',
-};
+const ROLE_VARIANT = { owner: 'primary', admin: 'warning', member: 'secondary' };
+
+const SKILLS_POOL = [
+  'React', 'Python', 'TypeScript', 'Node.js', 'Django', 'AWS', 'Docker', 'Figma',
+  'PostgreSQL', 'GraphQL', 'Go', 'Rust', 'Kubernetes', 'TailwindCSS', 'Next.js',
+  'Vue.js', 'Swift', 'Kotlin', 'DevOps', 'UI/UX', 'Machine Learning', 'Data Science',
+  'Product Management', 'Agile/Scrum', 'Technical Writing', 'QA Testing', 'Security',
+  'Mobile Dev', 'System Design', 'Communication',
+];
+
+const TIMEZONE_OPTIONS = [
+  'UTC-8 (PST)', 'UTC-7 (MST)', 'UTC-6 (CST)', 'UTC-5 (EST)', 'UTC-3 (BRT)',
+  'UTC+0 (GMT)', 'UTC+1 (CET)', 'UTC+2 (EET)', 'UTC+3 (EAT)', 'UTC+5:30 (IST)',
+  'UTC+8 (CST)', 'UTC+9 (JST)', 'UTC+10 (AEST)',
+];
+
+function getStoredProfiles() {
+  try { return JSON.parse(localStorage.getItem('rtm-team-profiles') || '{}'); } catch { return {}; }
+}
+function saveProfiles(profiles) {
+  try { localStorage.setItem('rtm-team-profiles', JSON.stringify(profiles)); } catch {}
+}
+
+function MemberDetailModal({ member, tasks, onClose, onSave }) {
+  const u = member.user || {};
+  const uid = member.id || u.id;
+  const stored = getStoredProfiles();
+  const profile = stored[uid] || {};
+
+  const [skills, setSkills] = useState(profile.skills || []);
+  const [timezone, setTimezone] = useState(profile.timezone || '');
+  const [title, setTitle] = useState(profile.title || '');
+  const [bio, setBio] = useState(profile.bio || '');
+  const [addSkill, setAddSkill] = useState('');
+  const [showSkillPicker, setShowSkillPicker] = useState(false);
+
+  const memberTasks = tasks.filter(t => (t.assigned_to || t.assignee) === uid);
+  const completed = memberTasks.filter(t => t.status === 'done' || t.status === 'completed').length;
+  const inProgress = memberTasks.filter(t => t.status === 'in_progress' || t.status === 'active').length;
+  const overdue = memberTasks.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'completed').length;
+  const completionRate = memberTasks.length > 0 ? Math.round((completed / memberTasks.length) * 100) : 0;
+
+  const handleSave = () => {
+    const profiles = getStoredProfiles();
+    profiles[uid] = { skills, timezone, title, bio };
+    saveProfiles(profiles);
+    onSave?.();
+    toast.success('Profile updated');
+  };
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
+      onClick={onClose}>
+      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }} />
+      <div style={{ position: 'relative', width: '100%', maxWidth: 600, maxHeight: '90vh', overflow: 'auto', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 16, padding: 24 }}
+        onClick={e => e.stopPropagation()}>
+        <button onClick={onClose} style={{ position: 'absolute', top: 12, right: 12, background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', fontSize: 18 }}>&times;</button>
+
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
+          <Avatar user={u} size={56} status={member.is_online ? 'online' : 'offline'} />
+          <div>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: 0 }}>
+              {u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || 'Unknown'}
+            </h2>
+            <p style={{ fontSize: 12, color: 'var(--text3)', margin: '2px 0' }}>{u.email}</p>
+            <Badge variant={ROLE_VARIANT[member.role] || 'secondary'} size="xs">
+              {member.role === 'owner' && <Crown size={9} className="mr-1" />}
+              {member.role}
+            </Badge>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 20 }}>
+          {[
+            { label: 'Tasks', value: memberTasks.length, color: 'var(--brand)' },
+            { label: 'Done', value: completed, color: '#10b981' },
+            { label: 'Active', value: inProgress, color: '#f59e0b' },
+            { label: 'Overdue', value: overdue, color: '#ef4444' },
+          ].map((s, i) => (
+            <div key={i} style={{ textAlign: 'center', padding: 10, background: 'var(--bg3)', borderRadius: 8 }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.value}</div>
+              <div style={{ fontSize: 10, color: 'var(--text3)' }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Completion Rate */}
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
+            <span style={{ color: 'var(--text3)' }}>Completion Rate</span>
+            <span style={{ fontWeight: 700, color: 'var(--text)' }}>{completionRate}%</span>
+          </div>
+          <div style={{ height: 8, background: 'var(--bg3)', borderRadius: 4, overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${completionRate}%`, background: completionRate >= 70 ? '#10b981' : completionRate >= 40 ? '#f59e0b' : '#ef4444', borderRadius: 4, transition: 'width 0.3s' }} />
+          </div>
+        </div>
+
+        {/* Editable Fields */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div>
+            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4, display: 'block' }}>Job Title</label>
+            <input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Senior Engineer"
+              style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+          </div>
+          <div>
+            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4, display: 'block' }}>Timezone</label>
+            <select value={timezone} onChange={e => setTimezone(e.target.value)}
+              style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit' }}>
+              <option value="">Select timezone...</option>
+              {TIMEZONE_OPTIONS.map(tz => <option key={tz} value={tz}>{tz}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4, display: 'block' }}>Bio</label>
+            <textarea value={bio} onChange={e => setBio(e.target.value)} placeholder="Short bio..." rows={2}
+              style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }} />
+          </div>
+          <div>
+            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6, display: 'block' }}>Skills</label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+              {skills.map((s, i) => (
+                <span key={i} style={{ ...pillStyle('var(--brand)', 'rgba(8,145,178,0.1)'), cursor: 'pointer' }}
+                  onClick={() => setSkills(skills.filter((_, j) => j !== i))} title="Click to remove">
+                  {s} &times;
+                </span>
+              ))}
+              {skills.length === 0 && <span style={{ fontSize: 11, color: 'var(--text3)' }}>No skills added yet</span>}
+            </div>
+            <div style={{ position: 'relative' }}>
+              <button onClick={() => setShowSkillPicker(!showSkillPicker)}
+                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg3)', color: 'var(--text3)', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>
+                <Plus size={12} /> Add Skill
+              </button>
+              {showSkillPicker && (
+                <div style={{ position: 'absolute', top: '100%', left: 0, marginTop: 4, maxHeight: 200, overflow: 'auto', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.3)', zIndex: 10, width: 220, padding: 4 }}>
+                  {SKILLS_POOL.filter(s => !skills.includes(s)).map(s => (
+                    <button key={s} onClick={() => { setSkills([...skills, s]); setShowSkillPicker(false); }}
+                      style={{ display: 'block', width: '100%', padding: '6px 10px', border: 'none', background: 'transparent', color: 'var(--text)', fontSize: 12, cursor: 'pointer', textAlign: 'left', borderRadius: 4 }}
+                      onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
+                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
+          <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" size="sm" onClick={handleSave}>Save Profile</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Team() {
   const { activeWorkspace, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
   const [members, setMembers] = useState([]);
+  const [allTasks, setAllTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [showInvite, setShowInvite] = useState(false);
+  const [selectedMember, setSelectedMember] = useState(null);
+  const [viewMode, setViewMode] = useState('grid');
+  const [profileVer, setProfileVer] = useState(0);
 
   useEffect(() => {
     if (activeWorkspace) load();
@@ -40,79 +199,197 @@ export default function Team() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await ws.members(activeWorkspace.id);
-      const data = unwrapData(res);
-      setMembers(Array.isArray(data) ? data : data.results || []);
-    } catch (e) {
-      toast.error('Failed to load team');
-    } finally {
-      setLoading(false);
-    }
+      const wid = activeWorkspace.id;
+      const [memRes, taskRes] = await Promise.allSettled([
+        ws.members(wid),
+        task.list(wid, undefined, {}),
+      ]);
+      if (memRes.status === 'fulfilled') setMembers(Array.isArray(unwrapData(memRes.value)) ? unwrapData(memRes.value) : []);
+      if (taskRes.status === 'fulfilled') setAllTasks(Array.isArray(unwrapData(taskRes.value)) ? unwrapData(taskRes.value) : []);
+    } catch { toast.error('Failed to load team'); }
+    finally { setLoading(false); }
   };
 
-  const filtered = members.filter(m =>
-    m.user?.first_name?.toLowerCase().includes(search.toLowerCase()) ||
-    m.user?.last_name?.toLowerCase().includes(search.toLowerCase()) ||
-    m.user?.email?.toLowerCase().includes(search.toLowerCase())
-  );
+  const profiles = useMemo(() => getStoredProfiles(), [profileVer]);
+
+  const enrichedMembers = useMemo(() => {
+    return members.map(m => {
+      const u = m.user || {};
+      const uid = m.id || u.id;
+      const profile = profiles[uid] || {};
+      const memberTasks = allTasks.filter(t => (t.assigned_to || t.assignee) === uid);
+      const completed = memberTasks.filter(t => t.status === 'done' || t.status === 'completed').length;
+      const overdue = memberTasks.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'completed').length;
+      const workload = memberTasks.length > 8 ? 'high' : memberTasks.length > 4 ? 'medium' : memberTasks.length > 0 ? 'low' : 'none';
+      return { ...m, profile, taskCount: memberTasks.length, completed, overdue, workload, completionRate: memberTasks.length > 0 ? Math.round((completed / memberTasks.length) * 100) : 0 };
+    });
+  }, [members, allTasks, profiles]);
+
+  const filtered = enrichedMembers.filter(m => {
+    const u = m.user || {};
+    const p = m.profile || {};
+    const q = search.toLowerCase();
+    return u.first_name?.toLowerCase().includes(q) || u.last_name?.toLowerCase().includes(q) ||
+      u.email?.toLowerCase().includes(q) || p.title?.toLowerCase().includes(q) ||
+      p.skills?.some(s => s.toLowerCase().includes(q));
+  });
+
+  const workloadColors = { high: '#ef4444', medium: '#f59e0b', low: '#10b981', none: '#6b7280' };
+  const workloadLabels = { high: 'Heavy', medium: 'Moderate', low: 'Light', none: 'No tasks' };
 
   return (
     <div className="p-4 md:p-6 space-y-5" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{t('team.title', 'Team')}</h1>
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{members.length} members</p>
+          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{members.length} members &middot; Skills, timezones & workload</p>
         </div>
-        <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowInvite(true)}>Invite Member</Button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border)' }}>
+            {['grid', 'list'].map(mode => (
+              <button key={mode} onClick={() => setViewMode(mode)}
+                style={{ padding: '6px 12px', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600, background: viewMode === mode ? 'var(--brand)' : 'var(--bg2)', color: viewMode === mode ? '#fff' : 'var(--text3)' }}>
+                {mode === 'grid' ? 'Grid' : 'List'}
+              </button>
+            ))}
+          </div>
+          <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowInvite(true)}>Invite Member</Button>
+        </div>
       </div>
 
-      <div style={{ position: 'relative', maxWidth: 280 }}>
+      <div style={{ position: 'relative', maxWidth: 320 }}>
         <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
-        <input
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          placeholder="Search team..."
-          style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px 8px 30px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', transition: 'border-color 0.2s, box-shadow 0.2s' }}
-          onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(51,102,255,0.1)'; }}
+        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name, skill, or role..."
+          style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px 8px 30px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', transition: 'border-color 0.2s, box-shadow 0.2s', boxSizing: 'border-box' }}
+          onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(8,145,178,0.1)'; }}
           onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; }}
         />
       </div>
 
+      {/* Team Stats Bar */}
+      {!loading && members.length > 0 && (
+        <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 4 }}>
+          {[
+            { label: 'Total', value: members.length, icon: <Users size={12} />, color: 'var(--brand)' },
+            { label: 'Online', value: members.filter(m => m.is_online).length, icon: <CheckCircle2 size={12} />, color: '#10b981' },
+            { label: 'Heavy Load', value: enrichedMembers.filter(m => m.workload === 'high').length, icon: <AlertTriangle size={12} />, color: '#ef4444' },
+            { label: 'With Skills', value: enrichedMembers.filter(m => m.profile?.skills?.length > 0).length, icon: <Star size={12} />, color: '#f59e0b' },
+          ].map((s, i) => (
+            <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
+              <span style={{ color: s.color }}>{s.icon}</span>
+              <span style={{ fontSize: 11, color: 'var(--text3)' }}>{s.label}</span>
+              <span style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {loading ? (
         <div className="flex items-center justify-center py-20"><LoadingSpinner size={28} /></div>
       ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={<Users size={32} />}
-          title="No team members"
-          description="Invite your team to start collaborating."
-          actionLabel="Invite Member"
-          onAction={() => setShowInvite(true)}
-        />
-      ) : (
+        <EmptyState icon={<Users size={32} />} title="No team members" description="Invite your team to start collaborating." actionLabel="Invite Member" onAction={() => setShowInvite(true)} />
+      ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filtered.map((m, i) => {
             const u = m.user || {};
             const role = m.role || 'member';
+            const p = m.profile || {};
             return (
-              <div
-                key={m.id || i}
-                style={{ ...cardBase, textAlign: 'center', transition: 'border-color 0.25s, box-shadow 0.25s, transform 0.25s' }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 16px 40px -8px rgba(0,0,0,0.35)'; }}
+              <div key={m.id || i}
+                style={{ ...cardBase, transition: 'border-color 0.25s, box-shadow 0.25s, transform 0.25s', cursor: 'pointer' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 16px 40px -8px rgba(0,0,0,0.25)'; }}
                 onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}
-              >
+                onClick={() => setSelectedMember(m)}>
                 <div className="flex justify-center mb-3">
                   <Avatar user={u} size={48} status={m.is_online ? 'online' : 'offline'} />
                 </div>
-                <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0 }}>
+                <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0, textAlign: 'center' }}>
                   {u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || 'Unknown'}
                 </h3>
-                <p style={{ fontSize: 11, color: 'var(--text3)', margin: '3px 0 8px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                  <Mail size={10} /> {u.email}
-                </p>
-                <Badge variant={ROLE_VARIANT[role] || 'secondary'} size="xs">
-                  {role === 'owner' && <Crown size={9} className="mr-1" />}
-                  {role}
-                </Badge>
+                {p.title && <p style={{ fontSize: 11, color: 'var(--brand)', textAlign: 'center', margin: '2px 0 0', fontWeight: 600 }}>{p.title}</p>}
+                <p style={{ fontSize: 10, color: 'var(--text3)', margin: '3px 0 8px', textAlign: 'center' }}>{u.email}</p>
+
+                {/* Workload Indicator */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 8 }}>
+                  <Badge variant={ROLE_VARIANT[role] || 'secondary'} size="xs">
+                    {role === 'owner' && <Crown size={9} className="mr-1" />}{role}
+                  </Badge>
+                  <span style={pillStyle(workloadColors[m.workload], `${workloadColors[m.workload]}15`)}>
+                    {workloadLabels[m.workload]}
+                  </span>
+                </div>
+
+                {/* Timezone */}
+                {p.timezone && (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, marginBottom: 8, fontSize: 10, color: 'var(--text3)' }}>
+                    <Globe size={10} /> {p.timezone}
+                  </div>
+                )}
+
+                {/* Task Stats Mini */}
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 12, fontSize: 10, color: 'var(--text3)', marginBottom: 8 }}>
+                  <span>{m.taskCount} tasks</span>
+                  <span style={{ color: '#10b981' }}>{m.completed} done</span>
+                  {m.overdue > 0 && <span style={{ color: '#ef4444' }}>{m.overdue} late</span>}
+                </div>
+
+                {/* Skills */}
+                {p.skills?.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'center' }}>
+                    {p.skills.slice(0, 4).map((s, j) => (
+                      <span key={j} style={pillStyle('var(--brand)', 'rgba(8,145,178,0.08)')}>{s}</span>
+                    ))}
+                    {p.skills.length > 4 && <span style={pillStyle('var(--text3)', 'var(--bg3)')}>+{p.skills.length - 4}</span>}
+                  </div>
+                )}
+
+                {/* Completion bar */}
+                <div style={{ marginTop: 10, height: 3, background: 'var(--bg3)', borderRadius: 2, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: `${m.completionRate}%`, background: m.completionRate >= 70 ? '#10b981' : m.completionRate >= 40 ? '#f59e0b' : 'var(--brand)', borderRadius: 2, transition: 'width 0.3s' }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        /* List View */
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {filtered.map((m, i) => {
+            const u = m.user || {};
+            const role = m.role || 'member';
+            const p = m.profile || {};
+            return (
+              <div key={m.id || i}
+                style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer', transition: 'border-color 0.2s, background 0.2s' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.background = 'var(--bg2)'; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg3)'; }}
+                onClick={() => setSelectedMember(m)}>
+                <Avatar user={u} size={36} status={m.is_online ? 'online' : 'offline'} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>
+                      {u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || 'Unknown'}
+                    </span>
+                    <Badge variant={ROLE_VARIANT[role] || 'secondary'} size="xs">{role}</Badge>
+                    <span style={pillStyle(workloadColors[m.workload], `${workloadColors[m.workload]}15`)}>{workloadLabels[m.workload]}</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>
+                    {p.title && <span style={{ fontWeight: 600, color: 'var(--brand)' }}>{p.title}</span>}
+                    {p.timezone && <span><Globe size={9} /> {p.timezone}</span>}
+                    <span>{m.taskCount} tasks</span>
+                    <span style={{ color: '#10b981' }}>{m.completed} done</span>
+                  </div>
+                </div>
+                {p.skills?.length > 0 && (
+                  <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+                    {p.skills.slice(0, 3).map((s, j) => (
+                      <span key={j} style={pillStyle('var(--brand)', 'rgba(8,145,178,0.08)')}>{s}</span>
+                    ))}
+                  </div>
+                )}
+                <div style={{ textAlign: 'right', flexShrink: 0, minWidth: 50 }}>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: m.completionRate >= 70 ? '#10b981' : m.completionRate >= 40 ? '#f59e0b' : 'var(--text3)' }}>{m.completionRate}%</div>
+                </div>
               </div>
             );
           })}
@@ -120,6 +397,9 @@ export default function Team() {
       )}
 
       <InviteMemberModal isOpen={showInvite} onClose={() => setShowInvite(false)} onInvited={load} />
+      {selectedMember && (
+        <MemberDetailModal member={selectedMember} tasks={allTasks} onClose={() => setSelectedMember(null)} onSave={() => setProfileVer(v => v + 1)} />
+      )}
     </div>
   );
 }

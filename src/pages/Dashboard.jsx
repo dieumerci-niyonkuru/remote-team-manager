@@ -9,7 +9,8 @@ import {
   CheckSquare, FolderKanban, Users, TrendingUp, Clock,
   ArrowRight, MessageSquare, LayoutDashboard, RefreshCw,
   BarChart3, Lightbulb, Video, Calendar, Target, BookOpen,
-  Sparkles, Mail, FolderOpen, Zap, Search, Phone, Activity
+  Sparkles, Mail, FolderOpen, Zap, Search, Phone, Activity,
+  Heart, Shield, Flame, AlertTriangle, Scale, Globe
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 
@@ -339,6 +340,95 @@ export default function Dashboard() {
             ) : (
               <p className="dash-empty-text">No recommendations available right now.</p>
             )}
+          </div>
+        </div>
+
+        {/* ── Team Health & Risk Alerts ── */}
+        <div className="dash-two-col">
+          <div className="dash-card">
+            <div className="dash-card-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Heart size={16} style={{ color: '#ef4444' }} />
+                <h3 className="dash-card-title">Team Health</h3>
+              </div>
+              <Link to="/analytics" className="dash-card-link">Details <ArrowRight size={12} /></Link>
+            </div>
+            {(() => {
+              const overdueTasks = tasks.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'completed').length;
+              const memberWorkloads = members.map(m => {
+                const uid = m.id || m.user?.id;
+                const mt = tasks.filter(t => (t.assigned_to || t.assignee) === uid);
+                return mt.length;
+              });
+              const overloaded = memberWorkloads.filter(c => c > 8).length;
+              let healthScore = 100;
+              healthScore -= overloaded * 12;
+              healthScore -= Math.min(overdueTasks * 3, 25);
+              if (totalTasks > 0 && doneTasks / totalTasks < 0.3) healthScore -= 15;
+              healthScore = Math.max(0, Math.min(100, healthScore));
+              const hColor = healthScore >= 70 ? '#10b981' : healthScore >= 40 ? '#f59e0b' : '#ef4444';
+              return (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+                  <div style={{ position: 'relative', width: 72, height: 72, flexShrink: 0 }}>
+                    <svg width={72} height={72} style={{ transform: 'rotate(-90deg)' }}>
+                      <circle cx={36} cy={36} r={30} fill="none" stroke="var(--bg3)" strokeWidth={5} />
+                      <circle cx={36} cy={36} r={30} fill="none" stroke={hColor} strokeWidth={5}
+                        strokeDasharray={188.5} strokeDashoffset={188.5 - (healthScore / 100) * 188.5} strokeLinecap="round"
+                        style={{ transition: 'stroke-dashoffset 0.6s ease' }} />
+                    </svg>
+                    <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 800, color: hColor }}>{healthScore}</span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, flex: 1 }}>
+                    {[
+                      { label: 'Overdue', value: overdueTasks, color: overdueTasks > 0 ? '#ef4444' : '#10b981', icon: <Clock size={11} /> },
+                      { label: 'Overloaded', value: overloaded, color: overloaded > 0 ? '#ef4444' : '#10b981', icon: <Flame size={11} /> },
+                      { label: 'Velocity', value: `${totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0}%`, color: 'var(--brand)', icon: <TrendingUp size={11} /> },
+                      { label: 'Members', value: members.length, color: '#8b5cf6', icon: <Users size={11} /> },
+                    ].map((s, i) => (
+                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', background: 'var(--bg)', borderRadius: 8, border: '1px solid var(--border)' }}>
+                        <span style={{ color: s.color }}>{s.icon}</span>
+                        <div>
+                          <div style={{ fontSize: 9, color: 'var(--text3)', fontWeight: 600 }}>{s.label}</div>
+                          <div style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+
+          <div className="dash-card">
+            <div className="dash-card-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Shield size={16} style={{ color: 'var(--brand)' }} />
+                <h3 className="dash-card-title">Intelligence Hub</h3>
+              </div>
+              <Link to="/ai" className="dash-card-link">Open AI Hub <ArrowRight size={12} /></Link>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
+              {[
+                { label: 'Workload Balancer', icon: <Scale size={16} />, desc: 'Balance team tasks', to: '/ai', color: '#0891b2' },
+                { label: 'Risk Prediction', icon: <Shield size={16} />, desc: 'Project risk alerts', to: '/ai', color: '#f59e0b' },
+                { label: 'Burnout Detection', icon: <Flame size={16} />, desc: 'Team wellbeing', to: '/analytics', color: '#ef4444' },
+                { label: 'Time Zones', icon: <Globe size={16} />, desc: 'Global collaboration', to: '/ai', color: '#10b981' },
+              ].map((f, i) => (
+                <Link key={i} to={f.to} style={{
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '14px 8px',
+                  background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10,
+                  textDecoration: 'none', transition: 'all 0.2s', cursor: 'pointer',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = f.color; e.currentTarget.style.transform = 'translateY(-2px)'; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 10, background: `${f.color}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: f.color }}>
+                    {f.icon}
+                  </div>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text2)', textAlign: 'center' }}>{f.label}</span>
+                  <span style={{ fontSize: 9, color: 'var(--text3)', textAlign: 'center' }}>{f.desc}</span>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
