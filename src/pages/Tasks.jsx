@@ -1,51 +1,65 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { task, proj, ws, unwrapData } from '../services/api';
 import { useStore } from '../store';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
-import { format } from 'date-fns';
-import { CheckSquare, Plus, Trash2, Flag, Pencil } from 'lucide-react';
+import { format, isPast, isToday, differenceInDays } from 'date-fns';
+import {
+  CheckSquare, Plus, Trash2, Flag, Pencil, Search, LayoutGrid, List,
+  Calendar, Clock, AlertTriangle, Filter, ArrowUpDown, Target,
+  CheckCircle2, Circle, Loader2, Eye, MoreHorizontal, Timer,
+  TrendingUp, Zap, Users, ChevronDown
+} from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
 
-const STATUS_TABS = ['all', 'todo', 'in_progress', 'review', 'done'];
+const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius: 10, border: '1px solid var(--border)' };
 
-const STATUS_VARIANT = {
-  todo: 'secondary',
-  in_progress: 'primary',
-  review: 'warning',
-  done: 'success',
-};
-
-const STATUS_LABEL = {
-  todo: 'To Do',
-  in_progress: 'In Progress',
-  review: 'Review',
-  done: 'Done',
+const STATUS_CONFIG = {
+  todo: { label: 'To Do', variant: 'secondary', color: 'var(--text3)', icon: Circle },
+  in_progress: { label: 'In Progress', variant: 'primary', color: 'var(--brand)', icon: Loader2 },
+  review: { label: 'Review', variant: 'warning', color: '#f59e0b', icon: Eye },
+  done: { label: 'Done', variant: 'success', color: '#10b981', icon: CheckCircle2 },
 };
 
 const STATUS_CYCLE = ['todo', 'in_progress', 'review', 'done'];
 
-const PRIORITY_VARIANT = {
-  urgent: 'danger',
-  high: 'warning',
-  medium: 'primary',
-  low: 'ghost',
+const PRIORITY_CONFIG = {
+  urgent: { label: 'Urgent', variant: 'danger', color: '#ef4444' },
+  high: { label: 'High', variant: 'warning', color: '#f59e0b' },
+  medium: { label: 'Medium', variant: 'primary', color: 'var(--brand)' },
+  low: { label: 'Low', variant: 'ghost', color: 'var(--text3)' },
 };
 
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'oldest', label: 'Oldest' },
+  { value: 'priority', label: 'Priority' },
+  { value: 'due_date', label: 'Due Date' },
+  { value: 'title', label: 'Name A-Z' },
+];
+
+const PRIORITY_ORDER = { urgent: 0, high: 1, medium: 2, low: 3 };
+
 export default function Tasks() {
-  const { activeWorkspace, workspaces, setActiveWorkspace, user } = useStore();
+  const { activeWorkspace, workspaces, setActiveWorkspace, user, lang = 'en' } = useStore();
+  const t = getT(lang || 'en');
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState('all');
   const [showCreate, setShowCreate] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
-  const [taskFilter, setTaskFilter] = useState({ workspace: '', project: '' });
+  const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState('list');
+  const [sortBy, setSortBy] = useState('newest');
+  const [selectedTasks, setSelectedTasks] = useState(new Set());
+  const [showDetail, setShowDetail] = useState(null);
 
   useEffect(() => {
     if (activeWorkspace) loadTasks();
@@ -56,30 +70,18 @@ export default function Tasks() {
     try {
       const res = await task.list(activeWorkspace.id);
       setTasks(unwrapData(res));
-    } catch {
-      toast.error('Failed to load tasks');
-    } finally {
-      setLoading(false);
-    }
+    } catch { toast.error('Failed to load tasks'); }
+    finally { setLoading(false); }
   };
 
-  const filtered = tasks.filter((t) => {
-    if (statusFilter !== 'all' && t.status !== statusFilter) return false;
-    if (taskFilter.workspace && t.workspace?.id !== Number(taskFilter.workspace)) return false;
-    if (taskFilter.project && t.project?.id !== Number(taskFilter.project)) return false;
-    return true;
-  });
-
   const cycleStatus = async (t) => {
-    const currentIndex = STATUS_CYCLE.indexOf(t.status);
-    const nextStatus = STATUS_CYCLE[(currentIndex + 1) % STATUS_CYCLE.length];
-    setTasks((prev) => prev.map((item) => item.id === t.id ? { ...item, status: nextStatus } : item));
-    try {
-      await task.update(activeWorkspace.id, t.project?.id, t.id, { status: nextStatus });
-      toast.success(`Status changed to ${STATUS_LABEL[nextStatus]}`);
-    } catch {
+    const idx = STATUS_CYCLE.indexOf(t.status);
+    const next = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+    setTasks(prev => prev.map(item => item.id === t.id ? { ...item, status: next } : item));
+    try { await task.update(activeWorkspace.id, t.project?.id, t.id, { status: next }); }
+    catch {
       toast.error('Failed to update status');
-      setTasks((prev) => prev.map((item) => item.id === t.id ? { ...item, status: t.status } : item));
+      setTasks(prev => prev.map(item => item.id === t.id ? { ...item, status: t.status } : item));
     }
   };
 
@@ -89,249 +91,402 @@ export default function Tasks() {
     try {
       await task.delete(activeWorkspace.id, deleteTarget.project?.id, deleteTarget.id);
       toast.success('Task deleted');
-      setTasks((prev) => prev.filter((t) => t.id !== deleteTarget.id));
+      setTasks(prev => prev.filter(t => t.id !== deleteTarget.id));
       setDeleteTarget(null);
-    } catch {
-      toast.error('Failed to delete task');
-    } finally {
-      setDeleting(false);
-    }
+    } catch { toast.error('Failed to delete task'); }
+    finally { setDeleting(false); }
   };
 
+  const bulkUpdateStatus = async (newStatus) => {
+    const ids = [...selectedTasks];
+    setTasks(prev => prev.map(t => ids.includes(t.id) ? { ...t, status: newStatus } : t));
+    setSelectedTasks(new Set());
+    for (const id of ids) {
+      const t = tasks.find(x => x.id === id);
+      if (t) {
+        try { await task.update(activeWorkspace.id, t.project?.id, t.id, { status: newStatus }); }
+        catch { /* individual failures are ok */ }
+      }
+    }
+    toast.success(`${ids.length} tasks updated`);
+  };
+
+  const toggleSelect = (id) => {
+    setSelectedTasks(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const selectAll = () => {
+    if (selectedTasks.size === filtered.length) setSelectedTasks(new Set());
+    else setSelectedTasks(new Set(filtered.map(t => t.id)));
+  };
+
+  const filtered = useMemo(() => {
+    let list = tasks;
+    if (statusFilter !== 'all') list = list.filter(t => t.status === statusFilter);
+    if (priorityFilter !== 'all') list = list.filter(t => t.priority === priorityFilter);
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      list = list.filter(t => t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q) || (t.project?.name || '').toLowerCase().includes(q));
+    }
+    list = [...list].sort((a, b) => {
+      if (sortBy === 'newest') return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      if (sortBy === 'oldest') return new Date(a.created_at || 0) - new Date(b.created_at || 0);
+      if (sortBy === 'priority') return (PRIORITY_ORDER[a.priority] ?? 9) - (PRIORITY_ORDER[b.priority] ?? 9);
+      if (sortBy === 'due_date') return new Date(a.due_date || '9999') - new Date(b.due_date || '9999');
+      if (sortBy === 'title') return (a.title || '').localeCompare(b.title || '');
+      return 0;
+    });
+    return list;
+  }, [tasks, statusFilter, priorityFilter, search, sortBy]);
+
+  const stats = useMemo(() => ({
+    total: tasks.length,
+    todo: tasks.filter(t => t.status === 'todo').length,
+    inProgress: tasks.filter(t => t.status === 'in_progress').length,
+    review: tasks.filter(t => t.status === 'review').length,
+    done: tasks.filter(t => t.status === 'done').length,
+    overdue: tasks.filter(t => t.due_date && isPast(new Date(t.due_date)) && t.status !== 'done').length,
+    urgent: tasks.filter(t => t.priority === 'urgent').length,
+  }), [tasks]);
+
+  const completionRate = tasks.length > 0 ? Math.round((stats.done / tasks.length) * 100) : 0;
+
   return (
-    <div style={{ background: 'var(--bg)', minHeight: '100vh', overflowY: 'auto' }}>
-      <div style={{ padding: 'clamp(16px, 4vw, 24px)', display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 1200, margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', margin: 0 }}>Tasks</h1>
-            <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{tasks.length} tasks in {activeWorkspace?.name || 'workspace'}</p>
+    <div className="p-4 md:p-6 space-y-5" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', margin: 0 }}>Tasks</h1>
+          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{tasks.length} tasks in {activeWorkspace?.name || 'workspace'}</p>
+        </div>
+        <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowCreate(true)}>New Task</Button>
+      </div>
+
+      {/* Stats */}
+      <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
+        {[
+          { label: 'Total', value: stats.total, icon: <CheckSquare size={12} />, color: 'var(--brand)' },
+          { label: 'To Do', value: stats.todo, icon: <Circle size={12} />, color: 'var(--text3)' },
+          { label: 'In Progress', value: stats.inProgress, icon: <Loader2 size={12} />, color: 'var(--brand)' },
+          { label: 'Done', value: stats.done, icon: <CheckCircle2 size={12} />, color: '#10b981' },
+          { label: 'Overdue', value: stats.overdue, icon: <AlertTriangle size={12} />, color: '#ef4444' },
+          { label: 'Rate', value: `${completionRate}%`, icon: <TrendingUp size={12} />, color: completionRate >= 70 ? '#10b981' : completionRate >= 40 ? '#f59e0b' : '#ef4444' },
+        ].map((s, i) => (
+          <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
+            <span style={{ color: s.color }}>{s.icon}</span>
+            <span style={{ fontSize: 11, color: 'var(--text3)' }}>{s.label}</span>
+            <span style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</span>
           </div>
-          <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowCreate(true)}>
-            New Task
-          </Button>
-        </div>
+        ))}
+      </div>
 
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <select
-            value={taskFilter.workspace}
-            onChange={(e) => setTaskFilter((prev) => ({ ...prev, workspace: e.target.value }))}
-            style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', outline: 'none', transition: 'border-color 0.2s' }}
-          >
-            <option value="">All Workspaces</option>
-            {(workspaces || []).map((w) => (
-              <option key={w.id} value={w.id}>{w.name}</option>
-            ))}
-          </select>
-          <select
-            value={taskFilter.project}
-            onChange={(e) => setTaskFilter((prev) => ({ ...prev, project: e.target.value }))}
-            style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', outline: 'none', transition: 'border-color 0.2s' }}
-          >
-            <option value="">All Projects</option>
-          </select>
+      {/* Search + Filters */}
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ position: 'relative', flex: '1 1 200px', maxWidth: 280 }}>
+          <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search tasks..."
+            style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px 8px 30px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
         </div>
-
-        <div style={{ display: 'flex', gap: 4, background: 'var(--bg3)', borderRadius: 8, padding: 3, alignSelf: 'flex-start', overflowX: 'auto', maxWidth: '100%' }} className="no-scrollbar">
-          {STATUS_TABS.map((s) => (
-            <button
-              key={s}
-              onClick={() => setStatusFilter(s)}
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+          {['all', ...STATUS_CYCLE].map(s => (
+            <button key={s} onClick={() => setStatusFilter(s)}
               style={{
-                background: statusFilter === s ? 'var(--bg2)' : 'transparent',
-                border: statusFilter === s ? '1px solid var(--border)' : '1px solid transparent',
-                borderRadius: 6,
-                padding: '5px 14px',
-                fontSize: 11,
-                fontWeight: 700,
-                color: statusFilter === s ? 'var(--text)' : 'var(--text3)',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-                transition: 'all 0.2s ease',
-                boxShadow: statusFilter === s ? '0 2px 8px rgba(0,0,0,0.15)' : 'none',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
-            >
-              {s === 'all' ? 'All' : STATUS_LABEL[s]}
+                padding: '6px 12px', borderRadius: 6,
+                border: statusFilter === s ? '1px solid var(--brand)' : '1px solid var(--border)',
+                background: statusFilter === s ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                color: statusFilter === s ? 'var(--brand)' : 'var(--text3)',
+                fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
+              }}>
+              {s === 'all' ? 'All' : STATUS_CONFIG[s]?.label}
             </button>
           ))}
         </div>
-
-        {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}>
-            <LoadingSpinner size={28} />
-          </div>
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            icon={<CheckSquare size={24} />}
-            title="No tasks found"
-            description={statusFilter !== 'all' ? 'Try a different filter.' : 'Create your first task to get started.'}
-            actionLabel={statusFilter === 'all' ? 'Create Task' : undefined}
-            onAction={statusFilter === 'all' ? () => setShowCreate(true) : undefined}
-          />
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {filtered.map((t) => (
-              <div
-                key={t.id}
-                style={{
-                  background: 'var(--bg2)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 12,
-                  padding: '12px 16px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s',
-                  flexWrap: 'wrap',
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 6px 16px -6px rgba(0,0,0,0.25)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}
-              >
-                <div
-                  title={t.priority}
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: 3,
-                    background: t.priority === 'urgent' ? 'var(--danger)' : t.priority === 'high' ? 'var(--warning)' : t.priority === 'medium' ? 'var(--brand)' : 'var(--text3)',
-                    flexShrink: 0,
-                  }}
-                />
-
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>
-                    {t.title}
-                  </span>
-                  {t.description && (
-                    <p title={t.description} style={{
-                      fontSize: 11,
-                      color: 'var(--text3)',
-                      margin: '2px 0 0',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}>
-                      {t.description}
-                    </p>
-                  )}
-                </div>
-
-                {t.project && (
-                  <span className="hidden sm:inline" style={{ fontSize: 11, color: 'var(--text3)', flexShrink: 0, padding: '2px 8px', background: 'var(--bg3)', borderRadius: 6 }}>
-                    {t.project.name || t.project}
-                  </span>
-                )}
-
-                {t.due_date && (
-                  <span className="hidden sm:flex" style={{
-                    alignItems: 'center',
-                    gap: 4,
-                    flexShrink: 0,
-                    fontSize: 11,
-                    color: 'var(--text3)',
-                  }}>
-                    {format(new Date(t.due_date), 'MMM d')}
-                  </span>
-                )}
-
-                <Badge variant={PRIORITY_VARIANT[t.priority] || 'ghost'} size="xs">
-                  <Flag size={8} style={{ marginRight: 2 }} />
-                  {t.priority}
-                </Badge>
-
-                <button
-                  onClick={() => cycleStatus(t)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: 0,
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                  }}
-                  title={`Click to change to ${STATUS_LABEL[STATUS_CYCLE[(STATUS_CYCLE.indexOf(t.status) + 1) % STATUS_CYCLE.length]]}`}
-                >
-                  <Badge variant={STATUS_VARIANT[t.status] || 'secondary'} size="xs">
-                    {STATUS_LABEL[t.status] || t.status}
-                  </Badge>
-                </button>
-
-                <button
-                  onClick={() => setDeleteTarget(t)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: 4,
-                    cursor: 'pointer',
-                    color: 'var(--text3)',
-                    borderRadius: 6,
-                    display: 'flex',
-                    alignItems: 'center',
-                    transition: 'color 0.15s',
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--danger)'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text3)'; }}
-                >
-                  <Trash2 size={14} />
-                </button>
-                {(t.assignee?.id === user?.id || activeWorkspace?.role === 'admin' || activeWorkspace?.role === 'owner') && (
-                  <button
-                    onClick={() => setEditTarget(t)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      padding: 4,
-                      cursor: 'pointer',
-                      color: 'var(--text3)',
-                      borderRadius: 6,
-                      display: 'flex',
-                      alignItems: 'center',
-                      transition: 'color 0.15s',
-                    }}
-                    onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--brand)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text3)'; }}
-                  >
-                    <Pencil size={14} />
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)}
+          style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', outline: 'none' }}>
+          <option value="all">All Priorities</option>
+          {Object.entries(PRIORITY_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+        </select>
+        <select value={sortBy} onChange={e => setSortBy(e.target.value)}
+          style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 12, fontWeight: 600, cursor: 'pointer', outline: 'none' }}>
+          {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+        <div style={{ display: 'flex', gap: 2, background: 'var(--bg3)', borderRadius: 8, padding: 2, border: '1px solid var(--border)' }}>
+          {[{ mode: 'list', icon: List }, { mode: 'kanban', icon: LayoutGrid }].map(({ mode, icon: Icon }) => (
+            <button key={mode} onClick={() => setViewMode(mode)}
+              style={{
+                padding: '5px 8px', borderRadius: 6, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center',
+                background: viewMode === mode ? 'var(--bg2)' : 'transparent',
+                color: viewMode === mode ? 'var(--brand)' : 'var(--text3)',
+                transition: '0.15s',
+              }}>
+              <Icon size={14} />
+            </button>
+          ))}
+        </div>
       </div>
 
+      {/* Bulk Actions */}
+      {selectedTasks.size > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: 'rgba(8,145,178,0.06)', border: '1px solid rgba(8,145,178,0.15)', borderRadius: 10 }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--brand)' }}>{selectedTasks.size} selected</span>
+          <div style={{ display: 'flex', gap: 4 }}>
+            {STATUS_CYCLE.map(s => (
+              <Button key={s} variant="ghost" size="sm" onClick={() => bulkUpdateStatus(s)}>
+                Mark {STATUS_CONFIG[s].label}
+              </Button>
+            ))}
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => setSelectedTasks(new Set())}>Clear</Button>
+        </div>
+      )}
+
+      {/* Content */}
+      {loading ? (
+        <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}><LoadingSpinner size={28} /></div>
+      ) : tasks.length === 0 ? (
+        <EmptyState icon={<CheckSquare size={24} />} title="No tasks yet" description="Create your first task to get started." actionLabel="Create Task" onAction={() => setShowCreate(true)} />
+      ) : viewMode === 'kanban' ? (
+        <KanbanBoard tasks={filtered} onCycleStatus={cycleStatus} onEdit={setEditTarget} onDelete={setDeleteTarget} onDetail={setShowDetail} />
+      ) : (
+        <>
+          {filtered.length === 0 ? (
+            <EmptyState icon={<Search size={24} />} title="No matching tasks" description="Try adjusting your filters." />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {/* Select all */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0' }}>
+                <input type="checkbox" checked={selectedTasks.size === filtered.length && filtered.length > 0} onChange={selectAll}
+                  style={{ accentColor: 'var(--brand)', width: 14, height: 14, cursor: 'pointer' }} />
+                <span style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 600 }}>Select all ({filtered.length})</span>
+              </div>
+              {filtered.map(t => <TaskRow key={t.id} task={t} selected={selectedTasks.has(t.id)} onToggleSelect={toggleSelect} onCycleStatus={cycleStatus} onEdit={setEditTarget} onDelete={setDeleteTarget} onDetail={setShowDetail} />)}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Modals */}
       <CreateTaskModal isOpen={showCreate} onClose={() => setShowCreate(false)} onCreated={loadTasks} />
 
       {editTarget && (
-        <EditTaskModal
-          isOpen
-          onClose={() => setEditTarget(null)}
-          task={editTarget}
-          onUpdated={(updated) => {
-            setTasks((prev) => prev.map((t) => t.id === updated.id ? updated : t));
-            setEditTarget(null);
-          }}
-        />
+        <EditTaskModal isOpen onClose={() => setEditTarget(null)} task={editTarget}
+          onUpdated={updated => { setTasks(prev => prev.map(t => t.id === updated.id ? updated : t)); setEditTarget(null); }} />
       )}
 
       {deleteTarget && (
-        <Modal
-          isOpen
-          onClose={() => setDeleteTarget(null)}
-          title="Delete Task"
-          footer={
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <Button variant="ghost" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-              <Button variant="danger" onClick={handleDelete} loading={deleting}>Delete</Button>
-            </div>
-          }
-        >
-          <p style={{ fontSize: 13, color: 'var(--text2)', margin: 0 }}>
-            Are you sure you want to delete <strong>{deleteTarget.title}</strong>? This action cannot be undone.
-          </p>
+        <Modal isOpen onClose={() => setDeleteTarget(null)} title="Delete Task"
+          footer={<div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><Button variant="ghost" onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="danger" onClick={handleDelete} loading={deleting}>Delete</Button></div>}>
+          <p style={{ fontSize: 13, color: 'var(--text2)', margin: 0 }}>Are you sure you want to delete <strong>{deleteTarget.title}</strong>?</p>
         </Modal>
       )}
+
+      {showDetail && <TaskDetailModal task={showDetail} onClose={() => setShowDetail(null)} onEdit={setEditTarget} onCycleStatus={cycleStatus} />}
     </div>
+  );
+}
+
+function TaskRow({ task: t, selected, onToggleSelect, onCycleStatus, onEdit, onDelete, onDetail }) {
+  const cfg = STATUS_CONFIG[t.status] || STATUS_CONFIG.todo;
+  const pCfg = PRIORITY_CONFIG[t.priority] || PRIORITY_CONFIG.medium;
+  const isOverdue = t.due_date && isPast(new Date(t.due_date)) && t.status !== 'done';
+  const isDueToday = t.due_date && isToday(new Date(t.due_date));
+
+  return (
+    <div style={{
+      background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10,
+      padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10,
+      transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s',
+      borderLeft: `3px solid ${cfg.color}`,
+    }}
+      onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 12px -4px rgba(0,0,0,0.15)'; }}
+      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.borderLeftColor = cfg.color; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
+      <input type="checkbox" checked={selected} onChange={() => onToggleSelect(t.id)}
+        style={{ accentColor: 'var(--brand)', width: 14, height: 14, cursor: 'pointer', flexShrink: 0 }} />
+
+      <button onClick={() => onCycleStatus(t)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', color: cfg.color, flexShrink: 0 }} title={`Status: ${cfg.label}`}>
+        <cfg.icon size={18} />
+      </button>
+
+      <div style={{ flex: 1, minWidth: 0, cursor: 'pointer' }} onClick={() => onDetail(t)}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: t.status === 'done' ? 'var(--text3)' : 'var(--text)', textDecoration: t.status === 'done' ? 'line-through' : 'none' }}>{t.title}</span>
+        {t.description && <p style={{ fontSize: 11, color: 'var(--text3)', margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.description}</p>}
+      </div>
+
+      {t.project && (
+        <span className="hidden sm:inline" style={{ fontSize: 11, color: 'var(--text3)', flexShrink: 0, padding: '2px 8px', background: 'var(--bg3)', borderRadius: 6, maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {t.project.name || t.project}
+        </span>
+      )}
+
+      {t.due_date && (
+        <span className="hidden sm:flex" style={{
+          alignItems: 'center', gap: 3, flexShrink: 0, fontSize: 11, fontWeight: 600,
+          color: isOverdue ? '#ef4444' : isDueToday ? '#f59e0b' : 'var(--text3)',
+          padding: '2px 6px', borderRadius: 6,
+          background: isOverdue ? 'rgba(239,68,68,0.08)' : isDueToday ? 'rgba(245,158,11,0.08)' : 'transparent',
+        }}>
+          {isOverdue && <AlertTriangle size={10} />}
+          <Calendar size={10} />
+          {format(new Date(t.due_date), 'MMM d')}
+        </span>
+      )}
+
+      <Badge variant={pCfg.variant} size="xs">
+        <Flag size={8} style={{ marginRight: 2 }} /> {pCfg.label}
+      </Badge>
+
+      <button onClick={() => onCycleStatus(t)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
+        title={`Click to change to ${STATUS_CONFIG[STATUS_CYCLE[(STATUS_CYCLE.indexOf(t.status) + 1) % STATUS_CYCLE.length]]?.label}`}>
+        <Badge variant={cfg.variant} size="xs">{cfg.label}</Badge>
+      </button>
+
+      <button onClick={() => onEdit(t)} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', borderRadius: 6, display: 'flex', transition: 'color 0.15s' }}
+        onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
+        <Pencil size={13} />
+      </button>
+      <button onClick={() => onDelete(t)} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', borderRadius: 6, display: 'flex', transition: 'color 0.15s' }}
+        onMouseEnter={e => { e.currentTarget.style.color = '#ef4444'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
+        <Trash2 size={13} />
+      </button>
+    </div>
+  );
+}
+
+function KanbanBoard({ tasks, onCycleStatus, onEdit, onDelete, onDetail }) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, overflowX: 'auto', minWidth: 0 }} className="kanban-grid">
+      {STATUS_CYCLE.map(status => {
+        const cfg = STATUS_CONFIG[status];
+        const columnTasks = tasks.filter(t => t.status === status);
+        return (
+          <div key={status} style={{ minWidth: 220 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', marginBottom: 8, background: `${cfg.color}08`, borderRadius: 10, border: `1px solid ${cfg.color}20` }}>
+              <cfg.icon size={14} style={{ color: cfg.color }} />
+              <span style={{ fontSize: 12, fontWeight: 800, color: cfg.color }}>{cfg.label}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: cfg.color, background: `${cfg.color}15`, padding: '1px 7px', borderRadius: 10, marginLeft: 'auto' }}>{columnTasks.length}</span>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minHeight: 100 }}>
+              {columnTasks.map(t => (
+                <KanbanCard key={t.id} task={t} onCycleStatus={onCycleStatus} onEdit={onEdit} onDelete={onDelete} onDetail={onDetail} />
+              ))}
+              {columnTasks.length === 0 && (
+                <div style={{ padding: '24px 12px', textAlign: 'center', border: '2px dashed var(--border)', borderRadius: 10, color: 'var(--text3)', fontSize: 12 }}>
+                  No tasks
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+      <style>{`
+        @media (max-width: 900px) {
+          .kanban-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        }
+        @media (max-width: 540px) {
+          .kanban-grid { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function KanbanCard({ task: t, onCycleStatus, onEdit, onDelete, onDetail }) {
+  const pCfg = PRIORITY_CONFIG[t.priority] || PRIORITY_CONFIG.medium;
+  const isOverdue = t.due_date && isPast(new Date(t.due_date)) && t.status !== 'done';
+
+  return (
+    <div style={{
+      background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10,
+      padding: '10px 12px', cursor: 'pointer',
+      borderTop: `2px solid ${pCfg.color}`,
+      transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s',
+    }}
+      onClick={() => onDetail(t)}
+      onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 20px -6px rgba(0,0,0,0.25)'; }}
+      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.borderTopColor = pCfg.color; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
+      <h4 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: '0 0 6px', lineHeight: 1.3 }}>{t.title}</h4>
+      {t.description && <p style={{ fontSize: 11, color: 'var(--text3)', margin: '0 0 8px', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.description}</p>}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <Badge variant={pCfg.variant} size="xs"><Flag size={8} style={{ marginRight: 2 }} /> {pCfg.label}</Badge>
+        {t.project && <span style={{ fontSize: 10, color: 'var(--text3)', padding: '1px 6px', background: 'var(--bg3)', borderRadius: 4, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.project.name || t.project}</span>}
+      </div>
+
+      {t.due_date && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6, fontSize: 10, fontWeight: 600, color: isOverdue ? '#ef4444' : 'var(--text3)' }}>
+          {isOverdue && <AlertTriangle size={9} />}
+          <Calendar size={9} />
+          {format(new Date(t.due_date), 'MMM d, yyyy')}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 4, marginTop: 8 }}>
+        <button onClick={e => { e.stopPropagation(); onEdit(t); }} style={{ background: 'var(--bg3)', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', borderRadius: 4, display: 'flex' }}
+          onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
+          <Pencil size={11} />
+        </button>
+        <button onClick={e => { e.stopPropagation(); onCycleStatus(t); }} style={{ background: 'var(--bg3)', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', borderRadius: 4, display: 'flex' }}
+          onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
+          <ChevronDown size={11} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function TaskDetailModal({ task: t, onClose, onEdit, onCycleStatus }) {
+  const cfg = STATUS_CONFIG[t.status] || STATUS_CONFIG.todo;
+  const pCfg = PRIORITY_CONFIG[t.priority] || PRIORITY_CONFIG.medium;
+  const isOverdue = t.due_date && isPast(new Date(t.due_date)) && t.status !== 'done';
+
+  return (
+    <Modal isOpen onClose={onClose} title={t.title} size="lg"
+      footer={<div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><Button variant="ghost" onClick={onClose}>Close</Button><Button variant="primary" onClick={() => { onClose(); onEdit(t); }}>Edit Task</Button></div>}>
+      <div className="space-y-4">
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button onClick={() => onCycleStatus(t)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
+            <Badge variant={cfg.variant}>{cfg.label}</Badge>
+          </button>
+          <Badge variant={pCfg.variant}><Flag size={10} style={{ marginRight: 3 }} /> {pCfg.label}</Badge>
+          {t.project && <Badge variant="ghost">{t.project.name || t.project}</Badge>}
+        </div>
+
+        {t.description && (
+          <div>
+            <h4 style={{ fontSize: 12, fontWeight: 700, color: 'var(--text3)', marginBottom: 6 }}>Description</h4>
+            <p style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-wrap' }}>{t.description}</p>
+          </div>
+        )}
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+          {t.due_date && (
+            <div style={{ padding: 12, background: isOverdue ? 'rgba(239,68,68,0.06)' : 'var(--bg3)', borderRadius: 10, border: isOverdue ? '1px solid rgba(239,68,68,0.15)' : '1px solid var(--border)' }}>
+              <span style={{ fontSize: 11, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 4 }}><Calendar size={10} /> Due Date</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: isOverdue ? '#ef4444' : 'var(--text)', marginTop: 4, display: 'block' }}>
+                {format(new Date(t.due_date), 'MMMM d, yyyy')}
+              </span>
+              {isOverdue && <span style={{ fontSize: 11, color: '#ef4444', fontWeight: 600 }}>{differenceInDays(new Date(), new Date(t.due_date))} days overdue</span>}
+            </div>
+          )}
+          {t.assignee && (
+            <div style={{ padding: 12, background: 'var(--bg3)', borderRadius: 10, border: '1px solid var(--border)' }}>
+              <span style={{ fontSize: 11, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 4 }}><Users size={10} /> Assignee</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginTop: 4, display: 'block' }}>{t.assignee.name || t.assignee.email || 'Assigned'}</span>
+            </div>
+          )}
+          {t.created_at && (
+            <div style={{ padding: 12, background: 'var(--bg3)', borderRadius: 10, border: '1px solid var(--border)' }}>
+              <span style={{ fontSize: 11, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={10} /> Created</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginTop: 4, display: 'block' }}>{format(new Date(t.created_at), 'MMM d, yyyy')}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </Modal>
   );
 }
 
@@ -347,149 +502,64 @@ function CreateTaskModal({ isOpen, onClose, onCreated }) {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (isOpen && activeWorkspace) {
-      setSelectedWs(String(activeWorkspace.id));
-    }
-  }, [isOpen, activeWorkspace]);
+  useEffect(() => { if (isOpen && activeWorkspace) setSelectedWs(String(activeWorkspace.id)); }, [isOpen, activeWorkspace]);
 
   useEffect(() => {
     if (selectedWs) {
-      proj.list(Number(selectedWs)).then((res) => {
+      proj.list(Number(selectedWs)).then(res => {
         const list = unwrapData(res) || [];
         setProjects(list);
         if (list.length > 0 && !projectId) setProjectId(String(list[0].id));
       }).catch(() => {});
-    } else {
-      setProjects([]);
-      setProjectId('');
-    }
+    } else { setProjects([]); setProjectId(''); }
   }, [selectedWs]);
 
-  const resetForm = () => {
-    setTitle('');
-    setDescription('');
-    setStatus('todo');
-    setPriority('medium');
-    setDeadline('');
-    setProjectId('');
-  };
+  const resetForm = () => { setTitle(''); setDescription(''); setStatus('todo'); setPriority('medium'); setDeadline(''); setProjectId(''); };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim() || !selectedWs || !projectId) return;
     setLoading(true);
     try {
-      const payload = { title, description, status, priority, due_date: deadline || undefined };
-      await task.create(Number(selectedWs), Number(projectId), payload);
+      await task.create(Number(selectedWs), Number(projectId), { title, description, status, priority, due_date: deadline || undefined });
       toast.success('Task created!');
-      resetForm();
-      onClose();
-      onCreated?.();
-    } catch (err) {
-      toast.error(err.response?.data?.detail || 'Failed to create task');
-    } finally {
-      setLoading(false);
-    }
+      resetForm(); onClose(); onCreated?.();
+    } catch (err) { toast.error(err.response?.data?.detail || 'Failed to create task'); }
+    finally { setLoading(false); }
   };
 
-  const inputStyle = {
-    width: '100%',
-    background: 'var(--bg3)',
-    border: '1px solid var(--border)',
-    borderRadius: 8,
-    padding: '9px 12px',
-    color: 'var(--text)',
-    fontSize: 13,
-    outline: 'none',
-    fontFamily: 'inherit',
-    boxSizing: 'border-box',
-  };
-
+  const inputStyle = { width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '9px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
   const labelStyle = { fontSize: 12, fontWeight: 700, color: 'var(--text2)', marginBottom: 6, display: 'block' };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Create Task"
-      size="lg"
-      footer={
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button variant="primary" onClick={handleSubmit} loading={loading}>Create Task</Button>
-        </div>
-      }
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="Create Task" size="lg"
+      footer={<div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={handleSubmit} loading={loading}>Create Task</Button></div>}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label style={labelStyle}>Workspace *</label>
-          <select value={selectedWs} onChange={(e) => setSelectedWs(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }} required>
-            <option value="">Select workspace</option>
-            {(workspaces || []).map((w) => (
-              <option key={w.id} value={w.id}>{w.name}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label style={labelStyle}>Title *</label>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Task title"
-            required
-            style={inputStyle}
-          />
-        </div>
-        <div>
-          <label style={labelStyle}>Description</label>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={3}
-            placeholder="Task description"
-            style={{ ...inputStyle, resize: 'vertical' }}
-          />
-        </div>
+        <div><label style={labelStyle}>Workspace *</label><select value={selectedWs} onChange={e => setSelectedWs(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }} required><option value="">Select workspace</option>{(workspaces || []).map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</select></div>
+        <div><label style={labelStyle}>Title *</label><input value={title} onChange={e => setTitle(e.target.value)} placeholder="Task title" required style={inputStyle} /></div>
+        <div><label style={labelStyle}>Description</label><textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="Task description" style={{ ...inputStyle, resize: 'vertical' }} /></div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
-          <div>
-            <label style={labelStyle}>Status</label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
-              <option value="todo">To Do</option>
-              <option value="in_progress">In Progress</option>
-              <option value="review">Review</option>
-              <option value="done">Done</option>
-            </select>
-          </div>
-          <div>
-            <label style={labelStyle}>Priority</label>
-            <select value={priority} onChange={(e) => setPriority(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
-          </div>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
-          <div>
-            <label style={labelStyle}>Due Date</label>
-            <input
-              type="date"
-              value={deadline}
-              onChange={(e) => setDeadline(e.target.value)}
-              style={inputStyle}
-            />
-          </div>
-          <div>
-            <label style={labelStyle}>Project *</label>
-            <select value={projectId} onChange={(e) => setProjectId(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }} required>
-              <option value="">Select project</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
+          <div><label style={labelStyle}>Status</label><select value={status} onChange={e => setStatus(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="review">Review</option><option value="done">Done</option></select></div>
+          <div><label style={labelStyle}>Priority</label>
+            <div style={{ display: 'flex', gap: 6 }}>
+              {Object.entries(PRIORITY_CONFIG).map(([k, v]) => (
+                <button key={k} type="button" onClick={() => setPriority(k)}
+                  style={{
+                    flex: 1, padding: '7px 4px', borderRadius: 8, cursor: 'pointer', fontSize: 11, fontWeight: 700, textAlign: 'center',
+                    border: priority === k ? `2px solid ${v.color}` : '1px solid var(--border)',
+                    background: priority === k ? `${v.color}10` : 'var(--bg3)',
+                    color: priority === k ? v.color : 'var(--text3)',
+                    transition: '0.15s',
+                  }}>
+                  {v.label}
+                </button>
               ))}
-            </select>
+            </div>
           </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
+          <div><label style={labelStyle}>Due Date</label><input type="date" value={deadline} onChange={e => setDeadline(e.target.value)} style={inputStyle} /></div>
+          <div><label style={labelStyle}>Project *</label><select value={projectId} onChange={e => setProjectId(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }} required><option value="">Select project</option>{projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
         </div>
       </form>
     </Modal>
@@ -507,10 +577,8 @@ function EditTaskModal({ isOpen, onClose, task: editTask, onUpdated }) {
 
   useEffect(() => {
     if (isOpen && editTask) {
-      setTitle(editTask.title || '');
-      setDescription(editTask.description || '');
-      setStatus(editTask.status || 'todo');
-      setPriority(editTask.priority || 'medium');
+      setTitle(editTask.title || ''); setDescription(editTask.description || '');
+      setStatus(editTask.status || 'todo'); setPriority(editTask.priority || 'medium');
       setDeadline(editTask.due_date ? editTask.due_date.split('T')[0] : '');
     }
   }, [isOpen, editTask]);
@@ -525,99 +593,25 @@ function EditTaskModal({ isOpen, onClose, task: editTask, onUpdated }) {
       const updated = unwrapData(res);
       toast.success('Task updated!');
       onUpdated?.(updated || { ...editTask, ...payload });
-    } catch (err) {
-      toast.error(err.response?.data?.detail || 'Failed to update task');
-    } finally {
-      setLoading(false);
-    }
+    } catch (err) { toast.error(err.response?.data?.detail || 'Failed to update task'); }
+    finally { setLoading(false); }
   };
 
-  const inputStyle = {
-    width: '100%',
-    background: 'var(--bg3)',
-    border: '1px solid var(--border)',
-    borderRadius: 8,
-    padding: '9px 12px',
-    color: 'var(--text)',
-    fontSize: 13,
-    outline: 'none',
-    fontFamily: 'inherit',
-    boxSizing: 'border-box',
-  };
-
+  const inputStyle = { width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '9px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
   const labelStyle = { fontSize: 12, fontWeight: 700, color: 'var(--text2)', marginBottom: 6, display: 'block' };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Edit Task"
-      size="lg"
-      footer={
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button variant="primary" onClick={handleSubmit} loading={loading}>Save Changes</Button>
-        </div>
-      }
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="Edit Task" size="lg"
+      footer={<div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={handleSubmit} loading={loading}>Save Changes</Button></div>}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label style={labelStyle}>Project</label>
-          <input
-            value={editTask?.project?.name || ''}
-            readOnly
-            style={{ ...inputStyle, opacity: 0.6, cursor: 'not-allowed' }}
-          />
-        </div>
-        <div>
-          <label style={labelStyle}>Title *</label>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Task title"
-            required
-            style={inputStyle}
-          />
-        </div>
-        <div>
-          <label style={labelStyle}>Description</label>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={3}
-            placeholder="Task description"
-            style={{ ...inputStyle, resize: 'vertical' }}
-          />
-        </div>
+        <div><label style={labelStyle}>Project</label><input value={editTask?.project?.name || ''} readOnly style={{ ...inputStyle, opacity: 0.6, cursor: 'not-allowed' }} /></div>
+        <div><label style={labelStyle}>Title *</label><input value={title} onChange={e => setTitle(e.target.value)} placeholder="Task title" required style={inputStyle} /></div>
+        <div><label style={labelStyle}>Description</label><textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="Task description" style={{ ...inputStyle, resize: 'vertical' }} /></div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
-          <div>
-            <label style={labelStyle}>Status</label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
-              <option value="todo">To Do</option>
-              <option value="in_progress">In Progress</option>
-              <option value="review">Review</option>
-              <option value="done">Done</option>
-            </select>
-          </div>
-          <div>
-            <label style={labelStyle}>Priority</label>
-            <select value={priority} onChange={(e) => setPriority(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
-          </div>
+          <div><label style={labelStyle}>Status</label><select value={status} onChange={e => setStatus(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="review">Review</option><option value="done">Done</option></select></div>
+          <div><label style={labelStyle}>Priority</label><select value={priority} onChange={e => setPriority(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
         </div>
-        <div>
-          <label style={labelStyle}>Due Date</label>
-          <input
-            type="date"
-            value={deadline}
-            onChange={(e) => setDeadline(e.target.value)}
-            style={inputStyle}
-          />
-        </div>
+        <div><label style={labelStyle}>Due Date</label><input type="date" value={deadline} onChange={e => setDeadline(e.target.value)} style={inputStyle} /></div>
       </form>
     </Modal>
   );
