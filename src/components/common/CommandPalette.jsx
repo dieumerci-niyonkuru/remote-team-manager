@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, LayoutDashboard, Briefcase, CheckSquare, Users, MessageSquare,
-         Calendar, FileText, Settings, LogOut, Plus, Zap, Globe } from 'lucide-react';
+         Calendar, FileText, Settings, LogOut, Plus, Zap, Globe, PenLine } from 'lucide-react';
 
 const COMMANDS = [
   { id: 'dashboard', label: 'Go to Dashboard', icon: <LayoutDashboard size={16} />, path: '/dashboard', category: 'Navigate' },
@@ -12,6 +12,7 @@ const COMMANDS = [
   { id: 'calendar', label: 'Open Calendar', icon: <Calendar size={16} />, path: '/calendar', category: 'Navigate' },
   { id: 'wiki', label: 'Open Wiki', icon: <FileText size={16} />, path: '/wiki', category: 'Navigate' },
   { id: 'settings', label: 'Open Settings', icon: <Settings size={16} />, path: '/settings', category: 'Navigate' },
+  { id: 'whiteboard', label: 'Open Whiteboard', icon: <PenLine size={16} />, path: '/whiteboard', category: 'Navigate' },
   { id: 'new-task', label: 'Create New Task', icon: <Plus size={16} />, path: '/tasks?new=1', category: 'Create' },
   { id: 'new-project', label: 'Create New Project', icon: <Plus size={16} />, path: '/projects?new=1', category: 'Create' },
   { id: 'new-channel', label: 'Create New Channel', icon: <Plus size={16} />, path: '/chat?new=1', category: 'Create' },
