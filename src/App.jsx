@@ -70,6 +70,8 @@ const CompetitiveAnalysis = React.lazy(() => import('./pages/CompetitiveAnalysis
 const AssetInventory  = React.lazy(() => import('./pages/AssetInventory'))
 const LeaveTracker    = React.lazy(() => import('./pages/LeaveTracker'))
 const Feedback360     = React.lazy(() => import('./pages/Feedback360'))
+const OrgChart        = React.lazy(() => import('./pages/OrgChart'))
+const BrandKit        = React.lazy(() => import('./pages/BrandKit'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -153,6 +155,8 @@ function RouterContent() {
             <Route path="/assets" element={<Protected><AssetInventory /></Protected>} />
             <Route path="/leaves" element={<Protected><LeaveTracker /></Protected>} />
             <Route path="/feedback-360" element={<Protected><Feedback360 /></Protected>} />
+            <Route path="/org-chart" element={<Protected><OrgChart /></Protected>} />
+            <Route path="/brand-kit" element={<Protected><BrandKit /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
