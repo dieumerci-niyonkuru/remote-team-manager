@@ -7,7 +7,7 @@ import { getT } from '../i18n';
 import {
   Users, Plus, Search, Crown, Mail, Shield, Globe, Clock, Briefcase, Award,
   TrendingUp, AlertTriangle, Heart, Star, ChevronDown, ChevronUp, Zap,
-  CheckCircle2, BarChart2, Target, Code, Palette, MessageSquare, Settings
+  CheckCircle2, BarChart2, Target, Code, Palette, MessageSquare, Settings, Trash2
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
@@ -176,6 +176,89 @@ function MemberDetailModal({ member, tasks, onClose, onSave }) {
           <Button variant="primary" size="sm" onClick={handleSave}>Save Profile</Button>
         </div>
       </div>
+    </div>
+  );
+}
+
+const ONE_ON_ONE_LS = 'rtm-1on1-notes';
+function getOneOnOneNotes() { try { return JSON.parse(localStorage.getItem(ONE_ON_ONE_LS) || '{}'); } catch { return {}; } }
+function saveOneOnOneNotes(d) { try { localStorage.setItem(ONE_ON_ONE_LS, JSON.stringify(d)); } catch {} }
+
+function OneOnOneNotes({ members }) {
+  const [notes, setNotes] = useState(getOneOnOneNotes);
+  const [activeNote, setActiveNote] = useState(null);
+  const [newNote, setNewNote] = useState('');
+
+  const addNote = (uid) => {
+    if (!newNote.trim()) return;
+    const existing = notes[uid] || [];
+    const updated = { ...notes, [uid]: [{ id: Date.now(), text: newNote.trim(), date: new Date().toISOString() }, ...existing] };
+    setNotes(updated); saveOneOnOneNotes(updated); setNewNote('');
+  };
+
+  const deleteNote = (uid, nid) => {
+    const updated = { ...notes, [uid]: (notes[uid] || []).filter(n => n.id !== nid) };
+    setNotes(updated); saveOneOnOneNotes(updated);
+  };
+
+  return (
+    <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: tokens.radius.lg, padding: 'clamp(16px,2vw,20px)' }}>
+      <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <MessageSquare size={14} style={{ color: '#8b5cf6' }} /> 1:1 Meeting Notes
+      </h3>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+        {members.map((m, i) => {
+          const u = m.user || {};
+          const uid = m.id || u.id;
+          const noteCount = (notes[uid] || []).length;
+          const isActive = activeNote === uid;
+          return (
+            <button key={i} onClick={() => setActiveNote(isActive ? null : uid)}
+              style={{ padding: '5px 10px', borderRadius: 8, border: isActive ? '1px solid #8b5cf6' : '1px solid var(--border)', background: isActive ? 'rgba(139,92,246,0.08)' : 'var(--bg3)', cursor: 'pointer', fontSize: 11, fontWeight: 600, color: isActive ? '#8b5cf6' : 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'inherit' }}>
+              {(u.first_name || u.username || 'U').charAt(0)}. {u.last_name?.charAt(0) || ''}
+              {noteCount > 0 && <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 5px', borderRadius: 10, background: 'rgba(139,92,246,0.15)', color: '#8b5cf6' }}>{noteCount}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {activeNote && (() => {
+        const memberNotes = notes[activeNote] || [];
+        const m = members.find(m => (m.id || m.user?.id) === activeNote);
+        const u = m?.user || {};
+        return (
+          <div style={{ background: 'var(--bg3)', borderRadius: 10, padding: 12, border: '1px solid var(--border)' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#8b5cf6', marginBottom: 10 }}>
+              Notes with {u.first_name || u.username || 'Unknown'}
+            </div>
+            <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+              <input value={newNote} onChange={e => setNewNote(e.target.value)} placeholder="Add a note..."
+                onKeyDown={e => { if (e.key === 'Enter') addNote(activeNote); }}
+                style={{ flex: 1, background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+              <button onClick={() => addNote(activeNote)} disabled={!newNote.trim()}
+                style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: newNote.trim() ? '#8b5cf6' : 'var(--bg)', color: newNote.trim() ? '#fff' : 'var(--text3)', cursor: newNote.trim() ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>
+                Add
+              </button>
+            </div>
+            {memberNotes.length === 0 ? (
+              <p style={{ fontSize: 11, color: 'var(--text3)', textAlign: 'center', margin: 0 }}>No notes yet</p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 200, overflowY: 'auto' }}>
+                {memberNotes.map(n => (
+                  <div key={n.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '6px 8px', background: 'var(--bg)', borderRadius: 6, border: '1px solid var(--border)' }}>
+                    <p style={{ flex: 1, fontSize: 11, color: 'var(--text2)', margin: 0, lineHeight: 1.4 }}>{n.text}</p>
+                    <span style={{ fontSize: 9, color: 'var(--text3)', whiteSpace: 'nowrap', flexShrink: 0 }}>{new Date(n.date).toLocaleDateString()}</span>
+                    <button onClick={() => deleteNote(activeNote, n.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', flexShrink: 0 }}
+                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
+                      <Trash2 size={10} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 }
@@ -394,6 +477,77 @@ export default function Team() {
             );
           })}
         </div>
+      )}
+
+      {/* ── Skill Matrix ── */}
+      {!loading && enrichedMembers.length > 0 && (() => {
+        const allSkills = [...new Set(enrichedMembers.flatMap(m => m.profile?.skills || []))].sort();
+        if (allSkills.length === 0) return null;
+        return (
+          <div style={{ ...cardBase, overflowX: 'auto' }}>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Code size={14} style={{ color: 'var(--brand)' }} /> Team Skill Matrix
+            </h3>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '1px solid var(--border)', color: 'var(--text3)', fontWeight: 600, whiteSpace: 'nowrap' }}>Member</th>
+                  {allSkills.map(s => (
+                    <th key={s} style={{ textAlign: 'center', padding: '6px 4px', borderBottom: '1px solid var(--border)', color: 'var(--text3)', fontWeight: 600, fontSize: 9, minWidth: 50, whiteSpace: 'nowrap' }}>{s}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {enrichedMembers.filter(m => m.profile?.skills?.length > 0).map((m, i) => {
+                  const u = m.user || {};
+                  return (
+                    <tr key={i}>
+                      <td style={{ padding: '6px 8px', borderBottom: '1px solid var(--border)', fontWeight: 600, color: 'var(--text)', whiteSpace: 'nowrap' }}>
+                        {u.first_name ? `${u.first_name} ${(u.last_name || '').charAt(0)}.` : u.username || 'Unknown'}
+                      </td>
+                      {allSkills.map(s => {
+                        const has = (m.profile?.skills || []).includes(s);
+                        return (
+                          <td key={s} style={{ textAlign: 'center', padding: '4px', borderBottom: '1px solid var(--border)' }}>
+                            {has ? (
+                              <span style={{ display: 'inline-block', width: 16, height: 16, borderRadius: 4, background: 'rgba(8,145,178,0.15)', color: 'var(--brand)', lineHeight: '16px', fontSize: 10, fontWeight: 800 }}>✓</span>
+                            ) : (
+                              <span style={{ color: 'var(--bg3)' }}>·</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td style={{ padding: '6px 8px', fontWeight: 700, color: 'var(--text3)', fontSize: 10 }}>Coverage</td>
+                  {allSkills.map(s => {
+                    const count = enrichedMembers.filter(m => (m.profile?.skills || []).includes(s)).length;
+                    const ratio = members.length > 0 ? count / members.length : 0;
+                    return (
+                      <td key={s} style={{ textAlign: 'center', padding: '4px', fontSize: 10, fontWeight: 700, color: ratio >= 0.5 ? '#10b981' : ratio >= 0.25 ? '#f59e0b' : '#ef4444' }}>
+                        {count}
+                      </td>
+                    );
+                  })}
+                </tr>
+              </tfoot>
+            </table>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 10, fontSize: 9, color: 'var(--text3)' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: '#10b981' }} /> 50%+ coverage</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: '#f59e0b' }} /> 25-49%</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: '#ef4444' }} /> Under 25%</span>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── 1:1 Meeting Notes ── */}
+      {!loading && enrichedMembers.length > 0 && (
+        <OneOnOneNotes members={enrichedMembers} />
       )}
 
       <InviteMemberModal isOpen={showInvite} onClose={() => setShowInvite(false)} onInvited={load} />
