@@ -11,10 +11,12 @@ import {
 const FEATURES = [
   { icon: <Zap size={22} />, title: 'Real-time Collaboration', desc: 'WebSocket-powered boards and live cursors keep every team member in sync, anywhere.', color: '#0891b2' },
   { icon: <Target size={22} />, title: 'AI Task Intelligence', desc: 'AI prioritises, assigns, and surfaces the work that matters before it becomes a blocker.', color: '#06b6d4' },
-  { icon: <MessageSquare size={22} />, title: 'Enterprise Chat', desc: 'Threaded channels, direct messages, reactions and rich media — all in one inbox.', color: '#10b981' },
-  { icon: <Video size={22} />, title: 'Video Meetings', desc: 'One-click HD video calls with screen sharing, recording, and meeting notes.', color: '#f59e0b' },
-  { icon: <Shield size={22} />, title: 'OKR Tracking', desc: 'Cascade objectives to every task and watch progress build in real time.', color: '#3b82f6' },
-  { icon: <BarChart2 size={22} />, title: 'Advanced Analytics', desc: 'Velocity charts, burn-downs, and dashboards that turn data into clear decisions.', color: '#ef4444' },
+  { icon: <MessageSquare size={22} />, title: 'Enterprise Chat', desc: 'Threaded channels, typing indicators, bookmarks, and saved messages — all in one inbox.', color: '#10b981' },
+  { icon: <Video size={22} />, title: 'Video Meetings', desc: 'HD video calls with screen sharing, layout toggle, call timer, and invite links.', color: '#f59e0b' },
+  { icon: <Shield size={22} />, title: 'OKR & Goal Tracking', desc: 'Cascade objectives to every task and watch progress build in real time.', color: '#3b82f6' },
+  { icon: <BarChart2 size={22} />, title: 'Advanced Analytics', desc: 'Sprint velocity, burnout detection, time insights, and forecasting built in.', color: '#ef4444' },
+  { icon: <Layers size={22} />, title: 'Interactive Whiteboard', desc: 'Draw, sketch, and diagram together. Shapes, text, colors, and multiple boards.', color: '#8b5cf6' },
+  { icon: <Globe size={22} />, title: 'Time Tracker & Polls', desc: 'Built-in time tracking with reports, plus team polls with anonymous voting.', color: '#ec4899' },
 ];
 
 const CAPABILITIES = [
@@ -24,6 +26,10 @@ const CAPABILITIES = [
   { icon: <Lock size={18} />, label: 'Role-based Access' },
   { icon: <Cpu size={18} />, label: 'AI Assistant' },
   { icon: <Globe size={18} />, label: '3 Languages' },
+  { icon: <Layers size={18} />, label: 'Whiteboard' },
+  { icon: <Star size={18} />, label: 'Kudos & Leaderboard' },
+  { icon: <Sparkles size={18} />, label: 'Pomodoro Timer' },
+  { icon: <Users size={18} />, label: 'Team Pulse & Retro' },
 ];
 
 const STEPS = [
@@ -35,7 +41,7 @@ const STEPS = [
 const STATS = [
   { label: 'Teams worldwide', end: 500, suffix: '+' },
   { label: 'Tasks completed', end: 50, suffix: 'K+' },
-  { label: 'Languages', end: 3, suffix: '' },
+  { label: 'Built-in features', end: 30, suffix: '+' },
   { label: 'Uptime SLA', end: 99.9, suffix: '%' },
 ];
 
