@@ -24,6 +24,9 @@ import MeetingCost from '../components/dashboard/MeetingCost';
 import TeamTimezones from '../components/dashboard/TeamTimezones';
 import QuickNotes from '../components/dashboard/QuickNotes';
 import HabitTracker from '../components/dashboard/HabitTracker';
+import TeamLeaderboard from '../components/dashboard/TeamLeaderboard';
+import RetroBoard from '../components/dashboard/RetroBoard';
+import TeamAgreements from '../components/dashboard/TeamAgreements';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -470,11 +473,20 @@ export default function Dashboard() {
           <HabitTracker />
         </div>
 
-        {/* ── Meeting Cost + Team Timezones ── */}
+        {/* ── Team Leaderboard + Meeting Cost ── */}
         <div className="dash-two-col">
+          <TeamLeaderboard tasks={tasks} members={members} />
           <MeetingCost />
-          <TeamTimezones teamMembers={members} />
         </div>
+
+        {/* ── Retro Board + Team Agreements ── */}
+        <div className="dash-two-col">
+          <RetroBoard />
+          <TeamAgreements />
+        </div>
+
+        {/* ── Team Timezones ── */}
+        <TeamTimezones teamMembers={members} />
 
         {/* ── Team Online ── */}
         {onlineMembers.length > 0 && (
