@@ -46,6 +46,8 @@ const Polls           = React.lazy(() => import('./pages/Polls'))
 const TimeTracker     = React.lazy(() => import('./pages/TimeTracker'))
 const KnowledgeBase   = React.lazy(() => import('./pages/KnowledgeBase'))
 const Roadmap         = React.lazy(() => import('./pages/Roadmap'))
+const Surveys         = React.lazy(() => import('./pages/Surveys'))
+const Changelog       = React.lazy(() => import('./pages/Changelog'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -105,6 +107,8 @@ function RouterContent() {
             <Route path="/time-tracker" element={<Protected><TimeTracker /></Protected>} />
             <Route path="/knowledge" element={<Protected><KnowledgeBase /></Protected>} />
             <Route path="/roadmap" element={<Protected><Roadmap /></Protected>} />
+            <Route path="/surveys" element={<Protected><Surveys /></Protected>} />
+            <Route path="/changelog" element={<Protected><Changelog /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
