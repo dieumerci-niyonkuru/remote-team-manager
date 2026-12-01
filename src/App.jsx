@@ -80,6 +80,8 @@ const KnowledgeGraph  = React.lazy(() => import('./pages/KnowledgeGraph'))
 const DataExport      = React.lazy(() => import('./pages/DataExport'))
 const ClientPortal    = React.lazy(() => import('./pages/ClientPortal'))
 const CapacityPlanner = React.lazy(() => import('./pages/CapacityPlanner'))
+const VendorManagement = React.lazy(() => import('./pages/VendorManagement'))
+const DocTemplates    = React.lazy(() => import('./pages/DocTemplates'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -173,6 +175,8 @@ function RouterContent() {
             <Route path="/data-export" element={<Protected><DataExport /></Protected>} />
             <Route path="/clients" element={<Protected><ClientPortal /></Protected>} />
             <Route path="/capacity" element={<Protected><CapacityPlanner /></Protected>} />
+            <Route path="/vendors" element={<Protected><VendorManagement /></Protected>} />
+            <Route path="/templates" element={<Protected><DocTemplates /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />

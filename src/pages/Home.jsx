@@ -64,6 +64,8 @@ const CAPABILITIES = [
   { icon: <FileText size={18} />, label: 'Data Export Center' },
   { icon: <Globe size={18} />, label: 'Client Portal' },
   { icon: <Layers size={18} />, label: 'Capacity Planner' },
+  { icon: <Globe size={18} />, label: 'Vendor Management' },
+  { icon: <FileText size={18} />, label: 'Document Templates' },
 ];
 
 const STEPS = [

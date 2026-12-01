@@ -17,6 +17,7 @@ import {
   FileSignature, TerminalSquare, Radar, Package,
   CalendarOff, MessageCircleHeart, Network, Paintbrush, Contact, Plane,
   Banknote, TerminalIcon, Share2, Archive, Building2, BarChart3 as CapacityIcon,
+  Store, FileStack,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -108,6 +109,8 @@ export default function Sidebar() {
     { to: '/data-export', label: 'Data Export', icon: <Archive size={18} /> },
     { to: '/clients', label: 'Clients', icon: <Building2 size={18} /> },
     { to: '/capacity', label: 'Capacity', icon: <CapacityIcon size={18} /> },
+    { to: '/vendors', label: 'Vendors', icon: <Store size={18} /> },
+    { to: '/templates', label: 'Templates', icon: <FileStack size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },
