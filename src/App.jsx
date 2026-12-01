@@ -48,6 +48,8 @@ const KnowledgeBase   = React.lazy(() => import('./pages/KnowledgeBase'))
 const Roadmap         = React.lazy(() => import('./pages/Roadmap'))
 const Surveys         = React.lazy(() => import('./pages/Surveys'))
 const Changelog       = React.lazy(() => import('./pages/Changelog'))
+const Expenses        = React.lazy(() => import('./pages/Expenses'))
+const MeetingNotes    = React.lazy(() => import('./pages/MeetingNotes'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -109,6 +111,8 @@ function RouterContent() {
             <Route path="/roadmap" element={<Protected><Roadmap /></Protected>} />
             <Route path="/surveys" element={<Protected><Surveys /></Protected>} />
             <Route path="/changelog" element={<Protected><Changelog /></Protected>} />
+            <Route path="/expenses" element={<Protected><Expenses /></Protected>} />
+            <Route path="/meetings" element={<Protected><MeetingNotes /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />

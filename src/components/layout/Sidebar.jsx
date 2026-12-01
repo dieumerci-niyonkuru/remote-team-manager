@@ -11,7 +11,7 @@ import {
   Bell, Blocks, Settings, Menu, X, ChevronLeft, ChevronDown,
   Users, Mail, PieChart, LogOut, Target, Sparkles, Video, Phone,
   Activity, Search, Zap, PenLine, BarChart3, Timer, Brain, Map,
-  ClipboardList, History,
+  ClipboardList, History, Receipt, FileText,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -71,6 +71,8 @@ export default function Sidebar() {
     { to: '/roadmap', label: 'Roadmap', icon: <Map size={18} /> },
     { to: '/surveys', label: 'Surveys', icon: <ClipboardList size={18} /> },
     { to: '/changelog', label: 'Changelog', icon: <History size={18} /> },
+    { to: '/expenses', label: 'Expenses', icon: <Receipt size={18} /> },
+    { to: '/meetings', label: 'Meeting Notes', icon: <FileText size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },

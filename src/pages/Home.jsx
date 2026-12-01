@@ -33,6 +33,8 @@ const CAPABILITIES = [
   { icon: <Target size={18} />, label: 'Product Roadmap' },
   { icon: <FileText size={18} />, label: 'Surveys & Feedback' },
   { icon: <Zap size={18} />, label: 'Team Changelog' },
+  { icon: <Lock size={18} />, label: 'Expense Tracker' },
+  { icon: <FileText size={18} />, label: 'Meeting Notes' },
 ];
 
 const STEPS = [
