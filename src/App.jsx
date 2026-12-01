@@ -82,6 +82,8 @@ const ClientPortal    = React.lazy(() => import('./pages/ClientPortal'))
 const CapacityPlanner = React.lazy(() => import('./pages/CapacityPlanner'))
 const VendorManagement = React.lazy(() => import('./pages/VendorManagement'))
 const DocTemplates    = React.lazy(() => import('./pages/DocTemplates'))
+const ProposalBuilder = React.lazy(() => import('./pages/ProposalBuilder'))
+const SLAMonitor      = React.lazy(() => import('./pages/SLAMonitor'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -177,6 +179,8 @@ function RouterContent() {
             <Route path="/capacity" element={<Protected><CapacityPlanner /></Protected>} />
             <Route path="/vendors" element={<Protected><VendorManagement /></Protected>} />
             <Route path="/templates" element={<Protected><DocTemplates /></Protected>} />
+            <Route path="/proposals" element={<Protected><ProposalBuilder /></Protected>} />
+            <Route path="/sla" element={<Protected><SLAMonitor /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />

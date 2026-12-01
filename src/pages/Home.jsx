@@ -66,6 +66,8 @@ const CAPABILITIES = [
   { icon: <Layers size={18} />, label: 'Capacity Planner' },
   { icon: <Globe size={18} />, label: 'Vendor Management' },
   { icon: <FileText size={18} />, label: 'Document Templates' },
+  { icon: <Target size={18} />, label: 'Proposal Builder' },
+  { icon: <Shield size={18} />, label: 'SLA Monitor' },
 ];
 
 const STEPS = [
@@ -77,7 +79,7 @@ const STEPS = [
 const STATS = [
   { label: 'Teams worldwide', end: 500, suffix: '+' },
   { label: 'Tasks completed', end: 50, suffix: 'K+' },
-  { label: 'Built-in features', end: 100, suffix: '+' },
+  { label: 'Built-in features', end: 105, suffix: '+' },
   { label: 'Uptime SLA', end: 99.9, suffix: '%' },
 ];
 
