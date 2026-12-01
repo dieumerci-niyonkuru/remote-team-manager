@@ -56,6 +56,8 @@ const Incidents       = React.lazy(() => import('./pages/Incidents'))
 const Goals           = React.lazy(() => import('./pages/Goals'))
 const StatusPage      = React.lazy(() => import('./pages/StatusPage'))
 const LearningPaths   = React.lazy(() => import('./pages/LearningPaths'))
+const Snippets        = React.lazy(() => import('./pages/Snippets'))
+const DecisionLog     = React.lazy(() => import('./pages/DecisionLog'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -125,6 +127,8 @@ function RouterContent() {
             <Route path="/goals" element={<Protected><Goals /></Protected>} />
             <Route path="/status" element={<Protected><StatusPage /></Protected>} />
             <Route path="/learning" element={<Protected><LearningPaths /></Protected>} />
+            <Route path="/snippets" element={<Protected><Snippets /></Protected>} />
+            <Route path="/decisions" element={<Protected><DecisionLog /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
