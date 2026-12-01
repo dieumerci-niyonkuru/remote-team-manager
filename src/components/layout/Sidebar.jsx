@@ -14,7 +14,7 @@ import {
   ClipboardList, History, Receipt, FileText, CalendarCheck, Bookmark,
   AlertTriangle, Crosshair, GraduationCap, Code2, Scale,
   ShieldAlert, FileCheck, Heart, Rocket, CreditCard, Palette,
-  FileSignature, TerminalSquare,
+  FileSignature, TerminalSquare, Radar, Package,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -92,6 +92,8 @@ export default function Sidebar() {
     { to: '/mood-board', label: 'Mood Board', icon: <Palette size={18} /> },
     { to: '/contracts', label: 'Contracts', icon: <FileSignature size={18} /> },
     { to: '/runbooks', label: 'Runbooks', icon: <TerminalSquare size={18} /> },
+    { to: '/competitors', label: 'Competitors', icon: <Radar size={18} /> },
+    { to: '/assets', label: 'Assets', icon: <Package size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },
