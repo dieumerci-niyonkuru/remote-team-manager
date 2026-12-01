@@ -130,11 +130,61 @@ export default function Analytics() {
     return Math.max(0, Math.min(100, score));
   }, [memberWorkloads, overdueTasks, productivity]);
 
+  const sprintVelocity = useMemo(() => {
+    const weeks = [];
+    for (let w = 5; w >= 0; w--) {
+      const end = new Date(); end.setDate(end.getDate() - w * 7);
+      const start = new Date(end); start.setDate(start.getDate() - 7);
+      const weekTasks = taskList.filter(t => {
+        const d = new Date(t.updated_at || t.created_at || Date.now());
+        return d >= start && d < end;
+      });
+      const done = weekTasks.filter(t => t.status === 'done' || t.status === 'completed').length;
+      const added = weekTasks.length;
+      weeks.push({ label: `W${6 - w}`, done, added, start, end });
+    }
+    return weeks;
+  }, [taskList]);
+
+  const avgVelocity = sprintVelocity.length > 0 ? Math.round(sprintVelocity.reduce((s, w) => s + w.done, 0) / sprintVelocity.length) : 0;
+  const velocityTrend = sprintVelocity.length >= 2 ? sprintVelocity[sprintVelocity.length - 1].done - sprintVelocity[sprintVelocity.length - 2].done : 0;
+
+  const priorityDistribution = useMemo(() => {
+    const counts = { critical: 0, high: 0, medium: 0, low: 0, none: 0 };
+    taskList.forEach(t => { counts[t.priority || 'none'] = (counts[t.priority || 'none'] || 0) + 1; });
+    return counts;
+  }, [taskList]);
+
+  const timeInsights = useMemo(() => {
+    const dayDist = [0, 0, 0, 0, 0, 0, 0];
+    taskList.filter(t => t.status === 'done' || t.status === 'completed').forEach(t => {
+      const d = new Date(t.updated_at || t.created_at || Date.now());
+      dayDist[d.getDay()]++;
+    });
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const peakDay = dayDist.indexOf(Math.max(...dayDist));
+    const avgCompletionDays = taskList.filter(t => (t.status === 'done' || t.status === 'completed') && t.created_at && t.updated_at).length > 0
+      ? Math.round(taskList.filter(t => (t.status === 'done' || t.status === 'completed') && t.created_at && t.updated_at)
+          .reduce((s, t) => s + (new Date(t.updated_at) - new Date(t.created_at)) / (1000 * 60 * 60 * 24), 0)
+        / taskList.filter(t => (t.status === 'done' || t.status === 'completed') && t.created_at && t.updated_at).length * 10) / 10
+      : 0;
+    return { dayDist, dayNames, peakDay, peakDayName: dayNames[peakDay], avgCompletionDays };
+  }, [taskList]);
+
+  const forecastDays = useMemo(() => {
+    if (avgVelocity <= 0) return null;
+    const remaining = taskList.filter(t => t.status !== 'done' && t.status !== 'completed').length;
+    const weeksNeeded = remaining / Math.max(avgVelocity, 1);
+    return Math.round(weeksNeeded * 7);
+  }, [avgVelocity, taskList]);
+
   const TABS = [
     { id: 'overview', label: 'Overview', icon: BarChart3 },
     { id: 'burnout', label: 'Burnout Detection', icon: Flame },
     { id: 'budget', label: 'Budget Intelligence', icon: DollarSign },
     { id: 'contributions', label: 'Contributions', icon: Award },
+    { id: 'velocity', label: 'Sprint Velocity', icon: Zap },
+    { id: 'time', label: 'Time Insights', icon: Clock },
   ];
 
   return (
@@ -544,6 +594,196 @@ export default function Analytics() {
                   )}
                 </HoverCard>
               </div>
+            </div>
+          )}
+
+          {/* ===== SPRINT VELOCITY TAB ===== */}
+          {activeTab === 'velocity' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: 'Avg Velocity', value: `${avgVelocity}/wk`, icon: <Zap size={16} />, color: 'var(--brand)' },
+                  { label: 'Trend', value: velocityTrend > 0 ? `+${velocityTrend}` : `${velocityTrend}`, icon: velocityTrend >= 0 ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />, color: velocityTrend >= 0 ? '#10b981' : '#ef4444' },
+                  { label: 'Forecast', value: forecastDays ? `~${forecastDays}d` : 'N/A', icon: <Eye size={16} />, color: '#8b5cf6' },
+                  { label: 'Backlog', value: taskList.filter(t => t.status !== 'done' && t.status !== 'completed').length, icon: <Target size={16} />, color: '#f59e0b' },
+                ].map((s, i) => (
+                  <HoverCard key={i}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</span>
+                      <span style={{ color: s.color }}>{s.icon}</span>
+                    </div>
+                    <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text)' }}>{s.value}</div>
+                  </HoverCard>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <HoverCard>
+                  <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
+                    <Zap size={14} style={{ color: 'var(--brand)' }} /> Weekly Velocity
+                  </h3>
+                  <BarChart height={140} data={sprintVelocity.map(w => ({ label: w.label, value: w.done, color: w.done >= avgVelocity ? '#10b981' : 'var(--brand)' }))} />
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 10, fontSize: 10, color: 'var(--text3)' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981' }} /> Above avg</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--brand)' }} /> Below avg</span>
+                  </div>
+                </HoverCard>
+
+                <HoverCard>
+                  <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
+                    <Activity size={14} style={{ color: '#f59e0b' }} /> Scope Change (Added vs Done)
+                  </h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {sprintVelocity.map((w, i) => {
+                      const max = Math.max(w.added, w.done, 1);
+                      return (
+                        <div key={i}>
+                          <div className="flex items-center justify-between" style={{ marginBottom: 3 }}>
+                            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text3)' }}>{w.label}</span>
+                            <span style={{ fontSize: 10, color: 'var(--text3)' }}>{w.added} added / {w.done} done</span>
+                          </div>
+                          <div style={{ display: 'flex', gap: 2, height: 8 }}>
+                            <div style={{ width: `${(w.added / max) * 50}%`, background: '#f59e0b', borderRadius: '4px 0 0 4px', minWidth: 2, transition: 'width 0.3s' }} />
+                            <div style={{ width: `${(w.done / max) * 50}%`, background: '#10b981', borderRadius: '0 4px 4px 0', minWidth: 2, transition: 'width 0.3s' }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 10, fontSize: 10, color: 'var(--text3)' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: '#f59e0b' }} /> Added</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981' }} /> Completed</span>
+                  </div>
+                </HoverCard>
+              </div>
+
+              {/* Priority distribution */}
+              <HoverCard>
+                <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
+                  <AlertTriangle size={14} style={{ color: '#ef4444' }} /> Priority Distribution
+                </h3>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                  {[
+                    { key: 'critical', label: 'Critical', color: '#ef4444' },
+                    { key: 'high', label: 'High', color: '#f59e0b' },
+                    { key: 'medium', label: 'Medium', color: 'var(--brand)' },
+                    { key: 'low', label: 'Low', color: '#10b981' },
+                    { key: 'none', label: 'No Priority', color: '#6b7280' },
+                  ].map(p => (
+                    <div key={p.key} style={{ background: 'var(--bg3)', borderRadius: 10, padding: '10px 12px', textAlign: 'center', borderTop: `3px solid ${p.color}` }}>
+                      <div style={{ fontSize: 20, fontWeight: 800, color: p.color }}>{priorityDistribution[p.key] || 0}</div>
+                      <div style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 600 }}>{p.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </HoverCard>
+
+              {/* Forecast */}
+              {forecastDays !== null && (
+                <HoverCard>
+                  <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }} className="flex items-center gap-2">
+                    <Eye size={14} style={{ color: '#8b5cf6' }} /> Completion Forecast
+                  </h3>
+                  <div style={{ background: 'rgba(139,92,246,0.06)', borderRadius: 10, padding: 16, textAlign: 'center', border: '1px solid rgba(139,92,246,0.15)' }}>
+                    <p style={{ fontSize: 14, color: 'var(--text2)', margin: '0 0 8px' }}>
+                      At the current velocity of <strong style={{ color: 'var(--brand)' }}>{avgVelocity} tasks/week</strong>,
+                      the remaining <strong style={{ color: '#f59e0b' }}>{taskList.filter(t => t.status !== 'done' && t.status !== 'completed').length} tasks</strong> will
+                      take approximately:
+                    </p>
+                    <div style={{ fontSize: 32, fontWeight: 800, color: '#8b5cf6' }}>~{forecastDays} days</div>
+                    <p style={{ fontSize: 11, color: 'var(--text3)', margin: '6px 0 0' }}>
+                      Estimated completion: {new Date(Date.now() + forecastDays * 86400000).toLocaleDateString('en', { month: 'long', day: 'numeric', year: 'numeric' })}
+                    </p>
+                  </div>
+                </HoverCard>
+              )}
+            </div>
+          )}
+
+          {/* ===== TIME INSIGHTS TAB ===== */}
+          {activeTab === 'time' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: 'Avg Completion', value: `${timeInsights.avgCompletionDays}d`, icon: <Clock size={16} />, color: 'var(--brand)' },
+                  { label: 'Peak Day', value: timeInsights.peakDayName, icon: <TrendingUp size={16} />, color: '#10b981' },
+                  { label: 'Total Completed', value: completedTasks, icon: <CheckSquare size={16} />, color: '#8b5cf6' },
+                  { label: 'Overdue Rate', value: `${taskList.length > 0 ? Math.round((overdueTasks / taskList.length) * 100) : 0}%`, icon: <AlertTriangle size={16} />, color: '#ef4444' },
+                ].map((s, i) => (
+                  <HoverCard key={i}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</span>
+                      <span style={{ color: s.color }}>{s.icon}</span>
+                    </div>
+                    <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text)' }}>{s.value}</div>
+                  </HoverCard>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <HoverCard>
+                  <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
+                    <BarChart3 size={14} style={{ color: 'var(--brand)' }} /> Completions by Day of Week
+                  </h3>
+                  <BarChart height={140} data={timeInsights.dayNames.map((name, i) => ({
+                    label: name, value: timeInsights.dayDist[i],
+                    color: i === timeInsights.peakDay ? '#10b981' : 'var(--brand)'
+                  }))} />
+                  <p style={{ fontSize: 10, color: 'var(--text3)', textAlign: 'center', marginTop: 8 }}>
+                    Your team is most productive on <strong style={{ color: '#10b981' }}>{timeInsights.peakDayName}s</strong>
+                  </p>
+                </HoverCard>
+
+                <HoverCard>
+                  <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
+                    <Activity size={14} style={{ color: '#f59e0b' }} /> Task Lifecycle Analysis
+                  </h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    {[
+                      { label: 'Quick wins (< 1 day)', count: taskList.filter(t => (t.status === 'done' || t.status === 'completed') && t.created_at && t.updated_at && (new Date(t.updated_at) - new Date(t.created_at)) < 86400000).length, color: '#10b981' },
+                      { label: 'Standard (1-7 days)', count: taskList.filter(t => { if (t.status !== 'done' && t.status !== 'completed') return false; if (!t.created_at || !t.updated_at) return false; const d = new Date(t.updated_at) - new Date(t.created_at); return d >= 86400000 && d < 604800000; }).length, color: 'var(--brand)' },
+                      { label: 'Extended (7-30 days)', count: taskList.filter(t => { if (t.status !== 'done' && t.status !== 'completed') return false; if (!t.created_at || !t.updated_at) return false; const d = new Date(t.updated_at) - new Date(t.created_at); return d >= 604800000 && d < 2592000000; }).length, color: '#f59e0b' },
+                      { label: 'Long-running (30+ days)', count: taskList.filter(t => { if (t.status !== 'done' && t.status !== 'completed') return false; if (!t.created_at || !t.updated_at) return false; return (new Date(t.updated_at) - new Date(t.created_at)) >= 2592000000; }).length, color: '#ef4444' },
+                    ].map((item, i) => {
+                      const max = Math.max(completedTasks, 1);
+                      return (
+                        <div key={i}>
+                          <div className="flex items-center justify-between" style={{ marginBottom: 4 }}>
+                            <span style={{ fontSize: 12, color: 'var(--text2)', fontWeight: 600 }}>{item.label}</span>
+                            <span style={{ fontSize: 13, fontWeight: 800, color: item.color }}>{item.count}</span>
+                          </div>
+                          <div style={{ height: 6, background: 'var(--bg3)', borderRadius: 3, overflow: 'hidden' }}>
+                            <div style={{ height: '100%', width: `${(item.count / max) * 100}%`, background: item.color, borderRadius: 3, transition: 'width 0.3s' }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </HoverCard>
+              </div>
+
+              {/* Actionable Insights */}
+              <HoverCard>
+                <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }} className="flex items-center gap-2">
+                  <Zap size={14} style={{ color: '#f59e0b' }} /> Time Optimization Tips
+                </h3>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+                  {[
+                    { title: 'Schedule important work', desc: `${timeInsights.peakDayName} is your peak — schedule complex tasks then.`, icon: <Clock size={14} /> },
+                    { title: timeInsights.avgCompletionDays > 5 ? 'Break down tasks' : 'Maintain pace', desc: timeInsights.avgCompletionDays > 5 ? 'Average completion time is high. Consider smaller task scopes.' : 'Great cycle time! Keep tasks small and focused.', icon: <Target size={14} /> },
+                    { title: overdueTasks > 3 ? 'Address overdue items' : 'On-time delivery', desc: overdueTasks > 3 ? `${overdueTasks} tasks are overdue. Prioritize or reschedule them.` : 'The team is meeting deadlines well. Keep it up!', icon: <Shield size={14} /> },
+                    { title: 'Automate estimation', desc: 'Track actual vs estimated times to improve future planning accuracy.', icon: <TrendingUp size={14} /> },
+                  ].map((tip, i) => (
+                    <div key={i} style={miniCard}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                        <span style={{ color: 'var(--brand)' }}>{tip.icon}</span>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{tip.title}</span>
+                      </div>
+                      <p style={{ fontSize: 11, color: 'var(--text3)', margin: 0, lineHeight: 1.5 }}>{tip.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </HoverCard>
             </div>
           )}
         </>
