@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import api, { calls, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
-import { Video, VideoOff, Mic, MicOff, PhoneOff, Hand, MessageSquare, Users, X } from 'lucide-react';
+import { Video, VideoOff, Mic, MicOff, PhoneOff, Hand, MessageSquare, Users, X, Monitor, MonitorOff, Grid, Maximize2, Clock, Copy, CheckCheck } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }];
@@ -61,6 +61,12 @@ export default function VideoCall() {
   const [participants, setParticipants] = useState([]);
   const [showParticipants, setShowParticipants] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
+  const [screenSharing, setScreenSharing] = useState(false);
+  const [layout, setLayout] = useState('grid');
+  const [callDuration, setCallDuration] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const screenStreamRef = useRef(null);
+  const callTimerRef = useRef(null);
 
   const localStreamRef = useRef(null);
   const remoteStreamsRef = useRef({});
@@ -105,6 +111,55 @@ export default function VideoCall() {
     sendWs({ type: 'raise_hand', user: user?.id });
   }, [handRaised, sendWs, user?.id]);
 
+  const toggleScreenShare = useCallback(async () => {
+    if (screenSharing) {
+      if (screenStreamRef.current) {
+        screenStreamRef.current.getTracks().forEach(t => t.stop());
+        screenStreamRef.current = null;
+      }
+      if (localStreamRef.current) {
+        Object.values(pcRef.current).forEach(pc => {
+          const sender = pc.getSenders().find(s => s.track?.kind === 'video');
+          const videoTrack = localStreamRef.current.getVideoTracks()[0];
+          if (sender && videoTrack) sender.replaceTrack(videoTrack);
+        });
+      }
+      setScreenSharing(false);
+    } else {
+      try {
+        const screen = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        screenStreamRef.current = screen;
+        const screenTrack = screen.getVideoTracks()[0];
+        Object.values(pcRef.current).forEach(pc => {
+          const sender = pc.getSenders().find(s => s.track?.kind === 'video');
+          if (sender) sender.replaceTrack(screenTrack);
+        });
+        screenTrack.onended = () => {
+          toggleScreenShare();
+        };
+        setScreenSharing(true);
+      } catch {
+        toast.error('Screen sharing cancelled');
+      }
+    }
+  }, [screenSharing]);
+
+  const formatDuration = (secs) => {
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = secs % 60;
+    return h > 0
+      ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+      : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  const copyRoomLink = useCallback(() => {
+    navigator.clipboard.writeText(`${window.location.origin}/call/${roomId}`).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {});
+  }, [roomId]);
+
   const sendChat = useCallback(() => {
     const text = chatInput.trim();
     if (!text) return;
@@ -115,6 +170,10 @@ export default function VideoCall() {
 
   const handleLeave = useCallback(() => {
     intentionalLeaveRef.current = true;
+    if (callTimerRef.current) { clearInterval(callTimerRef.current); callTimerRef.current = null; }
+    setCallDuration(0);
+    if (screenStreamRef.current) { screenStreamRef.current.getTracks().forEach(t => t.stop()); screenStreamRef.current = null; }
+    setScreenSharing(false);
     if (reconnectTimerRef.current) {
       clearTimeout(reconnectTimerRef.current);
       reconnectTimerRef.current = null;
@@ -185,6 +244,9 @@ export default function VideoCall() {
           setParticipantNames({});
           participantNamesRef.current = {};
           sendWs({ type: 'join', user: user?.id });
+          if (callTimerRef.current) clearInterval(callTimerRef.current);
+          setCallDuration(0);
+          callTimerRef.current = setInterval(() => setCallDuration(d => d + 1), 1000);
           if (heartbeatRef.current) clearInterval(heartbeatRef.current);
           heartbeatRef.current = setInterval(() => {
             sendWs({ type: 'heartbeat' });
@@ -341,6 +403,10 @@ export default function VideoCall() {
         clearInterval(heartbeatRef.current);
         heartbeatRef.current = null;
       }
+      if (callTimerRef.current) {
+        clearInterval(callTimerRef.current);
+        callTimerRef.current = null;
+      }
       Object.values(pcRef.current).forEach(pc => pc.close());
       pcRef.current = {};
       if (localStreamRef.current) {
@@ -367,7 +433,11 @@ export default function VideoCall() {
             <Video size={28} style={{ color: 'var(--brand)' }} />
           </div>
           <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)', margin: '0 0 8px' }}>Join Video Call</h2>
-          <p style={{ fontSize: 13, color: 'var(--text3)', marginBottom: 20 }}>Room: {roomId}</p>
+          <p style={{ fontSize: 13, color: 'var(--text3)', marginBottom: 12 }}>Room: {roomId}</p>
+          <button onClick={copyRoomLink}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 auto 16px', padding: '6px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg3)', cursor: 'pointer', fontSize: 11, fontWeight: 600, color: copied ? '#10b981' : 'var(--text3)', fontFamily: 'inherit' }}>
+            {copied ? <><CheckCheck size={12} /> Link copied!</> : <><Copy size={12} /> Copy invite link</>}
+          </button>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 20 }}>
             <button onClick={toggleVideo}
               style={{ width: 44, height: 44, borderRadius: 10, background: videoOn ? 'var(--bg3)' : 'var(--danger-subtle)', border: videoOn ? '1px solid var(--border)' : '1px solid rgba(239,68,68,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: videoOn ? 'var(--text)' : 'var(--danger)' }}>
@@ -394,7 +464,14 @@ export default function VideoCall() {
   return (
     <div style={{ background: 'var(--bg)', minHeight: '100vh', position: 'relative', display: 'flex' }}>
       <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: participants.length <= 1 ? '1fr' : participants.length <= 4 ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)', gap: 4, padding: 4, height: 'calc(100vh - 64px)' }}>
+        {/* Call timer */}
+        <div style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 20, display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(0,0,0,0.6)', borderRadius: 8, padding: '4px 12px' }}>
+          <Clock size={12} style={{ color: '#ef4444' }} />
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>{formatDuration(callDuration)}</span>
+          {screenSharing && <span style={{ fontSize: 9, fontWeight: 700, color: '#10b981', background: 'rgba(16,185,129,0.2)', padding: '1px 6px', borderRadius: 4 }}>Sharing Screen</span>}
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: layout === 'speaker' && participants.length > 0 ? '1fr' : participants.length <= 1 ? '1fr' : participants.length <= 4 ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)', gap: 4, padding: 4, height: 'calc(100vh - 64px)' }}>
           {localUserId && (
             <VideoTile
               stream={localStream}
@@ -452,6 +529,21 @@ export default function VideoCall() {
           <button onClick={toggleHand}
             style={{ width: 40, height: 40, borderRadius: 10, background: handRaised ? '#eab308' : 'var(--bg3)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: handRaised ? '#fff' : 'var(--text)' }}>
             <Hand size={16} />
+          </button>
+          <button onClick={toggleScreenShare}
+            style={{ width: 40, height: 40, borderRadius: 10, background: screenSharing ? '#10b981' : 'var(--bg3)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: screenSharing ? '#fff' : 'var(--text)' }}
+            title={screenSharing ? 'Stop sharing' : 'Share screen'}>
+            {screenSharing ? <MonitorOff size={16} /> : <Monitor size={16} />}
+          </button>
+          <button onClick={() => setLayout(l => l === 'grid' ? 'speaker' : 'grid')}
+            style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--bg3)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text)' }}
+            title={layout === 'grid' ? 'Speaker view' : 'Grid view'}>
+            {layout === 'grid' ? <Maximize2 size={16} /> : <Grid size={16} />}
+          </button>
+          <button onClick={copyRoomLink}
+            style={{ width: 40, height: 40, borderRadius: 10, background: copied ? '#10b981' : 'var(--bg3)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: copied ? '#fff' : 'var(--text)' }}
+            title="Copy invite link">
+            {copied ? <CheckCheck size={16} /> : <Copy size={16} />}
           </button>
           <button onClick={() => setChatOpen(prev => !prev)}
             style={{ width: 40, height: 40, borderRadius: 10, background: chatOpen ? 'var(--brand)' : 'var(--bg3)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: chatOpen ? '#fff' : 'var(--text)' }}>
