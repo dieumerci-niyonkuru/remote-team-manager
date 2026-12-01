@@ -12,6 +12,7 @@ import {
   Users, Mail, PieChart, LogOut, Target, Sparkles, Video, Phone,
   Activity, Search, Zap, PenLine, BarChart3, Timer, Brain, Map,
   ClipboardList, History, Receipt, FileText, CalendarCheck, Bookmark,
+  AlertTriangle, Crosshair,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -75,6 +76,9 @@ export default function Sidebar() {
     { to: '/meetings', label: 'Meeting Notes', icon: <FileText size={18} /> },
     { to: '/planner', label: 'Daily Planner', icon: <CalendarCheck size={18} /> },
     { to: '/bookmarks', label: 'Bookmarks', icon: <Bookmark size={18} /> },
+    { to: '/incidents', label: 'Incidents', icon: <AlertTriangle size={18} /> },
+    { to: '/goals', label: 'Goals & Habits', icon: <Crosshair size={18} /> },
+    { to: '/status', label: 'Status Page', icon: <Activity size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },

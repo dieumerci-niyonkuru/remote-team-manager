@@ -52,6 +52,9 @@ const Expenses        = React.lazy(() => import('./pages/Expenses'))
 const MeetingNotes    = React.lazy(() => import('./pages/MeetingNotes'))
 const DailyPlanner    = React.lazy(() => import('./pages/DailyPlanner'))
 const Bookmarks       = React.lazy(() => import('./pages/Bookmarks'))
+const Incidents       = React.lazy(() => import('./pages/Incidents'))
+const Goals           = React.lazy(() => import('./pages/Goals'))
+const StatusPage      = React.lazy(() => import('./pages/StatusPage'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -117,6 +120,9 @@ function RouterContent() {
             <Route path="/meetings" element={<Protected><MeetingNotes /></Protected>} />
             <Route path="/planner" element={<Protected><DailyPlanner /></Protected>} />
             <Route path="/bookmarks" element={<Protected><Bookmarks /></Protected>} />
+            <Route path="/incidents" element={<Protected><Incidents /></Protected>} />
+            <Route path="/goals" element={<Protected><Goals /></Protected>} />
+            <Route path="/status" element={<Protected><StatusPage /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
