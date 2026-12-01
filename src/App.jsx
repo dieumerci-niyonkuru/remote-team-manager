@@ -62,6 +62,8 @@ const RiskRegister    = React.lazy(() => import('./pages/RiskRegister'))
 const SOPs            = React.lazy(() => import('./pages/SOPs'))
 const SprintPlanning  = React.lazy(() => import('./pages/SprintPlanning'))
 const TeamHealth      = React.lazy(() => import('./pages/TeamHealth'))
+const Invoices        = React.lazy(() => import('./pages/Invoices'))
+const MoodBoard       = React.lazy(() => import('./pages/MoodBoard'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -137,6 +139,8 @@ function RouterContent() {
             <Route path="/sops" element={<Protected><SOPs /></Protected>} />
             <Route path="/sprints" element={<Protected><SprintPlanning /></Protected>} />
             <Route path="/team-health" element={<Protected><TeamHealth /></Protected>} />
+            <Route path="/invoices" element={<Protected><Invoices /></Protected>} />
+            <Route path="/mood-board" element={<Protected><MoodBoard /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
