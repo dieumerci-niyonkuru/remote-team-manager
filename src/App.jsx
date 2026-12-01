@@ -74,6 +74,8 @@ const OrgChart        = React.lazy(() => import('./pages/OrgChart'))
 const BrandKit        = React.lazy(() => import('./pages/BrandKit'))
 const TeamDirectory   = React.lazy(() => import('./pages/TeamDirectory'))
 const TravelPlanner   = React.lazy(() => import('./pages/TravelPlanner'))
+const Payroll         = React.lazy(() => import('./pages/Payroll'))
+const ApiPlayground   = React.lazy(() => import('./pages/ApiPlayground'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -161,6 +163,8 @@ function RouterContent() {
             <Route path="/brand-kit" element={<Protected><BrandKit /></Protected>} />
             <Route path="/directory" element={<Protected><TeamDirectory /></Protected>} />
             <Route path="/travel" element={<Protected><TravelPlanner /></Protected>} />
+            <Route path="/payroll" element={<Protected><Payroll /></Protected>} />
+            <Route path="/api-playground" element={<Protected><ApiPlayground /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />

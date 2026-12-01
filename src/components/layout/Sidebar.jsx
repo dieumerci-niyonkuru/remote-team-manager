@@ -16,6 +16,7 @@ import {
   ShieldAlert, FileCheck, Heart, Rocket, CreditCard, Palette,
   FileSignature, TerminalSquare, Radar, Package,
   CalendarOff, MessageCircleHeart, Network, Paintbrush, Contact, Plane,
+  Banknote, TerminalIcon,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -101,6 +102,8 @@ export default function Sidebar() {
     { to: '/brand-kit', label: 'Brand Kit', icon: <Paintbrush size={18} /> },
     { to: '/directory', label: 'Directory', icon: <Contact size={18} /> },
     { to: '/travel', label: 'Travel', icon: <Plane size={18} /> },
+    { to: '/payroll', label: 'Payroll', icon: <Banknote size={18} /> },
+    { to: '/api-playground', label: 'API Playground', icon: <TerminalIcon size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },

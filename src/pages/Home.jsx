@@ -58,6 +58,8 @@ const CAPABILITIES = [
   { icon: <Star size={18} />, label: 'Brand Kit' },
   { icon: <Users size={18} />, label: 'Team Directory' },
   { icon: <Globe size={18} />, label: 'Travel Planner' },
+  { icon: <Lock size={18} />, label: 'Payroll' },
+  { icon: <Cpu size={18} />, label: 'API Playground' },
 ];
 
 const STEPS = [
@@ -69,7 +71,7 @@ const STEPS = [
 const STATS = [
   { label: 'Teams worldwide', end: 500, suffix: '+' },
   { label: 'Tasks completed', end: 50, suffix: 'K+' },
-  { label: 'Built-in features', end: 85, suffix: '+' },
+  { label: 'Built-in features', end: 90, suffix: '+' },
   { label: 'Uptime SLA', end: 99.9, suffix: '%' },
 ];
 
