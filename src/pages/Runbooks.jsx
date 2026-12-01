@@ -13,7 +13,7 @@ const CATEGORIES = [
   { key: 'deployment', label: 'Deployment', emoji: '🚀', color: '#3b82f6' },
   { key: 'incident', label: 'Incident Response', emoji: '🚨', color: '#ef4444' },
   { key: 'scaling', label: 'Scaling', emoji: '📈', color: '#8b5cf6' },
-  { key: 'database', label: 'Database', emoji: '🗄️', color: '#06b6d4' },
+  { key: 'database', label: 'Database', emoji: '🗄️', color: '#2196F3' },
   { key: 'monitoring', label: 'Monitoring', emoji: '📊', color: '#10b981' },
   { key: 'security', label: 'Security', emoji: '🔒', color: '#f59e0b' },
   { key: 'backup', label: 'Backup & Recovery', emoji: '💾', color: '#14b8a6' },
@@ -232,7 +232,7 @@ export default function Runbooks() {
                   <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--brand)', minWidth: 20, textAlign: 'center', paddingTop: 6 }}>{i + 1}</span>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
                     <input value={s.cmd} onChange={e => updateStep(i, 'cmd', e.target.value)} placeholder="$ command..."
-                      style={{ background: '#1a1a2e', border: '1px solid var(--border)', borderRadius: 6, padding: '5px 8px', color: '#22d3ee', fontSize: 11, outline: 'none', fontFamily: 'monospace', boxSizing: 'border-box' }} />
+                      style={{ background: '#1a1a2e', border: '1px solid var(--border)', borderRadius: 6, padding: '5px 8px', color: '#42A5F5', fontSize: 11, outline: 'none', fontFamily: 'monospace', boxSizing: 'border-box' }} />
                     <input value={s.desc} onChange={e => updateStep(i, 'desc', e.target.value)} placeholder="Description..."
                       style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 6, padding: '5px 8px', color: 'var(--text)', fontSize: 11, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
                   </div>
@@ -333,7 +333,7 @@ export default function Runbooks() {
                             <span style={{ fontSize: 12, color: done ? 'var(--text3)' : 'var(--text)', textDecoration: done ? 'line-through' : 'none' }}>{step.desc}</span>
                             {step.cmd && (
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                                <code style={{ flex: 1, background: '#1a1a2e', borderRadius: 4, padding: '4px 8px', color: '#22d3ee', fontSize: 10, fontFamily: 'monospace', display: 'block', overflow: 'auto' }}>
+                                <code style={{ flex: 1, background: '#1a1a2e', borderRadius: 4, padding: '4px 8px', color: '#42A5F5', fontSize: 10, fontFamily: 'monospace', display: 'block', overflow: 'auto' }}>
                                   $ {step.cmd}
                                 </code>
                                 <button onClick={() => copyCmd(step.cmd)}

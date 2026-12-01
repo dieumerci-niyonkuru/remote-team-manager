@@ -6,7 +6,7 @@ import {
 
 const LS_KEY = 'rtm-apiplay';
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
-const METHOD_COLORS = { GET: '#10b981', POST: '#3b82f6', PUT: '#f59e0b', PATCH: '#8b5cf6', DELETE: '#ef4444', HEAD: '#6b7280', OPTIONS: '#06b6d4' };
+const METHOD_COLORS = { GET: '#10b981', POST: '#3b82f6', PUT: '#f59e0b', PATCH: '#8b5cf6', DELETE: '#ef4444', HEAD: '#6b7280', OPTIONS: '#2196F3' };
 const STATUS_COLORS = { 2: '#10b981', 3: '#3b82f6', 4: '#f59e0b', 5: '#ef4444' };
 
 const load = () => {
@@ -134,14 +134,14 @@ export default function ApiPlayground() {
   const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' };
   const pillStyle = (c) => ({ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: `${c}14`, color: c });
   const inputStyle = { background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', width: '100%' };
-  const codeStyle = { background: '#1a1a2e', color: '#22d3ee', borderRadius: 8, padding: '12px 14px', fontSize: 12, fontFamily: 'JetBrains Mono, monospace', whiteSpace: 'pre-wrap', overflowX: 'auto', lineHeight: 1.6, border: '1px solid #2a2a4e' };
+  const codeStyle = { background: '#1a1a2e', color: '#42A5F5', borderRadius: 8, padding: '12px 14px', fontSize: 12, fontFamily: 'JetBrains Mono, monospace', whiteSpace: 'pre-wrap', overflowX: 'auto', lineHeight: 1.6, border: '1px solid #2a2a4e' };
 
   return (
     <div className="p-4 md:p-6 space-y-5" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Terminal size={22} style={{ color: '#06b6d4' }} /> API Playground
+            <Terminal size={22} style={{ color: '#2196F3' }} /> API Playground
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {allRequests.length} requests &middot; {data.collections.length} collections &middot; {data.history.length} in history

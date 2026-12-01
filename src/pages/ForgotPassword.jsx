@@ -47,8 +47,8 @@ export default function ForgotPassword() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', fontFamily: 'var(--font-body)', padding: 24, position: 'relative' }}>
       {/* Background decoration */}
-      <div style={{ position: 'absolute', top: '20%', right: '15%', width: 150, height: 150, borderRadius: '50%', background: 'rgba(8,145,178,0.03)', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '25%', left: '10%', width: 100, height: 100, borderRadius: '50%', background: 'rgba(8,145,178,0.04)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: '20%', right: '15%', width: 150, height: 150, borderRadius: '50%', background: 'rgba(25,118,210,0.03)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', bottom: '25%', left: '10%', width: 100, height: 100, borderRadius: '50%', background: 'rgba(25,118,210,0.04)', pointerEvents: 'none' }} />
 
       <div style={{ width: '100%', maxWidth: 420 }}>
         <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--text3)', textDecoration: 'none', fontSize: 13, fontWeight: 600, marginBottom: 28, transition: '0.15s' }}
@@ -104,7 +104,7 @@ export default function ForgotPassword() {
         ) : (
           <>
             <div style={{ marginBottom: 28, textAlign: 'center' }}>
-              <div style={{ width: 56, height: 56, borderRadius: 16, background: 'rgba(8,145,178,0.06)', border: '1px solid rgba(8,145,178,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px', color: 'var(--brand)' }}>
+              <div style={{ width: 56, height: 56, borderRadius: 16, background: 'rgba(25,118,210,0.06)', border: '1px solid rgba(25,118,210,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px', color: 'var(--brand)' }}>
                 <Lock size={24} />
               </div>
               <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--text)', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
@@ -131,7 +131,7 @@ export default function ForgotPassword() {
                         color: 'var(--text)', outline: 'none', boxSizing: 'border-box',
                         fontFamily: 'var(--font-body)', transition: 'border-color 0.2s, box-shadow 0.2s',
                       }}
-                      onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(8,145,178,0.12)'; }}
+                      onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(25,118,210,0.12)'; }}
                       onBlur={e => { e.target.style.borderColor = 'var(--border2)'; e.target.style.boxShadow = 'none'; }}
                     />
                   </div>
@@ -144,7 +144,7 @@ export default function ForgotPassword() {
                   cursor: loading || !email.trim() ? 'default' : 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   fontFamily: 'var(--font-body)', transition: 'all 0.2s',
-                  boxShadow: loading || !email.trim() ? 'none' : '0 8px 24px rgba(8,145,178,0.3)',
+                  boxShadow: loading || !email.trim() ? 'none' : '0 8px 24px rgba(25,118,210,0.3)',
                 }}>
                   {loading ? (
                     <>

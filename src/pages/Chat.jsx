@@ -765,7 +765,7 @@ export default function Chat() {
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                 <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>{sender.first_name || sender.username || 'Unknown'}</span>
-                                {msg.channelName && <span style={{ fontSize: 9, color: 'var(--brand)', background: 'rgba(8,145,178,0.08)', padding: '1px 5px', borderRadius: 4 }}>#{msg.channelName}</span>}
+                                {msg.channelName && <span style={{ fontSize: 9, color: 'var(--brand)', background: 'rgba(25,118,210,0.08)', padding: '1px 5px', borderRadius: 4 }}>#{msg.channelName}</span>}
                               </div>
                               <button onClick={() => toggleSaveMessage(msg)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: 2, fontSize: 10 }}>
                                 <X size={10} />

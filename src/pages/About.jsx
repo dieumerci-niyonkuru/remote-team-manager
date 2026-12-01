@@ -12,7 +12,7 @@ const VALUES = [
   { icon: <Shield size={22} />, title: 'Privacy & Security', desc: 'Your workspace data is yours. Enterprise-grade security standards, always.', color: '#10b981' },
   { icon: <Globe size={22} />, title: 'Built for Everyone', desc: 'Available in English, French, and Kinyarwanda — great tools should cross language barriers.', color: '#8b5cf6' },
   { icon: <Heart size={22} />, title: 'Open Source', desc: 'Transparency is a feature, not a bug. Our codebase is open for inspection, contribution, and customization.', color: '#ef4444' },
-  { icon: <Brain size={22} />, title: 'AI-Powered', desc: 'Intelligent insights, smart suggestions, and automated workflows powered by cutting-edge AI.', color: '#06b6d4' },
+  { icon: <Brain size={22} />, title: 'AI-Powered', desc: 'Intelligent insights, smart suggestions, and automated workflows powered by cutting-edge AI.', color: '#2196F3' },
 ];
 
 const FEATURES_HIGHLIGHT = [
@@ -21,7 +21,7 @@ const FEATURES_HIGHLIGHT = [
   { icon: <BarChart3 size={16} />, label: 'Analytics', color: '#f59e0b' },
   { icon: <Calendar size={16} />, label: 'Calendar', color: 'var(--brand)' },
   { icon: <Brain size={16} />, label: 'AI Assistant', color: '#ef4444' },
-  { icon: <Target size={16} />, label: 'OKR Tracking', color: '#06b6d4' },
+  { icon: <Target size={16} />, label: 'OKR Tracking', color: '#2196F3' },
   { icon: <GitBranch size={16} />, label: 'Integrations', color: '#8b5cf6' },
   { icon: <Shield size={16} />, label: 'Security', color: '#10b981' },
 ];
@@ -93,9 +93,9 @@ export default function About() {
         borderBottom: '1px solid var(--border)',
         overflow: 'hidden',
       }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 30%, rgba(8,145,178,0.07), transparent)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 30%, rgba(25,118,210,0.07), transparent)', pointerEvents: 'none' }} />
         <div style={{ maxWidth: 720, margin: '0 auto', position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', background: 'rgba(8,145,178,0.08)', border: '1px solid rgba(8,145,178,0.15)', borderRadius: 20, marginBottom: 20 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', background: 'rgba(25,118,210,0.08)', border: '1px solid rgba(25,118,210,0.15)', borderRadius: 20, marginBottom: 20 }}>
             <Rocket size={12} style={{ color: 'var(--brand)' }} />
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--brand)' }}>Building the future of remote work</span>
           </div>
@@ -227,7 +227,7 @@ export default function About() {
               background: 'linear-gradient(135deg, var(--brand), var(--accent))',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 28, fontWeight: 800, color: '#fff', flexShrink: 0,
-              boxShadow: '0 8px 24px rgba(8,145,178,0.3)',
+              boxShadow: '0 8px 24px rgba(25,118,210,0.3)',
               border: '2px solid var(--brand)',
             }}>
               DN
@@ -281,11 +281,11 @@ export default function About() {
               color: '#fff', padding: 'clamp(12px,2vw,14px) clamp(24px,3vw,32px)', borderRadius: 12,
               textDecoration: 'none', fontWeight: 700, fontSize: 'clamp(14px,1.5vw,15px)',
               display: 'inline-flex', alignItems: 'center', gap: 8,
-              boxShadow: '0 8px 24px rgba(8,145,178,0.3)',
+              boxShadow: '0 8px 24px rgba(25,118,210,0.3)',
               transition: 'transform 0.2s, box-shadow 0.2s',
             }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 14px 36px rgba(8,145,178,0.45)'; }}
-              onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 24px rgba(8,145,178,0.3)'; }}
+              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 14px 36px rgba(25,118,210,0.45)'; }}
+              onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 24px rgba(25,118,210,0.3)'; }}
             >
               Get Started Free <ArrowRight size={16} />
             </Link>

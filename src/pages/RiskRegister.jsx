@@ -10,7 +10,7 @@ const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } c
 
 const LIKELIHOOD = [
   { key: 'rare', label: 'Rare', value: 1, color: '#10b981' },
-  { key: 'unlikely', label: 'Unlikely', value: 2, color: '#06b6d4' },
+  { key: 'unlikely', label: 'Unlikely', value: 2, color: '#2196F3' },
   { key: 'possible', label: 'Possible', value: 3, color: '#f59e0b' },
   { key: 'likely', label: 'Likely', value: 4, color: '#ef4444' },
   { key: 'certain', label: 'Almost Certain', value: 5, color: '#dc2626' },
@@ -18,7 +18,7 @@ const LIKELIHOOD = [
 
 const IMPACT_LEVELS = [
   { key: 'negligible', label: 'Negligible', value: 1, color: '#10b981' },
-  { key: 'minor', label: 'Minor', value: 2, color: '#06b6d4' },
+  { key: 'minor', label: 'Minor', value: 2, color: '#2196F3' },
   { key: 'moderate', label: 'Moderate', value: 3, color: '#f59e0b' },
   { key: 'major', label: 'Major', value: 4, color: '#ef4444' },
   { key: 'critical', label: 'Critical', value: 5, color: '#dc2626' },
@@ -28,7 +28,7 @@ const STATUSES = [
   { key: 'identified', label: 'Identified', color: '#f59e0b', emoji: '🔍' },
   { key: 'assessing', label: 'Assessing', color: '#3b82f6', emoji: '📊' },
   { key: 'mitigating', label: 'Mitigating', color: '#8b5cf6', emoji: '🛡️' },
-  { key: 'monitoring', label: 'Monitoring', color: '#06b6d4', emoji: '👀' },
+  { key: 'monitoring', label: 'Monitoring', color: '#2196F3', emoji: '👀' },
   { key: 'resolved', label: 'Resolved', color: '#10b981', emoji: '✅' },
   { key: 'accepted', label: 'Accepted', color: '#6b7280', emoji: '🤝' },
 ];

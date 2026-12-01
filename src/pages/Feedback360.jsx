@@ -13,7 +13,7 @@ const DIMENSIONS = [
   { key: 'communication', label: 'Communication', emoji: '💬', color: '#3b82f6' },
   { key: 'teamwork', label: 'Teamwork', emoji: '🤝', color: '#8b5cf6' },
   { key: 'leadership', label: 'Leadership', emoji: '👑', color: '#f59e0b' },
-  { key: 'technical', label: 'Technical Skills', emoji: '💻', color: '#06b6d4' },
+  { key: 'technical', label: 'Technical Skills', emoji: '💻', color: '#2196F3' },
   { key: 'initiative', label: 'Initiative', emoji: '🚀', color: '#10b981' },
   { key: 'reliability', label: 'Reliability', emoji: '🎯', color: '#ef4444' },
   { key: 'growth', label: 'Growth Mindset', emoji: '📈', color: '#14b8a6' },
@@ -310,7 +310,7 @@ export default function Feedback360() {
                             <div style={{ flex: 1 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                                 <span style={{ fontSize: 11, fontWeight: 700, color: r.anonymous ? '#8b5cf6' : 'var(--text)' }}>{r.reviewer}</span>
-                                <span style={pillStyle('#06b6d4')}>{r.relationship}</span>
+                                <span style={pillStyle('#2196F3')}>{r.relationship}</span>
                               </div>
                               {r.strengths && <p style={{ fontSize: 11, color: '#10b981', margin: '0 0 2px' }}>✓ {r.strengths}</p>}
                               {r.improvements && <p style={{ fontSize: 11, color: '#f59e0b', margin: '0 0 2px' }}>△ {r.improvements}</p>}

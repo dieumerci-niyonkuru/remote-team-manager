@@ -25,7 +25,7 @@ const NOTIF_CONFIG = {
   mention: { icon: <MessageSquare size={14} />, color: '#ec4899', label: 'Mention' },
   invitation: { icon: <Mail size={14} />, color: 'var(--brand)', label: 'Invite' },
   project_update: { icon: <GitBranch size={14} />, color: '#f59e0b', label: 'Project' },
-  message: { icon: <MessageSquare size={14} />, color: '#06b6d4', label: 'Message' },
+  message: { icon: <MessageSquare size={14} />, color: '#2196F3', label: 'Message' },
   member_joined: { icon: <Users size={14} />, color: '#10b981', label: 'Team' },
   deadline: { icon: <AlertTriangle size={14} />, color: '#ef4444', label: 'Deadline' },
 };
@@ -158,7 +158,7 @@ export default function Notifications() {
               style={{
                 padding: '6px 12px', borderRadius: 6,
                 border: filter === opt.value ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: filter === opt.value ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: filter === opt.value ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: filter === opt.value ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
               }}>

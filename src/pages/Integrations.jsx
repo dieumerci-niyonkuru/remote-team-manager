@@ -187,7 +187,7 @@ export default function Integrations() {
                       style={{
                         display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 6,
                         border: active ? '1px solid var(--brand)' : '1px solid var(--border)',
-                        background: active ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                        background: active ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                         color: active ? 'var(--brand)' : 'var(--text3)',
                         fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
                       }}>

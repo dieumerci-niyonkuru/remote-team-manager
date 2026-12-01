@@ -326,7 +326,7 @@ export default function AIAssistant() {
               style={{
                 display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8,
                 border: active ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: active ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: active ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: active ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.2s',
               }}>
@@ -637,7 +637,7 @@ export default function AIAssistant() {
                           <button key={n} onClick={() => setCheckinAnswers(a => ({ ...a, [i]: String(n) }))}
                             style={{
                               width: 40, height: 40, borderRadius: 8, border: checkinAnswers[i] === String(n) ? '2px solid var(--brand)' : '1px solid var(--border)',
-                              background: checkinAnswers[i] === String(n) ? 'rgba(8,145,178,0.08)' : 'var(--bg3)',
+                              background: checkinAnswers[i] === String(n) ? 'rgba(25,118,210,0.08)' : 'var(--bg3)',
                               color: checkinAnswers[i] === String(n) ? 'var(--brand)' : 'var(--text)', fontSize: 14, fontWeight: 700, cursor: 'pointer',
                             }}>
                             {n}
@@ -776,7 +776,7 @@ export default function AIAssistant() {
               { time: '22:00 - 23:00 UTC', coverage: '60%', label: 'Best for Asia + Americas' },
             ].map((w, i) => (
               <div key={i} style={{ ...miniCard, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 8, background: 'rgba(8,145,178,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)', flexShrink: 0 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 8, background: 'rgba(25,118,210,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)', flexShrink: 0 }}>
                   <Clock size={16} />
                 </div>
                 <div style={{ flex: 1 }}>

@@ -86,7 +86,7 @@ export default function TeamLeaderboard({ tasks = [], members = [] }) {
             <span style={{ fontSize: 11, fontWeight: 800, color: i < 3 ? ['#f59e0b', '#94a3b8', '#cd7f32'][i] : 'var(--text3)', width: 18, textAlign: 'center' }}>
               {i < 3 ? MEDALS[i] : `${i + 1}`}
             </span>
-            <div style={{ width: 26, height: 26, borderRadius: 7, background: 'linear-gradient(135deg, var(--brand), #0e7490)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 10, fontWeight: 800, flexShrink: 0 }}>
+            <div style={{ width: 26, height: 26, borderRadius: 7, background: 'linear-gradient(135deg, var(--brand), #1565C0)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 10, fontWeight: 800, flexShrink: 0 }}>
               {p.initial}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>

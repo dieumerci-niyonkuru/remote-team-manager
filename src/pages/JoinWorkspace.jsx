@@ -50,8 +50,8 @@ export default function JoinWorkspace() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', padding: 16, position: 'relative' }}>
       {/* Background decoration */}
-      <div style={{ position: 'absolute', top: '15%', left: '10%', width: 180, height: 180, borderRadius: '50%', background: 'rgba(8,145,178,0.03)', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '20%', right: '8%', width: 120, height: 120, borderRadius: '50%', background: 'rgba(8,145,178,0.04)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: '15%', left: '10%', width: 180, height: 180, borderRadius: '50%', background: 'rgba(25,118,210,0.03)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', bottom: '20%', right: '8%', width: 120, height: 120, borderRadius: '50%', background: 'rgba(25,118,210,0.04)', pointerEvents: 'none' }} />
 
       <div style={{ maxWidth: 440, width: '100%' }}>
         <Link to="/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--text3)', textDecoration: 'none', fontSize: 12, fontWeight: 600, marginBottom: 20 }}>
@@ -105,7 +105,7 @@ export default function JoinWorkspace() {
             </div>
           ) : workspace ? (
             <div style={{ textAlign: 'center', padding: '16px 0' }}>
-              <div style={{ width: 64, height: 64, borderRadius: 18, background: 'linear-gradient(135deg, var(--brand), #0e7490)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: '#fff', fontWeight: 800, fontSize: 24, boxShadow: '0 4px 16px rgba(8,145,178,0.25)' }}>
+              <div style={{ width: 64, height: 64, borderRadius: 18, background: 'linear-gradient(135deg, var(--brand), #1565C0)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: '#fff', fontWeight: 800, fontSize: 24, boxShadow: '0 4px 16px rgba(25,118,210,0.25)' }}>
                 {workspace.name?.charAt(0)?.toUpperCase() || 'W'}
               </div>
               <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', margin: '0 0 4px' }}>You're Invited!</h2>

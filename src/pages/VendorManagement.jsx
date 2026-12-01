@@ -204,7 +204,7 @@ export default function VendorManagement() {
                   {v.contact && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><FileText size={10} style={{ color: '#8b5cf6' }} /> {v.contact}</div>}
                   {v.email && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Mail size={10} style={{ color: '#3b82f6' }} /> {v.email}</div>}
                   {v.phone && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Phone size={10} style={{ color: '#10b981' }} /> {v.phone}</div>}
-                  {v.website && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Globe size={10} style={{ color: '#06b6d4' }} /> {v.website}</div>}
+                  {v.website && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Globe size={10} style={{ color: '#2196F3' }} /> {v.website}</div>}
                   {v.contractEnd && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Calendar size={10} style={{ color: '#f59e0b' }} /> Contract ends: {v.contractEnd}</div>}
                   {v.compliance && v.compliance.length > 0 && (
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 2 }}>

@@ -183,7 +183,7 @@ export default function HR() {
               style={{
                 display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8,
                 border: active ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: active ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: active ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: active ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.2s',
               }}>
@@ -284,7 +284,7 @@ export default function HR() {
                   {jobs.map((job, i) => (
                     <HoverCard key={job.id || i}>
                       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
-                        <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(8,145,178,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)', flexShrink: 0 }}>
+                        <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(25,118,210,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)', flexShrink: 0 }}>
                           <Briefcase size={18} />
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
@@ -384,7 +384,7 @@ export default function HR() {
                   {Object.entries(deptGroups).map(([dept, members]) => (
                     <HoverCard key={dept}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                        <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(8,145,178,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)' }}>
+                        <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(25,118,210,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)' }}>
                           <Building2 size={16} />
                         </div>
                         <div>

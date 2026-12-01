@@ -129,7 +129,7 @@ export default function SearchPage() {
               outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
               transition: 'border-color 0.2s, box-shadow 0.2s',
             }}
-            onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(8,145,178,0.1)'; }}
+            onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(25,118,210,0.1)'; }}
             onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; }}
           />
           {query && (
@@ -162,13 +162,13 @@ export default function SearchPage() {
               style={{
                 display: 'flex', alignItems: 'center', gap: 5, padding: '6px 14px', borderRadius: 8,
                 border: isActive ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: isActive ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: isActive ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: isActive ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
               }}>
               <Icon size={12} /> {s.label}
               {count !== undefined && count > 0 && (
-                <span style={{ fontSize: 10, fontWeight: 800, padding: '1px 6px', borderRadius: 10, background: isActive ? 'rgba(8,145,178,0.15)' : 'var(--bg3)', color: isActive ? 'var(--brand)' : 'var(--text3)' }}>
+                <span style={{ fontSize: 10, fontWeight: 800, padding: '1px 6px', borderRadius: 10, background: isActive ? 'rgba(25,118,210,0.15)' : 'var(--bg3)', color: isActive ? 'var(--brand)' : 'var(--text3)' }}>
                   {count}
                 </span>
               )}
@@ -315,7 +315,7 @@ export default function SearchPage() {
           )}
 
           {/* Search Tips */}
-          <div style={{ padding: 16, background: 'rgba(8,145,178,0.04)', border: '1px solid rgba(8,145,178,0.1)', borderRadius: 12 }}>
+          <div style={{ padding: 16, background: 'rgba(25,118,210,0.04)', border: '1px solid rgba(25,118,210,0.1)', borderRadius: 12 }}>
             <h4 style={{ fontSize: 12, fontWeight: 700, color: 'var(--brand)', marginBottom: 8 }}>Search Tips</h4>
             <ul style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.8, margin: 0, paddingLeft: 16 }}>
               <li>Search across projects, tasks, files, messages, and team members</li>

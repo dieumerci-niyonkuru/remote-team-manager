@@ -9,7 +9,7 @@ const DEFAULT_HABITS = [
   { name: 'Morning standup', icon: '☀️', color: '#f59e0b' },
   { name: 'Code review', icon: '🔍', color: '#8b5cf6' },
   { name: 'Exercise break', icon: '🏃', color: '#10b981' },
-  { name: 'Deep work block', icon: '🧠', color: '#0891b2' },
+  { name: 'Deep work block', icon: '🧠', color: '#1976D2' },
   { name: 'Team check-in', icon: '👥', color: '#3b82f6' },
   { name: 'Learning time', icon: '📚', color: '#ef4444' },
 ];
@@ -35,7 +35,7 @@ export default function HabitTracker() {
 
   const addHabit = (name, icon, color) => {
     if (!name.trim()) return;
-    const habit = { id: Date.now(), name: name.trim(), icon: icon || '✅', color: color || '#0891b2', completedDates: [] };
+    const habit = { id: Date.now(), name: name.trim(), icon: icon || '✅', color: color || '#1976D2', completedDates: [] };
     const updated = [...habits, habit];
     setHabits(updated);
     saveHabits(updated);

@@ -6,7 +6,7 @@ import {
 
 const LS_KEY = 'rtm-interviews';
 const STAGES = ['Applied', 'Screening', 'Phone Interview', 'Technical', 'Onsite', 'Offer', 'Hired', 'Rejected'];
-const STAGE_COLORS = { Applied: '#6b7280', Screening: '#8b5cf6', 'Phone Interview': '#3b82f6', Technical: '#f59e0b', Onsite: '#06b6d4', Offer: '#10b981', Hired: '#22c55e', Rejected: '#ef4444' };
+const STAGE_COLORS = { Applied: '#6b7280', Screening: '#8b5cf6', 'Phone Interview': '#3b82f6', Technical: '#f59e0b', Onsite: '#2196F3', Offer: '#10b981', Hired: '#22c55e', Rejected: '#ef4444' };
 const SOURCES = ['LinkedIn', 'Referral', 'Job Board', 'Company Website', 'Recruiter', 'Career Fair', 'Other'];
 const DEPARTMENTS = ['Engineering', 'Design', 'Product', 'Marketing', 'Sales', 'Support', 'HR', 'Finance', 'Operations'];
 const RATINGS = [1, 2, 3, 4, 5];

@@ -361,7 +361,7 @@ export default function FormBuilder() {
             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)', marginBottom: 8 }}>Add Field</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>
               {FIELD_TYPES.map(ft => (
-                <button key={ft.type} onClick={() => setFieldForm({ ...fieldForm, type: ft.type })} style={{ padding: '4px 10px', borderRadius: 6, border: fieldForm.type === ft.type ? '2px solid var(--brand)' : '1px solid var(--border)', fontSize: 11, background: fieldForm.type === ft.type ? 'var(--brand-light, rgba(8,145,178,0.1))' : 'var(--bg2)', color: fieldForm.type === ft.type ? 'var(--brand)' : 'var(--text2)', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <button key={ft.type} onClick={() => setFieldForm({ ...fieldForm, type: ft.type })} style={{ padding: '4px 10px', borderRadius: 6, border: fieldForm.type === ft.type ? '2px solid var(--brand)' : '1px solid var(--border)', fontSize: 11, background: fieldForm.type === ft.type ? 'var(--brand-light, rgba(25,118,210,0.1))' : 'var(--bg2)', color: fieldForm.type === ft.type ? 'var(--brand)' : 'var(--text2)', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
                   <ft.icon size={11} /> {ft.label}
                 </button>
               ))}

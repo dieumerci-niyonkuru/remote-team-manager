@@ -17,7 +17,7 @@ const LEAVE_TYPES = [
   { key: 'bereavement', label: 'Bereavement', emoji: '🕊️', color: '#6b7280', defaultDays: 5 },
   { key: 'study', label: 'Study Leave', emoji: '📚', color: '#14b8a6', icon: <GraduationCap size={14} />, defaultDays: 10 },
   { key: 'unpaid', label: 'Unpaid', emoji: '📋', color: '#f59e0b', icon: <Briefcase size={14} />, defaultDays: 0 },
-  { key: 'wfh', label: 'Work From Home', emoji: '🏠', color: '#06b6d4', defaultDays: 999 },
+  { key: 'wfh', label: 'Work From Home', emoji: '🏠', color: '#2196F3', defaultDays: 999 },
 ];
 
 const STATUSES = [

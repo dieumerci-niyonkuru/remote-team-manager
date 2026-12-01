@@ -7,7 +7,7 @@ const saveDecisions = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify
 
 const CATEGORIES = [
   { label: 'Architecture', color: '#8b5cf6', emoji: '🏗️' },
-  { label: 'Product', color: '#0891b2', emoji: '📦' },
+  { label: 'Product', color: '#1976D2', emoji: '📦' },
   { label: 'Process', color: '#10b981', emoji: '⚙️' },
   { label: 'Design', color: '#f59e0b', emoji: '🎨' },
   { label: 'Team', color: '#ef4444', emoji: '👥' },
@@ -69,7 +69,7 @@ export default function DecisionLog() {
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <FileText size={16} style={{ color: '#0891b2' }} />
+          <FileText size={16} style={{ color: '#1976D2' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Decision Log</span>
           <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', background: 'var(--bg3)', padding: '2px 7px', borderRadius: 6 }}>{decisions.length}</span>
         </div>
@@ -120,7 +120,7 @@ export default function DecisionLog() {
       </div>
       <div style={{ display: 'flex', gap: 4, marginBottom: 12, flexWrap: 'wrap' }}>
         <button onClick={() => setFilterCat('all')}
-          style={{ padding: '3px 10px', borderRadius: 6, border: filterCat === 'all' ? '1px solid var(--brand)' : '1px solid var(--border)', background: filterCat === 'all' ? 'rgba(8,145,178,0.08)' : 'var(--bg3)', color: filterCat === 'all' ? 'var(--brand)' : 'var(--text3)', fontSize: 10, fontWeight: 600, cursor: 'pointer' }}>
+          style={{ padding: '3px 10px', borderRadius: 6, border: filterCat === 'all' ? '1px solid var(--brand)' : '1px solid var(--border)', background: filterCat === 'all' ? 'rgba(25,118,210,0.08)' : 'var(--bg3)', color: filterCat === 'all' ? 'var(--brand)' : 'var(--text3)', fontSize: 10, fontWeight: 600, cursor: 'pointer' }}>
           All
         </button>
         {CATEGORIES.map((c, i) => (

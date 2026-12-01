@@ -136,7 +136,7 @@ export default function TeamTimezones({ teamMembers = [] }) {
                   {g.members.slice(0, 4).map((m, j) => {
                     const name = m.user?.first_name || m.user?.username || 'U';
                     return (
-                      <div key={j} style={{ width: 20, height: 20, borderRadius: 6, background: 'linear-gradient(135deg, var(--brand), #0e7490)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 8, fontWeight: 800 }}>
+                      <div key={j} style={{ width: 20, height: 20, borderRadius: 6, background: 'linear-gradient(135deg, var(--brand), #1565C0)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 8, fontWeight: 800 }}>
                         {name.charAt(0).toUpperCase()}
                       </div>
                     );

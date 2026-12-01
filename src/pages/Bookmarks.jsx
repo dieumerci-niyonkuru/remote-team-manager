@@ -9,7 +9,7 @@ const LS_KEY = 'rtm-bookmarks';
 const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"items":[],"folders":[]}'); } catch { return { items: [], folders: [] }; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#6b7280'];
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#2196F3', '#6b7280'];
 
 const DEFAULT_FOLDERS = [
   { id: 1, name: 'Work', color: '#3b82f6', icon: '💼' },

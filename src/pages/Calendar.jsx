@@ -31,7 +31,7 @@ function saveEvents(events) {
   localStorage.setItem(EVENT_KEY, JSON.stringify(events));
 }
 
-const EVENT_COLORS = ['#0891b2', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#6366f1'];
+const EVENT_COLORS = ['#1976D2', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#6366f1'];
 
 function HoverCard({ children, style = {} }) {
   return (
@@ -55,7 +55,7 @@ export default function Calendar() {
   const [events, setEvents] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
   const [showDetail, setShowDetail] = useState(null);
-  const [form, setForm] = useState({ title: '', date: '', startTime: '09:00', endTime: '10:00', type: 'meeting', color: '#0891b2', description: '', location: '' });
+  const [form, setForm] = useState({ title: '', date: '', startTime: '09:00', endTime: '10:00', type: 'meeting', color: '#1976D2', description: '', location: '' });
 
   useEffect(() => { setEvents(loadEvents()); }, []);
   useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
@@ -100,7 +100,7 @@ export default function Calendar() {
 
   const openCreate = (date) => {
     const d = date || selectedDate;
-    setForm({ title: '', date: format(d, 'yyyy-MM-dd'), startTime: '09:00', endTime: '10:00', type: 'meeting', color: '#0891b2', description: '', location: '' });
+    setForm({ title: '', date: format(d, 'yyyy-MM-dd'), startTime: '09:00', endTime: '10:00', type: 'meeting', color: '#1976D2', description: '', location: '' });
     setShowCreate(true);
   };
 
@@ -172,7 +172,7 @@ export default function Calendar() {
               style={{
                 display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8,
                 border: active ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: active ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: active ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: active ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.2s',
               }}>
@@ -209,7 +209,7 @@ export default function Calendar() {
                     return (
                       <button key={d.toISOString()} onClick={() => setSelectedDate(d)}
                         style={{
-                          background: isSelected ? 'var(--brand)' : isTodayDate ? 'rgba(8,145,178,0.08)' : 'transparent',
+                          background: isSelected ? 'var(--brand)' : isTodayDate ? 'rgba(25,118,210,0.08)' : 'transparent',
                           border: isSelected ? '1px solid var(--brand)' : '1px solid transparent',
                           borderRadius: 8, padding: '6px 4px', cursor: 'pointer', textAlign: 'center', transition: '0.15s', minHeight: 48,
                         }}>
@@ -237,7 +237,7 @@ export default function Calendar() {
                     <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{format(selectedDate, 'EEEE, MMM d')}</h3>
                     <p style={{ fontSize: 11, color: 'var(--text3)', margin: '2px 0 0' }}>{selectedItems.length} item{selectedItems.length !== 1 ? 's' : ''}</p>
                   </div>
-                  <button onClick={() => openCreate(selectedDate)} style={{ background: 'rgba(8,145,178,0.08)', border: '1px solid rgba(8,145,178,0.2)', borderRadius: 6, padding: '4px 8px', color: 'var(--brand)', cursor: 'pointer', fontSize: 11, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <button onClick={() => openCreate(selectedDate)} style={{ background: 'rgba(25,118,210,0.08)', border: '1px solid rgba(25,118,210,0.2)', borderRadius: 6, padding: '4px 8px', color: 'var(--brand)', cursor: 'pointer', fontSize: 11, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
                     <Plus size={11} /> Add
                   </button>
                 </div>
@@ -291,8 +291,8 @@ export default function Calendar() {
                 {weekDays.map(d => (
                   <div key={d.toISOString()} style={{
                     textAlign: 'center', padding: '8px 4px',
-                    background: isToday(d) ? 'rgba(8,145,178,0.08)' : 'var(--bg3)',
-                    borderRadius: 6, border: isToday(d) ? '1px solid rgba(8,145,178,0.2)' : '1px solid transparent',
+                    background: isToday(d) ? 'rgba(25,118,210,0.08)' : 'var(--bg3)',
+                    borderRadius: 6, border: isToday(d) ? '1px solid rgba(25,118,210,0.2)' : '1px solid transparent',
                   }}>
                     <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase' }}>{format(d, 'EEE')}</div>
                     <div style={{ fontSize: 16, fontWeight: 800, color: isToday(d) ? 'var(--brand)' : 'var(--text)' }}>{format(d, 'd')}</div>
@@ -314,13 +314,13 @@ export default function Calendar() {
                             minHeight: 36, borderTop: '1px solid var(--border)', cursor: 'pointer',
                             padding: '2px 3px', position: 'relative', transition: 'background 0.15s',
                           }}
-                          onMouseEnter={e => { e.currentTarget.style.background = 'rgba(8,145,178,0.04)'; }}
+                          onMouseEnter={e => { e.currentTarget.style.background = 'rgba(25,118,210,0.04)'; }}
                           onMouseLeave={e => { e.currentTarget.style.background = ''; }}>
                           {dayItems.map((item, i) => (
                             <div key={i} onClick={e => { e.stopPropagation(); if (item.itemType === 'event') setShowDetail(item); }}
                               style={{
                                 fontSize: 10, fontWeight: 600, padding: '2px 4px', borderRadius: 4, marginBottom: 1,
-                                background: item.itemType === 'event' ? `${item.color || '#8b5cf6'}20` : 'rgba(8,145,178,0.08)',
+                                background: item.itemType === 'event' ? `${item.color || '#8b5cf6'}20` : 'rgba(25,118,210,0.08)',
                                 color: item.itemType === 'event' ? (item.color || '#8b5cf6') : 'var(--brand)',
                                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                               }}>
@@ -347,7 +347,7 @@ export default function Calendar() {
                 {daysWithItems.map(d => (
                   <HoverCard key={d.toISOString()}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                      <div style={{ width: 42, height: 42, borderRadius: 10, background: isToday(d) ? 'rgba(8,145,178,0.08)' : 'var(--bg3)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: isToday(d) ? '1px solid rgba(8,145,178,0.2)' : '1px solid var(--border)' }}>
+                      <div style={{ width: 42, height: 42, borderRadius: 10, background: isToday(d) ? 'rgba(25,118,210,0.08)' : 'var(--bg3)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexShrink: 0, border: isToday(d) ? '1px solid rgba(25,118,210,0.2)' : '1px solid var(--border)' }}>
                         <span style={{ fontSize: 9, fontWeight: 700, color: isToday(d) ? 'var(--brand)' : 'var(--text3)', textTransform: 'uppercase' }}>{format(d, 'EEE')}</span>
                         <span style={{ fontSize: 16, fontWeight: 800, color: isToday(d) ? 'var(--brand)' : 'var(--text)', lineHeight: 1 }}>{format(d, 'd')}</span>
                       </div>
@@ -413,7 +413,7 @@ export default function Calendar() {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 6,
                     border: form.type === et.value ? '1.5px solid var(--brand)' : '1px solid var(--border)',
-                    background: form.type === et.value ? 'rgba(8,145,178,0.08)' : 'var(--bg3)',
+                    background: form.type === et.value ? 'rgba(25,118,210,0.08)' : 'var(--bg3)',
                     color: form.type === et.value ? 'var(--brand)' : 'var(--text3)',
                     fontSize: 12, fontWeight: 600, cursor: 'pointer', transition: '0.15s',
                   }}>

@@ -96,7 +96,7 @@ export default function Polls() {
           { id: 'closed', label: `Closed (${closed.length})` },
         ].map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            style={{ padding: '7px 14px', borderRadius: 8, border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: tab === t.id ? 'rgba(8,145,178,0.08)' : 'var(--bg2)', color: tab === t.id ? 'var(--brand)' : 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ padding: '7px 14px', borderRadius: 8, border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: tab === t.id ? 'rgba(25,118,210,0.08)' : 'var(--bg2)', color: tab === t.id ? 'var(--brand)' : 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
             {t.label}
           </button>
         ))}
@@ -183,7 +183,7 @@ export default function Polls() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{poll.title}</h3>
                       {poll.anonymous && <Lock size={10} style={{ color: 'var(--text3)' }} />}
-                      {poll.multiVote && <span style={{ fontSize: 9, fontWeight: 600, padding: '1px 5px', borderRadius: 4, background: 'rgba(8,145,178,0.1)', color: 'var(--brand)' }}>Multi</span>}
+                      {poll.multiVote && <span style={{ fontSize: 9, fontWeight: 600, padding: '1px 5px', borderRadius: 4, background: 'rgba(25,118,210,0.1)', color: 'var(--brand)' }}>Multi</span>}
                       {poll.closed && <span style={{ fontSize: 9, fontWeight: 600, padding: '1px 5px', borderRadius: 4, background: 'rgba(239,68,68,0.1)', color: '#ef4444' }}>Closed</span>}
                     </div>
                     {poll.description && <p style={{ fontSize: 12, color: 'var(--text3)', margin: '3px 0 0' }}>{poll.description}</p>}
@@ -208,7 +208,7 @@ export default function Polls() {
                       <div key={opt.id}
                         onClick={() => !poll.closed && vote(poll.id, opt.id)}
                         style={{ position: 'relative', padding: '8px 12px', borderRadius: 8, border: voted ? '1px solid var(--brand)' : '1px solid var(--border)', cursor: poll.closed ? 'default' : 'pointer', overflow: 'hidden', background: 'var(--bg3)', transition: '0.2s' }}>
-                        <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, background: isWinner ? 'rgba(16,185,129,0.1)' : 'rgba(8,145,178,0.06)', transition: 'width 0.3s', borderRadius: 8 }} />
+                        <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pct}%`, background: isWinner ? 'rgba(16,185,129,0.1)' : 'rgba(25,118,210,0.06)', transition: 'width 0.3s', borderRadius: 8 }} />
                         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8 }}>
                           {voted && <Check size={12} style={{ color: 'var(--brand)' }} />}
                           <span style={{ flex: 1, fontSize: 13, fontWeight: voted ? 700 : 500, color: 'var(--text)' }}>{opt.text}</span>

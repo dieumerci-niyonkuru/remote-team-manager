@@ -13,7 +13,7 @@ const GOAL_TYPES = [
   { key: 'skill', label: 'Skill', color: '#10b981', emoji: '🎯' },
   { key: 'health', label: 'Health', color: '#ef4444', emoji: '❤️' },
   { key: 'learning', label: 'Learning', color: '#8b5cf6', emoji: '📚' },
-  { key: 'team', label: 'Team', color: '#06b6d4', emoji: '👥' },
+  { key: 'team', label: 'Team', color: '#2196F3', emoji: '👥' },
   { key: 'personal', label: 'Personal', color: '#f59e0b', emoji: '⭐' },
 ];
 
@@ -142,7 +142,7 @@ export default function Goals() {
       <div style={{ display: 'flex', gap: 4 }}>
         {[{ id: 'goals', label: `Goals (${totalGoals})` }, { id: 'habits', label: `Habits (${totalHabits})` }].map(t => (
           <button key={t.id} onClick={() => { setTab(t.id); setShowNew(false); }}
-            style={{ padding: '6px 14px', borderRadius: 8, border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: tab === t.id ? 'rgba(8,145,178,0.08)' : 'transparent', color: tab === t.id ? 'var(--brand)' : 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ padding: '6px 14px', borderRadius: 8, border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: tab === t.id ? 'rgba(25,118,210,0.08)' : 'transparent', color: tab === t.id ? 'var(--brand)' : 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
             {t.label}
           </button>
         ))}

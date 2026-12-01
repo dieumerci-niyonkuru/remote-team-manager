@@ -4,14 +4,7 @@ import { useStore } from '../store';
 import { auth } from '../services/api';
 import { getT } from '../i18n';
 import toast from 'react-hot-toast';
-import { ArrowRight, Eye, EyeOff, User as UserIcon, CheckCircle } from 'lucide-react';
-
-const PERKS = [
-  'Unlimited workspaces & projects',
-  'Real-time chat & video meetings',
-  'AI-powered task intelligence',
-  'No credit card required',
-];
+import { Eye, EyeOff } from 'lucide-react';
 
 export default function Register() {
   const { setUser, lang = 'en' } = useStore();
@@ -19,44 +12,28 @@ export default function Register() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const nextPath = searchParams.get('next') || '/onboarding';
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const [form, setForm] = React.useState({
     email: '', first_name: '', last_name: '', password: '', password2: '', username: '', role: 'member'
   });
-  const [avatar, setAvatar] = React.useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = React.useState<string | null>(null);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [loading, setLoading] = React.useState(false);
   const [showPass, setShowPass] = React.useState(false);
-  const [showPass2, setShowPass2] = React.useState(false);
 
   const updateForm = (k: string, v: string) => {
     setForm(p => ({ ...p, [k]: v }));
     setErrors(p => ({ ...p, [k]: '' }));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setAvatar(file);
-      setAvatarPreview(URL.createObjectURL(file));
-    }
-  };
-
   const validate = () => {
-    const required = t('error.required', 'This field is required.');
-    const invalidEmail = t('error.invalid_email', 'Please enter a valid email address.');
-    const passMin = t('error.too_short', 'Minimum 8 characters required.');
-    const passMismatch = t('error.password_mismatch', 'Passwords do not match.');
     const e: Record<string, string> = {};
-    if (!form.first_name) e.first_name = required;
-    if (!form.last_name) e.last_name = required;
-    if (!form.email) e.email = required;
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = invalidEmail;
-    if (!form.password) e.password = required;
-    else if (form.password.length < 8) e.password = passMin;
-    if (form.password !== form.password2) e.password2 = passMismatch;
+    if (!form.first_name) e.first_name = 'Required';
+    if (!form.last_name) e.last_name = 'Required';
+    if (!form.email) e.email = 'Required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Invalid email';
+    if (!form.password) e.password = 'Required';
+    else if (form.password.length < 8) e.password = 'Min 8 characters';
+    if (form.password !== form.password2) e.password2 = 'Passwords do not match';
     setErrors(e);
     return !Object.keys(e).length;
   };
@@ -69,7 +46,6 @@ export default function Register() {
     const formData = new FormData();
     const finalForm = { ...form, username: form.username || form.email };
     Object.entries(finalForm).forEach(([k, v]) => formData.append(k, v));
-    if (avatar) formData.append('avatar', avatar);
 
     try {
       const { data } = await auth.register(formData);
@@ -85,11 +61,11 @@ export default function Register() {
       }
     } catch (err: any) {
       if (!err.response) {
-        toast.error('Cannot connect to the server. Please check your connection.');
+        toast.error('Cannot connect to the server.');
         return;
       }
       const errData = err.response?.data;
-      let msg = 'Registration failed. Please check your details.';
+      let msg = 'Registration failed.';
       if (errData && typeof errData === 'object') {
         if (errData.detail) msg = String(errData.detail);
         else if (errData.message) msg = String(errData.message);
@@ -113,402 +89,196 @@ export default function Register() {
     }
   };
 
+  const handleSocial = (provider: string) => {
+    toast(`${provider} sign-up coming soon!`, { icon: 'info' });
+  };
+
   return (
-    <div className="reg-page">
-      {/* Left branding panel */}
-      <div className="reg-brand">
-        <div className="reg-brand-content">
-          <div className="reg-brand-logo">
-            <div className="reg-logo-icon">
-              <img src="/logo.png" alt="" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-            </div>
-            <span className="reg-logo-text">
-              Remote<span>Team</span>
-            </span>
-          </div>
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="auth-logo">
+          <img src="/remoteteam-logo.png" alt="RemoteTeam" />
+        </div>
+        <h1 className="auth-title">Create Account</h1>
 
-          <h2 className="reg-brand-title">
-            {t('auth.register.brand_title', 'Start building your best team today')}
-          </h2>
-          <p className="reg-brand-desc">
-            {t('auth.register.brand_desc', 'Join thousands of teams who ship faster with RemoteTeam Manager.')}
-          </p>
-
-          <div className="reg-perks">
-            {PERKS.map((perk, i) => (
-              <div key={i} className="reg-perk-item">
-                <CheckCircle size={18} />
-                <span>{perk}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="reg-brand-quote">
-            <p>"RemoteTeam transformed how we collaborate across 12 time zones. Setup took 5 minutes."</p>
-            <div className="reg-quote-author">
-              <div className="reg-quote-avatar">DC</div>
-              <div>
-                <strong>David Chen</strong>
-                <span>CTO, GlobalTech</span>
-              </div>
-            </div>
-          </div>
+        <div className="auth-socials">
+          <button className="auth-social-btn" type="button" onClick={() => handleSocial('Google')}>
+            <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 001 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Continue with Google
+          </button>
+          <button className="auth-social-btn" type="button" onClick={() => handleSocial('Apple')}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+            Continue with Apple
+          </button>
+          <button className="auth-social-btn" type="button" onClick={() => handleSocial('Microsoft')}>
+            <svg width="18" height="18" viewBox="0 0 24 24"><rect x="1" y="1" width="10" height="10" fill="#F25022"/><rect x="13" y="1" width="10" height="10" fill="#7FBA00"/><rect x="1" y="13" width="10" height="10" fill="#00A4EF"/><rect x="13" y="13" width="10" height="10" fill="#FFB900"/></svg>
+            Continue with Microsoft
+          </button>
         </div>
 
-        <div className="reg-deco reg-deco-1" />
-        <div className="reg-deco reg-deco-2" />
-      </div>
+        <div className="auth-divider">
+          <span>or continue with email</span>
+        </div>
 
-      {/* Right form panel */}
-      <div className="reg-form-panel">
-        <div className="reg-form-wrapper">
-          <div className="reg-form-header">
-            <h1>{t('auth.register.title', 'Create your account')}</h1>
-            <p>{t('auth.register.subtitle', 'Start managing your remote team in minutes.')}</p>
+        <form onSubmit={handleSubmit} className="auth-form">
+          <div className="auth-field">
+            <input
+              value={`${form.first_name}${form.last_name ? ' ' + form.last_name : ''}`}
+              onChange={e => {
+                const parts = e.target.value.split(' ');
+                updateForm('first_name', parts[0] || '');
+                updateForm('last_name', parts.slice(1).join(' '));
+              }}
+              placeholder="Full Name"
+              className={`auth-input ${errors.first_name || errors.last_name ? 'auth-input-error' : ''}`}
+            />
+            {(errors.first_name || errors.last_name) && <p className="auth-error">{errors.first_name || errors.last_name}</p>}
           </div>
 
-          <form onSubmit={handleSubmit} className="reg-form">
-            {/* Avatar */}
-            <div className="reg-avatar-wrap">
-              <div className="reg-avatar" onClick={() => fileInputRef.current?.click()}>
-                {avatarPreview ? (
-                  <img src={avatarPreview} alt="Preview" />
-                ) : (
-                  <UserIcon size={20} />
-                )}
-              </div>
-              <input ref={fileInputRef} type="file" hidden accept="image/*" onChange={handleFileChange} />
-            </div>
+          <div className="auth-field">
+            <input
+              type="email"
+              value={form.email}
+              onChange={e => updateForm('email', e.target.value)}
+              placeholder="Email"
+              className={`auth-input ${errors.email ? 'auth-input-error' : ''}`}
+            />
+            {errors.email && <p className="auth-error">{errors.email}</p>}
+          </div>
 
-            {/* Name row */}
-            <div className="reg-row-2">
-              {([['first_name', t('auth.register.first_name', 'First name')], ['last_name', t('auth.register.last_name', 'Last name')]] as [string, string][]).map(([field, label]) => (
-                <div key={field} className="reg-field">
-                  <label>{label}</label>
-                  <input
-                    value={form[field as keyof typeof form]}
-                    onChange={e => updateForm(field, e.target.value)}
-                    placeholder={label}
-                    className={`reg-input ${errors[field] ? 'reg-input-error' : ''}`}
-                  />
-                  {errors[field] && <p className="reg-error">{errors[field]}</p>}
-                </div>
-              ))}
-            </div>
-
-            {/* Email */}
-            <div className="reg-field">
-              <label>{t('common.email', 'Email')}</label>
+          <div className="auth-field">
+            <div className="auth-input-wrap">
               <input
-                type="email"
-                value={form.email}
-                onChange={e => updateForm('email', e.target.value)}
-                placeholder="name@company.com"
-                className={`reg-input ${errors.email ? 'reg-input-error' : ''}`}
+                type={showPass ? 'text' : 'password'}
+                value={form.password}
+                onChange={e => { updateForm('password', e.target.value); updateForm('password2', e.target.value); }}
+                placeholder="Password"
+                className={`auth-input ${errors.password ? 'auth-input-error' : ''}`}
               />
-              {errors.email && <p className="reg-error">{errors.email}</p>}
+              <button type="button" onClick={() => setShowPass(!showPass)} className="auth-eye" tabIndex={-1}>
+                {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
             </div>
+            {errors.password && <p className="auth-error">{errors.password}</p>}
+          </div>
 
-            {/* Role */}
-            <div className="reg-field">
-              <label>{t('auth.register.role', 'Role')}</label>
-              <select
-                value={form.role}
-                onChange={e => updateForm('role', e.target.value)}
-                className="reg-input reg-select"
-              >
-                <option value="member">Team Member</option>
-                <option value="manager">Project Manager</option>
-                <option value="admin">Admin / Owner</option>
-              </select>
-            </div>
+          <button type="submit" disabled={loading} className="auth-submit auth-submit-green">
+            {loading ? (
+              <>
+                <span className="auth-spinner" />
+                Creating account...
+              </>
+            ) : (
+              'Sign Up'
+            )}
+          </button>
+        </form>
 
-            {/* Passwords */}
-            <div className="reg-row-2">
-              <div className="reg-field">
-                <label>{t('auth.login.password', 'Password')}</label>
-                <div className="reg-input-wrap">
-                  <input
-                    type={showPass ? 'text' : 'password'}
-                    value={form.password}
-                    onChange={e => updateForm('password', e.target.value)}
-                    placeholder="Min 8 characters"
-                    className={`reg-input reg-input-pwd ${errors.password ? 'reg-input-error' : ''}`}
-                  />
-                  <button type="button" onClick={() => setShowPass(!showPass)} className="reg-eye" tabIndex={-1}>
-                    {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
-                {errors.password && <p className="reg-error">{errors.password}</p>}
-              </div>
-              <div className="reg-field">
-                <label>{t('auth.register.confirm_password', 'Confirm')}</label>
-                <div className="reg-input-wrap">
-                  <input
-                    type={showPass2 ? 'text' : 'password'}
-                    value={form.password2}
-                    onChange={e => updateForm('password2', e.target.value)}
-                    placeholder="Repeat password"
-                    className={`reg-input reg-input-pwd ${errors.password2 ? 'reg-input-error' : ''}`}
-                  />
-                  <button type="button" onClick={() => setShowPass2(!showPass2)} className="reg-eye" tabIndex={-1}>
-                    {showPass2 ? <EyeOff size={15} /> : <Eye size={15} />}
-                  </button>
-                </div>
-                {errors.password2 && <p className="reg-error">{errors.password2}</p>}
-              </div>
-            </div>
-
-            <button type="submit" disabled={loading} className="reg-submit">
-              {loading ? (
-                <>
-                  <span className="reg-spinner" />
-                  {t('auth.register.creating', 'Creating account...')}
-                </>
-              ) : (
-                <>{t('auth.register.submit', 'Create Account')} <ArrowRight size={15} /></>
-              )}
-            </button>
-          </form>
-
-          <p className="reg-alt">
-            {t('auth.register.have_account', 'Already have an account?')}{' '}
-            <Link to="/login" className="reg-alt-link">{t('auth.login.submit', 'Sign in')}</Link>
-          </p>
-        </div>
+        <p className="auth-alt">
+          Already have an account?{' '}
+          <Link to="/login" className="auth-alt-link">Log In</Link>
+        </p>
       </div>
 
       <style>{`
-        .reg-page {
+        .auth-page {
           min-height: calc(100vh - 80px);
           display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 40px 20px;
           font-family: var(--font-body);
+          background: var(--bg);
         }
-
-        /* ── Left branding panel ── */
-        .reg-brand {
-          flex: 1;
-          background: linear-gradient(145deg, #0891b2 0%, #0e7490 50%, #065f73 100%);
-          color: #fff;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: clamp(32px, 5vw, 64px);
-          position: relative;
-          overflow: hidden;
-        }
-        .reg-brand-content {
-          position: relative;
-          z-index: 2;
-          max-width: 460px;
-        }
-        .reg-brand-logo {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          margin-bottom: 32px;
-        }
-        .reg-logo-icon {
-          width: 40px;
-          height: 40px;
-          border-radius: 10px;
-          background: rgba(255,255,255,0.2);
-          backdrop-filter: blur(8px);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 6px;
-          overflow: hidden;
-        }
-        .reg-logo-icon img {
+        .auth-card {
           width: 100%;
-          height: 100%;
-          object-fit: contain;
+          max-width: 380px;
+          background: var(--bg);
+          border: 1px solid var(--border);
+          border-radius: 20px;
+          padding: 36px 32px 32px;
+          box-shadow: 0 8px 40px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+          animation: authFadeIn 0.5s cubic-bezier(0.4,0,0.2,1) both;
         }
-        .reg-logo-text {
+        .auth-logo {
+          text-align: center;
+          margin-bottom: 8px;
+        }
+        .auth-logo img {
+          width: 56px;
+          height: 56px;
+          border-radius: 50%;
+          object-fit: cover;
+        }
+        .auth-title {
+          text-align: center;
           font-family: var(--font-display);
           font-size: 22px;
           font-weight: 800;
-          color: #fff;
-          letter-spacing: -0.02em;
-        }
-        .reg-logo-text span {
-          opacity: 0.7;
-        }
-        .reg-brand-title {
-          font-family: var(--font-display);
-          font-size: clamp(24px, 3vw, 34px);
-          font-weight: 800;
-          line-height: 1.2;
-          letter-spacing: -0.03em;
-          margin: 0 0 14px;
-        }
-        .reg-brand-desc {
-          font-size: 15px;
-          line-height: 1.7;
-          opacity: 0.85;
-          margin: 0 0 28px;
-        }
-        .reg-perks {
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-          margin-bottom: 32px;
-        }
-        .reg-perk-item {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          font-size: 14px;
-          font-weight: 600;
-        }
-        .reg-perk-item svg {
-          flex-shrink: 0;
-          opacity: 0.9;
-        }
-        .reg-brand-quote {
-          padding: 20px;
-          background: rgba(255,255,255,0.1);
-          backdrop-filter: blur(12px);
-          border-radius: 14px;
-          border: 1px solid rgba(255,255,255,0.15);
-        }
-        .reg-brand-quote p {
-          font-size: 14px;
-          line-height: 1.6;
-          font-style: italic;
-          margin: 0 0 14px;
-          opacity: 0.9;
-        }
-        .reg-quote-author {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-        .reg-quote-avatar {
-          width: 36px;
-          height: 36px;
-          border-radius: 50%;
-          background: rgba(255,255,255,0.2);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 12px;
-          font-weight: 800;
-          flex-shrink: 0;
-        }
-        .reg-quote-author strong {
-          display: block;
-          font-size: 13px;
-          font-weight: 700;
-        }
-        .reg-quote-author span {
-          font-size: 11px;
-          opacity: 0.7;
-        }
-
-        .reg-deco {
-          position: absolute;
-          border-radius: 50%;
-          pointer-events: none;
-        }
-        .reg-deco-1 {
-          width: 300px;
-          height: 300px;
-          bottom: -100px;
-          right: -80px;
-          background: rgba(255,255,255,0.05);
-        }
-        .reg-deco-2 {
-          width: 200px;
-          height: 200px;
-          top: -60px;
-          left: -60px;
-          background: rgba(255,255,255,0.04);
-        }
-
-        /* ── Right form panel ── */
-        .reg-form-panel {
-          flex: 1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: clamp(24px, 4vw, 48px);
-          background: var(--bg);
-          overflow-y: auto;
-        }
-        .reg-form-wrapper {
-          width: 100%;
-          max-width: 420px;
-          animation: regSlide 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
-        }
-        .reg-form-header {
-          margin-bottom: 24px;
-        }
-        .reg-form-header h1 {
-          font-family: var(--font-display);
-          font-size: clamp(24px, 4vw, 28px);
-          font-weight: 800;
           color: var(--text);
-          letter-spacing: -0.03em;
-          margin: 0 0 6px;
+          letter-spacing: -0.02em;
+          margin: 0 0 24px;
         }
-        .reg-form-header p {
-          color: var(--text3);
+        .auth-socials {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          margin-bottom: 20px;
+        }
+        .auth-social-btn {
+          width: 100%;
+          padding: 11px 16px;
+          border-radius: 10px;
+          border: 1.5px solid var(--border2);
+          background: var(--bg);
+          color: var(--text);
           font-size: 14px;
-          margin: 0;
-        }
-        .reg-form {
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-        }
-        .reg-field {
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-        }
-        .reg-field label {
-          font-size: 13px;
           font-weight: 600;
-          color: var(--text2);
-        }
-        .reg-row-2 {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 12px;
-        }
-        .reg-avatar-wrap {
-          display: flex;
-          justify-content: center;
-          margin-bottom: 4px;
-        }
-        .reg-avatar {
-          width: 64px;
-          height: 64px;
-          border-radius: 16px;
-          border: 2px dashed var(--border);
+          font-family: var(--font-body);
+          cursor: pointer;
           display: flex;
           align-items: center;
           justify-content: center;
-          cursor: pointer;
-          overflow: hidden;
-          background: var(--bg3);
+          gap: 10px;
+          transition: all 0.2s;
+        }
+        .auth-social-btn:hover {
+          border-color: #1976D2;
+          background: var(--bg2);
+          box-shadow: 0 2px 8px rgba(25,118,210,0.08);
+        }
+        .auth-divider {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 20px;
+        }
+        .auth-divider::before, .auth-divider::after {
+          content: '';
+          flex: 1;
+          height: 1px;
+          background: var(--border);
+        }
+        .auth-divider span {
+          font-size: 12px;
           color: var(--text3);
-          transition: border-color 0.2s;
+          font-weight: 500;
+          white-space: nowrap;
         }
-        .reg-avatar:hover {
-          border-color: #0891b2;
+        .auth-form {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
         }
-        .reg-avatar img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
+        .auth-field {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
         }
-        .reg-input-wrap {
+        .auth-input-wrap {
           position: relative;
         }
-        .reg-input {
+        .auth-input {
           width: 100%;
           padding: 12px 14px;
           border-radius: 10px;
@@ -521,31 +291,24 @@ export default function Register() {
           font-family: var(--font-body);
           transition: border-color 0.2s, box-shadow 0.2s;
         }
-        .reg-select {
-          appearance: none;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6l3.5 4 3.5-4z'/%3E%3C/svg%3E");
-          background-repeat: no-repeat;
-          background-position: right 12px center;
-          padding-right: 36px;
-          cursor: pointer;
+        .auth-input:focus {
+          border-color: #1976D2;
+          box-shadow: 0 0 0 3px rgba(25,118,210,0.12);
         }
-        .reg-select option {
-          background: var(--bg3);
-          color: var(--text);
+        .auth-input-error {
+          border-color: #ef4444 !important;
         }
-        .reg-input:focus {
-          border-color: #0891b2;
-          box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.12);
+        .auth-error {
+          font-size: 11px;
+          color: #ef4444;
+          margin: 0;
         }
-        .reg-input-error {
-          border-color: var(--danger) !important;
-        }
-        .reg-input-pwd {
+        .auth-input-wrap .auth-input {
           padding-right: 40px;
         }
-        .reg-eye {
+        .auth-eye {
           position: absolute;
-          right: 10px;
+          right: 12px;
           top: 50%;
           transform: translateY(-50%);
           background: none;
@@ -556,21 +319,16 @@ export default function Register() {
           display: flex;
           transition: color 0.2s;
         }
-        .reg-eye:hover {
+        .auth-eye:hover {
           color: var(--text);
         }
-        .reg-error {
-          font-size: 11px;
-          color: var(--danger);
-          margin: 2px 0 0;
-        }
-        .reg-submit {
+        .auth-submit {
           width: 100%;
           padding: 13px;
           border-radius: 10px;
-          font-size: 14px;
+          font-size: 15px;
           font-weight: 700;
-          background: linear-gradient(135deg, #0891b2, #06b6d4);
+          background: linear-gradient(135deg, #1976D2, #2196F3);
           color: #fff;
           border: none;
           cursor: pointer;
@@ -581,19 +339,26 @@ export default function Register() {
           font-family: var(--font-body);
           margin-top: 4px;
           transition: transform 0.2s, box-shadow 0.2s;
-          box-shadow: 0 8px 24px rgba(8, 145, 178, 0.3);
+          box-shadow: 0 6px 20px rgba(25,118,210,0.3);
         }
-        .reg-submit:hover:not(:disabled) {
+        .auth-submit-green {
+          background: linear-gradient(135deg, #10b981, #059669);
+          box-shadow: 0 6px 20px rgba(16,185,129,0.3);
+        }
+        .auth-submit-green:hover:not(:disabled) {
+          box-shadow: 0 10px 28px rgba(16,185,129,0.45);
+        }
+        .auth-submit:hover:not(:disabled) {
           transform: translateY(-2px);
-          box-shadow: 0 12px 32px rgba(8, 145, 178, 0.45);
+          box-shadow: 0 10px 28px rgba(25,118,210,0.45);
         }
-        .reg-submit:disabled {
+        .auth-submit:disabled {
           background: var(--bg3);
           color: var(--text3);
           box-shadow: none;
           cursor: default;
         }
-        .reg-spinner {
+        .auth-spinner {
           width: 16px;
           height: 16px;
           border: 2px solid rgba(255,255,255,0.3);
@@ -602,43 +367,33 @@ export default function Register() {
           display: inline-block;
           animation: spin 0.7s linear infinite;
         }
-        .reg-alt {
+        .auth-alt {
           text-align: center;
           font-size: 13px;
           color: var(--text3);
-          margin-top: 18px;
+          margin-top: 20px;
         }
-        .reg-alt-link {
-          color: #0891b2;
+        .auth-alt-link {
+          color: #1976D2;
           font-weight: 700;
           text-decoration: none;
-          display: inline-block;
-          padding: 10px 6px;
-          min-height: 44px;
-          line-height: 24px;
           transition: opacity 0.2s;
         }
-        .reg-alt-link:hover {
+        .auth-alt-link:hover {
           opacity: 0.7;
         }
 
         @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes regSlide {
-          from { opacity: 0; transform: translateY(16px); }
-          to   { opacity: 1; transform: translateY(0); }
+        @keyframes authFadeIn {
+          from { opacity: 0; transform: translateY(16px) scale(0.98); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        @media (max-width: 900px) {
-          .reg-page { flex-direction: column; }
-          .reg-brand { padding: 32px 24px; }
-          .reg-brand-title { font-size: 22px; }
-          .reg-perks { display: none; }
-          .reg-brand-quote { display: none; }
-        }
         @media (max-width: 480px) {
-          .reg-brand { padding: 24px 20px; }
-          .reg-brand-desc { display: none; }
-          .reg-row-2 { grid-template-columns: 1fr; }
+          .auth-card {
+            padding: 28px 20px 24px;
+            border-radius: 16px;
+          }
         }
       `}</style>
     </div>

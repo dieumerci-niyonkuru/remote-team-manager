@@ -223,7 +223,7 @@ export default function ServiceDesk() {
                 <div style={{ marginTop: 8 }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)', marginBottom: 6 }}>Conversation ({ticket.messages.length})</div>
                   {ticket.messages.map(msg => (
-                    <div key={msg.id} style={{ padding: '8px 10px', marginBottom: 4, background: msg.author === 'You' ? 'rgba(8,145,178,0.06)' : 'var(--bg3)', borderRadius: 8, borderLeft: `3px solid ${msg.author === 'You' ? 'var(--brand)' : 'var(--border)'}` }}>
+                    <div key={msg.id} style={{ padding: '8px 10px', marginBottom: 4, background: msg.author === 'You' ? 'rgba(25,118,210,0.06)' : 'var(--bg3)', borderRadius: 8, borderLeft: `3px solid ${msg.author === 'You' ? 'var(--brand)' : 'var(--border)'}` }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11 }}>
                         <span style={{ fontWeight: 700, color: msg.author === 'You' ? 'var(--brand)' : 'var(--text)' }}>{msg.author}</span>
                         <span style={{ color: 'var(--text3)' }}>{msg.date}</span>

@@ -25,7 +25,7 @@ const QUICK_LINKS = [
   { label: 'Projects', icon: <FolderKanban size={18} />, to: '/projects', color: '#3b82f6', desc: 'View all projects' },
   { label: 'Tasks', icon: <CheckSquare size={18} />, to: '/tasks', color: '#10b981', desc: 'Manage tasks' },
   { label: 'Team', icon: <Users size={18} />, to: '/team', color: '#8b5cf6', desc: 'Team members' },
-  { label: 'Chat', icon: <MessageSquare size={18} />, to: '/chat', color: '#06b6d4', desc: 'Team messaging' },
+  { label: 'Chat', icon: <MessageSquare size={18} />, to: '/chat', color: '#2196F3', desc: 'Team messaging' },
   { label: 'Files', icon: <FileText size={18} />, to: '/files', color: '#f59e0b', desc: 'Shared files' },
   { label: 'Calendar', icon: <Calendar size={18} />, to: '/calendar', color: '#ec4899', desc: 'Schedule & events' },
   { label: 'OKRs', icon: <Target size={18} />, to: '/okr', color: '#ef4444', desc: 'Goals & results' },
@@ -114,12 +114,12 @@ export default function WorkspaceDetail() {
 
       {/* Hero Card */}
       <div style={{ ...cardBase, background: 'linear-gradient(135deg, var(--bg2), var(--bg))', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: -20, right: -20, width: 120, height: 120, borderRadius: '50%', background: 'rgba(8,145,178,0.04)' }} />
-        <div style={{ position: 'absolute', bottom: -30, right: 60, width: 80, height: 80, borderRadius: '50%', background: 'rgba(8,145,178,0.03)' }} />
+        <div style={{ position: 'absolute', top: -20, right: -20, width: 120, height: 120, borderRadius: '50%', background: 'rgba(25,118,210,0.04)' }} />
+        <div style={{ position: 'absolute', bottom: -30, right: 60, width: 80, height: 80, borderRadius: '50%', background: 'rgba(25,118,210,0.03)' }} />
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, position: 'relative' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{ width: 56, height: 56, borderRadius: 16, background: 'linear-gradient(135deg, var(--brand), #0e7490)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 22, flexShrink: 0, boxShadow: '0 4px 12px rgba(8,145,178,0.25)' }}>
+            <div style={{ width: 56, height: 56, borderRadius: 16, background: 'linear-gradient(135deg, var(--brand), #1565C0)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 22, flexShrink: 0, boxShadow: '0 4px 12px rgba(25,118,210,0.25)' }}>
               {workspace.name?.charAt(0).toUpperCase()}
             </div>
             <div>

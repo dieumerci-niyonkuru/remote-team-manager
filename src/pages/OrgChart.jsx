@@ -15,7 +15,7 @@ const DEPARTMENTS = [
   { key: 'marketing', label: 'Marketing', color: '#f59e0b', emoji: '📢' },
   { key: 'sales', label: 'Sales', color: '#10b981', emoji: '💼' },
   { key: 'hr', label: 'People & HR', color: '#14b8a6', emoji: '👥' },
-  { key: 'finance', label: 'Finance', color: '#06b6d4', emoji: '💰' },
+  { key: 'finance', label: 'Finance', color: '#2196F3', emoji: '💰' },
   { key: 'ops', label: 'Operations', color: '#ef4444', emoji: '⚙️' },
   { key: 'leadership', label: 'Leadership', color: '#dc2626', emoji: '👑' },
 ];
@@ -122,7 +122,7 @@ export default function OrgChart() {
               {person.reportsTo && <span style={{ fontSize: 10, color: 'var(--text3)' }}>Reports to: <strong>{person.reportsTo}</strong></span>}
               {person.skills.length > 0 && (
                 <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-                  {person.skills.map(s => <span key={s} style={{ ...pillStyle('#06b6d4'), fontSize: 8 }}>{s}</span>)}
+                  {person.skills.map(s => <span key={s} style={{ ...pillStyle('#2196F3'), fontSize: 8 }}>{s}</span>)}
                 </div>
               )}
             </div>

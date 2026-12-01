@@ -197,7 +197,7 @@ export default function Tasks() {
               style={{
                 padding: '6px 12px', borderRadius: 6,
                 border: statusFilter === s ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: statusFilter === s ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: statusFilter === s ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: statusFilter === s ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
               }}>
@@ -231,7 +231,7 @@ export default function Tasks() {
 
       {/* Bulk Actions */}
       {selectedTasks.size > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: 'rgba(8,145,178,0.06)', border: '1px solid rgba(8,145,178,0.15)', borderRadius: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', background: 'rgba(25,118,210,0.06)', border: '1px solid rgba(25,118,210,0.15)', borderRadius: 10 }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--brand)' }}>{selectedTasks.size} selected</span>
           <div style={{ display: 'flex', gap: 4 }}>
             {STATUS_CYCLE.map(s => (

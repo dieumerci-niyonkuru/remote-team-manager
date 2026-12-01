@@ -204,7 +204,7 @@ export default function Analytics() {
               style={{
                 display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8,
                 border: active ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: active ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: active ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: active ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.2s',
               }}>
@@ -520,7 +520,7 @@ export default function Analytics() {
                       <div key={i} style={{ ...miniCard, borderLeft: `3px solid ${isTopPerformer ? '#f59e0b' : 'var(--brand)'}` }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <div style={{ position: 'relative' }}>
-                            <div style={{ width: 42, height: 42, borderRadius: '50%', background: 'rgba(8,145,178,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)', fontSize: 15, fontWeight: 800 }}>
+                            <div style={{ width: 42, height: 42, borderRadius: '50%', background: 'rgba(25,118,210,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)', fontSize: 15, fontWeight: 800 }}>
                               {m.name.charAt(0)}
                             </div>
                             {isTopPerformer && (

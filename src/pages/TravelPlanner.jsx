@@ -33,7 +33,7 @@ const load = () => {
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const ITEM_TYPES = ['Flight','Hotel','Transport','Meals','Conference','Visa','Insurance','Equipment','Other'];
-const ITEM_COLORS = { Flight: '#3b82f6', Hotel: '#8b5cf6', Transport: '#06b6d4', Meals: '#10b981', Conference: '#f59e0b', Visa: '#ef4444', Insurance: '#ec4899', Equipment: '#6b7280', Other: '#a3a3a3' };
+const ITEM_COLORS = { Flight: '#3b82f6', Hotel: '#8b5cf6', Transport: '#2196F3', Meals: '#10b981', Conference: '#f59e0b', Visa: '#ef4444', Insurance: '#ec4899', Equipment: '#6b7280', Other: '#a3a3a3' };
 
 export default function TravelPlanner() {
   const [data, setData] = useState(load);

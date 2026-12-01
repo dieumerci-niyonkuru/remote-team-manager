@@ -12,7 +12,7 @@ const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } c
 const CARD_TYPES = [
   { key: 'color', label: 'Color Swatch', icon: <Palette size={14} />, color: '#8b5cf6' },
   { key: 'note', label: 'Text Note', icon: <Type size={14} />, color: '#3b82f6' },
-  { key: 'reference', label: 'Reference Link', icon: <Hash size={14} />, color: '#06b6d4' },
+  { key: 'reference', label: 'Reference Link', icon: <Hash size={14} />, color: '#2196F3' },
   { key: 'idea', label: 'Idea', icon: <Star size={14} />, color: '#f59e0b' },
 ];
 
@@ -21,13 +21,13 @@ const BOARD_THEMES = [
   { key: 'brand', label: 'Brand Identity', emoji: '💼', color: '#3b82f6' },
   { key: 'campaign', label: 'Campaign', emoji: '📢', color: '#f59e0b' },
   { key: 'ux', label: 'UX Research', emoji: '🔍', color: '#10b981' },
-  { key: 'feature', label: 'Feature Concept', emoji: '💡', color: '#06b6d4' },
+  { key: 'feature', label: 'Feature Concept', emoji: '💡', color: '#2196F3' },
   { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
 ];
 
 const PRESET_COLORS = [
   '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e',
-  '#10b981', '#14b8a6', '#06b6d4', '#0ea5e9', '#3b82f6', '#6366f1',
+  '#10b981', '#14b8a6', '#2196F3', '#0ea5e9', '#3b82f6', '#6366f1',
   '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#1a1a2e',
   '#16213e', '#0f3460', '#533483', '#2b2d42', '#8d99ae', '#edf2f4',
 ];
@@ -273,7 +273,7 @@ export default function MoodBoard() {
                   {card.tags.length > 0 && (
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 6 }}>
                       {card.tags.map(tag => (
-                        <span key={tag} style={{ ...pillStyle('#06b6d4'), fontSize: 8 }}>#{tag}</span>
+                        <span key={tag} style={{ ...pillStyle('#2196F3'), fontSize: 8 }}>#{tag}</span>
                       ))}
                     </div>
                   )}

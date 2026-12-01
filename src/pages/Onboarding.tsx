@@ -241,7 +241,7 @@ export default function Onboarding() {
           <div>
             <div className="text-center mb-6">
               <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--accent-subtle, rgba(139,92,246,0.1))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-                <Mail size={22} style={{ color: 'var(--accent, #8b5cf6)' }} />
+                <Mail size={22} style={{ color: 'var(--accent, #2196F3)' }} />
               </div>
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: '0 0 6px' }}>Invite your team</h2>
               <p style={{ fontSize: 13, color: 'var(--text3)' }}>Add team members by email (comma-separated)</p>

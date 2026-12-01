@@ -6,7 +6,7 @@ import {
 
 const LS_KEY = 'rtm-doctemplates';
 const CATEGORIES = ['Contracts','Proposals','Emails','Reports','Policies','Onboarding','Marketing','Technical','Other'];
-const CAT_COLORS = { Contracts:'#3b82f6', Proposals:'#8b5cf6', Emails:'#10b981', Reports:'#f59e0b', Policies:'#ef4444', Onboarding:'#06b6d4', Marketing:'#ec4899', Technical:'#6b7280', Other:'#a3a3a3' };
+const CAT_COLORS = { Contracts:'#3b82f6', Proposals:'#8b5cf6', Emails:'#10b981', Reports:'#f59e0b', Policies:'#ef4444', Onboarding:'#2196F3', Marketing:'#ec4899', Technical:'#6b7280', Other:'#a3a3a3' };
 
 const load = () => {
   try {
@@ -133,7 +133,7 @@ export default function DocTemplates() {
             style={{ ...inputStyle, marginTop: 8, fontFamily: 'JetBrains Mono, monospace', fontSize: 12, resize: 'vertical' }} />
           {form.content && (
             <div style={{ marginTop: 6, fontSize: 10, color: 'var(--text3)' }}>
-              Variables detected: {extractVars(form.content).map(v => <code key={v} style={{ background: 'var(--bg3)', padding: '1px 6px', borderRadius: 4, margin: '0 2px', color: '#06b6d4' }}>{`{{${v}}}`}</code>)}
+              Variables detected: {extractVars(form.content).map(v => <code key={v} style={{ background: 'var(--bg3)', padding: '1px 6px', borderRadius: 4, margin: '0 2px', color: '#2196F3' }}>{`{{${v}}}`}</code>)}
             </div>
           )}
           <input value={form.tags} onChange={e => setForm({...form,tags:e.target.value})} placeholder="Tags (comma separated)..." style={{ ...inputStyle, marginTop: 8, fontSize: 12 }} />
@@ -211,14 +211,14 @@ export default function DocTemplates() {
             </div>
             <div style={{ background: '#1a1a2e', color: '#e2e8f0', borderRadius: 8, padding: '14px 16px', fontSize: 12, fontFamily: 'JetBrains Mono, monospace', whiteSpace: 'pre-wrap', lineHeight: 1.6, border: '1px solid #2a2a4e' }}>
               {previewTmpl.content.split(/(\{\{\w+\}\})/).map((part, i) => (
-                part.match(/^\{\{\w+\}\}$/) ? <span key={i} style={{ color: '#22d3ee', fontWeight: 700 }}>{part}</span> : <span key={i}>{part}</span>
+                part.match(/^\{\{\w+\}\}$/) ? <span key={i} style={{ color: '#42A5F5', fontWeight: 700 }}>{part}</span> : <span key={i}>{part}</span>
               ))}
             </div>
             {previewTmpl.variables.length > 0 && (
               <div style={{ marginTop: 10 }}>
                 <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', marginBottom: 6 }}>Variables ({previewTmpl.variables.length})</div>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                  {previewTmpl.variables.map(v => <code key={v} style={{ fontSize: 10, background: '#06b6d414', color: '#06b6d4', padding: '2px 8px', borderRadius: 4 }}>{v}</code>)}
+                  {previewTmpl.variables.map(v => <code key={v} style={{ fontSize: 10, background: '#2196F314', color: '#2196F3', padding: '2px 8px', borderRadius: 4 }}>{v}</code>)}
                 </div>
               </div>
             )}

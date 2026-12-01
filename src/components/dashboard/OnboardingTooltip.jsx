@@ -18,7 +18,7 @@ export default function OnboardingTooltip({ tooltipText, storageKey, actionText,
   if (!visible) return null;
 
   return (
-    <div style={{ background: 'var(--brand-bg)', border: '1px solid rgba(51,102,255,0.2)', borderRadius: 12, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
+    <div style={{ background: 'var(--brand-bg)', border: '1px solid rgba(25,118,210,0.2)', borderRadius: 12, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
       <Sparkles size={16} style={{ color: 'var(--brand)', flexShrink: 0 }} />
       <p style={{ fontSize: 13, color: 'var(--text)', margin: 0, flex: 1 }}>{tooltipText}</p>
       {actionText && onAction && (

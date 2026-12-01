@@ -14,7 +14,7 @@ const TIMEZONES = [
 ];
 const DEPARTMENTS = ['Engineering','Product','Design','Marketing','Sales','People & HR','Finance','Operations','Leadership','Support'];
 const STATUSES = ['Active','On Leave','Remote','In Office','Travel'];
-const STATUS_COLORS = { Active: '#10b981', 'On Leave': '#f59e0b', Remote: '#3b82f6', 'In Office': '#8b5cf6', Travel: '#06b6d4' };
+const STATUS_COLORS = { Active: '#10b981', 'On Leave': '#f59e0b', Remote: '#3b82f6', 'In Office': '#8b5cf6', Travel: '#2196F3' };
 
 const load = () => {
   try {
@@ -42,7 +42,7 @@ function getInitials(name) {
   return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
 }
 
-const AVATAR_COLORS = ['#0891b2','#8b5cf6','#10b981','#f59e0b','#ef4444','#3b82f6','#ec4899','#06b6d4'];
+const AVATAR_COLORS = ['#1976D2','#8b5cf6','#10b981','#f59e0b','#ef4444','#3b82f6','#ec4899','#2196F3'];
 
 export default function TeamDirectory() {
   const [members, setMembers] = useState(load);
@@ -100,7 +100,7 @@ export default function TeamDirectory() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Users size={22} style={{ color: '#0891b2' }} /> Team Directory
+            <Users size={22} style={{ color: '#1976D2' }} /> Team Directory
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {members.length} members &middot; {Object.keys(tzGroups).length} timezones
@@ -131,7 +131,7 @@ export default function TeamDirectory() {
       {/* Timezone World Map */}
       <div style={cardBase}>
         <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Globe size={14} style={{ color: '#06b6d4' }} /> Team Across Timezones
+          <Globe size={14} style={{ color: '#2196F3' }} /> Team Across Timezones
         </h3>
         <div style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 4 }}>
           {Object.entries(tzGroups).sort((a,b) => {
@@ -251,7 +251,7 @@ export default function TeamDirectory() {
               {isExpanded && (
                 <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--text2)' }}>
-                    <MapPin size={12} style={{ color: '#06b6d4' }} /> {m.location || 'Not set'}
+                    <MapPin size={12} style={{ color: '#2196F3' }} /> {m.location || 'Not set'}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--text2)' }}>
                     <Clock size={12} style={{ color: '#8b5cf6' }} /> {m.timezone} ({getLocalTime(m.timezone)})

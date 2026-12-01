@@ -52,7 +52,7 @@ export default function FloatingAI() {
       {open && (
         <div className="card scale-in" style={{ width: 340, marginBottom: 12, overflow: 'hidden', boxShadow: '0 16px 48px rgba(0,0,0,0.3)', border: '1px solid var(--border2)' }}>
           {/* Header */}
-          <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', background: 'linear-gradient(135deg, rgba(51,102,255,0.15), rgba(139,92,246,0.15))', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)', background: 'linear-gradient(135deg, rgba(25,118,210,0.15), rgba(139,92,246,0.15))', display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 32, height: 32, borderRadius: 10, background: 'linear-gradient(135deg,var(--brand),var(--accent))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>🧠</div>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text)' }}>AI Productivity Assistant</div>
@@ -109,7 +109,7 @@ export default function FloatingAI() {
 
       {/* FAB Button */}
       <button onClick={() => setOpen(o => !o)}
-        style={{ width: 52, height: 52, borderRadius: '50%', background: 'linear-gradient(135deg,var(--brand),var(--accent))', border: 'none', cursor: 'pointer', boxShadow: '0 4px 24px rgba(51,102,255,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, transition: 'all 0.3s', transform: open ? 'scale(0.95)' : 'scale(1)' }}
+        style={{ width: 52, height: 52, borderRadius: '50%', background: 'linear-gradient(135deg,var(--brand),var(--accent))', border: 'none', cursor: 'pointer', boxShadow: '0 4px 24px rgba(25,118,210,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, transition: 'all 0.3s', transform: open ? 'scale(0.95)' : 'scale(1)' }}
         title="AI Assistant (always available)">
         {open ? '×' : '🧠'}
       </button>

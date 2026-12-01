@@ -164,7 +164,7 @@ export default function Invitations() {
               style={{
                 display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8,
                 border: active ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: active ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: active ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: active ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.2s',
               }}>
@@ -195,7 +195,7 @@ export default function Invitations() {
               {filteredReceived.map((inv, i) => (
                 <HoverCard key={inv.id || i} style={{ padding: '14px 16px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(8,145,178,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(25,118,210,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <UserPlus size={18} style={{ color: 'var(--brand)' }} />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -257,7 +257,7 @@ export default function Invitations() {
             <div className="space-y-4">
               <HoverCard>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                  <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(8,145,178,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(25,118,210,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <Link2 size={18} style={{ color: 'var(--brand)' }} />
                   </div>
                   <div>

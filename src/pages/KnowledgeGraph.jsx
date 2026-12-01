@@ -6,7 +6,7 @@ import {
 
 const LS_KEY = 'rtm-knowledgegraph';
 const NODE_TYPES = ['Concept','Person','Tool','Process','Project','Document','Skill','Team','Other'];
-const NODE_COLORS = { Concept: '#3b82f6', Person: '#8b5cf6', Tool: '#06b6d4', Process: '#10b981', Project: '#f59e0b', Document: '#ec4899', Skill: '#ef4444', Team: '#0891b2', Other: '#6b7280' };
+const NODE_COLORS = { Concept: '#3b82f6', Person: '#8b5cf6', Tool: '#2196F3', Process: '#10b981', Project: '#f59e0b', Document: '#ec4899', Skill: '#ef4444', Team: '#1976D2', Other: '#6b7280' };
 const RELATION_TYPES = ['relates to','depends on','owned by','uses','teaches','documents','part of','blocks','supports'];
 
 const load = () => {

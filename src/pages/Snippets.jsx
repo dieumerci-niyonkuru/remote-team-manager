@@ -14,7 +14,7 @@ const LANGUAGES = [
   { key: 'python', label: 'Python', color: '#10b981', ext: 'py' },
   { key: 'html', label: 'HTML', color: '#ef4444', ext: 'html' },
   { key: 'css', label: 'CSS', color: '#8b5cf6', ext: 'css' },
-  { key: 'sql', label: 'SQL', color: '#06b6d4', ext: 'sql' },
+  { key: 'sql', label: 'SQL', color: '#2196F3', ext: 'sql' },
   { key: 'bash', label: 'Bash/Shell', color: '#6b7280', ext: 'sh' },
   { key: 'json', label: 'JSON', color: '#ec4899', ext: 'json' },
   { key: 'markdown', label: 'Markdown', color: '#14b8a6', ext: 'md' },
@@ -131,7 +131,7 @@ export default function Snippets() {
       {/* Language pills */}
       <div style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 4 }}>
         <button onClick={() => setFilterLang('all')}
-          style={{ padding: '4px 10px', borderRadius: 6, border: filterLang === 'all' ? '1px solid var(--brand)' : '1px solid var(--border)', background: filterLang === 'all' ? 'rgba(8,145,178,0.08)' : 'transparent', color: filterLang === 'all' ? 'var(--brand)' : 'var(--text3)', fontSize: 10, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
+          style={{ padding: '4px 10px', borderRadius: 6, border: filterLang === 'all' ? '1px solid var(--brand)' : '1px solid var(--border)', background: filterLang === 'all' ? 'rgba(25,118,210,0.08)' : 'transparent', color: filterLang === 'all' ? 'var(--brand)' : 'var(--text3)', fontSize: 10, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
           All ({snippets.length})
         </button>
         {LANGUAGES.filter(l => langCounts[l.key]).map(l => (

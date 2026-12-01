@@ -211,7 +211,7 @@ export default function DataExport() {
             const isSelected = selectedModules.includes(mod.key);
             return (
               <div key={mod.key} onClick={() => toggleModule(mod.key)}
-                style={{ padding: '10px 12px', borderRadius: 8, border: `2px solid ${isSelected ? 'var(--brand)' : 'var(--border)'}`, background: isSelected ? 'var(--brand-light, rgba(8,145,178,0.08))' : 'var(--bg3)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, transition: 'all 0.15s' }}>
+                style={{ padding: '10px 12px', borderRadius: 8, border: `2px solid ${isSelected ? 'var(--brand)' : 'var(--border)'}`, background: isSelected ? 'var(--brand-light, rgba(25,118,210,0.08))' : 'var(--bg3)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, transition: 'all 0.15s' }}>
                 <div style={{ width: 18, height: 18, borderRadius: 4, border: `2px solid ${isSelected ? 'var(--brand)' : 'var(--border)'}`, background: isSelected ? 'var(--brand)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   {isSelected && <CheckCircle size={12} style={{ color: '#fff' }} />}
                 </div>

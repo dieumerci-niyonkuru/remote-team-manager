@@ -121,7 +121,7 @@ export default function Roadmap() {
         <div style={{ display: 'flex', gap: 3 }}>
           {[{ id: 'timeline', label: 'Timeline' }, { id: 'board', label: 'Board' }].map(v => (
             <button key={v.id} onClick={() => setViewMode(v.id)}
-              style={{ padding: '5px 12px', borderRadius: 6, border: viewMode === v.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: viewMode === v.id ? 'rgba(8,145,178,0.08)' : 'var(--bg2)', color: viewMode === v.id ? 'var(--brand)' : 'var(--text3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+              style={{ padding: '5px 12px', borderRadius: 6, border: viewMode === v.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: viewMode === v.id ? 'rgba(25,118,210,0.08)' : 'var(--bg2)', color: viewMode === v.id ? 'var(--brand)' : 'var(--text3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
               {v.label}
             </button>
           ))}
@@ -131,7 +131,7 @@ export default function Roadmap() {
 
         <div style={{ display: 'flex', gap: 3 }}>
           <button onClick={() => setFilterStatus('all')}
-            style={{ padding: '4px 8px', borderRadius: 6, border: filterStatus === 'all' ? '1px solid var(--brand)' : '1px solid var(--border)', background: filterStatus === 'all' ? 'rgba(8,145,178,0.08)' : 'transparent', cursor: 'pointer', fontSize: 10, color: filterStatus === 'all' ? 'var(--brand)' : 'var(--text3)', fontFamily: 'inherit' }}>
+            style={{ padding: '4px 8px', borderRadius: 6, border: filterStatus === 'all' ? '1px solid var(--brand)' : '1px solid var(--border)', background: filterStatus === 'all' ? 'rgba(25,118,210,0.08)' : 'transparent', cursor: 'pointer', fontSize: 10, color: filterStatus === 'all' ? 'var(--brand)' : 'var(--text3)', fontFamily: 'inherit' }}>
             All ({filtered.length})
           </button>
           {STATUSES.map(s => statusCounts[s.key] > 0 && (
@@ -194,7 +194,7 @@ export default function Roadmap() {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontSize: 14, fontWeight: 800, color: isCurrent ? 'var(--brand)' : 'var(--text)' }}>{q}</span>
-                    {isCurrent && <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 6px', borderRadius: 4, background: 'rgba(8,145,178,0.1)', color: 'var(--brand)' }}>NOW</span>}
+                    {isCurrent && <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 6px', borderRadius: 4, background: 'rgba(25,118,210,0.1)', color: 'var(--brand)' }}>NOW</span>}
                   </div>
                   <span style={{ fontSize: 10, color: 'var(--text3)' }}>{items.length}</span>
                 </div>

@@ -22,12 +22,12 @@ export default function ScrollToTopButton() {
         background: 'linear-gradient(135deg, var(--brand), var(--accent))',
         color: '#fff', border: 'none', cursor: 'pointer',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        boxShadow: '0 8px 24px rgba(51,102,255,0.35)',
+        boxShadow: '0 8px 24px rgba(25,118,210,0.35)',
         transition: 'transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s, opacity 0.3s',
         animation: 'scrollBtnIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both',
       }}
-      onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px) scale(1.08)'; e.currentTarget.style.boxShadow = '0 12px 32px rgba(51,102,255,0.5)'; }}
-      onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 24px rgba(51,102,255,0.35)'; }}
+      onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px) scale(1.08)'; e.currentTarget.style.boxShadow = '0 12px 32px rgba(25,118,210,0.5)'; }}
+      onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 24px rgba(25,118,210,0.35)'; }}
     >
       <ChevronUp size={20} strokeWidth={2.5} />
       <style>{`

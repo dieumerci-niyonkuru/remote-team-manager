@@ -188,7 +188,7 @@ export default function Changelog() {
                     <div style={{ display: 'flex', gap: 4, marginTop: 8 }}>
                       {['👍', '🎉', '❤️', '🚀', '👀'].map(emoji => (
                         <button key={emoji} onClick={e => { e.stopPropagation(); react(entry.id, emoji); }}
-                          style={{ padding: '3px 8px', borderRadius: 20, border: '1px solid var(--border)', background: entry.reactions[emoji] ? 'rgba(8,145,178,0.08)' : 'transparent', cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', gap: 3 }}>
+                          style={{ padding: '3px 8px', borderRadius: 20, border: '1px solid var(--border)', background: entry.reactions[emoji] ? 'rgba(25,118,210,0.08)' : 'transparent', cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', gap: 3 }}>
                           {emoji} {entry.reactions[emoji] ? <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--brand)' }}>{entry.reactions[emoji]}</span> : null}
                         </button>
                       ))}

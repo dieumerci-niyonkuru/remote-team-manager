@@ -89,7 +89,7 @@ export default function StandupBot({ userName, teamMembers = [] }) {
               </p>
               {[
                 { label: 'Yesterday', text: myEntry.yesterday, color: '#10b981', icon: <CheckCircle2 size={10} /> },
-                { label: 'Today', text: myEntry.today, color: '#0891b2', icon: <Zap size={10} /> },
+                { label: 'Today', text: myEntry.today, color: '#1976D2', icon: <Zap size={10} /> },
                 { label: 'Blockers', text: myEntry.blockers, color: '#ef4444', icon: <AlertTriangle size={10} /> },
               ].filter(r => r.text).map((r, i) => (
                 <div key={i} style={{ marginBottom: 8, padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, borderLeft: `3px solid ${r.color}` }}>
@@ -110,7 +110,7 @@ export default function StandupBot({ userName, teamMembers = [] }) {
                 <textarea value={yesterday} onChange={e => setYesterday(e.target.value)} placeholder="Completed feature X, fixed bug Y..." style={inputStyle} rows={2} />
               </div>
               <div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 700, color: '#0891b2', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 700, color: '#1976D2', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
                   <Zap size={10} /> What I'm doing today
                 </label>
                 <textarea value={today} onChange={e => setToday(e.target.value)} placeholder="Working on feature Z, reviewing PRs..." style={inputStyle} rows={2} />
@@ -171,7 +171,7 @@ export default function StandupBot({ userName, teamMembers = [] }) {
                 )}
                 {entry.today && (
                   <p style={{ fontSize: 11, color: 'var(--text2)', margin: '0 0 4px', lineHeight: 1.5 }}>
-                    <span style={{ color: '#0891b2', fontWeight: 700 }}>Doing:</span> {entry.today}
+                    <span style={{ color: '#1976D2', fontWeight: 700 }}>Doing:</span> {entry.today}
                   </p>
                 )}
                 {entry.blockers && (

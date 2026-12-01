@@ -140,7 +140,7 @@ export default function Settings() {
 
   const focusStyle = (e, focus) => {
     e.target.style.borderColor = focus ? 'var(--brand)' : 'var(--border)';
-    e.target.style.boxShadow = focus ? '0 0 0 3px rgba(8,145,178,0.12)' : 'none';
+    e.target.style.boxShadow = focus ? '0 0 0 3px rgba(25,118,210,0.12)' : 'none';
   };
 
   return (
@@ -155,8 +155,8 @@ export default function Settings() {
             return (
               <button key={tb.id} onClick={() => setTab(tb.id)} className="flex items-center gap-2"
                 style={{
-                  background: active ? 'rgba(8,145,178,0.06)' : 'transparent',
-                  border: active ? '1px solid rgba(8,145,178,0.2)' : '1px solid transparent',
+                  background: active ? 'rgba(25,118,210,0.06)' : 'transparent',
+                  border: active ? '1px solid rgba(25,118,210,0.2)' : '1px solid transparent',
                   borderRadius: 8, padding: '8px 12px', fontSize: 13, fontWeight: 600,
                   color: active ? 'var(--brand)' : 'var(--text3)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s',
                 }}
@@ -180,10 +180,10 @@ export default function Settings() {
                     background: displayAvatar ? 'transparent' : 'linear-gradient(135deg, var(--brand), var(--accent))',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     position: 'relative', overflow: 'hidden', flexShrink: 0,
-                    border: '2px solid var(--border)', boxShadow: '0 8px 24px rgba(8,145,178,0.25)', transition: 'border-color 0.2s, box-shadow 0.2s',
+                    border: '2px solid var(--border)', boxShadow: '0 8px 24px rgba(25,118,210,0.25)', transition: 'border-color 0.2s, box-shadow 0.2s',
                   }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 12px 32px rgba(8,145,178,0.4)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(8,145,178,0.25)'; }}>
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 12px 32px rgba(25,118,210,0.4)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(25,118,210,0.25)'; }}>
                   {displayAvatar ? (
                     <img src={displayAvatar} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
@@ -289,7 +289,7 @@ export default function Settings() {
                           display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
                           padding: 16, borderRadius: 10, cursor: 'pointer', transition: '0.2s', flex: 1,
                           border: active ? '2px solid var(--brand)' : '1px solid var(--border)',
-                          background: active ? 'rgba(8,145,178,0.06)' : 'var(--bg3)',
+                          background: active ? 'rgba(25,118,210,0.06)' : 'var(--bg3)',
                         }}>
                         <div style={{
                           width: 48, height: 36, borderRadius: 6, border: `1px solid ${th.border}`,
@@ -304,7 +304,7 @@ export default function Settings() {
               <div>
                 <label style={label}>Accent Color</label>
                 <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                  {['#0891b2', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#6366f1'].map(c => (
+                  {['#1976D2', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#6366f1'].map(c => (
                     <button key={c} style={{ width: 32, height: 32, borderRadius: '50%', background: c, border: '2px solid var(--border)', cursor: 'pointer', transition: '0.15s' }}
                       onClick={() => toast.success('Accent color saved (requires restart)')} />
                   ))}

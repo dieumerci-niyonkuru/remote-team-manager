@@ -13,7 +13,7 @@ const TYPES = [
   { key: 'feedback', label: 'Feedback', color: '#10b981', icon: '💬' },
   { key: 'engagement', label: 'Engagement', color: '#8b5cf6', icon: '🔥' },
   { key: 'satisfaction', label: 'Satisfaction', color: '#f59e0b', icon: '⭐' },
-  { key: 'onboarding', label: 'Onboarding', color: '#06b6d4', icon: '🚀' },
+  { key: 'onboarding', label: 'Onboarding', color: '#2196F3', icon: '🚀' },
   { key: 'exit', label: 'Exit Interview', color: '#ef4444', icon: '👋' },
 ];
 
@@ -269,7 +269,7 @@ export default function Surveys() {
       <div style={{ display: 'flex', gap: 4 }}>
         {[{ id: 'active', label: `Active (${active.length})` }, { id: 'closed', label: `Closed (${closed.length})` }].map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            style={{ padding: '6px 14px', borderRadius: 8, border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: tab === t.id ? 'rgba(8,145,178,0.08)' : 'transparent', color: tab === t.id ? 'var(--brand)' : 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ padding: '6px 14px', borderRadius: 8, border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: tab === t.id ? 'rgba(25,118,210,0.08)' : 'transparent', color: tab === t.id ? 'var(--brand)' : 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
             {t.label}
           </button>
         ))}
@@ -343,7 +343,7 @@ export default function Surveys() {
                         <div style={{ display: 'flex', gap: 6 }}>
                           {[1, 2, 3, 4, 5].map(n => (
                             <button key={n} onClick={() => setAnswer(survey.id, q.id, n)}
-                              style={{ width: 32, height: 32, borderRadius: 6, border: responses[survey.id]?.[q.id] === n ? '2px solid var(--brand)' : '1px solid var(--border)', background: responses[survey.id]?.[q.id] === n ? 'rgba(8,145,178,0.1)' : 'var(--bg2)', color: responses[survey.id]?.[q.id] === n ? 'var(--brand)' : 'var(--text3)', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                              style={{ width: 32, height: 32, borderRadius: 6, border: responses[survey.id]?.[q.id] === n ? '2px solid var(--brand)' : '1px solid var(--border)', background: responses[survey.id]?.[q.id] === n ? 'rgba(25,118,210,0.1)' : 'var(--bg2)', color: responses[survey.id]?.[q.id] === n ? 'var(--brand)' : 'var(--text3)', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
                               {n}
                             </button>
                           ))}
@@ -353,7 +353,7 @@ export default function Surveys() {
                         <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
                           {Array.from({ length: 11 }, (_, i) => i).map(n => (
                             <button key={n} onClick={() => setAnswer(survey.id, q.id, n)}
-                              style={{ width: 28, height: 28, borderRadius: 4, border: responses[survey.id]?.[q.id] === n ? '2px solid var(--brand)' : '1px solid var(--border)', background: responses[survey.id]?.[q.id] === n ? 'rgba(8,145,178,0.1)' : 'var(--bg2)', color: responses[survey.id]?.[q.id] === n ? 'var(--brand)' : 'var(--text3)', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                              style={{ width: 28, height: 28, borderRadius: 4, border: responses[survey.id]?.[q.id] === n ? '2px solid var(--brand)' : '1px solid var(--border)', background: responses[survey.id]?.[q.id] === n ? 'rgba(25,118,210,0.1)' : 'var(--bg2)', color: responses[survey.id]?.[q.id] === n ? 'var(--brand)' : 'var(--text3)', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
                               {n}
                             </button>
                           ))}
@@ -372,7 +372,7 @@ export default function Surveys() {
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           {q.choices.map(c => (
                             <button key={c} onClick={() => setAnswer(survey.id, q.id, c)}
-                              style={{ padding: '5px 12px', borderRadius: 6, border: responses[survey.id]?.[q.id] === c ? '1px solid var(--brand)' : '1px solid var(--border)', background: responses[survey.id]?.[q.id] === c ? 'rgba(8,145,178,0.08)' : 'var(--bg2)', color: responses[survey.id]?.[q.id] === c ? 'var(--brand)' : 'var(--text3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+                              style={{ padding: '5px 12px', borderRadius: 6, border: responses[survey.id]?.[q.id] === c ? '1px solid var(--brand)' : '1px solid var(--border)', background: responses[survey.id]?.[q.id] === c ? 'rgba(25,118,210,0.08)' : 'var(--bg2)', color: responses[survey.id]?.[q.id] === c ? 'var(--brand)' : 'var(--text3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
                               {c}
                             </button>
                           ))}

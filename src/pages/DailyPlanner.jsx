@@ -106,7 +106,7 @@ export default function DailyPlanner() {
         </div>
         {!isToday && (
           <button onClick={goToday}
-            style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid var(--brand)', background: 'rgba(8,145,178,0.08)', color: 'var(--brand)', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid var(--brand)', background: 'rgba(25,118,210,0.08)', color: 'var(--brand)', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
             Today
           </button>
         )}
@@ -119,7 +119,7 @@ export default function DailyPlanner() {
           <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>
             {selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
           </div>
-          {isToday && <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 8px', borderRadius: 4, background: 'rgba(8,145,178,0.1)', color: 'var(--brand)' }}>TODAY</span>}
+          {isToday && <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 8px', borderRadius: 4, background: 'rgba(25,118,210,0.1)', color: 'var(--brand)' }}>TODAY</span>}
         </div>
         <button onClick={() => navigate(1)} style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', color: 'var(--text3)', display: 'flex' }}><ChevronRight size={14} /></button>
       </div>
@@ -131,7 +131,7 @@ export default function DailyPlanner() {
           const pct = wd.total > 0 ? Math.round((wd.done / wd.total) * 100) : 0;
           return (
             <div key={wd.key} onClick={() => setSelectedDate(wd.date)}
-              style={{ ...cardBase, padding: '8px 4px', textAlign: 'center', cursor: 'pointer', border: isSel ? '1px solid var(--brand)' : '1px solid var(--border)', background: isSel ? 'rgba(8,145,178,0.06)' : 'var(--bg2)' }}>
+              style={{ ...cardBase, padding: '8px 4px', textAlign: 'center', cursor: 'pointer', border: isSel ? '1px solid var(--brand)' : '1px solid var(--border)', background: isSel ? 'rgba(25,118,210,0.06)' : 'var(--bg2)' }}>
               <div style={{ fontSize: 9, color: 'var(--text3)', fontWeight: 600 }}>{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][wd.date.getDay()]}</div>
               <div style={{ fontSize: 14, fontWeight: 800, color: isSel ? 'var(--brand)' : 'var(--text)' }}>{wd.date.getDate()}</div>
               {wd.total > 0 && (

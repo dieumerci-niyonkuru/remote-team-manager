@@ -88,7 +88,7 @@ export default function InviteMemberModal({ isOpen, onClose, onInvited }) {
                 <button key={r.v} type="button" onClick={() => setRole(r.v)}
                   style={{ flex: 1, padding: '8px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: '0.15s',
                     background: role === r.v ? 'var(--brand-bg)' : 'var(--bg3)',
-                    border: role === r.v ? '1px solid rgba(51,102,255,0.3)' : '1px solid var(--border)',
+                    border: role === r.v ? '1px solid rgba(25,118,210,0.3)' : '1px solid var(--border)',
                     color: role === r.v ? 'var(--brand)' : 'var(--text3)' }}>
                   {r.l}
                 </button>

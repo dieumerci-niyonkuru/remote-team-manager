@@ -24,8 +24,8 @@ function hashStringToColor(str: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash);
   }
   const colors = [
-    '#3366ff', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444',
-    '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1',
+    '#1976D2', '#2196F3', '#10b981', '#f59e0b', '#ef4444',
+    '#ec4899', '#2196F3', '#84cc16', '#f97316', '#6366f1',
   ];
   return colors[Math.abs(hash) % colors.length];
 }
@@ -36,8 +36,8 @@ function hashStringToColor2(str: string): string {
     hash = str.charCodeAt(i) + ((hash << 5) - hash);
   }
   const colors = [
-    '#6366f1', '#ec4899', '#06b6d4', '#84cc16', '#f97316',
-    '#3366ff', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444',
+    '#6366f1', '#ec4899', '#2196F3', '#84cc16', '#f97316',
+    '#1976D2', '#2196F3', '#10b981', '#f59e0b', '#ef4444',
   ];
   return colors[Math.abs(hash >> 3) % colors.length];
 }

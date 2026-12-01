@@ -10,7 +10,7 @@ const BADGES = [
   { emoji: '🔥', label: 'On Fire', color: '#ef4444' },
   { emoji: '🧠', label: 'Big Brain', color: '#8b5cf6' },
   { emoji: '🤝', label: 'Team Spirit', color: '#10b981' },
-  { emoji: '🚀', label: 'Ship It', color: '#0891b2' },
+  { emoji: '🚀', label: 'Ship It', color: '#1976D2' },
   { emoji: '💪', label: 'Power Move', color: '#f97316' },
 ];
 

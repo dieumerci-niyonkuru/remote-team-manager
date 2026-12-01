@@ -15,7 +15,7 @@ const CATEGORIES = [
   { key: 'process', label: 'Process', emoji: '⚙️', color: '#10b981' },
   { key: 'learning', label: 'Learning', emoji: '📚', color: '#f59e0b' },
   { key: 'troubleshooting', label: 'Troubleshooting', emoji: '🔧', color: '#ef4444' },
-  { key: 'snippet', label: 'Code Snippet', emoji: '💻', color: '#06b6d4' },
+  { key: 'snippet', label: 'Code Snippet', emoji: '💻', color: '#2196F3' },
   { key: 'faq', label: 'FAQ', emoji: '❓', color: '#ec4899' },
   { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
 ];
@@ -134,7 +134,7 @@ export default function KnowledgeBase() {
           <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search knowledge base..."
             style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '9px 10px 9px 32px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
-            onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(8,145,178,0.1)'; }}
+            onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(25,118,210,0.1)'; }}
             onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; }} />
         </div>
         <select value={sortBy} onChange={e => setSortBy(e.target.value)}

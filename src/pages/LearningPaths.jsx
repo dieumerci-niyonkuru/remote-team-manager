@@ -13,7 +13,7 @@ const CATEGORIES = [
   { key: 'design', label: 'Design', color: '#8b5cf6', emoji: '🎨' },
   { key: 'product', label: 'Product', color: '#10b981', emoji: '📦' },
   { key: 'leadership', label: 'Leadership', color: '#f59e0b', emoji: '👑' },
-  { key: 'data', label: 'Data & Analytics', color: '#06b6d4', emoji: '📊' },
+  { key: 'data', label: 'Data & Analytics', color: '#2196F3', emoji: '📊' },
   { key: 'security', label: 'Security', color: '#ef4444', emoji: '🔒' },
   { key: 'soft_skills', label: 'Soft Skills', color: '#ec4899', emoji: '🗣️' },
   { key: 'other', label: 'Other', color: '#6b7280', emoji: '📚' },
@@ -171,7 +171,7 @@ export default function LearningPaths() {
       {/* Category filter */}
       <div style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 4 }}>
         <button onClick={() => setFilterCat('all')}
-          style={{ padding: '5px 10px', borderRadius: 6, border: filterCat === 'all' ? '1px solid var(--brand)' : '1px solid var(--border)', background: filterCat === 'all' ? 'rgba(8,145,178,0.08)' : 'transparent', color: filterCat === 'all' ? 'var(--brand)' : 'var(--text3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
+          style={{ padding: '5px 10px', borderRadius: 6, border: filterCat === 'all' ? '1px solid var(--brand)' : '1px solid var(--border)', background: filterCat === 'all' ? 'rgba(25,118,210,0.08)' : 'transparent', color: filterCat === 'all' ? 'var(--brand)' : 'var(--text3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
           All
         </button>
         {CATEGORIES.map(c => (

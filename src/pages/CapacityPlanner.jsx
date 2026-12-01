@@ -254,7 +254,7 @@ export default function CapacityPlanner() {
                     <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
                       {m.skills.length > 0 && (
                         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 8 }}>
-                          {m.skills.map((sk, i) => <span key={i} style={pillStyle('#06b6d4')}>{sk}</span>)}
+                          {m.skills.map((sk, i) => <span key={i} style={pillStyle('#2196F3')}>{sk}</span>)}
                         </div>
                       )}
 

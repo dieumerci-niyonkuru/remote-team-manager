@@ -8,7 +8,7 @@ const LS_KEY = 'rtm-timetracker';
 const getData = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"entries":[],"projects":["General","Development","Design","Meetings","Admin"]}'); } catch { return { entries: [], projects: ['General'] }; } };
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
-const COLORS = ['#0891b2', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#3b82f6', '#ec4899', '#6b7280'];
+const COLORS = ['#1976D2', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#3b82f6', '#ec4899', '#6b7280'];
 
 export default function TimeTracker() {
   const [data, setData] = useState(getData);
@@ -170,7 +170,7 @@ export default function TimeTracker() {
           const Icon = t.icon;
           return (
             <button key={t.id} onClick={() => setTab(t.id)}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: tab === t.id ? 'rgba(8,145,178,0.08)' : 'var(--bg2)', color: tab === t.id ? 'var(--brand)' : 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: tab === t.id ? 'rgba(25,118,210,0.08)' : 'var(--bg2)', color: tab === t.id ? 'var(--brand)' : 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
               <Icon size={13} /> {t.label}
             </button>
           );

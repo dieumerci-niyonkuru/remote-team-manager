@@ -37,7 +37,7 @@ const TRIGGERS = [
   { value: 'status_changed', label: 'Status Changed', icon: <RefreshCw size={14} />, color: '#f59e0b' },
   { value: 'deadline_approaching', label: 'Deadline Approaching', icon: <Clock size={14} />, color: '#ef4444' },
   { value: 'member_joined', label: 'Member Joined', icon: <Users size={14} />, color: '#8b5cf6' },
-  { value: 'comment_added', label: 'Comment Added', icon: <MessageSquare size={14} />, color: '#06b6d4' },
+  { value: 'comment_added', label: 'Comment Added', icon: <MessageSquare size={14} />, color: '#2196F3' },
   { value: 'file_uploaded', label: 'File Uploaded', icon: <GitBranch size={14} />, color: '#f59e0b' },
   { value: 'project_created', label: 'Project Created', icon: <Target size={14} />, color: 'var(--brand)' },
 ];
@@ -47,7 +47,7 @@ const ACTIONS = [
   { value: 'send_email', label: 'Send Email', icon: <Mail size={14} />, color: '#ef4444' },
   { value: 'assign_member', label: 'Assign Member', icon: <Users size={14} />, color: '#8b5cf6' },
   { value: 'change_status', label: 'Change Status', icon: <RefreshCw size={14} />, color: '#10b981' },
-  { value: 'send_message', label: 'Send Chat Message', icon: <MessageSquare size={14} />, color: '#06b6d4' },
+  { value: 'send_message', label: 'Send Chat Message', icon: <MessageSquare size={14} />, color: '#2196F3' },
   { value: 'create_task', label: 'Create Follow-up Task', icon: <Plus size={14} />, color: 'var(--brand)' },
 ];
 
@@ -57,7 +57,7 @@ const TEMPLATES = [
   { name: 'Task Completion Alert', desc: 'Notify the project manager when a task is completed', trigger: 'task_completed', action: 'send_notification', icon: <CheckSquare size={18} />, color: '#10b981' },
   { name: 'Auto-Assign Reviewer', desc: 'Automatically assign a reviewer when task status changes to review', trigger: 'status_changed', action: 'assign_member', icon: <Shield size={18} />, color: '#f59e0b' },
   { name: 'New Task Follow-up', desc: 'Create a code review task when a development task is created', trigger: 'task_created', action: 'create_task', icon: <Zap size={18} />, color: 'var(--brand)' },
-  { name: 'Comment Notification', desc: 'Email team leads when a comment is added to high-priority tasks', trigger: 'comment_added', action: 'send_email', icon: <MessageSquare size={18} />, color: '#06b6d4' },
+  { name: 'Comment Notification', desc: 'Email team leads when a comment is added to high-priority tasks', trigger: 'comment_added', action: 'send_email', icon: <MessageSquare size={18} />, color: '#2196F3' },
 ];
 
 export default function Automations() {
@@ -161,7 +161,7 @@ export default function Automations() {
               style={{
                 display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8,
                 border: active ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: active ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: active ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: active ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.2s',
               }}>
@@ -192,7 +192,7 @@ export default function Automations() {
                   return (
                     <HoverCard key={auto.id || i}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                        <div style={{ width: 42, height: 42, borderRadius: 10, background: isActive ? 'rgba(8,145,178,0.08)' : 'var(--bg3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <div style={{ width: 42, height: 42, borderRadius: 10, background: isActive ? 'rgba(25,118,210,0.08)' : 'var(--bg3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                           <Zap size={18} style={{ color: isActive ? 'var(--brand)' : 'var(--text3)' }} />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -311,7 +311,7 @@ export default function Automations() {
             </button>
           </div>
           {/* Preview */}
-          <div style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(8,145,178,0.04)' }}>
+          <div style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(25,118,210,0.04)' }}>
             <Zap size={14} style={{ color: 'var(--brand)', flexShrink: 0 }} />
             <span style={{ fontSize: 12, color: 'var(--text)' }}>
               When <strong>{getTriggerConfig(form.trigger_type).label}</strong> → <strong>{getActionConfig(form.action_type).label}</strong>

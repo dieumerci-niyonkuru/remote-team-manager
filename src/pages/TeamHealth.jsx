@@ -13,7 +13,7 @@ const DIMENSIONS = [
   { key: 'morale', label: 'Team Morale', emoji: '😊', color: '#f59e0b', desc: 'Overall happiness and motivation' },
   { key: 'collaboration', label: 'Collaboration', emoji: '🤝', color: '#3b82f6', desc: 'How well the team works together' },
   { key: 'velocity', label: 'Delivery Speed', emoji: '🚀', color: '#8b5cf6', desc: 'Shipping pace and predictability' },
-  { key: 'quality', label: 'Code Quality', emoji: '💎', color: '#06b6d4', desc: 'Bug rate, tech debt, test coverage' },
+  { key: 'quality', label: 'Code Quality', emoji: '💎', color: '#2196F3', desc: 'Bug rate, tech debt, test coverage' },
   { key: 'communication', label: 'Communication', emoji: '💬', color: '#10b981', desc: 'Info flow and transparency' },
   { key: 'worklife', label: 'Work-Life Balance', emoji: '⚖️', color: '#ec4899', desc: 'Sustainable pace and burnout risk' },
   { key: 'learning', label: 'Learning & Growth', emoji: '📚', color: '#14b8a6', desc: 'Skill development opportunities' },

@@ -18,15 +18,14 @@ import {
   CalendarOff, MessageCircleHeart, Network, Paintbrush, Contact, Plane,
   Banknote, TerminalIcon, Share2, Archive, Building2, BarChart3 as CapacityIcon,
   Store, FileStack, FileEdit, ShieldCheck, UserCheck, FileText as FormIcon,
-  Headphones, Heart as HeartIcon,
+  Headphones, Heart as HeartIcon, DoorOpen, Workflow,
 } from 'lucide-react';
-import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
 import { Badge } from '../common/Badge';
 import FocusTrap from '../common/FocusTrap';
 
 export default function Sidebar() {
-  const { theme, setTheme, workspaces, activeWorkspace, setActiveWorkspace, user, status, isSyncing, logout, lang = 'en', setLang } = useStore();
+  const { workspaces, activeWorkspace, setActiveWorkspace, user, status, isSyncing, logout, lang = 'en', setLang } = useStore();
   const t = getT(lang || 'en');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -118,6 +117,8 @@ export default function Sidebar() {
     { to: '/form-builder', label: 'Form Builder', icon: <FormIcon size={18} /> },
     { to: '/service-desk', label: 'Service Desk', icon: <Headphones size={18} /> },
     { to: '/benefits', label: 'Benefits', icon: <HeartIcon size={18} /> },
+    { to: '/room-booking', label: 'Room Booking', icon: <DoorOpen size={18} /> },
+    { to: '/workflow-builder', label: 'Workflows', icon: <Workflow size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },
@@ -251,12 +252,11 @@ export default function Sidebar() {
                       title={l.c.toUpperCase()}
                        style={{
                          background: (lang||'en')===l.c ? 'var(--brand-bg)' : 'transparent',
-                         border: `1px solid ${(lang||'en')===l.c ? 'rgba(8,145,178,0.3)' : 'transparent'}`,
+                         border: `1px solid ${(lang||'en')===l.c ? 'rgba(25,118,210,0.3)' : 'transparent'}`,
                          borderRadius:4, padding:'4px 6px', fontSize:10, cursor:'pointer', transition:'0.15s', lineHeight: 1
                        }}>{l.f}</button>
                   ))}
                 </div>
-                <ThemeSwitcher />
                 <button onClick={logout} className="p-1.5 rounded-lg transition-all" style={{ color: 'var(--text3)' }}
                   onMouseEnter={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'var(--danger-subtle)'; }}
                   onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; e.currentTarget.style.background = 'transparent'; }}
@@ -267,7 +267,6 @@ export default function Sidebar() {
           )}
           {collapsed && (
             <div className="flex flex-col items-center gap-2 mt-2">
-              <ThemeSwitcher />
               <button onClick={logout} className="p-1.5 rounded-lg transition-all" style={{ color: 'var(--text3)' }}
                 onMouseEnter={e => { e.currentTarget.style.color = 'var(--danger)'; e.currentTarget.style.background = 'var(--danger-subtle)'; }}
                 onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; e.currentTarget.style.background = 'transparent'; }}

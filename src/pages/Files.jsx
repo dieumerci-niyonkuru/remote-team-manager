@@ -278,7 +278,7 @@ export default function Files() {
                 style={{
                   display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 6,
                   border: category === key ? '1px solid var(--brand)' : '1px solid var(--border)',
-                  background: category === key ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                  background: category === key ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                   color: category === key ? 'var(--brand)' : 'var(--text3)',
                   fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
                 }}>
@@ -307,7 +307,7 @@ export default function Files() {
 
       {/* Drag overlay */}
       {dragOver && (
-        <div style={{ padding: '32px 16px', border: '2px dashed var(--brand)', borderRadius: 12, background: 'rgba(8,145,178,0.04)', textAlign: 'center' }}>
+        <div style={{ padding: '32px 16px', border: '2px dashed var(--brand)', borderRadius: 12, background: 'rgba(25,118,210,0.04)', textAlign: 'center' }}>
           <CloudUpload size={32} style={{ color: 'var(--brand)', marginBottom: 8 }} />
           <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--brand)', margin: 0 }}>Drop files to upload</p>
         </div>
@@ -405,7 +405,7 @@ export default function Files() {
             </div>
             <div onDragOver={e => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)} onDrop={e => { e.preventDefault(); setDragOver(false); const dropped = Array.from(e.dataTransfer.files); if (dropped.length) setSelectedFiles(prev => [...prev, ...dropped]); }}
               onClick={() => fileInputRef.current?.click()}
-              style={{ border: `2px dashed ${dragOver ? 'var(--brand)' : 'var(--border)'}`, borderRadius: 10, padding: '32px 16px', textAlign: 'center', cursor: 'pointer', transition: '0.2s', background: dragOver ? 'rgba(8,145,178,0.04)' : 'var(--bg3)', marginBottom: 16 }}>
+              style={{ border: `2px dashed ${dragOver ? 'var(--brand)' : 'var(--border)'}`, borderRadius: 10, padding: '32px 16px', textAlign: 'center', cursor: 'pointer', transition: '0.2s', background: dragOver ? 'rgba(25,118,210,0.04)' : 'var(--bg3)', marginBottom: 16 }}>
               <CloudUpload size={36} style={{ color: dragOver ? 'var(--brand)' : 'var(--text3)', marginBottom: 8 }} />
               <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: 0 }}>Click or drag files here</p>
               <p style={{ fontSize: 12, color: 'var(--text3)', margin: '4px 0 0' }}>Any file type accepted</p>

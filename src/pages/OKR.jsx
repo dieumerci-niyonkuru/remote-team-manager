@@ -248,7 +248,7 @@ export default function OKR() {
               style={{
                 padding: '6px 12px', borderRadius: 6,
                 border: statusFilter === f.key ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: statusFilter === f.key ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: statusFilter === f.key ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: statusFilter === f.key ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
               }}>
@@ -425,7 +425,7 @@ export default function OKR() {
                     <button key={s} type="button" onClick={() => setKrForm({ ...krForm, status: s })}
                       style={{ flex: 1, padding: '8px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: '0.15s',
                         background: krForm.status === s ? 'var(--brand-bg)' : 'var(--bg3)',
-                        border: krForm.status === s ? '1px solid rgba(8,145,178,0.3)' : '1px solid var(--border)',
+                        border: krForm.status === s ? '1px solid rgba(25,118,210,0.3)' : '1px solid var(--border)',
                         color: krForm.status === s ? 'var(--brand)' : 'var(--text3)' }}>
                       {KR_STATUS[s].label}
                     </button>

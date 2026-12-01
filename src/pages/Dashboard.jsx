@@ -38,15 +38,15 @@ function getGreeting() {
 }
 
 const quickActions = [
-  { label: 'Projects', to: '/projects', icon: FolderKanban, color: '#0891b2', bg: 'rgba(8,145,178,0.08)' },
-  { label: 'Tasks', to: '/tasks', icon: CheckSquare, color: '#06b6d4', bg: 'rgba(6,182,212,0.08)' },
+  { label: 'Projects', to: '/projects', icon: FolderKanban, color: '#1976D2', bg: 'rgba(25,118,210,0.08)' },
+  { label: 'Tasks', to: '/tasks', icon: CheckSquare, color: '#2196F3', bg: 'rgba(33,150,243,0.08)' },
   { label: 'Chat', to: '/chat', icon: MessageSquare, color: '#10b981', bg: 'rgba(16,185,129,0.08)' },
   { label: 'Video Call', to: '/call', icon: Video, color: '#3b82f6', bg: 'rgba(59,130,246,0.08)' },
   { label: 'Team', to: '/team', icon: Users, color: '#f59e0b', bg: 'rgba(245,158,11,0.08)' },
   { label: 'Calendar', to: '/calendar', icon: Calendar, color: '#ef4444', bg: 'rgba(239,68,68,0.08)' },
   { label: 'OKRs', to: '/okr', icon: Target, color: '#8b5cf6', bg: 'rgba(139,92,246,0.08)' },
-  { label: 'Wiki', to: '/wiki', icon: BookOpen, color: '#0891b2', bg: 'rgba(8,145,178,0.08)' },
-  { label: 'AI', to: '/ai', icon: Sparkles, color: '#06b6d4', bg: 'rgba(6,182,212,0.08)' },
+  { label: 'Wiki', to: '/wiki', icon: BookOpen, color: '#1976D2', bg: 'rgba(25,118,210,0.08)' },
+  { label: 'AI', to: '/ai', icon: Sparkles, color: '#2196F3', bg: 'rgba(33,150,243,0.08)' },
   { label: 'Analytics', to: '/analytics', icon: BarChart3, color: '#10b981', bg: 'rgba(16,185,129,0.08)' },
   { label: 'Files', to: '/files', icon: FolderOpen, color: '#f59e0b', bg: 'rgba(245,158,11,0.08)' },
   { label: 'Invitations', to: '/invitations', icon: Mail, color: '#3b82f6', bg: 'rgba(59,130,246,0.08)' },
@@ -219,9 +219,9 @@ export default function Dashboard() {
         {/* ── Stat Cards ── */}
         <div className="dash-stats-grid">
           {[
-            { label: 'Total Tasks', value: totalTasks, icon: CheckSquare, color: '#0891b2' },
+            { label: 'Total Tasks', value: totalTasks, icon: CheckSquare, color: '#1976D2' },
             { label: 'Completed', value: doneTasks, icon: TrendingUp, color: '#10b981' },
-            { label: 'In Progress', value: inProgressTasks, icon: Clock, color: '#06b6d4' },
+            { label: 'In Progress', value: inProgressTasks, icon: Clock, color: '#2196F3' },
             { label: 'In Review', value: reviewTasks, icon: Activity, color: '#f59e0b' },
             { label: 'To Do', value: todoTasks, icon: CheckSquare, color: '#64748b' },
             { label: 'Projects', value: projectCount, icon: FolderKanban, color: '#3b82f6' },
@@ -248,16 +248,16 @@ export default function Dashboard() {
         <div className="dash-two-col">
           <div className="dash-card dash-timer-card">
             <div className="dash-timer-row">
-              <div className="dash-timer-icon" style={{ background: focusActive ? 'rgba(16,185,129,0.1)' : 'rgba(8,145,178,0.1)', borderColor: focusActive ? 'rgba(16,185,129,0.25)' : 'rgba(8,145,178,0.25)' }}>
-                <Clock size={22} style={{ color: focusActive ? '#10b981' : '#0891b2' }} />
+              <div className="dash-timer-icon" style={{ background: focusActive ? 'rgba(16,185,129,0.1)' : 'rgba(25,118,210,0.1)', borderColor: focusActive ? 'rgba(16,185,129,0.25)' : 'rgba(25,118,210,0.25)' }}>
+                <Clock size={22} style={{ color: focusActive ? '#10b981' : '#1976D2' }} />
               </div>
               <div>
                 <span className="dash-timer-label">Focus Timer</span>
                 <div className="dash-timer-time" style={{ color: focusActive ? '#10b981' : 'var(--text)' }}>{formatTime(timerSeconds)}</div>
               </div>
               <button onClick={handleToggleFocus} className="dash-timer-btn" style={{
-                background: focusActive ? '#ef4444' : 'linear-gradient(135deg, #0891b2, #06b6d4)',
-                boxShadow: focusActive ? '0 4px 12px rgba(239,68,68,0.3)' : '0 4px 12px rgba(8,145,178,0.3)',
+                background: focusActive ? '#ef4444' : 'linear-gradient(135deg, #1976D2, #2196F3)',
+                boxShadow: focusActive ? '0 4px 12px rgba(239,68,68,0.3)' : '0 4px 12px rgba(25,118,210,0.3)',
               }}>
                 {focusActive ? 'Stop' : 'Start'}
               </button>
@@ -275,7 +275,7 @@ export default function Dashboard() {
             <div className="dash-completion-breakdown">
               {[
                 { label: 'Done', count: doneTasks, color: '#10b981' },
-                { label: 'In Progress', count: inProgressTasks, color: '#0891b2' },
+                { label: 'In Progress', count: inProgressTasks, color: '#1976D2' },
                 { label: 'Review', count: reviewTasks, color: '#f59e0b' },
                 { label: 'To Do', count: todoTasks, color: '#64748b' },
               ].map(s => (
@@ -357,7 +357,7 @@ export default function Dashboard() {
               <div className="dash-insight-list">
                 {insights.recommendations.map((r, i) => (
                   <div key={i} className="dash-insight-item">
-                    <Sparkles size={12} style={{ color: '#0891b2', flexShrink: 0, marginTop: 2 }} />
+                    <Sparkles size={12} style={{ color: '#1976D2', flexShrink: 0, marginTop: 2 }} />
                     <span>{typeof r === 'string' ? r : r.text || r.message || JSON.stringify(r)}</span>
                   </div>
                 ))}
@@ -446,7 +446,7 @@ export default function Dashboard() {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
               {[
-                { label: 'Workload Balancer', icon: <Scale size={16} />, desc: 'Balance team tasks', to: '/ai', color: '#0891b2' },
+                { label: 'Workload Balancer', icon: <Scale size={16} />, desc: 'Balance team tasks', to: '/ai', color: '#1976D2' },
                 { label: 'Risk Prediction', icon: <Shield size={16} />, desc: 'Project risk alerts', to: '/ai', color: '#f59e0b' },
                 { label: 'Burnout Detection', icon: <Flame size={16} />, desc: 'Team wellbeing', to: '/analytics', color: '#ef4444' },
                 { label: 'Time Zones', icon: <Globe size={16} />, desc: 'Global collaboration', to: '/ai', color: '#10b981' },
@@ -646,7 +646,7 @@ export default function Dashboard() {
           transition: border-color 0.2s;
         }
         .dash-card:hover {
-          border-color: rgba(8,145,178,0.2);
+          border-color: rgba(25,118,210,0.2);
         }
         .dash-card-scroll {
           max-height: 380px;
@@ -745,7 +745,7 @@ export default function Dashboard() {
         .dash-completion-pct {
           font-size: 20px;
           font-weight: 800;
-          color: #0891b2;
+          color: #1976D2;
         }
         .dash-progress-track {
           height: 8px;
@@ -757,7 +757,7 @@ export default function Dashboard() {
         .dash-progress-fill {
           height: 100%;
           border-radius: 4px;
-          background: linear-gradient(90deg, #0891b2, #06b6d4);
+          background: linear-gradient(90deg, #1976D2, #2196F3);
           transition: width 0.6s ease;
         }
         .dash-completion-breakdown {
@@ -845,7 +845,7 @@ export default function Dashboard() {
           width: 7px;
           height: 7px;
           border-radius: 50%;
-          background: #0891b2;
+          background: #1976D2;
           margin-top: 5px;
           flex-shrink: 0;
         }
@@ -866,7 +866,7 @@ export default function Dashboard() {
         .dash-insight-score {
           font-size: 13px;
           font-weight: 800;
-          color: #0891b2;
+          color: #1976D2;
         }
         .dash-insight-list {
           display: flex;
@@ -906,7 +906,7 @@ export default function Dashboard() {
           width: 30px;
           height: 30px;
           border-radius: 8px;
-          background: linear-gradient(135deg, #0891b2, #06b6d4);
+          background: linear-gradient(135deg, #1976D2, #2196F3);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -942,7 +942,7 @@ export default function Dashboard() {
           width: 60px;
           height: 60px;
           border-radius: 16px;
-          background: rgba(8,145,178,0.08);
+          background: rgba(25,118,210,0.08);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -963,19 +963,19 @@ export default function Dashboard() {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          background: linear-gradient(135deg, #0891b2, #06b6d4);
+          background: linear-gradient(135deg, #1976D2, #2196F3);
           color: #fff;
           padding: 10px 24px;
           border-radius: 10px;
           font-size: 14px;
           font-weight: 700;
           text-decoration: none;
-          box-shadow: 0 8px 24px rgba(8,145,178,0.3);
+          box-shadow: 0 8px 24px rgba(25,118,210,0.3);
           transition: all 0.2s;
         }
         .dash-empty-btn:hover {
           transform: translateY(-2px);
-          box-shadow: 0 12px 32px rgba(8,145,178,0.45);
+          box-shadow: 0 12px 32px rgba(25,118,210,0.45);
         }
 
         @media (max-width: 768px) {

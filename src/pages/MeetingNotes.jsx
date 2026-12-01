@@ -14,7 +14,7 @@ const TYPES = [
   { key: 'retro', label: 'Retrospective', color: '#8b5cf6', emoji: '🔄' },
   { key: 'brainstorm', label: 'Brainstorm', color: '#f59e0b', emoji: '💡' },
   { key: '1on1', label: '1:1', color: '#ec4899', emoji: '👥' },
-  { key: 'allhands', label: 'All Hands', color: '#06b6d4', emoji: '🏢' },
+  { key: 'allhands', label: 'All Hands', color: '#2196F3', emoji: '🏢' },
   { key: 'other', label: 'Other', color: '#6b7280', emoji: '📝' },
 ];
 

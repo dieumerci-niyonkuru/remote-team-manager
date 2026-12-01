@@ -244,7 +244,7 @@ export default function Whiteboard() {
 
   const toolbarBtn = (active, onClick, children, title) => (
     <button onClick={onClick} title={title}
-      style={{ width: 34, height: 34, borderRadius: 8, border: active ? '1px solid var(--brand)' : '1px solid transparent', background: active ? 'rgba(8,145,178,0.1)' : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: active ? 'var(--brand)' : 'var(--text2)', transition: '0.15s' }}>
+      style={{ width: 34, height: 34, borderRadius: 8, border: active ? '1px solid var(--brand)' : '1px solid transparent', background: active ? 'rgba(25,118,210,0.1)' : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: active ? 'var(--brand)' : 'var(--text2)', transition: '0.15s' }}>
       {children}
     </button>
   );
@@ -272,7 +272,7 @@ export default function Whiteboard() {
               </div>
               <div style={{ maxHeight: 200, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {boards.map(b => (
-                  <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px', borderRadius: 6, background: b.id === activeBoardId ? 'rgba(8,145,178,0.08)' : 'transparent', cursor: 'pointer' }}
+                  <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '5px 8px', borderRadius: 6, background: b.id === activeBoardId ? 'rgba(25,118,210,0.08)' : 'transparent', cursor: 'pointer' }}
                     onClick={() => switchBoard(b.id)}>
                     <span style={{ flex: 1, fontSize: 11, fontWeight: b.id === activeBoardId ? 700 : 500, color: b.id === activeBoardId ? 'var(--brand)' : 'var(--text2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.name}</span>
                     <span style={{ fontSize: 9, color: 'var(--text3)' }}>{(b.elements || []).length} items</span>
@@ -304,7 +304,7 @@ export default function Whiteboard() {
         <div style={{ display: 'flex', gap: 3 }}>
           {COLORS.map(c => (
             <button key={c} onClick={() => setColor(c)}
-              style={{ width: 20, height: 20, borderRadius: 5, background: c, border: color === c ? '2px solid var(--brand)' : `1px solid ${c === '#ffffff' ? 'var(--border)' : c}`, cursor: 'pointer', outline: color === c ? '2px solid rgba(8,145,178,0.3)' : 'none', outlineOffset: 1, transition: '0.15s' }} />
+              style={{ width: 20, height: 20, borderRadius: 5, background: c, border: color === c ? '2px solid var(--brand)' : `1px solid ${c === '#ffffff' ? 'var(--border)' : c}`, cursor: 'pointer', outline: color === c ? '2px solid rgba(25,118,210,0.3)' : 'none', outlineOffset: 1, transition: '0.15s' }} />
           ))}
         </div>
 

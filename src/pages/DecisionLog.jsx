@@ -23,7 +23,7 @@ const CATEGORIES = [
   { key: 'process', label: 'Process', color: '#f59e0b', emoji: '⚙️' },
   { key: 'hiring', label: 'Hiring', color: '#8b5cf6', emoji: '👥' },
   { key: 'strategy', label: 'Strategy', color: '#ef4444', emoji: '🎯' },
-  { key: 'tooling', label: 'Tooling', color: '#06b6d4', emoji: '🔧' },
+  { key: 'tooling', label: 'Tooling', color: '#2196F3', emoji: '🔧' },
   { key: 'other', label: 'Other', color: '#6b7280', emoji: '📋' },
 ];
 
@@ -118,7 +118,7 @@ export default function DecisionLog() {
       {/* Stats */}
       <div style={{ display: 'flex', gap: 4, overflowX: 'auto', paddingBottom: 4 }}>
         <button onClick={() => setFilterStatus('all')}
-          style={{ padding: '5px 10px', borderRadius: 6, border: filterStatus === 'all' ? '1px solid var(--brand)' : '1px solid var(--border)', background: filterStatus === 'all' ? 'rgba(8,145,178,0.08)' : 'transparent', color: filterStatus === 'all' ? 'var(--brand)' : 'var(--text3)', fontSize: 10, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
+          style={{ padding: '5px 10px', borderRadius: 6, border: filterStatus === 'all' ? '1px solid var(--brand)' : '1px solid var(--border)', background: filterStatus === 'all' ? 'rgba(25,118,210,0.08)' : 'transparent', color: filterStatus === 'all' ? 'var(--brand)' : 'var(--text3)', fontSize: 10, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
           All ({decisions.length})
         </button>
         {STATUSES.map(s => statusCounts[s.key] > 0 && (

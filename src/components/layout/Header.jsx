@@ -5,7 +5,6 @@ import { auth } from '../../services/api'
 import { getT } from '../../i18n'
 import toast from 'react-hot-toast'
 import NotificationBadge from './NotificationBadge'
-import ThemeSwitcher from './ThemeSwitcher'
 import { Button } from '../common/Button'
 import {
   Globe, ChevronDown, LayoutDashboard, FolderKanban, CheckSquare,
@@ -19,6 +18,129 @@ const LANGS = [
   { code: 'fr', label: 'FR', flag: '\u{1F1EB}\u{1F1F7}', name: 'Français' },
   { code: 'rw', label: 'RW', flag: '\u{1F1F7}\u{1F1FC}', name: 'Kinyarwanda' },
 ]
+
+const REGIONS = [
+  { title: 'AMERICAS', items: [
+    { code: 'es', cc: 'MX', name: 'Latinoamérica', sub: 'español' },
+    { code: 'pt', cc: 'BR', name: 'Brasil', sub: 'português' },
+    { code: 'en', cc: 'US', name: 'United States', sub: 'English' },
+  ]},
+  { title: 'EUROPE', items: [
+    { code: 'de', cc: 'DE', name: 'Deutschland', sub: 'Deutsch' },
+    { code: 'es', cc: 'ES', name: 'España', sub: 'español' },
+    { code: 'fr', cc: 'FR', name: 'France', sub: 'français' },
+    { code: 'it', cc: 'IT', name: 'Italia', sub: 'italiano' },
+    { code: 'en', cc: 'GB', name: 'United Kingdom', sub: 'English' },
+    { code: 'nl', cc: 'NL', name: 'Nederland', sub: 'Nederlands' },
+    { code: 'pl', cc: 'PL', name: 'Polska', sub: 'Polski' },
+    { code: 'ru', cc: 'RU', name: 'Россия', sub: 'Русский' },
+    { code: 'tr', cc: 'TR', name: 'Türkiye', sub: 'Türkçe' },
+  ]},
+  { title: 'AFRICA', items: [
+    { code: 'rw', cc: 'RW', name: 'Rwanda', sub: 'Kinyarwanda' },
+    { code: 'sw', cc: 'KE', name: 'Kenya', sub: 'Kiswahili' },
+    { code: 'fr', cc: 'CD', name: 'Congo (RDC)', sub: 'français' },
+    { code: 'en', cc: 'NG', name: 'Nigeria', sub: 'English' },
+    { code: 'en', cc: 'ZA', name: 'South Africa', sub: 'English' },
+    { code: 'ar', cc: 'EG', name: 'مصر', sub: 'العربية' },
+  ]},
+  { title: 'ASIA PACIFIC', items: [
+    { code: 'zh-CN', cc: 'CN', name: '简体中文', sub: '' },
+    { code: 'zh-TW', cc: 'TW', name: '繁體中文', sub: '' },
+    { code: 'hi', cc: 'IN', name: 'India', sub: 'English' },
+    { code: 'ja', cc: 'JP', name: '日本', sub: '日本語' },
+    { code: 'ko', cc: 'KR', name: '대한민국', sub: '한국어' },
+    { code: 'vi', cc: 'VN', name: 'Việt Nam', sub: 'Tiếng Việt' },
+    { code: 'th', cc: 'TH', name: 'ไทย', sub: '' },
+    { code: 'id', cc: 'ID', name: 'Indonesia', sub: 'Bahasa' },
+  ]},
+];
+
+const ALL_REGIONS_FLAT = REGIONS.flatMap(r => r.items);
+
+function triggerGoogleTranslate(langCode) {
+  const el = document.querySelector('#google_translate_element select');
+  if (el) {
+    el.value = langCode;
+    el.dispatchEvent(new Event('change'));
+  }
+}
+
+function getCurrentGTLang() {
+  const match = document.cookie.match(/googtrans=\/en\/([^;]+)/);
+  return match ? match[1] : 'en';
+}
+
+function getCurrentRegion() {
+  const code = getCurrentGTLang();
+  return ALL_REGIONS_FLAT.find(r => r.code === code) || ALL_REGIONS_FLAT.find(r => r.code === 'en');
+}
+
+function getSelectedCC() {
+  try { return localStorage.getItem('rtm-region') || 'US'; } catch { return 'US'; }
+}
+
+function RegionSwitcher() {
+  const [open, setOpen] = useState(false);
+  const [currentCC, setCurrentCC] = useState(getSelectedCC);
+
+  useEffect(() => {
+    if (!open) return;
+    const h = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
+  }, [open]);
+
+  const select = (item) => {
+    try { localStorage.setItem('rtm-region', item.cc); } catch {}
+    setCurrentCC(item.cc);
+    if (item.code === 'en') {
+      document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC';
+      document.cookie = 'googtrans=; path=/; domain=.' + window.location.hostname + '; expires=Thu, 01 Jan 1970 00:00:00 UTC';
+      window.location.reload();
+    } else {
+      triggerGoogleTranslate(item.code);
+    }
+    setOpen(false);
+  };
+
+  return (
+    <div className="notranslate">
+      <button className="gt-trigger" onClick={() => setOpen(v => !v)}>
+        <Globe size={15} />
+        <span>Select Region</span>
+        <ChevronDown size={11} style={{ opacity: 0.6, transform: open ? 'rotate(180deg)' : 'none', transition: '0.2s' }} />
+      </button>
+      {open && (
+        <>
+          <div className="gt-region-backdrop" onClick={() => setOpen(false)} />
+          <div className="gt-region-panel">
+            <button className="gt-region-close" onClick={() => setOpen(false)}>&times;</button>
+            <div className="gt-region-header">
+              <h3>Change Region</h3>
+              <p>Selecting a different region will change the language and content of remoteteam.app.</p>
+            </div>
+            <div className="gt-region-grid">
+              {REGIONS.map(region => (
+                <div key={region.title} className="gt-region-col">
+                  <div className="gt-region-title">{region.title}</div>
+                  {region.items.map((item, idx) => (
+                    <button key={item.name + idx}
+                      className={`gt-region-item${currentCC === item.cc ? ' gt-region-active' : ''}`}
+                      onClick={() => select(item)}>
+                      <span className="gt-cc">{item.cc}</span>
+                      <span>{item.name}{item.sub ? ` (${item.sub})` : ''}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 const PRODUCT_MEGA = {
   columns: [
@@ -94,6 +216,30 @@ const ENTERPRISE_MEGA = {
   ],
 }
 
+const TOOLS_MEGA = {
+  columns: [
+    {
+      title: 'PRODUCTIVITY',
+      items: [
+        { label: 'Wiki & Docs', to: '/wiki', desc: 'Knowledge base with version control', icon: <BookOpen size={16} /> },
+        { label: 'Whiteboard', to: '/whiteboard', desc: 'Collaborative drawing & diagrams', icon: <FolderOpen size={16} /> },
+        { label: 'Form Builder', to: '/form-builder', desc: 'Custom forms & data collection', icon: <CheckSquare size={16} /> },
+        { label: 'Time Tracker', to: '/time-tracker', desc: 'Track hours & billable time', icon: <Calendar size={16} /> },
+      ],
+    },
+    {
+      title: 'AUTOMATION',
+      items: [
+        { label: 'Workflow Builder', to: '/workflow-builder', desc: 'No-code process automation', icon: <Zap size={16} /> },
+        { label: 'API Playground', to: '/api-playground', desc: 'Test & debug API endpoints', icon: <Blocks size={16} /> },
+        { label: 'Data Export', to: '/data-export', desc: 'Export data in any format', icon: <BarChart3 size={16} /> },
+        { label: 'Automations', to: '/automations', desc: 'Rules & triggers', icon: <Sparkles size={16} /> },
+      ],
+    },
+  ],
+  featured: { title: 'Workflow Builder', desc: 'Automate repetitive tasks with no-code workflows and triggers', link: '/workflow-builder', linkLabel: 'Build a workflow' },
+}
+
 const RESOURCES_MEGA = {
   columns: [
     {
@@ -108,9 +254,9 @@ const RESOURCES_MEGA = {
     {
       title: 'SUPPORT',
       items: [
-        { label: 'OKR Guide', to: '/okr', desc: 'Master goal tracking' },
-        { label: 'Automations', to: '/automations', desc: 'Build workflows' },
-        { label: 'File Management', to: '/files', desc: 'Organize your assets' },
+        { label: 'Changelog', to: '/changelog', desc: 'Latest updates & releases' },
+        { label: 'Status Page', to: '/status', desc: 'System uptime & incidents' },
+        { label: 'Learning Paths', to: '/learning', desc: 'Courses & certifications' },
         { label: 'Notifications', to: '/notifications', desc: 'Stay in the loop' },
       ],
     },
@@ -118,21 +264,18 @@ const RESOURCES_MEGA = {
 }
 
 export default function Header() {
-  const { isAuth, user, logout, theme, setTheme, lang = 'en', setLang } = useStore()
+  const { isAuth, user, logout, lang = 'en', setLang } = useStore()
   const t = getT(lang || 'en')
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [showMenu, setShowMenu] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState(null)
-  const [showLangMenu, setShowLangMenu] = useState(false)
-  const langRef = useRef(null)
   const navRef = useRef(null)
   const dropdownTimeout = useRef(null)
 
   useEffect(() => {
     const handler = e => {
-      if (langRef.current && !langRef.current.contains(e.target)) setShowLangMenu(false)
       if (navRef.current && !navRef.current.contains(e.target)) setActiveDropdown(null)
     }
     document.addEventListener('mousedown', handler)
@@ -220,9 +363,7 @@ export default function Header() {
         <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: 1300, margin: '0 auto', padding: '0 clamp(12px,3vw,24px)' }}>
 
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg, var(--brand), var(--accent))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', boxShadow: '0 4px 12px -2px rgba(8,145,178,0.4)', overflow: 'hidden', padding: 6 }}>
-              <img src="/logo.png" alt="RemoteTeam" style={{ width: '100%', height: '100%', objectFit: 'contain' }} onError={e => { e.target.style.display = 'none' }} />
-            </div>
+            <img src="/remoteteam-logo.png" alt="RemoteTeam" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', background: '#fff', padding: 2, border: '1.5px solid rgba(25,118,210,0.15)' }} />
             <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: '-0.03em', color: 'var(--text)' }}>
               Remote<span style={{ color: 'var(--brand)' }}>Team</span>
             </span>
@@ -231,6 +372,7 @@ export default function Header() {
           <nav ref={navRef} className="hdr-desktop" style={{ display: 'flex', alignItems: 'center', gap: 2, height: '100%' }}>
             <MegaMenu label={t('nav.product', 'Product')} mega={PRODUCT_MEGA} />
             <MegaMenu label={t('nav.solutions', 'Solutions')} mega={SOLUTIONS_MEGA} />
+            <MegaMenu label="Tools" mega={TOOLS_MEGA} />
             <MegaMenu label="Enterprise" mega={ENTERPRISE_MEGA} />
             <MegaMenu label="Resources" mega={RESOURCES_MEGA} />
             <Link to="/about" className={`nav-tab${pathname === '/about' ? ' nav-tab-active' : ''}`}>
@@ -239,57 +381,22 @@ export default function Header() {
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div className="hdr-desktop" style={{ position: 'relative' }} ref={langRef}>
-              <button
-                onClick={() => setShowLangMenu(v => !v)}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 6,
-                  background: showLangMenu ? 'var(--brand-bg)' : 'var(--bg3)',
-                  border: `1px solid ${showLangMenu ? 'var(--brand)' : 'var(--border)'}`,
-                  color: showLangMenu ? 'var(--brand)' : 'var(--text2)',
-                  borderRadius: 10, padding: '7px 12px', fontSize: 12, fontWeight: 800, cursor: 'pointer', transition: '0.2s'
-                }}
-              >
-                <Globe size={13} />
-                {LANGS.find(l => l.code === (lang || 'en'))?.flag} {LANGS.find(l => l.code === (lang || 'en'))?.label}
-                <ChevronDown size={11} style={{ opacity: 0.6, transform: showLangMenu ? 'rotate(180deg)' : 'none', transition: '0.2s' }} />
-              </button>
-              {showLangMenu && (
-                <div style={{
-                  position: 'absolute', top: 'calc(100% + 8px)', right: 0, minWidth: 160,
-                  background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14,
-                  padding: 6, boxShadow: '0 20px 50px rgba(0,0,0,0.25)', zIndex: 500,
-                }}>
-                  {LANGS.map(l => (
-                    <button key={l.code} onClick={() => { setLang && setLang(l.code); setShowLangMenu(false); }}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '9px 12px',
-                        borderRadius: 10, background: (lang || 'en') === l.code ? 'var(--brand-bg)' : 'transparent',
-                        border: 'none', color: (lang || 'en') === l.code ? 'var(--brand)' : 'var(--text2)',
-                        fontSize: 13, fontWeight: 700, cursor: 'pointer', transition: '0.15s', textAlign: 'left'
-                      }}>
-                      <span style={{ fontSize: 16 }}>{l.flag}</span>
-                      <span>{l.name}</span>
-                      {(lang || 'en') === l.code && <span style={{ marginLeft: 'auto', fontSize: 10, color: 'var(--brand)' }}>{'✓'}</span>}
-                    </button>
-                  ))}
-                </div>
-              )}
+            <div className="hdr-desktop">
+              <RegionSwitcher />
             </div>
 
             {isAuth && <NotificationBadge />}
-            <div className="hdr-desktop"><ThemeSwitcher /></div>
 
             {isAuth ? (
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <Button variant="secondary" onClick={() => navigate('/dashboard')} size="sm" className="font-black hdr-desktop">{t('nav.dashboard', 'Dashboard')}</Button>
+                <Button variant="secondary" onClick={() => navigate('/dashboard')} size="sm" className="font-black hdr-desktop">Remote Places</Button>
                 <Button variant="ghost" onClick={handleLogout} size="sm" className="font-black">{t('auth.logout', 'Sign Out')}</Button>
               </div>
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
-                <Button variant="secondary" size="sm" className="hdr-desktop font-black" onClick={() => navigate('/login')}>{t('auth.login.submit', 'Sign In')}</Button>
+                <Button variant="secondary" size="sm" className="hdr-desktop font-black" onClick={() => navigate('/login')}>Login</Button>
                 <button onClick={() => navigate('/register')} className="hdr-signup-btn">
-                  {t('auth.register.submit', 'CREATE WORKSPACE')}
+                  Sign Up
                 </button>
               </div>
             )}
@@ -309,18 +416,14 @@ export default function Header() {
           background: 'var(--bg)', backdropFilter: 'blur(40px)', zIndex: 1001,
           padding: 'clamp(12px,3vw,24px)', overflowY: 'auto',
         }}>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 20, justifyContent: 'center' }}>
-            {LANGS.map(l => (
-              <button key={l.code} onClick={() => { setLang && setLang(l.code); }}
-                style={{ background: (lang || 'en') === l.code ? 'var(--brand)' : 'var(--bg3)', color: (lang || 'en') === l.code ? '#fff' : 'var(--text)', border: 'none', borderRadius: 10, padding: '8px 16px', fontSize: 13, fontWeight: 800, cursor: 'pointer' }}>
-                {l.flag} {l.label}
-              </button>
-            ))}
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }} className="notranslate">
+            <RegionSwitcher />
           </div>
 
           {[
             { label: 'Product', cols: PRODUCT_MEGA.columns },
             { label: 'Solutions', cols: SOLUTIONS_MEGA.columns },
+            { label: 'Tools', cols: TOOLS_MEGA.columns },
             { label: 'Enterprise', cols: ENTERPRISE_MEGA.columns },
             { label: 'Resources', cols: RESOURCES_MEGA.columns },
           ].map(section => (
@@ -346,7 +449,7 @@ export default function Header() {
             <Link to="/about" onClick={() => setShowMenu(false)} className="mobile-nav-link" style={{ textAlign: 'center', fontWeight: 900 }}>About Us</Link>
             {!isAuth ? (
               <>
-                <Link to="/login" onClick={() => setShowMenu(false)} className="btn btn-secondary" style={{ padding: 16, textAlign: 'center', borderRadius: 14 }}>{t('auth.login.submit', 'Sign In')}</Link>
+                <Link to="/login" onClick={() => setShowMenu(false)} className="btn btn-secondary" style={{ padding: 16, textAlign: 'center', borderRadius: 14 }}>Login</Link>
                 <Link to="/register" onClick={() => setShowMenu(false)} className="btn btn-primary" style={{ padding: 16, textAlign: 'center', borderRadius: 14 }}>Create Workspace</Link>
               </>
             ) : (
@@ -355,7 +458,6 @@ export default function Header() {
                 <button onClick={handleLogout} className="btn btn-secondary" style={{ padding: 16, borderRadius: 14 }}>{t('auth.logout', 'Sign Out')}</button>
               </>
             )}
-            <button onClick={() => { setTheme(theme === 'dark' ? 'light' : 'dark'); }} className="btn btn-secondary" style={{ padding: 14, borderRadius: 14 }}>Toggle Theme</button>
           </div>
         </div>
       )}
@@ -371,7 +473,7 @@ export default function Header() {
         .hdr-signup-btn {
           padding: 9px 20px;
           border-radius: 10px;
-          background: linear-gradient(135deg, #0891b2, #06b6d4);
+          background: linear-gradient(135deg, #1976D2, #2196F3);
           color: #fff;
           font-size: 12px;
           font-weight: 800;
@@ -380,12 +482,12 @@ export default function Header() {
           cursor: pointer;
           transition: all 0.2s;
           font-family: inherit;
-          box-shadow: 0 4px 14px rgba(8,145,178,0.3);
+          box-shadow: 0 4px 14px rgba(25,118,210,0.3);
           white-space: nowrap;
         }
         .hdr-signup-btn:hover {
           transform: translateY(-1px);
-          box-shadow: 0 8px 20px rgba(8,145,178,0.4);
+          box-shadow: 0 8px 20px rgba(25,118,210,0.4);
         }
 
         .nav-tab {
@@ -497,8 +599,8 @@ export default function Header() {
         .mega-featured-inner {
           padding: 16px;
           border-radius: 12px;
-          background: linear-gradient(145deg, rgba(8,145,178,0.08), rgba(6,182,212,0.04));
-          border: 1px solid rgba(8,145,178,0.15);
+          background: linear-gradient(145deg, rgba(25,118,210,0.08), rgba(33,150,243,0.04));
+          border: 1px solid rgba(25,118,210,0.15);
         }
         .mega-featured-title {
           font-size: 14px;

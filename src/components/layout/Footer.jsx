@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 const GithubIcon = () => (
@@ -25,71 +25,194 @@ const SOCIALS = [
 
 const YEAR = new Date().getFullYear();
 
+const WHY_LINKS = [
+  { label: 'RemoteTeam vs. Email', to: '/about' },
+  { label: 'RemoteTeam vs. Slack', to: '/about' },
+  { label: 'Enterprise', to: '/about' },
+  { label: 'Small Business', to: '/about' },
+  { label: 'Productivity', to: '/about' },
+  { label: 'Task Management', to: '/tasks' },
+  { label: 'Scale', to: '/about' },
+  { label: 'Trust', to: '/about' },
+];
+
 const FOOTER_COLS = [
   {
     title: 'PRODUCT',
     links: [
-      { label: 'Dashboard', to: '/dashboard' },
-      { label: 'Projects', to: '/projects' },
-      { label: 'Tasks', to: '/tasks' },
-      { label: 'Team Chat', to: '/chat' },
-      { label: 'Video Calls', to: '/call' },
-      { label: 'Voice Calls', to: '/call' },
-      { label: 'Threads', to: '/chat' },
-      { label: 'File Sharing', to: '/files' },
+      { label: 'Watch Demo', to: '/login' },
+      { label: 'Pricing', to: '/#pricing' },
+      { label: 'Paid vs. Free', to: '/#pricing' },
+      { label: 'Accessibility', to: '/about' },
+      { label: 'Featured Releases', to: '/changelog' },
+      { label: 'Changelog', to: '/changelog' },
+      { label: 'Status', to: '/status' },
     ],
   },
   {
     title: 'FEATURES',
     links: [
-      { label: 'AI Assistant', to: '/ai' },
-      { label: 'OKR Tracking', to: '/okr' },
-      { label: 'Advanced Analytics', to: '/analytics' },
+      { label: 'Channels', to: '/chat' },
+      { label: 'Video & Huddles', to: '/call' },
+      { label: 'Workflow Builder', to: '/workflow-builder' },
+      { label: 'Messaging', to: '/chat' },
+      { label: 'Whiteboard', to: '/whiteboard' },
       { label: 'Wiki & Docs', to: '/wiki' },
+      { label: 'AI Assistant', to: '/ai' },
       { label: 'Automations', to: '/automations' },
-      { label: 'Calendar', to: '/calendar' },
-      { label: 'Activity Feed', to: '/activity' },
-      { label: 'Notifications', to: '/notifications' },
+      { label: 'File Sharing', to: '/files' },
+      { label: 'Enterprise Search', to: '/search' },
+      { label: 'Security', to: '/about' },
+      { label: 'See all features', to: '/' },
     ],
   },
   {
     title: 'SOLUTIONS',
     links: [
       { label: 'Engineering', to: '/projects' },
-      { label: 'Product Teams', to: '/okr' },
+      { label: 'IT', to: '/service-desk' },
+      { label: 'Customer Service', to: '/service-desk' },
+      { label: 'Sales', to: '/clients' },
+      { label: 'Project Management', to: '/projects' },
       { label: 'Marketing', to: '/tasks' },
       { label: 'HR & People', to: '/hr' },
-      { label: 'Customer Service', to: '/chat' },
-      { label: 'Project Management', to: '/projects' },
-      { label: 'Goal Tracking', to: '/okr' },
-      { label: 'Workflow Automation', to: '/automations' },
+      { label: 'Technology', to: '/about' },
+      { label: 'Financial Services', to: '/invoices' },
+      { label: 'Education', to: '/learning' },
+      { label: 'Health & Life Sciences', to: '/about' },
+      { label: 'See all solutions', to: '/about' },
     ],
   },
   {
     title: 'RESOURCES',
     links: [
-      { label: 'Workspaces', to: '/workspaces' },
-      { label: 'Team Management', to: '/team' },
-      { label: 'Integrations', to: '/integrations' },
-      { label: 'HR Module', to: '/hr' },
-      { label: 'Schedule Planner', to: '/schedule' },
-      { label: 'Search', to: '/search' },
-      { label: 'Invitations', to: '/invitations' },
-      { label: 'Settings', to: '/settings' },
+      { label: 'Help Center', to: '/about' },
+      { label: 'What\'s New', to: '/changelog' },
+      { label: 'Resources Library', to: '/wiki' },
+      { label: 'Blog', to: '/about' },
+      { label: 'Community', to: '/about' },
+      { label: 'Customer Stories', to: '/about' },
+      { label: 'Events', to: '/calendar' },
+      { label: 'Developers', href: 'https://github.com/dieumerci-niyonkuru/remote-team-manager' },
+      { label: 'Partner Program', to: '/about' },
     ],
   },
   {
     title: 'COMPANY',
     links: [
       { label: 'About Us', to: '/about' },
-      { label: 'Privacy Policy', to: '/about' },
-      { label: 'Terms of Service', to: '/about' },
-      { label: 'Contact', to: '/about' },
+      { label: 'News', to: '/about' },
+      { label: 'Media Kit', to: '/about' },
+      { label: 'Brand Center', to: '/about' },
       { label: 'Careers', to: '/about' },
-      { label: 'Open Source', href: 'https://github.com/dieumerci-niyonkuru/remote-team-manager' },
+      { label: 'Engineering Blog', to: '/about' },
+      { label: 'Design Blog', to: '/about' },
+      { label: 'Contact Us', to: '/about' },
     ],
   },
 ];
+
+const FT_REGIONS = [
+  { title: 'AMERICAS', items: [
+    { code: 'es', cc: 'MX', name: 'Latinoamérica (español)' },
+    { code: 'pt', cc: 'BR', name: 'Brasil (português)' },
+    { code: 'en', cc: 'US', name: 'United States (English)' },
+  ]},
+  { title: 'EUROPE', items: [
+    { code: 'de', cc: 'DE', name: 'Deutschland (Deutsch)' },
+    { code: 'es', cc: 'ES', name: 'España (español)' },
+    { code: 'fr', cc: 'FR', name: 'France (français)' },
+    { code: 'it', cc: 'IT', name: 'Italia (italiano)' },
+    { code: 'en', cc: 'GB', name: 'United Kingdom (English)' },
+    { code: 'nl', cc: 'NL', name: 'Nederland (Nederlands)' },
+    { code: 'pl', cc: 'PL', name: 'Polska (Polski)' },
+    { code: 'ru', cc: 'RU', name: 'Россия (Русский)' },
+    { code: 'tr', cc: 'TR', name: 'Türkiye (Türkçe)' },
+  ]},
+  { title: 'AFRICA', items: [
+    { code: 'rw', cc: 'RW', name: 'Rwanda (Kinyarwanda)' },
+    { code: 'sw', cc: 'KE', name: 'Kenya (Kiswahili)' },
+    { code: 'fr', cc: 'CD', name: 'Congo (RDC) (français)' },
+    { code: 'en', cc: 'NG', name: 'Nigeria (English)' },
+    { code: 'en', cc: 'ZA', name: 'South Africa (English)' },
+    { code: 'ar', cc: 'EG', name: 'مصر (العربية)' },
+  ]},
+  { title: 'ASIA PACIFIC', items: [
+    { code: 'zh-CN', cc: 'CN', name: '简体中文' },
+    { code: 'zh-TW', cc: 'TW', name: '繁體中文' },
+    { code: 'hi', cc: 'IN', name: 'India (English)' },
+    { code: 'ja', cc: 'JP', name: '日本 (日本語)' },
+    { code: 'ko', cc: 'KR', name: '대한민국 (한국어)' },
+    { code: 'vi', cc: 'VN', name: 'Việt Nam (Tiếng Việt)' },
+    { code: 'th', cc: 'TH', name: 'ไทย' },
+    { code: 'id', cc: 'ID', name: 'Indonesia (Bahasa)' },
+  ]},
+];
+
+const FT_ALL = FT_REGIONS.flatMap(r => r.items);
+
+function FooterLangPicker() {
+  const [open, setOpen] = useState(false);
+  const [currentCC, setCurrentCC] = useState(() => {
+    try { return localStorage.getItem('rtm-region') || 'US'; } catch { return 'US'; }
+  });
+  useEffect(() => {
+    if (!open) return;
+    const h = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
+  }, [open]);
+
+  const select = (item) => {
+    try { localStorage.setItem('rtm-region', item.cc); } catch {}
+    setCurrentCC(item.cc);
+    if (item.code === 'en') {
+      document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC';
+      document.cookie = 'googtrans=; path=/; domain=.' + window.location.hostname + '; expires=Thu, 01 Jan 1970 00:00:00 UTC';
+      window.location.reload();
+    } else {
+      const el = document.querySelector('#google_translate_element select');
+      if (el) { el.value = item.code; el.dispatchEvent(new Event('change')); }
+    }
+    setOpen(false);
+  };
+
+  return (
+    <div className="notranslate">
+      <button onClick={() => setOpen(v => !v)} className="ft-lang-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        Select Region
+      </button>
+      {open && (
+        <>
+          <div className="gt-region-backdrop" onClick={() => setOpen(false)} />
+          <div className="gt-region-panel">
+            <button className="gt-region-close" onClick={() => setOpen(false)}>&times;</button>
+            <div className="gt-region-header">
+              <h3>Change Region</h3>
+              <p>Selecting a different region will change the language and content of remoteteam.app.</p>
+            </div>
+            <div className="gt-region-grid">
+              {FT_REGIONS.map(region => (
+                <div key={region.title}>
+                  <div className="gt-region-title">{region.title}</div>
+                  {region.items.map((item, idx) => (
+                    <button key={item.name + idx}
+                      className={`gt-region-item${currentCC === item.cc ? ' gt-region-active' : ''}`}
+                      onClick={() => select(item)}>
+                      <span className="gt-cc">{item.cc}</span>
+                      <span>{item.name}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 function ScrollToTop() {
   return (
@@ -120,15 +243,24 @@ export default function Footer() {
           padding: clamp(40px, 6vw, 72px) clamp(16px, 4vw, 32px) clamp(32px, 4vw, 48px);
         }
         .ft-main-inner {
-          max-width: 1200px;
+          max-width: 1280px;
           margin: 0 auto;
           display: flex;
           gap: clamp(24px, 4vw, 48px);
         }
 
-        /* Brand column */
+        /* Left column (brand + why) */
+        .ft-left-col {
+          flex: 0 0 200px;
+          display: flex;
+          flex-direction: column;
+          gap: 32px;
+        }
+        .ft-why-col {
+          display: flex;
+          flex-direction: column;
+        }
         .ft-brand-col {
-          flex: 0 0 220px;
           display: flex;
           flex-direction: column;
           gap: 16px;
@@ -142,7 +274,7 @@ export default function Footer() {
           line-height: 1;
         }
         .ft-brand-name span {
-          color: #0891b2;
+          color: #1976D2;
         }
         .ft-brand-desc {
           font-size: 13px;
@@ -187,7 +319,7 @@ export default function Footer() {
           display: inline-block;
         }
         .ft-col-link:hover {
-          color: #0891b2;
+          color: #1976D2;
         }
 
         /* ── Bottom bar ── */
@@ -222,7 +354,7 @@ export default function Footer() {
           transition: color 0.15s;
         }
         .ft-bottom-link:hover {
-          color: #0891b2;
+          color: #1976D2;
         }
         .ft-bottom-right {
           display: flex;
@@ -244,12 +376,34 @@ export default function Footer() {
           transition: all 0.2s;
         }
         .ft-social:hover {
-          background: #0891b2;
+          background: #1976D2;
           color: #fff;
-          border-color: #0891b2;
+          border-color: #1976D2;
           transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(8,145,178,0.3);
+          box-shadow: 0 4px 12px rgba(25,118,210,0.3);
         }
+        .ft-lang-btn {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          background: var(--bg3);
+          border: 1px solid var(--border);
+          border-radius: 8px;
+          padding: 7px 14px;
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--text3);
+          cursor: pointer;
+          font-family: inherit;
+          transition: all 0.2s;
+          white-space: nowrap;
+        }
+        .ft-lang-btn:hover {
+          border-color: #1976D2;
+          color: #1976D2;
+        }
+        /* Footer uses shared .gt-region-* classes from index.html */
+
         .ft-scroll-top {
           width: 34px;
           height: 34px;
@@ -264,9 +418,9 @@ export default function Footer() {
           transition: all 0.2s;
         }
         .ft-scroll-top:hover {
-          background: #0891b2;
+          background: #1976D2;
           color: #fff;
-          border-color: #0891b2;
+          border-color: #1976D2;
           transform: translateY(-2px);
         }
 
@@ -275,11 +429,11 @@ export default function Footer() {
           .ft-main-inner {
             flex-direction: column;
           }
-          .ft-brand-col {
+          .ft-left-col {
             flex: none;
             flex-direction: row;
-            align-items: center;
-            gap: 20px;
+            align-items: flex-start;
+            gap: 40px;
           }
           .ft-brand-desc { display: none; }
           .ft-cols {
@@ -287,6 +441,10 @@ export default function Footer() {
           }
         }
         @media (max-width: 640px) {
+          .ft-left-col {
+            flex-direction: column;
+            gap: 24px;
+          }
           .ft-cols {
             grid-template-columns: repeat(2, 1fr);
             gap: 24px 16px;
@@ -312,10 +470,13 @@ export default function Footer() {
       {/* ── Main Footer ── */}
       <div className="ft-main">
         <div className="ft-main-inner">
-          <div className="ft-brand-col">
-            <div>
-              <div className="ft-brand-name">
-                Remote<span>Team</span>
+          <div className="ft-left-col">
+            <div className="ft-brand-col">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+                <img src="/remoteteam-logo.png" alt="RemoteTeam" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }} />
+                <div className="ft-brand-name">
+                  Remote<span>Team</span>
+                </div>
               </div>
               <p className="ft-brand-desc">
                 The all-in-one workspace for remote teams. Projects, chat, video, wiki, and AI — unified.
@@ -327,6 +488,16 @@ export default function Footer() {
                   </a>
                 ))}
               </div>
+            </div>
+            <div className="ft-why-col">
+              <h4 className="ft-col-title">WHY REMOTETEAM?</h4>
+              <ul className="ft-col-list">
+                {WHY_LINKS.map(l => (
+                  <li key={l.label}>
+                    <Link to={l.to} className="ft-col-link">{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
@@ -362,6 +533,7 @@ export default function Footer() {
             <a href="https://github.com/dieumerci-niyonkuru/remote-team-manager" target="_blank" rel="noopener noreferrer" className="ft-bottom-link">Report an Issue</a>
           </div>
           <div className="ft-bottom-right">
+            <FooterLangPicker />
             <ScrollToTop />
           </div>
         </div>

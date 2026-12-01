@@ -12,7 +12,7 @@ const CATEGORIES = [
   { key: 'engineering', label: 'Engineering', emoji: '💻', color: '#3b82f6' },
   { key: 'onboarding', label: 'Onboarding', emoji: '🚀', color: '#8b5cf6' },
   { key: 'security', label: 'Security', emoji: '🔒', color: '#ef4444' },
-  { key: 'deployment', label: 'Deployment', emoji: '📦', color: '#06b6d4' },
+  { key: 'deployment', label: 'Deployment', emoji: '📦', color: '#2196F3' },
   { key: 'incident', label: 'Incident Response', emoji: '🚨', color: '#f59e0b' },
   { key: 'communication', label: 'Communication', emoji: '💬', color: '#10b981' },
   { key: 'hr', label: 'HR & People', emoji: '👥', color: '#ec4899' },

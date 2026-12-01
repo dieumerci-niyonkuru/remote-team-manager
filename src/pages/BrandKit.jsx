@@ -9,9 +9,9 @@ const load = () => {
   try {
     return JSON.parse(localStorage.getItem(LS_KEY) || 'null') || {
       colors: [
-        { id: 1, name: 'Primary', hex: '#0891b2', usage: 'Main brand color, CTAs, links' },
-        { id: 2, name: 'Primary Light', hex: '#22d3ee', usage: 'Hover states, accents' },
-        { id: 3, name: 'Primary Dark', hex: '#0e7490', usage: 'Headers, active states' },
+        { id: 1, name: 'Primary', hex: '#1976D2', usage: 'Main brand color, CTAs, links' },
+        { id: 2, name: 'Primary Light', hex: '#42A5F5', usage: 'Hover states, accents' },
+        { id: 3, name: 'Primary Dark', hex: '#1565C0', usage: 'Headers, active states' },
         { id: 4, name: 'Success', hex: '#10b981', usage: 'Success messages, positive indicators' },
         { id: 5, name: 'Warning', hex: '#f59e0b', usage: 'Warnings, pending states' },
         { id: 6, name: 'Danger', hex: '#ef4444', usage: 'Errors, destructive actions' },
@@ -33,7 +33,7 @@ const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } c
 const GUIDE_CATEGORIES = [
   { key: 'logo', label: 'Logo', emoji: '🎨', color: '#8b5cf6' },
   { key: 'voice', label: 'Voice & Tone', emoji: '💬', color: '#3b82f6' },
-  { key: 'spacing', label: 'Spacing & Layout', emoji: '📐', color: '#06b6d4' },
+  { key: 'spacing', label: 'Spacing & Layout', emoji: '📐', color: '#2196F3' },
   { key: 'imagery', label: 'Imagery', emoji: '🖼️', color: '#10b981' },
   { key: 'icons', label: 'Icons', emoji: '✨', color: '#f59e0b' },
   { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },

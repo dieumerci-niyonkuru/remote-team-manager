@@ -12,7 +12,7 @@ const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } c
 const CATEGORIES = [
   { key: 'hardware', label: 'Hardware', emoji: '💻', color: '#3b82f6', icon: <Laptop size={14} /> },
   { key: 'software', label: 'Software License', emoji: '📦', color: '#8b5cf6', icon: <Package size={14} /> },
-  { key: 'server', label: 'Server / Cloud', emoji: '☁️', color: '#06b6d4', icon: <Server size={14} /> },
+  { key: 'server', label: 'Server / Cloud', emoji: '☁️', color: '#2196F3', icon: <Server size={14} /> },
   { key: 'api_key', label: 'API Key / Secret', emoji: '🔑', color: '#f59e0b', icon: <Key size={14} /> },
   { key: 'subscription', label: 'Subscription', emoji: '💳', color: '#ec4899', icon: <CreditCard size={14} /> },
   { key: 'domain', label: 'Domain / SSL', emoji: '🌐', color: '#10b981' },

@@ -9,7 +9,7 @@ const LS_KEY = 'rtm-clients';
 const STATUSES = ['Active','Prospect','Onboarding','Paused','Churned'];
 const STATUS_COLORS = { Active:'#10b981', Prospect:'#3b82f6', Onboarding:'#f59e0b', Paused:'#8b5cf6', Churned:'#ef4444' };
 const TIERS = ['Enterprise','Business','Starter','Free Trial','Custom'];
-const TIER_COLORS = { Enterprise:'#f59e0b', Business:'#3b82f6', Starter:'#10b981', 'Free Trial':'#8b5cf6', Custom:'#06b6d4' };
+const TIER_COLORS = { Enterprise:'#f59e0b', Business:'#3b82f6', Starter:'#10b981', 'Free Trial':'#8b5cf6', Custom:'#2196F3' };
 const HEALTH_SCORES = [
   { min: 80, label: 'Excellent', color: '#10b981' },
   { min: 60, label: 'Good', color: '#3b82f6' },
@@ -106,7 +106,7 @@ export default function ClientPortal() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Building2 size={22} style={{ color: '#0891b2' }} /> Client Portal
+            <Building2 size={22} style={{ color: '#1976D2' }} /> Client Portal
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{data.clients.length} clients &middot; ${stats.totalMRR.toLocaleString()}/mo MRR</p>
         </div>

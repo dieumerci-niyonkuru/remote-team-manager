@@ -10,7 +10,7 @@ interface BadgeProps {
 
 export const Badge: React.FC<BadgeProps> = ({ children, variant = 'primary', size = 'sm', className = '' }) => {
   const variants = {
-    primary: 'bg-brand/10 text-brand border-brand/20 shadow-[0_0_10px_rgba(51,102,255,0.1)]',
+    primary: 'bg-brand/10 text-brand border-brand/20 shadow-[0_0_10px_rgba(25,118,210,0.1)]',
     secondary: 'bg-white/5 text-text-tertiary border-white/10',
     success: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.1)]',
     warning: 'bg-amber-500/10 text-amber-500 border-amber-500/20 shadow-[0_0_10px_rgba(245,158,11,0.1)]',

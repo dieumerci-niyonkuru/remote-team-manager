@@ -31,7 +31,7 @@ const miniCard = {
 };
 
 const ROLE_VARIANT = { owner: 'primary', admin: 'warning', member: 'secondary' };
-const ROLE_COLORS = { owner: '#0891b2', admin: '#f59e0b', member: '#8b5cf6' };
+const ROLE_COLORS = { owner: '#1976D2', admin: '#f59e0b', member: '#8b5cf6' };
 
 const SORT_OPTIONS = [
   { key: 'name', label: 'Name' },
@@ -286,7 +286,7 @@ export default function Workspaces() {
       <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
         {[
           { label: 'Total', value: workspaces.length, icon: <Briefcase size={12} />, color: 'var(--brand)' },
-          { label: 'Owned', value: stats.owned, icon: <Crown size={12} />, color: '#0891b2' },
+          { label: 'Owned', value: stats.owned, icon: <Crown size={12} />, color: '#1976D2' },
           { label: 'Admin', value: stats.admin, icon: <Shield size={12} />, color: '#f59e0b' },
           { label: 'Member', value: stats.member, icon: <Users size={12} />, color: '#8b5cf6' },
           { label: 'Projects', value: stats.totalProjects, icon: <FolderKanban size={12} />, color: '#3b82f6' },
@@ -342,7 +342,7 @@ export default function Workspaces() {
               style={{
                 padding: '6px 12px', borderRadius: 6,
                 border: roleFilter === f.key ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: roleFilter === f.key ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: roleFilter === f.key ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: roleFilter === f.key ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
               }}>

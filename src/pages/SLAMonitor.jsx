@@ -193,7 +193,7 @@ export default function SLAMonitor() {
                         <span style={pillStyle(sc)}>{sla.status}</span>
                         <span style={pillStyle(pc)}>{sla.priority}</span>
                         <span style={pillStyle('#6b7280')}>{sla.type}</span>
-                        <span style={pillStyle('#06b6d4')}>{sla.client}</span>
+                        <span style={pillStyle('#2196F3')}>{sla.client}</span>
                       </div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0, minWidth: 120 }}>

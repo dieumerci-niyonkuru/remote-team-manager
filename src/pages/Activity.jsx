@@ -151,7 +151,7 @@ export default function Activity() {
               style={{
                 padding: '6px 12px', borderRadius: 6,
                 border: filterType === opt.value ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: filterType === opt.value ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                background: filterType === opt.value ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                 color: filterType === opt.value ? 'var(--brand)' : 'var(--text3)',
                 fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
               }}>

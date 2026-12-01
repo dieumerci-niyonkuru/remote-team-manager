@@ -12,7 +12,7 @@ const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } c
 const TYPES = [
   { key: 'employment', label: 'Employment', emoji: '👤', color: '#3b82f6' },
   { key: 'nda', label: 'NDA', emoji: '🔒', color: '#8b5cf6' },
-  { key: 'freelance', label: 'Freelance', emoji: '💼', color: '#06b6d4' },
+  { key: 'freelance', label: 'Freelance', emoji: '💼', color: '#2196F3' },
   { key: 'vendor', label: 'Vendor / SaaS', emoji: '🏢', color: '#10b981' },
   { key: 'partnership', label: 'Partnership', emoji: '🤝', color: '#f59e0b' },
   { key: 'sla', label: 'SLA', emoji: '📊', color: '#ef4444' },

@@ -61,7 +61,7 @@ export default function MeetingCost() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 12 }}>
         {[
-          { label: 'Per Meeting', value: `$${cost.perMeeting.toLocaleString()}`, color: '#0891b2' },
+          { label: 'Per Meeting', value: `$${cost.perMeeting.toLocaleString()}`, color: '#1976D2' },
           { label: 'Per Week', value: `$${cost.weekly.toLocaleString()}`, color: '#f59e0b' },
           { label: 'Per Month', value: `$${cost.monthly.toLocaleString()}`, color: '#ef4444' },
           { label: 'Per Year', value: `$${cost.yearly.toLocaleString()}`, color: '#8b5cf6' },

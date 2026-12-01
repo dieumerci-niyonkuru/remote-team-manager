@@ -1,6 +1,6 @@
 export const colors = {
-  brand: '#0891b2',
-  accentViolet: '#06b6d4',
+  brand: '#1976D2',
+  accentViolet: '#2196F3',
   backgroundLight: '#ffffff',
   backgroundDark: '#0d1425',
   textPrimary: '#ffffff',

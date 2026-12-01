@@ -143,7 +143,7 @@ function MemberDetailModal({ member, tasks, onClose, onSave }) {
             <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6, display: 'block' }}>Skills</label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
               {skills.map((s, i) => (
-                <span key={i} style={{ ...pillStyle('var(--brand)', 'rgba(8,145,178,0.1)'), cursor: 'pointer' }}
+                <span key={i} style={{ ...pillStyle('var(--brand)', 'rgba(25,118,210,0.1)'), cursor: 'pointer' }}
                   onClick={() => setSkills(skills.filter((_, j) => j !== i))} title="Click to remove">
                   {s} &times;
                 </span>
@@ -344,7 +344,7 @@ export default function Team() {
         <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name, skill, or role..."
           style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px 8px 30px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', transition: 'border-color 0.2s, box-shadow 0.2s', boxSizing: 'border-box' }}
-          onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(8,145,178,0.1)'; }}
+          onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(25,118,210,0.1)'; }}
           onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; }}
         />
       </div>
@@ -420,7 +420,7 @@ export default function Team() {
                 {p.skills?.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'center' }}>
                     {p.skills.slice(0, 4).map((s, j) => (
-                      <span key={j} style={pillStyle('var(--brand)', 'rgba(8,145,178,0.08)')}>{s}</span>
+                      <span key={j} style={pillStyle('var(--brand)', 'rgba(25,118,210,0.08)')}>{s}</span>
                     ))}
                     {p.skills.length > 4 && <span style={pillStyle('var(--text3)', 'var(--bg3)')}>+{p.skills.length - 4}</span>}
                   </div>
@@ -466,7 +466,7 @@ export default function Team() {
                 {p.skills?.length > 0 && (
                   <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                     {p.skills.slice(0, 3).map((s, j) => (
-                      <span key={j} style={pillStyle('var(--brand)', 'rgba(8,145,178,0.08)')}>{s}</span>
+                      <span key={j} style={pillStyle('var(--brand)', 'rgba(25,118,210,0.08)')}>{s}</span>
                     ))}
                   </div>
                 )}
@@ -510,7 +510,7 @@ export default function Team() {
                         return (
                           <td key={s} style={{ textAlign: 'center', padding: '4px', borderBottom: '1px solid var(--border)' }}>
                             {has ? (
-                              <span style={{ display: 'inline-block', width: 16, height: 16, borderRadius: 4, background: 'rgba(8,145,178,0.15)', color: 'var(--brand)', lineHeight: '16px', fontSize: 10, fontWeight: 800 }}>✓</span>
+                              <span style={{ display: 'inline-block', width: 16, height: 16, borderRadius: 4, background: 'rgba(25,118,210,0.15)', color: 'var(--brand)', lineHeight: '16px', fontSize: 10, fontWeight: 800 }}>✓</span>
                             ) : (
                               <span style={{ color: 'var(--bg3)' }}>·</span>
                             )}

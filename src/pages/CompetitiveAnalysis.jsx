@@ -13,12 +13,12 @@ const CATEGORIES = [
   { key: 'direct', label: 'Direct', color: '#ef4444', emoji: '🎯' },
   { key: 'indirect', label: 'Indirect', color: '#f59e0b', emoji: '🔄' },
   { key: 'emerging', label: 'Emerging', color: '#8b5cf6', emoji: '🌱' },
-  { key: 'substitute', label: 'Substitute', color: '#06b6d4', emoji: '🔀' },
+  { key: 'substitute', label: 'Substitute', color: '#2196F3', emoji: '🔀' },
 ];
 
 const THREAT_LEVELS = [
   { key: 1, label: 'Low', color: '#10b981' },
-  { key: 2, label: 'Medium-Low', color: '#06b6d4' },
+  { key: 2, label: 'Medium-Low', color: '#2196F3' },
   { key: 3, label: 'Medium', color: '#f59e0b' },
   { key: 4, label: 'High', color: '#ef4444' },
   { key: 5, label: 'Critical', color: '#dc2626' },

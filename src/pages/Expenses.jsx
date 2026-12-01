@@ -13,7 +13,7 @@ const CATEGORIES = [
   { key: 'hardware', label: 'Hardware', color: '#8b5cf6', emoji: '🖥️' },
   { key: 'travel', label: 'Travel', color: '#10b981', emoji: '✈️' },
   { key: 'meals', label: 'Meals', color: '#f59e0b', emoji: '🍔' },
-  { key: 'office', label: 'Office Supply', color: '#06b6d4', emoji: '📎' },
+  { key: 'office', label: 'Office Supply', color: '#2196F3', emoji: '📎' },
   { key: 'training', label: 'Training', color: '#ec4899', emoji: '📚' },
   { key: 'other', label: 'Other', color: '#6b7280', emoji: '📦' },
 ];
@@ -148,7 +148,7 @@ export default function Expenses() {
       <div style={{ display: 'flex', gap: 4 }}>
         {[{ id: 'expenses', label: 'Expenses' }, { id: 'budgets', label: 'Budgets' }, { id: 'breakdown', label: 'Breakdown' }].map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            style={{ padding: '6px 14px', borderRadius: 8, border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: tab === t.id ? 'rgba(8,145,178,0.08)' : 'transparent', color: tab === t.id ? 'var(--brand)' : 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ padding: '6px 14px', borderRadius: 8, border: tab === t.id ? '1px solid var(--brand)' : '1px solid var(--border)', background: tab === t.id ? 'rgba(25,118,210,0.08)' : 'transparent', color: tab === t.id ? 'var(--brand)' : 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
             {t.label}
           </button>
         ))}

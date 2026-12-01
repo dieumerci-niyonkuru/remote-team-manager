@@ -69,7 +69,7 @@ export default function ProductivityScore({ tasks = [], projects = [] }) {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, flex: 1 }}>
           {[
             { label: 'Completion', value: `${metrics.completionRate}%`, icon: <CheckCircle2 size={10} />, color: '#10b981' },
-            { label: 'Focus', value: `${metrics.focusRate}%`, icon: <Zap size={10} />, color: '#0891b2' },
+            { label: 'Focus', value: `${metrics.focusRate}%`, icon: <Zap size={10} />, color: '#1976D2' },
             { label: 'On-Time', value: `${100 - metrics.overdueRate}%`, icon: <Clock size={10} />, color: metrics.overdueRate > 20 ? '#ef4444' : '#10b981' },
             { label: 'Priority', value: `${metrics.priorityRate}%`, icon: <Target size={10} />, color: '#8b5cf6' },
           ].map((m, i) => (

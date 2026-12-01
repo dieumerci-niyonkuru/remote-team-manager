@@ -225,7 +225,7 @@ export default function Wiki() {
                   style={{
                     padding: '6px 12px', borderRadius: 6,
                     border: categoryFilter === cat ? '1px solid var(--brand)' : '1px solid var(--border)',
-                    background: categoryFilter === cat ? 'rgba(8,145,178,0.08)' : 'var(--bg2)',
+                    background: categoryFilter === cat ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
                     color: categoryFilter === cat ? 'var(--brand)' : 'var(--text3)',
                     fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
                     display: 'flex', alignItems: 'center', gap: 4,
@@ -282,7 +282,7 @@ export default function Wiki() {
                     </p>
                     <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
                       {a.category && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, color: 'var(--brand)', background: 'rgba(8,145,178,0.08)' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, color: 'var(--brand)', background: 'rgba(25,118,210,0.08)' }}>
                           {CATEGORY_ICONS[a.category?.toLowerCase()] || '📄'} {a.category}
                         </span>
                       )}
@@ -356,7 +356,7 @@ export default function Wiki() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10, flexWrap: 'wrap', fontSize: 11, color: 'var(--text3)' }}>
                     {articleDetail.author?.first_name && (
                       <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'rgba(8,145,178,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: 'var(--brand)' }}>
+                        <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'rgba(25,118,210,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, color: 'var(--brand)' }}>
                           {articleDetail.author.first_name.charAt(0)}
                         </div>
                         {articleDetail.author.first_name} {articleDetail.author.last_name || ''}
@@ -388,7 +388,7 @@ export default function Wiki() {
 
               {articleDetail.category && (
                 <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, color: 'var(--brand)', background: 'rgba(8,145,178,0.08)' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, color: 'var(--brand)', background: 'rgba(25,118,210,0.08)' }}>
                     {CATEGORY_ICONS[articleDetail.category?.toLowerCase()] || '📄'} {articleDetail.category}
                   </span>
                 </div>
@@ -437,7 +437,7 @@ export default function Wiki() {
                       style={{
                         padding: '4px 10px', borderRadius: 20, fontSize: 10, fontWeight: 600, cursor: 'pointer', transition: '0.15s',
                         border: form.category === cat.toLowerCase() ? '1px solid var(--brand)' : '1px solid var(--border)',
-                        background: form.category === cat.toLowerCase() ? 'rgba(8,145,178,0.08)' : 'var(--bg3)',
+                        background: form.category === cat.toLowerCase() ? 'rgba(25,118,210,0.08)' : 'var(--bg3)',
                         color: form.category === cat.toLowerCase() ? 'var(--brand)' : 'var(--text3)',
                       }}>
                       {CATEGORY_ICONS[cat.toLowerCase()] || '📄'} {cat}

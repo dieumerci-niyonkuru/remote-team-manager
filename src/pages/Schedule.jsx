@@ -212,7 +212,7 @@ export default function Schedule() {
                     </span>
                   </div>
                   {daysUntil !== null && (
-                    <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: isDatePast ? 'rgba(239,68,68,0.08)' : isDateToday ? 'rgba(8,145,178,0.08)' : 'var(--bg3)', color: isDatePast ? '#ef4444' : isDateToday ? 'var(--brand)' : 'var(--text3)' }}>
+                    <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: isDatePast ? 'rgba(239,68,68,0.08)' : isDateToday ? 'rgba(25,118,210,0.08)' : 'var(--bg3)', color: isDatePast ? '#ef4444' : isDateToday ? 'var(--brand)' : 'var(--text3)' }}>
                       {isDateToday ? 'Today' : isDatePast ? `${Math.abs(daysUntil)} days ago` : daysUntil === 1 ? 'Tomorrow' : `in ${daysUntil} days`}
                     </span>
                   )}
