@@ -42,6 +42,7 @@ const JoinWorkspace   = React.lazy(() => import('./pages/JoinWorkspace'))
 const Schedule        = React.lazy(() => import('./pages/Schedule'))
 const OKR             = React.lazy(() => import('./pages/OKR'))
 const Whiteboard      = React.lazy(() => import('./pages/Whiteboard'))
+const Polls           = React.lazy(() => import('./pages/Polls'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -97,6 +98,7 @@ function RouterContent() {
             <Route path="/wiki" element={<Protected><Wiki /></Protected>} />
             <Route path="/okr" element={<Protected><OKR /></Protected>} />
             <Route path="/whiteboard" element={<Protected><Whiteboard /></Protected>} />
+            <Route path="/polls" element={<Protected><Polls /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />

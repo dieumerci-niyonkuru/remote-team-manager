@@ -10,7 +10,7 @@ import {
   MessageSquare, Calendar, CalendarDays, FolderOpen, BookOpen,
   Bell, Blocks, Settings, Menu, X, ChevronLeft, ChevronDown,
   Users, Mail, PieChart, LogOut, Target, Sparkles, Video, Phone,
-  Activity, Search, Zap, PenLine,
+  Activity, Search, Zap, PenLine, BarChart3,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -64,6 +64,7 @@ export default function Sidebar() {
     { to: '/files', label: t('nav.files', 'Files'), icon: <FolderOpen size={18} /> },
     { to: '/okr', label: t('okr.title', 'OKRs'), icon: <Target size={18} /> },
     { to: '/whiteboard', label: 'Whiteboard', icon: <PenLine size={18} /> },
+    { to: '/polls', label: 'Polls', icon: <BarChart3 size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },
