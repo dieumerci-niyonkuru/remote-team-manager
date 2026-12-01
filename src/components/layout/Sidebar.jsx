@@ -13,7 +13,7 @@ import {
   Activity, Search, Zap, PenLine, BarChart3, Timer, Brain, Map,
   ClipboardList, History, Receipt, FileText, CalendarCheck, Bookmark,
   AlertTriangle, Crosshair, GraduationCap, Code2, Scale,
-  ShieldAlert, FileCheck,
+  ShieldAlert, FileCheck, Heart, Rocket,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -85,6 +85,8 @@ export default function Sidebar() {
     { to: '/decisions', label: 'Decisions', icon: <Scale size={18} /> },
     { to: '/risks', label: 'Risk Register', icon: <ShieldAlert size={18} /> },
     { to: '/sops', label: 'SOPs', icon: <FileCheck size={18} /> },
+    { to: '/sprints', label: 'Sprints', icon: <Rocket size={18} /> },
+    { to: '/team-health', label: 'Team Health', icon: <Heart size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },
