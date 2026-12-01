@@ -27,6 +27,8 @@ import HabitTracker from '../components/dashboard/HabitTracker';
 import TeamLeaderboard from '../components/dashboard/TeamLeaderboard';
 import RetroBoard from '../components/dashboard/RetroBoard';
 import TeamAgreements from '../components/dashboard/TeamAgreements';
+import Announcements from '../components/dashboard/Announcements';
+import ResourceLibrary from '../components/dashboard/ResourceLibrary';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -477,6 +479,12 @@ export default function Dashboard() {
         <div className="dash-two-col">
           <TeamLeaderboard tasks={tasks} members={members} />
           <MeetingCost />
+        </div>
+
+        {/* ── Announcements + Resources ── */}
+        <div className="dash-two-col">
+          <Announcements />
+          <ResourceLibrary />
         </div>
 
         {/* ── Retro Board + Team Agreements ── */}
