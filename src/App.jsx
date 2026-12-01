@@ -43,6 +43,7 @@ const Schedule        = React.lazy(() => import('./pages/Schedule'))
 const OKR             = React.lazy(() => import('./pages/OKR'))
 const Whiteboard      = React.lazy(() => import('./pages/Whiteboard'))
 const Polls           = React.lazy(() => import('./pages/Polls'))
+const TimeTracker     = React.lazy(() => import('./pages/TimeTracker'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -99,6 +100,7 @@ function RouterContent() {
             <Route path="/okr" element={<Protected><OKR /></Protected>} />
             <Route path="/whiteboard" element={<Protected><Whiteboard /></Protected>} />
             <Route path="/polls" element={<Protected><Polls /></Protected>} />
+            <Route path="/time-tracker" element={<Protected><TimeTracker /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
