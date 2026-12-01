@@ -35,6 +35,7 @@ const CAPABILITIES = [
   { icon: <Zap size={18} />, label: 'Team Changelog' },
   { icon: <Lock size={18} />, label: 'Expense Tracker' },
   { icon: <FileText size={18} />, label: 'Meeting Notes' },
+  { icon: <Calendar size={18} />, label: 'Daily Planner' },
 ];
 
 const STEPS = [
@@ -46,7 +47,7 @@ const STEPS = [
 const STATS = [
   { label: 'Teams worldwide', end: 500, suffix: '+' },
   { label: 'Tasks completed', end: 50, suffix: 'K+' },
-  { label: 'Built-in features', end: 35, suffix: '+' },
+  { label: 'Built-in features', end: 40, suffix: '+' },
   { label: 'Uptime SLA', end: 99.9, suffix: '%' },
 ];
 

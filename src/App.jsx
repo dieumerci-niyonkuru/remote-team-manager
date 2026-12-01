@@ -51,6 +51,7 @@ const Changelog       = React.lazy(() => import('./pages/Changelog'))
 const Expenses        = React.lazy(() => import('./pages/Expenses'))
 const MeetingNotes    = React.lazy(() => import('./pages/MeetingNotes'))
 const DailyPlanner    = React.lazy(() => import('./pages/DailyPlanner'))
+const Bookmarks       = React.lazy(() => import('./pages/Bookmarks'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -115,6 +116,7 @@ function RouterContent() {
             <Route path="/expenses" element={<Protected><Expenses /></Protected>} />
             <Route path="/meetings" element={<Protected><MeetingNotes /></Protected>} />
             <Route path="/planner" element={<Protected><DailyPlanner /></Protected>} />
+            <Route path="/bookmarks" element={<Protected><Bookmarks /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
