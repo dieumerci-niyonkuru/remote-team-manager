@@ -68,6 +68,8 @@ const Contracts       = React.lazy(() => import('./pages/Contracts'))
 const Runbooks        = React.lazy(() => import('./pages/Runbooks'))
 const CompetitiveAnalysis = React.lazy(() => import('./pages/CompetitiveAnalysis'))
 const AssetInventory  = React.lazy(() => import('./pages/AssetInventory'))
+const LeaveTracker    = React.lazy(() => import('./pages/LeaveTracker'))
+const Feedback360     = React.lazy(() => import('./pages/Feedback360'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -149,6 +151,8 @@ function RouterContent() {
             <Route path="/runbooks" element={<Protected><Runbooks /></Protected>} />
             <Route path="/competitors" element={<Protected><CompetitiveAnalysis /></Protected>} />
             <Route path="/assets" element={<Protected><AssetInventory /></Protected>} />
+            <Route path="/leaves" element={<Protected><LeaveTracker /></Protected>} />
+            <Route path="/feedback-360" element={<Protected><Feedback360 /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
