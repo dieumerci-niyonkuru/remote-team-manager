@@ -68,6 +68,10 @@ const CAPABILITIES = [
   { icon: <FileText size={18} />, label: 'Document Templates' },
   { icon: <Target size={18} />, label: 'Proposal Builder' },
   { icon: <Shield size={18} />, label: 'SLA Monitor' },
+  { icon: <Users size={18} />, label: 'Interview Pipeline' },
+  { icon: <FileText size={18} />, label: 'Form Builder' },
+  { icon: <Shield size={18} />, label: 'Service Desk' },
+  { icon: <Globe size={18} />, label: 'Benefits Dashboard' },
 ];
 
 const STEPS = [
@@ -79,7 +83,7 @@ const STEPS = [
 const STATS = [
   { label: 'Teams worldwide', end: 500, suffix: '+' },
   { label: 'Tasks completed', end: 50, suffix: 'K+' },
-  { label: 'Built-in features', end: 105, suffix: '+' },
+  { label: 'Built-in features', end: 115, suffix: '+' },
   { label: 'Uptime SLA', end: 99.9, suffix: '%' },
 ];
 

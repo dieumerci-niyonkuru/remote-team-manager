@@ -17,7 +17,8 @@ import {
   FileSignature, TerminalSquare, Radar, Package,
   CalendarOff, MessageCircleHeart, Network, Paintbrush, Contact, Plane,
   Banknote, TerminalIcon, Share2, Archive, Building2, BarChart3 as CapacityIcon,
-  Store, FileStack, FileEdit, ShieldCheck,
+  Store, FileStack, FileEdit, ShieldCheck, UserCheck, FileText as FormIcon,
+  Headphones, Heart as HeartIcon,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -113,6 +114,10 @@ export default function Sidebar() {
     { to: '/templates', label: 'Templates', icon: <FileStack size={18} /> },
     { to: '/proposals', label: 'Proposals', icon: <FileEdit size={18} /> },
     { to: '/sla', label: 'SLA Monitor', icon: <ShieldCheck size={18} /> },
+    { to: '/interviews', label: 'Interviews', icon: <UserCheck size={18} /> },
+    { to: '/form-builder', label: 'Form Builder', icon: <FormIcon size={18} /> },
+    { to: '/service-desk', label: 'Service Desk', icon: <Headphones size={18} /> },
+    { to: '/benefits', label: 'Benefits', icon: <HeartIcon size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },

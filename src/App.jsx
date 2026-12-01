@@ -84,6 +84,10 @@ const VendorManagement = React.lazy(() => import('./pages/VendorManagement'))
 const DocTemplates    = React.lazy(() => import('./pages/DocTemplates'))
 const ProposalBuilder = React.lazy(() => import('./pages/ProposalBuilder'))
 const SLAMonitor      = React.lazy(() => import('./pages/SLAMonitor'))
+const InterviewPipeline = React.lazy(() => import('./pages/InterviewPipeline'))
+const FormBuilder     = React.lazy(() => import('./pages/FormBuilder'))
+const ServiceDesk     = React.lazy(() => import('./pages/ServiceDesk'))
+const BenefitsDashboard = React.lazy(() => import('./pages/BenefitsDashboard'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -181,6 +185,10 @@ function RouterContent() {
             <Route path="/templates" element={<Protected><DocTemplates /></Protected>} />
             <Route path="/proposals" element={<Protected><ProposalBuilder /></Protected>} />
             <Route path="/sla" element={<Protected><SLAMonitor /></Protected>} />
+            <Route path="/interviews" element={<Protected><InterviewPipeline /></Protected>} />
+            <Route path="/form-builder" element={<Protected><FormBuilder /></Protected>} />
+            <Route path="/service-desk" element={<Protected><ServiceDesk /></Protected>} />
+            <Route path="/benefits" element={<Protected><BenefitsDashboard /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
