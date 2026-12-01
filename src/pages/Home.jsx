@@ -40,6 +40,10 @@ const CAPABILITIES = [
   { icon: <Target size={18} />, label: 'Goals & Habits' },
   { icon: <Monitor size={18} />, label: 'Status Page' },
   { icon: <Layers size={18} />, label: 'Learning Paths' },
+  { icon: <Cpu size={18} />, label: 'Code Snippets' },
+  { icon: <Lock size={18} />, label: 'Decision Log' },
+  { icon: <Shield size={18} />, label: 'Risk Register' },
+  { icon: <FileText size={18} />, label: 'SOPs' },
 ];
 
 const STEPS = [
@@ -51,7 +55,7 @@ const STEPS = [
 const STATS = [
   { label: 'Teams worldwide', end: 500, suffix: '+' },
   { label: 'Tasks completed', end: 50, suffix: 'K+' },
-  { label: 'Built-in features', end: 50, suffix: '+' },
+  { label: 'Built-in features', end: 55, suffix: '+' },
   { label: 'Uptime SLA', end: 99.9, suffix: '%' },
 ];
 
