@@ -45,6 +45,7 @@ const Whiteboard      = React.lazy(() => import('./pages/Whiteboard'))
 const Polls           = React.lazy(() => import('./pages/Polls'))
 const TimeTracker     = React.lazy(() => import('./pages/TimeTracker'))
 const KnowledgeBase   = React.lazy(() => import('./pages/KnowledgeBase'))
+const Roadmap         = React.lazy(() => import('./pages/Roadmap'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -103,6 +104,7 @@ function RouterContent() {
             <Route path="/polls" element={<Protected><Polls /></Protected>} />
             <Route path="/time-tracker" element={<Protected><TimeTracker /></Protected>} />
             <Route path="/knowledge" element={<Protected><KnowledgeBase /></Protected>} />
+            <Route path="/roadmap" element={<Protected><Roadmap /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />

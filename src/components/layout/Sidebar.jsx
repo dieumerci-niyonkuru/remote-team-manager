@@ -10,7 +10,7 @@ import {
   MessageSquare, Calendar, CalendarDays, FolderOpen, BookOpen,
   Bell, Blocks, Settings, Menu, X, ChevronLeft, ChevronDown,
   Users, Mail, PieChart, LogOut, Target, Sparkles, Video, Phone,
-  Activity, Search, Zap, PenLine, BarChart3, Timer, Brain,
+  Activity, Search, Zap, PenLine, BarChart3, Timer, Brain, Map,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -67,6 +67,7 @@ export default function Sidebar() {
     { to: '/polls', label: 'Polls', icon: <BarChart3 size={18} /> },
     { to: '/time-tracker', label: 'Time Tracker', icon: <Timer size={18} /> },
     { to: '/knowledge', label: 'Knowledge Base', icon: <Brain size={18} /> },
+    { to: '/roadmap', label: 'Roadmap', icon: <Map size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },
