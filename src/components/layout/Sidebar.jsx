@@ -14,6 +14,7 @@ import {
   ClipboardList, History, Receipt, FileText, CalendarCheck, Bookmark,
   AlertTriangle, Crosshair, GraduationCap, Code2, Scale,
   ShieldAlert, FileCheck, Heart, Rocket, CreditCard, Palette,
+  FileSignature, TerminalSquare,
 } from 'lucide-react';
 import ThemeSwitcher from './ThemeSwitcher';
 import { Tooltip } from '../common/Tooltip';
@@ -89,6 +90,8 @@ export default function Sidebar() {
     { to: '/team-health', label: 'Team Health', icon: <Heart size={18} /> },
     { to: '/invoices', label: 'Invoices', icon: <CreditCard size={18} /> },
     { to: '/mood-board', label: 'Mood Board', icon: <Palette size={18} /> },
+    { to: '/contracts', label: 'Contracts', icon: <FileSignature size={18} /> },
+    { to: '/runbooks', label: 'Runbooks', icon: <TerminalSquare size={18} /> },
     { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
     { to: '/integrations', label: t('nav.integrations', 'Integrations'), icon: <Blocks size={18} /> },
     { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },
