@@ -13,47 +13,6 @@ import {
 
 /* ═══════════════════════ DATA ═══════════════════════ */
 
-const NAV_ITEMS = [
-  {
-    label: 'Product', items: [
-      { label: 'Dashboard', desc: 'AI-powered overview of your workspace', href: '/dashboard', icon: Monitor },
-      { label: 'Projects', desc: 'Kanban boards, timelines & milestones', href: '/projects', icon: Briefcase },
-      { label: 'Tasks', desc: 'Smart task management with priorities', href: '/tasks', icon: Target },
-      { label: 'Chat', desc: 'Real-time messaging with threads', href: '/chat', icon: MessageSquare },
-      { label: 'Video Calls', desc: 'HD video with screen sharing', href: '/call/demo', icon: Video },
-      { label: 'AI Assistant', desc: 'Intelligent insights & automation', href: '/ai', icon: Sparkles },
-    ]
-  },
-  {
-    label: 'Solutions', items: [
-      { label: 'HR & People', desc: 'Employee management & reviews', href: '/hr', icon: Users },
-      { label: 'Payroll', desc: 'Compensation & pay run tracking', href: '/payroll', icon: Clock },
-      { label: 'Benefits', desc: 'Benefits enrollment & cost analysis', href: '/benefits', icon: Heart },
-      { label: 'Invoices & Billing', desc: 'Invoice generation & tracking', href: '/invoices', icon: FileText },
-      { label: 'Client Portal', desc: 'CRM with health scores', href: '/clients', icon: Globe },
-      { label: 'Service Desk', desc: 'Internal IT help desk', href: '/service-desk', icon: Headphones },
-    ]
-  },
-  {
-    label: 'Tools', items: [
-      { label: 'Wiki & Docs', desc: 'Knowledge base with version control', href: '/wiki', icon: BookOpen },
-      { label: 'Whiteboard', desc: 'Collaborative drawing & diagrams', href: '/whiteboard', icon: Layers },
-      { label: 'Form Builder', desc: 'Custom forms & data collection', href: '/form-builder', icon: FileText },
-      { label: 'Workflow Builder', desc: 'No-code process automation', href: '/workflow-builder', icon: Workflow },
-      { label: 'API Playground', desc: 'Test & debug API endpoints', href: '/api-playground', icon: Cpu },
-      { label: 'Data Export', desc: 'Export data in any format', href: '/data-export', icon: ExternalLink },
-    ]
-  },
-  {
-    label: 'Resources', items: [
-      { label: 'About', desc: 'Our mission & team', href: '/about' },
-      { label: 'Changelog', desc: 'Latest updates & releases', href: '/changelog' },
-      { label: 'Status Page', desc: 'System uptime & incidents', href: '/status' },
-      { label: 'Learning Paths', desc: 'Courses & certifications', href: '/learning' },
-    ]
-  },
-];
-
 const SHOWCASE_SECTIONS = [
   {
     eyebrow: 'Project Management',

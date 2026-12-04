@@ -7,140 +7,12 @@ import toast from 'react-hot-toast'
 import NotificationBadge from './NotificationBadge'
 import { Button } from '../common/Button'
 import {
-  Globe, ChevronDown, LayoutDashboard, FolderKanban, CheckSquare,
+  ChevronDown, LayoutDashboard, FolderKanban, CheckSquare,
   MessageSquare, BookOpen, BarChart3, Calendar, Target, Zap,
   Briefcase, Users, Shield, Settings, Blocks, Sparkles,
-  FolderOpen, Video, Phone, Search, ArrowRight
+  FolderOpen, Video, Phone, Search, ArrowRight, Menu, X
 } from 'lucide-react'
-
-const LANGS = [
-  { code: 'en', label: 'EN', flag: '\u{1F1EC}\u{1F1E7}', name: 'English' },
-  { code: 'fr', label: 'FR', flag: '\u{1F1EB}\u{1F1F7}', name: 'Français' },
-  { code: 'rw', label: 'RW', flag: '\u{1F1F7}\u{1F1FC}', name: 'Kinyarwanda' },
-]
-
-const REGIONS = [
-  { title: 'AMERICAS', items: [
-    { code: 'es', cc: 'MX', name: 'Latinoamérica', sub: 'español' },
-    { code: 'pt', cc: 'BR', name: 'Brasil', sub: 'português' },
-    { code: 'en', cc: 'US', name: 'United States', sub: 'English' },
-  ]},
-  { title: 'EUROPE', items: [
-    { code: 'de', cc: 'DE', name: 'Deutschland', sub: 'Deutsch' },
-    { code: 'es', cc: 'ES', name: 'España', sub: 'español' },
-    { code: 'fr', cc: 'FR', name: 'France', sub: 'français' },
-    { code: 'it', cc: 'IT', name: 'Italia', sub: 'italiano' },
-    { code: 'en', cc: 'GB', name: 'United Kingdom', sub: 'English' },
-    { code: 'nl', cc: 'NL', name: 'Nederland', sub: 'Nederlands' },
-    { code: 'pl', cc: 'PL', name: 'Polska', sub: 'Polski' },
-    { code: 'ru', cc: 'RU', name: 'Россия', sub: 'Русский' },
-    { code: 'tr', cc: 'TR', name: 'Türkiye', sub: 'Türkçe' },
-  ]},
-  { title: 'AFRICA', items: [
-    { code: 'rw', cc: 'RW', name: 'Rwanda', sub: 'Kinyarwanda' },
-    { code: 'sw', cc: 'KE', name: 'Kenya', sub: 'Kiswahili' },
-    { code: 'fr', cc: 'CD', name: 'Congo (RDC)', sub: 'français' },
-    { code: 'en', cc: 'NG', name: 'Nigeria', sub: 'English' },
-    { code: 'en', cc: 'ZA', name: 'South Africa', sub: 'English' },
-    { code: 'ar', cc: 'EG', name: 'مصر', sub: 'العربية' },
-  ]},
-  { title: 'ASIA PACIFIC', items: [
-    { code: 'zh-CN', cc: 'CN', name: '简体中文', sub: '' },
-    { code: 'zh-TW', cc: 'TW', name: '繁體中文', sub: '' },
-    { code: 'hi', cc: 'IN', name: 'India', sub: 'English' },
-    { code: 'ja', cc: 'JP', name: '日本', sub: '日本語' },
-    { code: 'ko', cc: 'KR', name: '대한민국', sub: '한국어' },
-    { code: 'vi', cc: 'VN', name: 'Việt Nam', sub: 'Tiếng Việt' },
-    { code: 'th', cc: 'TH', name: 'ไทย', sub: '' },
-    { code: 'id', cc: 'ID', name: 'Indonesia', sub: 'Bahasa' },
-  ]},
-];
-
-const ALL_REGIONS_FLAT = REGIONS.flatMap(r => r.items);
-
-function triggerGoogleTranslate(langCode) {
-  const el = document.querySelector('#google_translate_element select');
-  if (el) {
-    el.value = langCode;
-    el.dispatchEvent(new Event('change'));
-  }
-}
-
-function getCurrentGTLang() {
-  const match = document.cookie.match(/googtrans=\/en\/([^;]+)/);
-  return match ? match[1] : 'en';
-}
-
-function getCurrentRegion() {
-  const code = getCurrentGTLang();
-  return ALL_REGIONS_FLAT.find(r => r.code === code) || ALL_REGIONS_FLAT.find(r => r.code === 'en');
-}
-
-function getSelectedCC() {
-  try { return localStorage.getItem('rtm-region') || 'US'; } catch { return 'US'; }
-}
-
-function RegionSwitcher() {
-  const [open, setOpen] = useState(false);
-  const [currentCC, setCurrentCC] = useState(getSelectedCC);
-
-  useEffect(() => {
-    if (!open) return;
-    const h = (e) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('keydown', h);
-    return () => document.removeEventListener('keydown', h);
-  }, [open]);
-
-  const select = (item) => {
-    try { localStorage.setItem('rtm-region', item.cc); } catch {}
-    setCurrentCC(item.cc);
-    if (item.code === 'en') {
-      document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC';
-      document.cookie = 'googtrans=; path=/; domain=.' + window.location.hostname + '; expires=Thu, 01 Jan 1970 00:00:00 UTC';
-      window.location.reload();
-    } else {
-      triggerGoogleTranslate(item.code);
-    }
-    setOpen(false);
-  };
-
-  return (
-    <div className="notranslate">
-      <button className="gt-trigger" onClick={() => setOpen(v => !v)}>
-        <Globe size={15} />
-        <span>Select Region</span>
-        <ChevronDown size={11} style={{ opacity: 0.6, transform: open ? 'rotate(180deg)' : 'none', transition: '0.2s' }} />
-      </button>
-      {open && (
-        <>
-          <div className="gt-region-backdrop" onClick={() => setOpen(false)} />
-          <div className="gt-region-panel">
-            <button className="gt-region-close" onClick={() => setOpen(false)}>&times;</button>
-            <div className="gt-region-header">
-              <h3>Change Region</h3>
-              <p>Selecting a different region will change the language and content of remoteteam.app.</p>
-            </div>
-            <div className="gt-region-grid">
-              {REGIONS.map(region => (
-                <div key={region.title} className="gt-region-col">
-                  <div className="gt-region-title">{region.title}</div>
-                  {region.items.map((item, idx) => (
-                    <button key={item.name + idx}
-                      className={`gt-region-item${currentCC === item.cc ? ' gt-region-active' : ''}`}
-                      onClick={() => select(item)}>
-                      <span className="gt-cc">{item.cc}</span>
-                      <span>{item.name}{item.sub ? ` (${item.sub})` : ''}</span>
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
+import RegionSwitcher from './RegionSwitcher'
 
 const PRODUCT_MEGA = {
   columns: [
@@ -271,6 +143,7 @@ export default function Header() {
   const [showMenu, setShowMenu] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState(null)
+  const [mobileSection, setMobileSection] = useState(null)
   const navRef = useRef(null)
   const dropdownTimeout = useRef(null)
 
@@ -288,7 +161,7 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  useEffect(() => { setShowMenu(false); setActiveDropdown(null) }, [pathname])
+  useEffect(() => { setShowMenu(false); setActiveDropdown(null); setMobileSection(null) }, [pathname])
 
   const handleLogout = async () => {
     try { await auth.logout(localStorage.getItem('rtm_refresh')) } catch {}
@@ -401,9 +274,9 @@ export default function Header() {
               </div>
             )}
 
-            <button className="hdr-mobile" onClick={() => setShowMenu(!showMenu)}
+            <button className="hdr-mobile" onClick={() => { setShowMenu(!showMenu); setMobileSection(null) }}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 12, padding: '8px 12px', color: 'var(--text)', cursor: 'pointer', fontSize: 20, lineHeight: 1, display: 'none', alignItems: 'center', justifyContent: 'center' }}>
-              {showMenu ? '✕' : '☰'}
+              {showMenu ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
@@ -416,46 +289,65 @@ export default function Header() {
           background: 'var(--bg)', backdropFilter: 'blur(40px)', zIndex: 1001,
           padding: 'clamp(12px,3vw,24px)', overflowY: 'auto',
         }}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }} className="notranslate">
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }} className="notranslate">
             <RegionSwitcher />
           </div>
 
-          {[
-            { label: 'Product', cols: PRODUCT_MEGA.columns },
-            { label: 'Solutions', cols: SOLUTIONS_MEGA.columns },
-            { label: 'Tools', cols: TOOLS_MEGA.columns },
-            { label: 'Enterprise', cols: ENTERPRISE_MEGA.columns },
-            { label: 'Resources', cols: RESOURCES_MEGA.columns },
-          ].map(section => (
-            <div key={section.label} style={{ marginBottom: 16 }}>
-              {section.cols.map(col => (
-                <div key={col.title} style={{ marginBottom: 12 }}>
-                  <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--brand)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 8, paddingLeft: 4 }}>{col.title}</div>
-                  <div style={{ display: 'grid', gap: 6 }}>
-                    {col.items.map(item => (
-                      <Link key={item.label + item.to} to={item.to} onClick={() => setShowMenu(false)} className="mobile-nav-link"
-                        style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '10px 14px' }}>
-                        <span style={{ fontSize: 13, fontWeight: 700 }}>{item.label}</span>
-                        <span style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 500 }}>{item.desc}</span>
-                      </Link>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {[
+              { label: 'Product', mega: PRODUCT_MEGA },
+              { label: 'Solutions', mega: SOLUTIONS_MEGA },
+              { label: 'Tools', mega: TOOLS_MEGA },
+              { label: 'Enterprise', mega: ENTERPRISE_MEGA },
+              { label: 'Resources', mega: RESOURCES_MEGA },
+            ].map(section => (
+              <div key={section.label}>
+                <button
+                  onClick={() => setMobileSection(mobileSection === section.label ? null : section.label)}
+                  className="mobile-section-toggle"
+                >
+                  <span>{section.label}</span>
+                  <ChevronDown size={16} style={{ transition: '0.2s', transform: mobileSection === section.label ? 'rotate(180deg)' : 'none', opacity: 0.5 }} />
+                </button>
+                {mobileSection === section.label && (
+                  <div className="mobile-section-content">
+                    {section.mega.columns.map(col => (
+                      <div key={col.title} style={{ marginBottom: 8 }}>
+                        <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--brand)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6, paddingLeft: 4 }}>{col.title}</div>
+                        <div style={{ display: 'grid', gap: 4 }}>
+                          {col.items.map(item => (
+                            <Link key={item.label + item.to} to={item.to} onClick={() => setShowMenu(false)} className="mobile-nav-link"
+                              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
+                              {item.icon && <span style={{ color: 'var(--brand)', flexShrink: 0 }}>{item.icon}</span>}
+                              <div>
+                                <span style={{ fontSize: 13, fontWeight: 700, display: 'block' }}>{item.label}</span>
+                                <span style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 500 }}>{item.desc}</span>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
-                </div>
-              ))}
-            </div>
-          ))}
+                )}
+              </div>
+            ))}
 
-          <div style={{ marginTop: 20, display: 'grid', gap: 10 }}>
-            <Link to="/about" onClick={() => setShowMenu(false)} className="mobile-nav-link" style={{ textAlign: 'center', fontWeight: 900 }}>About Us</Link>
+            <Link to="/about" onClick={() => setShowMenu(false)} className="mobile-section-toggle" style={{ textDecoration: 'none' }}>
+              <span>About</span>
+            </Link>
+          </div>
+
+          <div style={{ marginTop: 20, display: 'grid', gap: 10, paddingBottom: 24 }}>
             {!isAuth ? (
               <>
-                <Link to="/login" onClick={() => setShowMenu(false)} className="btn btn-secondary" style={{ padding: 16, textAlign: 'center', borderRadius: 14 }}>Login</Link>
-                <Link to="/register" onClick={() => setShowMenu(false)} className="btn btn-primary" style={{ padding: 16, textAlign: 'center', borderRadius: 14 }}>Create Workspace</Link>
+                <Link to="/login" onClick={() => setShowMenu(false)} style={{ display: 'block', padding: 14, textAlign: 'center', borderRadius: 12, background: 'var(--bg3)', border: '1px solid var(--border)', color: 'var(--text)', fontWeight: 700, fontSize: 14, textDecoration: 'none', fontFamily: 'inherit' }}>Login</Link>
+                <Link to="/register" onClick={() => setShowMenu(false)} className="hdr-signup-btn" style={{ display: 'block', padding: 14, textAlign: 'center', borderRadius: 12, fontSize: 14 }}>Create Workspace</Link>
               </>
             ) : (
               <>
-                <Link to="/dashboard" onClick={() => setShowMenu(false)} className="btn btn-primary" style={{ padding: 16, textAlign: 'center', borderRadius: 14 }}>{t('nav.dashboard', 'Dashboard')}</Link>
-                <button onClick={handleLogout} className="btn btn-secondary" style={{ padding: 16, borderRadius: 14 }}>{t('auth.logout', 'Sign Out')}</button>
+                <Link to="/dashboard" onClick={() => setShowMenu(false)} className="hdr-signup-btn" style={{ display: 'block', padding: 14, textAlign: 'center', borderRadius: 12, fontSize: 14 }}>{t('nav.dashboard', 'Dashboard')}</Link>
+                <button onClick={handleLogout} style={{ padding: 14, borderRadius: 12, background: 'var(--bg3)', border: '1px solid var(--border)', color: 'var(--text)', fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}>{t('auth.logout', 'Sign Out')}</button>
               </>
             )}
           </div>
@@ -630,9 +522,26 @@ export default function Header() {
 
         .mobile-nav-link {
           padding: 12px 16px; font-size: 13px; font-weight: 700; color: var(--text); text-decoration: none;
-          border-radius: 12px; background: var(--bg3); border: 1px solid var(--border); transition: 0.2s; display: block;
+          border-radius: 10px; background: var(--bg3); border: 1px solid var(--border); transition: 0.2s; display: block;
         }
         .mobile-nav-link:hover { background: var(--bg2); border-color: var(--brand); }
+
+        .mobile-section-toggle {
+          display: flex; align-items: center; justify-content: space-between;
+          width: 100%; padding: 14px 16px; font-size: 15px; font-weight: 700;
+          color: var(--text); background: none; border: none; border-bottom: 1px solid var(--border);
+          cursor: pointer; font-family: inherit; text-align: left;
+        }
+        .mobile-section-toggle:hover { color: var(--brand); }
+        .mobile-section-content {
+          padding: 12px 8px 16px;
+          border-bottom: 1px solid var(--border);
+          animation: mobileSlide 0.2s ease;
+        }
+        @keyframes mobileSlide {
+          from { opacity: 0; transform: translateY(-8px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
 
         @keyframes mega-in {
           from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
