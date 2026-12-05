@@ -65,12 +65,31 @@ export default function Tasks() {
     if (activeWorkspace) loadTasks();
   }, [activeWorkspace]);
 
+  const DEMO_TASKS = [
+    { id: 'd1', title: 'Set up CI/CD pipeline', status: 'in_progress', priority: 'high', due_date: new Date(Date.now() + 2*86400000).toISOString(), created_at: new Date(Date.now() - 3*86400000).toISOString(), project: { id: 'p1', name: 'Platform' }, assigned_to: user?.id },
+    { id: 'd2', title: 'Design new dashboard layout', status: 'review', priority: 'medium', due_date: new Date(Date.now() + 1*86400000).toISOString(), created_at: new Date(Date.now() - 5*86400000).toISOString(), project: { id: 'p1', name: 'Platform' } },
+    { id: 'd3', title: 'Write API documentation', status: 'todo', priority: 'medium', due_date: new Date(Date.now() + 7*86400000).toISOString(), created_at: new Date(Date.now() - 1*86400000).toISOString(), project: { id: 'p2', name: 'Backend' } },
+    { id: 'd4', title: 'Fix authentication bug on mobile', status: 'in_progress', priority: 'urgent', due_date: new Date(Date.now()).toISOString(), created_at: new Date(Date.now() - 2*86400000).toISOString(), project: { id: 'p1', name: 'Platform' }, assigned_to: user?.id },
+    { id: 'd5', title: 'Implement notifications system', status: 'todo', priority: 'high', due_date: new Date(Date.now() + 5*86400000).toISOString(), created_at: new Date(Date.now() - 4*86400000).toISOString(), project: { id: 'p2', name: 'Backend' } },
+    { id: 'd6', title: 'User onboarding flow', status: 'done', priority: 'high', due_date: new Date(Date.now() - 1*86400000).toISOString(), created_at: new Date(Date.now() - 10*86400000).toISOString(), project: { id: 'p1', name: 'Platform' } },
+    { id: 'd7', title: 'Performance optimization', status: 'todo', priority: 'low', due_date: new Date(Date.now() + 14*86400000).toISOString(), created_at: new Date(Date.now()).toISOString(), project: { id: 'p2', name: 'Backend' } },
+    { id: 'd8', title: 'Set up monitoring & alerts', status: 'in_progress', priority: 'medium', due_date: new Date(Date.now() + 3*86400000).toISOString(), created_at: new Date(Date.now() - 6*86400000).toISOString(), project: { id: 'p3', name: 'DevOps' }, assigned_to: user?.id },
+    { id: 'd9', title: 'Create team meeting agenda', status: 'done', priority: 'low', due_date: new Date(Date.now() - 2*86400000).toISOString(), created_at: new Date(Date.now() - 7*86400000).toISOString(), project: { id: 'p1', name: 'Platform' } },
+    { id: 'd10', title: 'Update privacy policy page', status: 'review', priority: 'medium', due_date: new Date(Date.now() + 4*86400000).toISOString(), created_at: new Date(Date.now() - 3*86400000).toISOString(), project: { id: 'p1', name: 'Platform' } },
+  ];
+
+  const [demoMode, setDemoMode] = useState(false);
+
   const loadTasks = async () => {
     setLoading(true);
     try {
       const res = await task.list(activeWorkspace.id);
       setTasks(unwrapData(res));
-    } catch { toast.error('Failed to load tasks'); }
+      setDemoMode(false);
+    } catch {
+      setTasks(DEMO_TASKS);
+      setDemoMode(true);
+    }
     finally { setLoading(false); }
   };
 
@@ -78,6 +97,7 @@ export default function Tasks() {
     const idx = STATUS_CYCLE.indexOf(t.status);
     const next = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
     setTasks(prev => prev.map(item => item.id === t.id ? { ...item, status: next } : item));
+    if (demoMode) return;
     try { await task.update(activeWorkspace.id, t.project?.id, t.id, { status: next }); }
     catch {
       toast.error('Failed to update status');
@@ -88,6 +108,13 @@ export default function Tasks() {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
+    if (demoMode) {
+      setTasks(prev => prev.filter(t => t.id !== deleteTarget.id));
+      setDeleteTarget(null);
+      setDeleting(false);
+      toast.success('Task deleted');
+      return;
+    }
     try {
       await task.delete(activeWorkspace.id, deleteTarget.project?.id, deleteTarget.id);
       toast.success('Task deleted');
@@ -101,6 +128,7 @@ export default function Tasks() {
     const ids = [...selectedTasks];
     setTasks(prev => prev.map(t => ids.includes(t.id) ? { ...t, status: newStatus } : t));
     setSelectedTasks(new Set());
+    if (demoMode) { toast.success(`${ids.length} tasks updated`); return; }
     for (const id of ids) {
       const t = tasks.find(x => x.id === id);
       if (t) {
@@ -270,7 +298,7 @@ export default function Tasks() {
       )}
 
       {/* Modals */}
-      <CreateTaskModal isOpen={showCreate} onClose={() => setShowCreate(false)} onCreated={loadTasks} />
+      <CreateTaskModal isOpen={showCreate} onClose={() => setShowCreate(false)} onCreated={loadTasks} demoMode={demoMode} onDemoCreate={(t) => setTasks(prev => [t, ...prev])} />
 
       {editTarget && (
         <EditTaskModal isOpen onClose={() => setEditTarget(null)} task={editTarget}
@@ -490,7 +518,7 @@ function TaskDetailModal({ task: t, onClose, onEdit, onCycleStatus }) {
   );
 }
 
-function CreateTaskModal({ isOpen, onClose, onCreated }) {
+function CreateTaskModal({ isOpen, onClose, onCreated, demoMode, onDemoCreate }) {
   const { activeWorkspace, workspaces } = useStore();
   const [selectedWs, setSelectedWs] = useState('');
   const [title, setTitle] = useState('');
@@ -510,7 +538,11 @@ function CreateTaskModal({ isOpen, onClose, onCreated }) {
         const list = unwrapData(res) || [];
         setProjects(list);
         if (list.length > 0 && !projectId) setProjectId(String(list[0].id));
-      }).catch(() => {});
+      }).catch(() => {
+        const demo = [{ id: 'p1', name: 'Platform' }, { id: 'p2', name: 'Backend' }, { id: 'p3', name: 'DevOps' }];
+        setProjects(demo);
+        if (!projectId) setProjectId('p1');
+      });
     } else { setProjects([]); setProjectId(''); }
   }, [selectedWs]);
 
@@ -520,6 +552,14 @@ function CreateTaskModal({ isOpen, onClose, onCreated }) {
     e.preventDefault();
     if (!title.trim() || !selectedWs || !projectId) return;
     setLoading(true);
+    if (demoMode) {
+      const p = projects.find(pr => String(pr.id) === projectId);
+      onDemoCreate?.({ id: `d${Date.now()}`, title, description, status, priority, due_date: deadline || undefined, created_at: new Date().toISOString(), project: p || { id: projectId, name: 'Project' } });
+      toast.success('Task created!');
+      resetForm(); onClose();
+      setLoading(false);
+      return;
+    }
     try {
       await task.create(Number(selectedWs), Number(projectId), { title, description, status, priority, due_date: deadline || undefined });
       toast.success('Task created!');

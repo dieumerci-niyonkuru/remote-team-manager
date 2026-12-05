@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
 import { ai, task, proj, ws, unwrapData } from '../services/api';
@@ -7,7 +7,7 @@ import { getT } from '../i18n';
 import {
   Sparkles, Send, Brain, BarChart2, PenTool, Plus, RefreshCw, Shield, AlertTriangle,
   Users, Target, Zap, Heart, Clock, TrendingUp, TrendingDown, Scale, Activity,
-  CheckCircle2, XCircle, Lightbulb, Flame, Globe, BookOpen, MessageSquare
+  CheckCircle2, XCircle, Lightbulb, Flame, Globe, BookOpen, MessageSquare, Bot, User, Trash2
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -169,8 +169,9 @@ const CHECKIN_QUESTIONS = [
 export default function AIAssistant() {
   const { activeWorkspace, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
+  const aiLocation = typeof window !== 'undefined' ? window.history.state?.usr : null;
 
-  const [activeTab, setActiveTab] = useState('intelligence');
+  const [activeTab, setActiveTab] = useState('chatbot');
   const [prompt, setPrompt] = useState('');
   const [suggestedTasks, setSuggestedTasks] = useState([]);
   const [suggestingLoading, setSuggestingLoading] = useState(false);
@@ -298,7 +299,104 @@ export default function AIAssistant() {
 
   const completionRate = summary?.total > 0 ? Math.round(((summary.done || 0) / summary.total) * 100) : 0;
 
+  function generateLocalResponse(query, ctx) {
+    const q = query.toLowerCase();
+    if (q.includes('hello') || q.includes('hi') || q.includes('hey')) return `Hello! I'm your RemoTeam AI assistant. I can help you with project management, task tracking, team insights, and more. What would you like help with?`;
+    if (q.includes('task') && (q.includes('how many') || q.includes('count') || q.includes('total'))) return `Your workspace "${ctx.workspace}" currently has ${ctx.tasks} tasks across ${ctx.projects} projects. ${ctx.overdueTasks > 0 ? `${ctx.overdueTasks} tasks are overdue and need attention.` : 'All tasks are on track!'}`;
+    if (q.includes('team') && (q.includes('health') || q.includes('status') || q.includes('how'))) return `Your team health score is ${ctx.teamHealth}%. ${ctx.teamHealth >= 70 ? 'The team is performing well.' : ctx.teamHealth >= 40 ? 'There are some areas for improvement.' : 'The team needs attention - check the workload balancer.'} You have ${ctx.members} team members.`;
+    if (q.includes('overdue')) return ctx.overdueTasks > 0 ? `You have ${ctx.overdueTasks} overdue tasks. I recommend reviewing them in the Tasks page and either extending deadlines or redistributing them. Check the Workload Balancer tab for redistribution suggestions.` : 'Great news! You have no overdue tasks. Keep up the excellent work!';
+    if (q.includes('project')) return `You have ${ctx.projects} active projects in "${ctx.workspace}". Visit the Projects page to see detailed progress, or check the Risk Prediction tab for AI-powered risk analysis.`;
+    if (q.includes('member') || q.includes('people')) return `Your workspace has ${ctx.members} team members. Use the Team page to manage roles and permissions, or check the Workload Balancer to see how work is distributed.`;
+    if (q.includes('help') || q.includes('what can you do')) return `I can help you with:\n• Team health analysis and insights\n• Task and project summaries\n• Workload balancing suggestions\n• Risk predictions for projects\n• Writing improvement\n• Daily check-in management\n• Time zone coordination\n\nJust ask me anything about your workspace!`;
+    if (q.includes('sprint') || q.includes('agile')) return `You can manage sprints in the Sprint Planning page. Create sprints, assign stories, track velocity, and run retrospectives. Use the AI Tools tab to get AI-suggested tasks for your sprint backlog.`;
+    if (q.includes('chat') || q.includes('message')) return `The Chat feature supports channels, direct messages, threads, reactions with 5000+ emojis, file sharing, message search, pins, and bookmarks. You can also set channel rules and guidelines.`;
+    if (q.includes('video') || q.includes('call')) return `Video calls support WebRTC-based audio/video, screen sharing, in-call chat, hand raising, and participant management. Start a call from the Chat page or the Video Call page.`;
+    if (q.includes('workspace') || q.includes('create')) return `You can create workspaces from 39 different templates including Software Development, Marketing, HR, Finance, and more. Click the + button in the sidebar to create a new workspace.`;
+    return `Thanks for your question about "${query}". Based on your workspace "${ctx.workspace}" with ${ctx.tasks} tasks and ${ctx.members} members (health: ${ctx.teamHealth}%), I'd suggest checking the relevant section in the platform. You can explore Team Intelligence, Workload Balancer, or Risk Prediction tabs for detailed insights. How else can I help?`;
+  }
+
+  const [chatMessages, setChatMessages] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('rtm-ai-chat') || '[]'); } catch { return []; }
+  });
+  const [chatInput, setChatInput] = useState('');
+  const [chatLoading, setChatLoading] = useState(false);
+  const chatEndRef = useRef(null);
+  const [aiQuestionHandled, setAiQuestionHandled] = useState(false);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatMessages]);
+
+  useEffect(() => {
+    if (aiLocation?.question && !aiQuestionHandled) {
+      setAiQuestionHandled(true);
+      setActiveTab('chatbot');
+      setChatInput(aiLocation.question);
+    }
+  }, [aiLocation]);
+
+  const sendChatMessage = async () => {
+    const text = chatInput.trim();
+    if (!text || chatLoading) return;
+    const userMsg = { id: Date.now(), role: 'user', content: text, time: new Date().toISOString() };
+    const updated = [...chatMessages, userMsg];
+    setChatMessages(updated);
+    setChatInput('');
+    setChatLoading(true);
+
+    try {
+      const context = {
+        workspace: activeWorkspace?.name,
+        tasks: allTasks.length,
+        projects: allProjects.length,
+        members: allMembers.length,
+        teamHealth: teamHealth.healthScore,
+        overdueTasks: teamHealth.overdueTasks,
+      };
+
+      const systemPrompt = `You are the RemoTeam Manager AI assistant. You help users manage their remote team, projects, tasks, and workspace. Current context: Workspace "${context.workspace}" has ${context.tasks} tasks, ${context.projects} projects, ${context.members} members. Team health: ${context.teamHealth}%. Overdue: ${context.overdueTasks}. Be helpful, concise and professional. If asked about features, explain that the platform supports project management, task tracking, sprints, chat, video calls, HR, analytics, and more.`;
+
+      const res = await ai.chat ? ai.chat({ message: text, context: systemPrompt }) : ai.suggestTasks(text);
+      const data = unwrapData(res);
+      let reply = '';
+      if (typeof data === 'string') reply = data;
+      else if (data?.message) reply = data.message;
+      else if (data?.response) reply = data.response;
+      else if (data?.content) reply = data.content;
+      else if (data?.text) reply = data.text;
+      else if (data?.tasks?.length) reply = `Here are some suggestions:\n${data.tasks.map((t, i) => `${i + 1}. ${t.title || t.name || t}`).join('\n')}`;
+      else if (Array.isArray(data) && data.length) reply = data.map((t, i) => `${i + 1}. ${t.title || t.name || JSON.stringify(t)}`).join('\n');
+      else reply = generateLocalResponse(text, context);
+
+      const aiMsg = { id: Date.now() + 1, role: 'assistant', content: reply || generateLocalResponse(text, context), time: new Date().toISOString() };
+      const withReply = [...updated, aiMsg];
+      setChatMessages(withReply);
+      try { localStorage.setItem('rtm-ai-chat', JSON.stringify(withReply.slice(-50))); } catch {}
+    } catch {
+      const context = {
+        workspace: activeWorkspace?.name,
+        tasks: allTasks.length,
+        projects: allProjects.length,
+        members: allMembers.length,
+        teamHealth: teamHealth.healthScore,
+        overdueTasks: teamHealth.overdueTasks,
+      };
+      const fallbackMsg = { id: Date.now() + 1, role: 'assistant', content: generateLocalResponse(text, context), time: new Date().toISOString() };
+      const withFallback = [...updated, fallbackMsg];
+      setChatMessages(withFallback);
+      try { localStorage.setItem('rtm-ai-chat', JSON.stringify(withFallback.slice(-50))); } catch {}
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  const clearChat = () => {
+    setChatMessages([]);
+    try { localStorage.removeItem('rtm-ai-chat'); } catch {}
+  };
+
   const TABS = [
+    { id: 'chatbot', label: 'AI Chatbot', icon: Bot },
     { id: 'intelligence', label: 'Team Intelligence', icon: Brain },
     { id: 'workload', label: 'Workload Balancer', icon: Scale },
     { id: 'predictions', label: 'Risk Prediction', icon: Shield },
@@ -335,6 +433,91 @@ export default function AIAssistant() {
           );
         })}
       </div>
+
+      {/* ===== AI CHATBOT TAB ===== */}
+      {activeTab === 'chatbot' && (
+        <div style={{ ...cardBase, display: 'flex', flexDirection: 'column', height: 'calc(100vh - 220px)', minHeight: 400 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 32, height: 32, borderRadius: 10, background: 'linear-gradient(135deg, #1976D2, #42A5F5)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Bot size={16} color="#fff" />
+              </div>
+              <div>
+                <h3 style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', margin: 0 }}>AI Assistant</h3>
+                <p style={{ fontSize: 10, color: '#10b981', margin: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#10b981', display: 'inline-block' }} /> Online
+                </p>
+              </div>
+            </div>
+            {chatMessages.length > 0 && (
+              <button onClick={clearChat} title="Clear conversation" style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 600 }}>
+                <Trash2 size={12} /> Clear
+              </button>
+            )}
+          </div>
+
+          <div style={{ flex: 1, overflowY: 'auto', padding: '8px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {chatMessages.length === 0 && (
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+                <Bot size={40} style={{ color: 'var(--brand)', opacity: 0.3, marginBottom: 12 }} />
+                <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 4px' }}>Hi! I'm your AI Assistant</p>
+                <p style={{ fontSize: 12, color: 'var(--text3)', margin: '0 0 16px', textAlign: 'center', maxWidth: 320 }}>Ask me about your projects, tasks, team health, or anything about your workspace.</p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
+                  {['How is my team doing?', 'Show overdue tasks', 'Help me plan a sprint', 'What can you do?'].map(suggestion => (
+                    <button key={suggestion} onClick={() => { setChatInput(suggestion); }}
+                      style={{ padding: '6px 12px', borderRadius: 20, border: '1px solid var(--border)', background: 'var(--bg3)', color: 'var(--text2)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: '0.15s' }}
+                      onMouseEnter={e => { e.currentTarget.style.borderColor = '#1976D2'; e.currentTarget.style.color = '#1976D2'; }}
+                      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text2)'; }}>
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {chatMessages.map(msg => (
+              <div key={msg.id} style={{ display: 'flex', gap: 10, flexDirection: msg.role === 'user' ? 'row-reverse' : 'row', alignItems: 'flex-start' }}>
+                <div style={{ width: 28, height: 28, borderRadius: 8, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: msg.role === 'user' ? 'var(--brand)' : 'linear-gradient(135deg, #1976D2, #42A5F5)' }}>
+                  {msg.role === 'user' ? <User size={13} color="#fff" /> : <Bot size={13} color="#fff" />}
+                </div>
+                <div style={{ maxWidth: '75%', padding: '10px 14px', borderRadius: 14, background: msg.role === 'user' ? 'var(--brand)' : 'var(--bg3)', color: msg.role === 'user' ? '#fff' : 'var(--text)', borderTopRightRadius: msg.role === 'user' ? 4 : 14, borderTopLeftRadius: msg.role === 'user' ? 14 : 4, fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                  {msg.content}
+                  <div style={{ fontSize: 9, color: msg.role === 'user' ? 'rgba(255,255,255,0.6)' : 'var(--text3)', marginTop: 4, textAlign: msg.role === 'user' ? 'right' : 'left' }}>
+                    {new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {chatLoading && (
+              <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <div style={{ width: 28, height: 28, borderRadius: 8, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, #1976D2, #42A5F5)' }}>
+                  <Bot size={13} color="#fff" />
+                </div>
+                <div style={{ padding: '12px 16px', borderRadius: 14, background: 'var(--bg3)', borderTopLeftRadius: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--brand)', animation: 'typingDot 1.2s infinite', animationDelay: '0s' }} />
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--brand)', animation: 'typingDot 1.2s infinite', animationDelay: '0.2s' }} />
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--brand)', animation: 'typingDot 1.2s infinite', animationDelay: '0.4s' }} />
+                </div>
+              </div>
+            )}
+            <div ref={chatEndRef} />
+          </div>
+
+          <form onSubmit={e => { e.preventDefault(); sendChatMessage(); }} style={{ display: 'flex', gap: 8, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+            <input value={chatInput} onChange={e => setChatInput(e.target.value)}
+              placeholder="Ask me anything about your workspace..."
+              disabled={chatLoading}
+              style={{ ...inputStyle, flex: 1, borderRadius: 12 }}
+              onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatMessage(); } }} />
+            <button type="submit" disabled={!chatInput.trim() || chatLoading}
+              style={{ padding: '10px 16px', borderRadius: 12, border: 'none', background: chatInput.trim() ? '#1976D2' : 'var(--bg3)', color: chatInput.trim() ? '#fff' : 'var(--text3)', fontWeight: 700, fontSize: 13, cursor: chatInput.trim() ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'inherit', transition: '0.15s' }}>
+              <Send size={14} />
+            </button>
+          </form>
+          <style>{`@keyframes typingDot { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }`}</style>
+        </div>
+      )}
 
       {/* ===== TEAM INTELLIGENCE TAB ===== */}
       {activeTab === 'intelligence' && (

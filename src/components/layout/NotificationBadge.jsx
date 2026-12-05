@@ -24,6 +24,8 @@ export default function NotificationBadge() {
   useEffect(() => {
     if (!user) return;
     fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 30000);
+    return () => clearInterval(interval);
   }, [user, fetchUnreadCount]);
 
   const wsUrl = user ? `/ws/notifications/` : null;

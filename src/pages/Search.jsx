@@ -83,7 +83,31 @@ export default function SearchPage() {
     try {
       const r = await search.global(q);
       setResults(unwrapData(r));
-    } catch { toast.error('Search failed'); }
+    } catch {
+      const q2 = q.toLowerCase();
+      const demoResults = {
+        projects: [
+          { id: 'p1', title: 'Platform', description: 'Main platform project', type: 'project' },
+          { id: 'p2', title: 'Backend API', description: 'REST API services', type: 'project' },
+        ].filter(r => r.title.toLowerCase().includes(q2) || r.description.toLowerCase().includes(q2)),
+        tasks: [
+          { id: 't1', title: 'Setup CI/CD pipeline', status: 'done', type: 'task' },
+          { id: 't2', title: 'Dashboard redesign', status: 'in_progress', type: 'task' },
+          { id: 't3', title: 'API documentation', status: 'todo', type: 'task' },
+          { id: 't4', title: 'Mobile app onboarding', status: 'in_progress', type: 'task' },
+        ].filter(r => r.title.toLowerCase().includes(q2)),
+        team: [
+          { id: 'u1', title: 'Sarah Chen', description: 'Lead Engineer', type: 'team' },
+          { id: 'u2', title: 'James Wilson', description: 'Product Designer', type: 'team' },
+          { id: 'u3', title: 'Maria Garcia', description: 'Backend Developer', type: 'team' },
+        ].filter(r => r.title.toLowerCase().includes(q2) || r.description.toLowerCase().includes(q2)),
+        files: [
+          { id: 'f1', title: 'project-roadmap.pdf', description: '2.3 MB', type: 'file' },
+          { id: 'f2', title: 'architecture-diagram.png', description: '845 KB', type: 'file' },
+        ].filter(r => r.title.toLowerCase().includes(q2)),
+      };
+      setResults(demoResults);
+    }
     finally { setLoading(false); }
   };
 

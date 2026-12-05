@@ -43,6 +43,30 @@ api.interceptors.response.use(
         }
       }
     }
+
+    // Attach a user-friendly message for UI consumption
+    const status = err.response?.status;
+    const serverMsg = err.response?.data?.message || err.response?.data?.detail || err.response?.data?.error;
+    if (!err.friendlyMessage) {
+      if (!err.response) {
+        err.friendlyMessage = 'Unable to connect to the server. Please check your internet connection.';
+      } else if (status === 400) {
+        err.friendlyMessage = serverMsg || 'Please check your input and try again.';
+      } else if (status === 403) {
+        err.friendlyMessage = 'You don\'t have permission to do this.';
+      } else if (status === 404) {
+        err.friendlyMessage = 'The requested item was not found.';
+      } else if (status === 409) {
+        err.friendlyMessage = serverMsg || 'This conflicts with existing data. Please refresh and try again.';
+      } else if (status === 429) {
+        err.friendlyMessage = 'Too many requests. Please wait a moment and try again.';
+      } else if (status >= 500) {
+        err.friendlyMessage = 'Server error. Our team has been notified. Please try again later.';
+      } else {
+        err.friendlyMessage = serverMsg || 'Something went wrong. Please try again.';
+      }
+    }
+
     return Promise.reject(err);
   }
 );
@@ -135,6 +159,7 @@ export const ai = {
   summary: () => api.get('/ai-suggestions/summary/'),
   write: d => api.post('/ai-suggestions/write/', d),
   insights: () => api.get('/ai-suggestions/insights/'),
+  chat: d => api.post('/ai-suggestions/chat/', d),
 };
 
 export const automation = {

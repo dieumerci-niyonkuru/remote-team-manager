@@ -41,6 +41,7 @@ export default function OKR() {
   const [creatingKR, setCreatingKR] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [demoMode, setDemoMode] = useState(false);
 
   useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
 
@@ -61,7 +62,22 @@ export default function OKR() {
       );
       setObjectives(withKR);
     } catch {
-      toast.error('Failed to load OKRs');
+      setDemoMode(true);
+      setObjectives([
+        { id: 'obj-1', title: 'Increase Platform Reliability', description: 'Achieve 99.9% uptime across all services', key_results: [
+          { id: 'kr-1', title: 'Reduce p99 latency to under 200ms', status: 'on_track', progress: 72, target_value: 200, current_value: 215 },
+          { id: 'kr-2', title: 'Zero critical incidents per month', status: 'on_track', progress: 85, target_value: 0, current_value: 0 },
+          { id: 'kr-3', title: 'Deploy monitoring dashboards for all services', status: 'at_risk', progress: 45, target_value: 10, current_value: 4 },
+        ]},
+        { id: 'obj-2', title: 'Grow Active User Base', description: 'Double monthly active users by end of quarter', key_results: [
+          { id: 'kr-4', title: 'Reach 10,000 monthly active users', status: 'at_risk', progress: 38, target_value: 10000, current_value: 3800 },
+          { id: 'kr-5', title: 'Achieve 60% week-1 retention', status: 'on_track', progress: 65, target_value: 60, current_value: 52 },
+        ]},
+        { id: 'obj-3', title: 'Ship Mobile App v1', description: 'Launch iOS and Android apps', key_results: [
+          { id: 'kr-6', title: 'Complete core feature set', status: 'on_track', progress: 80, target_value: 100, current_value: 80 },
+          { id: 'kr-7', title: 'Pass app store review', status: 'off_track', progress: 10, target_value: 100, current_value: 10 },
+        ]},
+      ]);
     } finally {
       setLoading(false);
     }
@@ -76,6 +92,15 @@ export default function OKR() {
     e.preventDefault();
     if (!objForm.title.trim()) return;
     setCreatingObj(true);
+    if (demoMode) {
+      const newObj = { id: 'obj-' + Date.now(), title: objForm.title.trim(), description: objForm.description.trim(), key_results: [] };
+      setObjectives(prev => [...prev, newObj]);
+      toast.success('Objective created');
+      setShowObjModal(false);
+      setObjForm({ title: '', description: '' });
+      setCreatingObj(false);
+      return;
+    }
     try {
       await okr.createObjective({ title: objForm.title.trim(), description: objForm.description.trim(), workspace: activeWorkspace.id });
       toast.success('Objective created');
@@ -93,6 +118,13 @@ export default function OKR() {
     e.preventDefault();
     if (!editObjForm.title.trim() || !editObjTarget) return;
     setUpdatingObj(true);
+    if (demoMode) {
+      setObjectives(prev => prev.map(o => o.id === editObjTarget.id ? { ...o, title: editObjForm.title.trim(), description: editObjForm.description.trim() } : o));
+      toast.success('Objective updated');
+      setEditObjTarget(null);
+      setUpdatingObj(false);
+      return;
+    }
     try {
       await okr.updateObjective(editObjTarget.id, { title: editObjForm.title.trim(), description: editObjForm.description.trim() });
       toast.success('Objective updated');
@@ -107,6 +139,7 @@ export default function OKR() {
 
   const handleDeleteObjective = async (id) => {
     if (!confirm('Delete this objective and all its key results?')) return;
+    if (demoMode) { setObjectives(prev => prev.filter(o => o.id !== id)); toast.success('Objective deleted'); return; }
     try {
       await okr.deleteObjective(id);
       toast.success('Objective deleted');
@@ -120,15 +153,23 @@ export default function OKR() {
     e.preventDefault();
     if (!krForm.title.trim()) return;
     setCreatingKR(true);
+    const prog = krForm.target_value && krForm.current_value ? Math.round((Number(krForm.current_value) / Number(krForm.target_value)) * 100) : 0;
+    if (demoMode) {
+      const newKR = { id: 'kr-' + Date.now(), title: krForm.title.trim(), status: krForm.status, progress: prog, target_value: Number(krForm.target_value) || 0, current_value: Number(krForm.current_value) || 0 };
+      setObjectives(prev => prev.map(o => o.id === showKRModal ? { ...o, key_results: [...(o.key_results || []), newKR] } : o));
+      toast.success('Key result added');
+      setShowKRModal(null);
+      setKrForm({ title: '', status: 'on_track', target_value: '', current_value: '' });
+      setCreatingKR(false);
+      return;
+    }
     try {
       await okr.createKeyResult(showKRModal, {
         title: krForm.title.trim(),
         status: krForm.status,
         target_value: krForm.target_value ? Number(krForm.target_value) : undefined,
         current_value: krForm.current_value ? Number(krForm.current_value) : undefined,
-        progress: krForm.target_value && krForm.current_value
-          ? Math.round((Number(krForm.current_value) / Number(krForm.target_value)) * 100)
-          : 0,
+        progress: prog,
       });
       toast.success('Key result added');
       setShowKRModal(null);
@@ -142,6 +183,11 @@ export default function OKR() {
   };
 
   const handleUpdateKRProgress = async (krId, newProgress) => {
+    if (demoMode) {
+      setObjectives(prev => prev.map(o => ({ ...o, key_results: (o.key_results || []).map(kr => kr.id === krId ? { ...kr, progress: newProgress } : kr) })));
+      toast.success('Progress updated');
+      return;
+    }
     try {
       await okr.updateKeyResult(krId, { progress: newProgress });
       toast.success('Progress updated');
@@ -152,6 +198,11 @@ export default function OKR() {
   };
 
   const handleUpdateKRStatus = async (krId, newStatus) => {
+    if (demoMode) {
+      setObjectives(prev => prev.map(o => ({ ...o, key_results: (o.key_results || []).map(kr => kr.id === krId ? { ...kr, status: newStatus } : kr) })));
+      toast.success('Status updated');
+      return;
+    }
     try {
       await okr.updateKeyResult(krId, { status: newStatus });
       toast.success('Status updated');

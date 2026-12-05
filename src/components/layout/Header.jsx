@@ -36,7 +36,11 @@ const PRODUCT_MEGA = {
       ],
     },
   ],
-  featured: { title: "What's New", desc: 'AI Assistant, OKR tracking, and 3-language support', link: '/ai', linkLabel: 'Explore AI' },
+  featured: { title: "What's New", desc: 'AI Assistant, OKR tracking, and 20+ language support', link: '/ai', linkLabel: 'Explore AI' },
+  bottomLinks: [
+    { label: 'Watch Demo', to: '/login' },
+    { label: 'Start Free', to: '/register' },
+  ],
 }
 
 const SOLUTIONS_MEGA = {
@@ -44,21 +48,21 @@ const SOLUTIONS_MEGA = {
     {
       title: 'BY TEAM',
       items: [
-        { label: 'Engineering', to: '/projects', desc: 'Sprint boards & CI tracking' },
-        { label: 'Product', to: '/okr', desc: 'OKRs and roadmap planning' },
-        { label: 'Marketing', to: '/tasks', desc: 'Campaign task management' },
-        { label: 'HR & People', to: '/hr', desc: 'Onboarding & team health' },
-        { label: 'Customer Service', to: '/chat', desc: 'Ticket routing & SLA' },
+        { label: 'Engineering', to: '/projects', desc: 'Sprint boards & CI tracking', icon: <FolderKanban size={16} /> },
+        { label: 'Product', to: '/okr', desc: 'OKRs and roadmap planning', icon: <Target size={16} /> },
+        { label: 'Marketing', to: '/tasks', desc: 'Campaign task management', icon: <Sparkles size={16} /> },
+        { label: 'HR & People', to: '/hr', desc: 'Onboarding & team health', icon: <Users size={16} /> },
+        { label: 'Customer Service', to: '/chat', desc: 'Ticket routing & SLA', icon: <MessageSquare size={16} /> },
       ],
     },
     {
       title: 'BY USE CASE',
       items: [
-        { label: 'Project Management', to: '/projects', desc: 'End-to-end delivery' },
-        { label: 'Team Collaboration', to: '/chat', desc: 'Real-time co-working' },
-        { label: 'Goal Tracking', to: '/okr', desc: 'OKRs and key results' },
-        { label: 'Workflow Automation', to: '/automations', desc: 'Rules and triggers' },
-        { label: 'Resource Planning', to: '/schedule', desc: 'Schedules & capacity' },
+        { label: 'Project Management', to: '/projects', desc: 'End-to-end delivery', icon: <FolderKanban size={16} /> },
+        { label: 'Team Collaboration', to: '/chat', desc: 'Real-time co-working', icon: <Users size={16} /> },
+        { label: 'Goal Tracking', to: '/okr', desc: 'OKRs and key results', icon: <Target size={16} /> },
+        { label: 'Workflow Automation', to: '/automations', desc: 'Rules and triggers', icon: <Zap size={16} /> },
+        { label: 'Resource Planning', to: '/schedule', desc: 'Schedules & capacity', icon: <Calendar size={16} /> },
       ],
     },
   ],
@@ -86,6 +90,7 @@ const ENTERPRISE_MEGA = {
       ],
     },
   ],
+  featured: { title: 'Enterprise Security', desc: 'SOC 2 Type II, SSO, and fine-grained permissions for your team', link: '/settings', linkLabel: 'Learn more' },
 }
 
 const TOOLS_MEGA = {
@@ -117,21 +122,26 @@ const RESOURCES_MEGA = {
     {
       title: 'LEARN',
       items: [
-        { label: 'About Us', to: '/about', desc: 'Our story and values' },
-        { label: 'Analytics', to: '/analytics', desc: 'Reports & dashboards' },
-        { label: 'Calendar', to: '/calendar', desc: 'Sprint & event planning' },
-        { label: 'Activity Feed', to: '/activity', desc: 'Live workspace events' },
+        { label: 'About Us', to: '/about', desc: 'Our story and values', icon: <Users size={16} /> },
+        { label: 'Analytics', to: '/analytics', desc: 'Reports & dashboards', icon: <BarChart3 size={16} /> },
+        { label: 'Calendar', to: '/calendar', desc: 'Sprint & event planning', icon: <Calendar size={16} /> },
+        { label: 'Activity Feed', to: '/activity', desc: 'Live workspace events', icon: <Zap size={16} /> },
       ],
     },
     {
       title: 'SUPPORT',
       items: [
-        { label: 'Changelog', to: '/changelog', desc: 'Latest updates & releases' },
-        { label: 'Status Page', to: '/status', desc: 'System uptime & incidents' },
-        { label: 'Learning Paths', to: '/learning', desc: 'Courses & certifications' },
-        { label: 'Notifications', to: '/notifications', desc: 'Stay in the loop' },
+        { label: 'Changelog', to: '/changelog', desc: 'Latest updates & releases', icon: <BookOpen size={16} /> },
+        { label: 'Status Page', to: '/status', desc: 'System uptime & incidents', icon: <Shield size={16} /> },
+        { label: 'Learning Paths', to: '/learning', desc: 'Courses & certifications', icon: <Target size={16} /> },
+        { label: 'Notifications', to: '/notifications', desc: 'Stay in the loop', icon: <Sparkles size={16} /> },
       ],
     },
+  ],
+  featured: { title: 'Community', desc: 'Join teams worldwide sharing best practices and workflows', link: '/about', linkLabel: 'Join community' },
+  bottomLinks: [
+    { label: 'Watch Demo', to: '/login' },
+    { label: 'About RemoTeam', to: '/about' },
   ],
 }
 
@@ -143,7 +153,6 @@ export default function Header() {
   const [showMenu, setShowMenu] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState(null)
-  const [mobileSection, setMobileSection] = useState(null)
   const navRef = useRef(null)
   const dropdownTimeout = useRef(null)
 
@@ -161,7 +170,7 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  useEffect(() => { setShowMenu(false); setActiveDropdown(null); setMobileSection(null) }, [pathname])
+  useEffect(() => { setShowMenu(false); setActiveDropdown(null) }, [pathname])
 
   const handleLogout = async () => {
     try { await auth.logout(localStorage.getItem('rtm_refresh')) } catch {}
@@ -190,35 +199,53 @@ export default function Header() {
         </button>
 
         {isActive && (
-          <div className="mega-panel" onMouseEnter={() => openDropdown(label)} onMouseLeave={closeDropdown}>
-            <div className="mega-cols">
-              {mega.columns.map(col => (
-                <div key={col.title} className="mega-col">
-                  <div className="mega-col-title">{col.title}</div>
-                  {col.items.map(item => (
-                    <Link key={item.label + item.to} to={item.to} className="mega-item">
-                      {item.icon && <span className="mega-item-icon">{item.icon}</span>}
-                      <div>
-                        <div className="mega-item-label">{item.label}</div>
-                        <div className="mega-item-desc">{item.desc}</div>
-                      </div>
-                    </Link>
+          <>
+            <div className="mega-backdrop" onClick={() => setActiveDropdown(null)} />
+            <div className="mega-panel" style={{ top: scrolled ? 64 : 72 }}
+              onMouseEnter={() => openDropdown(label)} onMouseLeave={closeDropdown}>
+              <div className="mega-inner">
+                <div className="mega-cols">
+                  {mega.columns.map(col => (
+                    <div key={col.title} className="mega-col">
+                      <div className="mega-col-title">{col.title}</div>
+                      {col.items.map(item => (
+                        <Link key={item.label + item.to} to={item.to} className="mega-item">
+                          {item.icon && <span className="mega-item-icon">{item.icon}</span>}
+                          <div>
+                            <div className="mega-item-label">{item.label}</div>
+                            <div className="mega-item-desc">{item.desc}</div>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
                   ))}
                 </div>
-              ))}
-            </div>
-            {mega.featured && (
-              <div className="mega-featured">
-                <div className="mega-featured-inner">
-                  <h4 className="mega-featured-title">{mega.featured.title}</h4>
-                  <p className="mega-featured-desc">{mega.featured.desc}</p>
-                  <Link to={mega.featured.link} className="mega-featured-link">
-                    {mega.featured.linkLabel} <ArrowRight size={12} />
-                  </Link>
-                </div>
+                {mega.featured && (
+                  <div className="mega-featured">
+                    <div className="mega-featured-visual">
+                      <Sparkles size={28} />
+                    </div>
+                    <h4 className="mega-featured-title">{mega.featured.title}</h4>
+                    <p className="mega-featured-desc">{mega.featured.desc}</p>
+                    <Link to={mega.featured.link} className="mega-featured-link">
+                      {mega.featured.linkLabel} <ArrowRight size={12} />
+                    </Link>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+              {mega.bottomLinks && (
+                <div className="mega-bottom">
+                  <div className="mega-bottom-inner">
+                    {mega.bottomLinks.map(bl => (
+                      <Link key={bl.label} to={bl.to} className="mega-bottom-link">
+                        {bl.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
         )}
       </div>
     )
@@ -236,9 +263,9 @@ export default function Header() {
         <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: 1300, margin: '0 auto', padding: '0 clamp(12px,3vw,24px)' }}>
 
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
-            <img src="/remoteteam-logo.png" alt="RemoteTeam" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', background: '#fff', padding: 2, border: '1.5px solid rgba(25,118,210,0.15)' }} />
+            <img src="/remoteteam-logo.png" alt="RemoTeam" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', background: '#fff', padding: 2, border: '1.5px solid rgba(25,118,210,0.15)' }} />
             <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: '-0.03em', color: 'var(--text)' }}>
-              Remote<span style={{ color: 'var(--brand)' }}>Team</span>
+              Remo<span style={{ color: 'var(--brand)' }}>Team</span>
             </span>
           </Link>
 
@@ -269,12 +296,12 @@ export default function Header() {
               <div style={{ display: 'flex', gap: 8 }}>
                 <Button variant="secondary" size="sm" className="hdr-desktop font-black" onClick={() => navigate('/login')}>Login</Button>
                 <button onClick={() => navigate('/register')} className="hdr-signup-btn">
-                  Sign Up
+                  Open RemoTeam
                 </button>
               </div>
             )}
 
-            <button className="hdr-mobile" onClick={() => { setShowMenu(!showMenu); setMobileSection(null) }}
+            <button className="hdr-mobile" onClick={() => setShowMenu(!showMenu)}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 12, padding: '8px 12px', color: 'var(--text)', cursor: 'pointer', fontSize: 20, lineHeight: 1, display: 'none', alignItems: 'center', justifyContent: 'center' }}>
               {showMenu ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -293,49 +320,20 @@ export default function Header() {
             <RegionSwitcher />
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             {[
-              { label: 'Product', mega: PRODUCT_MEGA },
-              { label: 'Solutions', mega: SOLUTIONS_MEGA },
-              { label: 'Tools', mega: TOOLS_MEGA },
-              { label: 'Enterprise', mega: ENTERPRISE_MEGA },
-              { label: 'Resources', mega: RESOURCES_MEGA },
-            ].map(section => (
-              <div key={section.label}>
-                <button
-                  onClick={() => setMobileSection(mobileSection === section.label ? null : section.label)}
-                  className="mobile-section-toggle"
-                >
-                  <span>{section.label}</span>
-                  <ChevronDown size={16} style={{ transition: '0.2s', transform: mobileSection === section.label ? 'rotate(180deg)' : 'none', opacity: 0.5 }} />
-                </button>
-                {mobileSection === section.label && (
-                  <div className="mobile-section-content">
-                    {section.mega.columns.map(col => (
-                      <div key={col.title} style={{ marginBottom: 8 }}>
-                        <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--brand)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6, paddingLeft: 4 }}>{col.title}</div>
-                        <div style={{ display: 'grid', gap: 4 }}>
-                          {col.items.map(item => (
-                            <Link key={item.label + item.to} to={item.to} onClick={() => setShowMenu(false)} className="mobile-nav-link"
-                              style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
-                              {item.icon && <span style={{ color: 'var(--brand)', flexShrink: 0 }}>{item.icon}</span>}
-                              <div>
-                                <span style={{ fontSize: 13, fontWeight: 700, display: 'block' }}>{item.label}</span>
-                                <span style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 500 }}>{item.desc}</span>
-                              </div>
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              { label: 'Product', to: '/dashboard' },
+              { label: 'Solutions', to: '/projects' },
+              { label: 'Tools', to: '/wiki' },
+              { label: 'Enterprise', to: '/workspaces' },
+              { label: 'Resources', to: '/analytics' },
+              { label: 'About', to: '/about' },
+            ].map(item => (
+              <Link key={item.label} to={item.to} onClick={() => setShowMenu(false)} className="mobile-nav-item">
+                <span>{item.label}</span>
+                <ArrowRight size={16} style={{ opacity: 0.3 }} />
+              </Link>
             ))}
-
-            <Link to="/about" onClick={() => setShowMenu(false)} className="mobile-section-toggle" style={{ textDecoration: 'none' }}>
-              <span>About</span>
-            </Link>
           </div>
 
           <div style={{ marginTop: 20, display: 'grid', gap: 10, paddingBottom: 24 }}>
@@ -405,32 +403,41 @@ export default function Header() {
         .nav-chevron { opacity: .55; transition: transform .2s ease; }
         .nav-tab-open .nav-chevron { transform: rotate(180deg); opacity: 1; }
 
+        /* ── Mega Menu Backdrop ── */
+        .mega-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 99;
+          background: rgba(0,0,0,0.06);
+        }
+
         /* ── Mega Menu Panel ── */
         .mega-panel {
-          position: absolute;
-          top: 100%;
-          left: 50%;
-          transform: translateX(-50%);
-          display: flex;
+          position: fixed;
+          left: 0;
+          right: 0;
           background: var(--bg);
-          border: 1px solid var(--border);
-          border-radius: 16px;
-          box-shadow: 0 24px 80px -8px rgba(0,0,0,0.18), 0 0 0 1px var(--border);
+          border-top: 1px solid var(--border);
+          box-shadow: 0 20px 60px rgba(0,0,0,0.10), 0 1px 0 var(--border);
           z-index: 100;
-          animation: mega-in 0.18s ease;
-          overflow: hidden;
-          min-width: 520px;
+          animation: mega-in 0.2s cubic-bezier(0.4,0,0.2,1);
+        }
+        .mega-inner {
+          max-width: 1300px;
+          margin: 0 auto;
+          padding: 32px clamp(20px, 4vw, 40px);
+          display: flex;
+          gap: 40px;
         }
         .mega-cols {
-          display: flex;
           flex: 1;
-          padding: 20px 8px;
-          gap: 8px;
+          display: flex;
+          gap: 12px;
         }
         .mega-col {
           flex: 1;
-          min-width: 200px;
-          padding: 0 12px;
+          min-width: 0;
+          padding: 0 4px;
         }
         .mega-col-title {
           font-size: 11px;
@@ -438,25 +445,27 @@ export default function Header() {
           color: var(--text3);
           text-transform: uppercase;
           letter-spacing: 0.1em;
-          margin: 0 0 12px 8px;
+          margin: 0 0 14px;
+          padding-bottom: 10px;
+          border-bottom: 1px solid var(--border);
         }
         .mega-item {
           display: flex;
           align-items: flex-start;
           gap: 10px;
-          padding: 10px 10px;
+          padding: 9px 8px;
           border-radius: 10px;
           text-decoration: none;
           transition: background 0.15s;
           cursor: pointer;
         }
         .mega-item:hover {
-          background: var(--brand-bg);
+          background: var(--bg2);
         }
         .mega-item-icon {
           color: var(--text3);
           flex-shrink: 0;
-          margin-top: 1px;
+          margin-top: 2px;
           transition: color 0.15s;
         }
         .mega-item:hover .mega-item-icon {
@@ -467,41 +476,62 @@ export default function Header() {
           font-weight: 700;
           color: var(--text);
           margin-bottom: 2px;
+          line-height: 1.3;
           transition: color 0.15s;
         }
         .mega-item:hover .mega-item-label {
-          color: var(--brand);
+          color: var(--text);
         }
         .mega-item-desc {
-          font-size: 12px;
+          font-size: 12.5px;
           color: var(--text3);
           line-height: 1.4;
         }
 
-        /* Featured sidebar inside mega */
+        /* Featured sidebar */
         .mega-featured {
-          width: 220px;
-          background: var(--bg2);
+          width: 260px;
+          flex-shrink: 0;
           border-left: 1px solid var(--border);
-          padding: 20px;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
+          padding-left: 32px;
         }
-        .mega-featured-inner {
-          padding: 16px;
-          border-radius: 12px;
-          background: linear-gradient(145deg, rgba(25,118,210,0.08), rgba(33,150,243,0.04));
-          border: 1px solid rgba(25,118,210,0.15);
+        .mega-featured-visual {
+          width: 100%;
+          height: 120px;
+          border-radius: 14px;
+          margin-bottom: 14px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: rgba(255,255,255,0.7);
+          background: linear-gradient(135deg, #1565C0, #1976D2 40%, #42A5F5);
+          position: relative;
+          overflow: hidden;
+        }
+        .mega-featured-visual::before {
+          content: '';
+          position: absolute;
+          top: -20px; right: -20px;
+          width: 80px; height: 80px;
+          border-radius: 50%;
+          background: rgba(255,255,255,0.08);
+        }
+        .mega-featured-visual::after {
+          content: '';
+          position: absolute;
+          bottom: -15px; left: -15px;
+          width: 60px; height: 60px;
+          border-radius: 50%;
+          background: rgba(255,255,255,0.06);
         }
         .mega-featured-title {
-          font-size: 14px;
+          font-size: 15px;
           font-weight: 800;
           color: var(--text);
-          margin: 0 0 6px;
+          margin: 0 0 4px;
         }
         .mega-featured-desc {
-          font-size: 12px;
+          font-size: 13px;
           color: var(--text3);
           line-height: 1.5;
           margin: 0 0 12px;
@@ -509,8 +539,8 @@ export default function Header() {
         .mega-featured-link {
           display: inline-flex;
           align-items: center;
-          gap: 4px;
-          font-size: 12px;
+          gap: 5px;
+          font-size: 13px;
           font-weight: 700;
           color: var(--brand);
           text-decoration: none;
@@ -520,32 +550,41 @@ export default function Header() {
           gap: 8px;
         }
 
-        .mobile-nav-link {
-          padding: 12px 16px; font-size: 13px; font-weight: 700; color: var(--text); text-decoration: none;
-          border-radius: 10px; background: var(--bg3); border: 1px solid var(--border); transition: 0.2s; display: block;
+        /* Bottom action links */
+        .mega-bottom {
+          border-top: 1px solid var(--border);
         }
-        .mobile-nav-link:hover { background: var(--bg2); border-color: var(--brand); }
+        .mega-bottom-inner {
+          max-width: 1300px;
+          margin: 0 auto;
+          padding: 14px clamp(20px, 4vw, 40px);
+          display: flex;
+          gap: 32px;
+        }
+        .mega-bottom-link {
+          font-size: 14px;
+          font-weight: 700;
+          color: var(--text);
+          text-decoration: none;
+          transition: color 0.15s;
+        }
+        .mega-bottom-link:hover {
+          color: var(--brand);
+        }
 
-        .mobile-section-toggle {
+        .mobile-nav-item {
           display: flex; align-items: center; justify-content: space-between;
-          width: 100%; padding: 14px 16px; font-size: 15px; font-weight: 700;
-          color: var(--text); background: none; border: none; border-bottom: 1px solid var(--border);
-          cursor: pointer; font-family: inherit; text-align: left;
-        }
-        .mobile-section-toggle:hover { color: var(--brand); }
-        .mobile-section-content {
-          padding: 12px 8px 16px;
+          padding: 16px 18px; font-size: 16px; font-weight: 700;
+          color: var(--text); text-decoration: none;
           border-bottom: 1px solid var(--border);
-          animation: mobileSlide 0.2s ease;
+          transition: all 0.15s;
         }
-        @keyframes mobileSlide {
-          from { opacity: 0; transform: translateY(-8px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
+        .mobile-nav-item:active { background: var(--bg2); }
+        .mobile-nav-item:hover { color: var(--brand); }
 
         @keyframes mega-in {
-          from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
-          to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+          from { opacity: 0; transform: translateY(-8px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
       `}</style>
     </>

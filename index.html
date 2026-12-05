@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="RemoteTeam — Collaborate without borders" />
-    <title>RemoteTeam | Enterprise Mission Control</title>
+    <meta name="description" content="RemoTeam — Collaborate without borders" />
+    <title>RemoTeam | Enterprise Mission Control</title>
     <link rel="icon" type="image/png" href="/remoteteam-logo.png">
     <link rel="apple-touch-icon" href="/remoteteam-logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,7 +14,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="RemoteTeam" />
+    <meta name="apple-mobile-web-app-title" content="RemoTeam" />
     <meta name="description" content="Enterprise workspace management platform for remote teams" />
 
     <!-- AUTO SW CLEANUP: runs before any cached JS, cannot be blocked by SW -->
@@ -62,10 +62,15 @@
     <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     <style>
       /* Hide default Google Translate top bar */
-      .goog-te-banner-frame { display: none !important; }
-      body { top: 0 !important; }
-      .skiptranslate { display: none !important; }
-      #google_translate_element { display: none; }
+      .goog-te-banner-frame { display: none !important; height: 0 !important; visibility: hidden !important; }
+      body { top: 0 !important; position: relative !important; }
+      .skiptranslate { display: none !important; height: 0 !important; visibility: hidden !important; }
+      #google_translate_element { display: none !important; }
+      .goog-te-gadget { display: none !important; }
+      iframe.goog-te-banner-frame { display: none !important; }
+      .VIpgJd-ZVi9od-ORHb-OEVmcd { display: none !important; }
+      .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+      .VIpgJd-ZVi9od-aZ2wEe-OiiCO { display: none !important; }
       /* Custom translate trigger */
       .gt-trigger {
         display: flex; align-items: center; gap: 6px;

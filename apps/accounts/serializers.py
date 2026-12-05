@@ -78,19 +78,18 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             self.fields[self.username_field].required = False
 
     def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
-        # Log incoming attrs for debugging
-        logger.debug('CustomTokenObtainPairSerializer.validate called with attrs: %s', attrs)
-        # Support both email and username for authentication
         email = attrs.get('email')
         username = attrs.get('username')
-        if email:
-            attrs[self.username_field] = email
-        elif username:
-            attrs[self.username_field] = username
-        else:
-            # If neither provided, let the parent validation raise appropriate error
-            pass
-        
+        login_value = email or username or ''
+        if '@' in login_value:
+            try:
+                u = User.objects.get(email=login_value)
+                attrs[self.username_field] = u.username
+            except User.DoesNotExist:
+                attrs[self.username_field] = login_value
+        elif login_value:
+            attrs[self.username_field] = login_value
+
         data = super().validate(attrs)
         
         # Include detailed user data in response

@@ -20,7 +20,7 @@ const VALUES = [
   { icon: <Users size={22} />, title: 'Team First', desc: 'Remote teams deserve world-class tools. Everything we build starts with the question: does this make teamwork better?', color: '#1976D2' },
   { icon: <Zap size={22} />, title: 'Speed & Reliability', desc: 'Your team cannot afford downtime. We obsess over performance, uptime, and instant responsiveness.', color: '#1565C0' },
   { icon: <Shield size={22} />, title: 'Privacy & Security', desc: 'Your workspace data is yours. Enterprise-grade security standards, always.', color: '#2196F3' },
-  { icon: <Globe size={22} />, title: 'Built for Everyone', desc: 'Available in English, French, and Kinyarwanda — great tools should cross language barriers.', color: '#1976D2' },
+  { icon: <Globe size={22} />, title: 'Built for Everyone', desc: 'Available in 20+ languages across 26 regions — great tools should cross language barriers.', color: '#1976D2' },
   { icon: <Heart size={22} />, title: 'Open Source', desc: 'Transparency is a feature, not a bug. Our codebase is open for inspection, contribution, and customization.', color: '#1565C0' },
   { icon: <Brain size={22} />, title: 'AI-Powered', desc: 'Intelligent insights, smart suggestions, and automated workflows powered by cutting-edge AI.', color: '#42A5F5' },
 ];
@@ -45,19 +45,19 @@ const MILESTONES = [
   { year: '2026', title: 'Growing Fast', desc: 'Continuous improvements driven by user feedback and community contributions', icon: TrendingUp },
 ];
 
-const TECH_STACK = [
-  { name: 'React 19', desc: 'Modern frontend with hooks and concurrent features', color: '#1976D2' },
-  { name: 'Django 4.2', desc: 'Battle-tested Python backend with REST API', color: '#1565C0' },
-  { name: 'WebSocket', desc: 'Real-time messaging via Django Channels', color: '#2196F3' },
-  { name: 'TailwindCSS', desc: 'Utility-first CSS for rapid UI development', color: '#42A5F5' },
-  { name: 'TypeScript', desc: 'Type-safe components for reliability', color: '#1976D2' },
-  { name: 'Vite', desc: 'Lightning-fast build tool and dev server', color: '#1565C0' },
+const SOCIAL_LINKS = [
+  { name: 'GitHub', desc: 'Explore our open-source projects and contribute', url: 'https://github.com/dieumerci-niyonkuru', color: '#181717', icon: 'github' },
+  { name: 'LinkedIn', desc: 'Follow us for updates and opportunities', url: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', color: '#0A66C2', icon: 'linkedin' },
+  { name: 'X (Twitter)', desc: 'Latest news, tips, and announcements', url: 'https://x.com/dieumercin21', color: '#000000', icon: 'x' },
+  { name: 'Email', desc: 'Get in touch with our team directly', url: 'mailto:dieumercin21@gmail.com', color: '#EA4335', icon: 'email' },
+  { name: 'Phone', desc: 'Call us for support or inquiries', url: 'tel:+250793516483', color: '#25D366', icon: 'phone' },
+  { name: 'Website', desc: 'Visit remoteam.app for the full experience', url: '/', color: '#1976D2', icon: 'globe' },
 ];
 
 const STATS = [
   { number: '20+', label: 'Features', icon: Zap },
   { number: '18+', label: 'Integrations', icon: GitBranch },
-  { number: '3', label: 'Languages', icon: Globe },
+  { number: '20+', label: 'Languages', icon: Globe },
   { number: '100%', label: 'Open Source', icon: Code },
 ];
 
@@ -94,52 +94,145 @@ export default function About() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)' }}>
 
-      {/* Hero */}
+      {/* Team Header */}
       <div style={{
         position: 'relative',
         background: 'var(--bg2)',
-        padding: 'clamp(80px,12vh,140px) clamp(16px,4vw,24px) clamp(48px,6vw,80px)',
+        padding: 'clamp(12px,2vh,24px) clamp(16px,4vw,24px) clamp(24px,3vw,36px)',
         textAlign: 'center',
         borderBottom: '1px solid var(--border)',
         overflow: 'hidden',
       }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 30%, rgba(25,118,210,0.07), transparent)', pointerEvents: 'none' }} />
-        <div style={{ maxWidth: 720, margin: '0 auto', position: 'relative', zIndex: 1 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', background: 'rgba(25,118,210,0.08)', border: '1px solid rgba(25,118,210,0.15)', borderRadius: 20, marginBottom: 20 }}>
-            <Rocket size={12} style={{ color: 'var(--brand)' }} />
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--brand)' }}>Building the future of remote work</span>
-          </div>
+        <div style={{ maxWidth: 1200, margin: '0 auto', position: 'relative', zIndex: 1 }}>
           <h1 style={{
-            fontSize: 'clamp(28px,5vw,52px)', fontWeight: 800, color: 'var(--text)',
-            marginBottom: 16, lineHeight: 1.1, letterSpacing: '-0.03em',
+            fontSize: 'clamp(28px,5vw,48px)', fontWeight: 800, color: 'var(--text)',
+            marginBottom: 6, lineHeight: 1.1, letterSpacing: '-0.03em', marginTop: 0,
           }}>
-            Built by remote workers,
-            <br />
-            <span style={{ background: 'linear-gradient(90deg, var(--brand), var(--accent))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-              for remote teams
-            </span>
+            Our <span style={{ background: 'linear-gradient(90deg, var(--brand), var(--accent))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Leadership</span> team
           </h1>
-          <p style={{ fontSize: 'clamp(15px,1.8vw,17px)', color: 'var(--text2)', lineHeight: 1.7, maxWidth: 560, margin: '0 auto 28px' }}>
-            We experienced the friction of managing distributed teams firsthand.
-            So we built the tool we wished existed — and made it open source.
+          <p style={{ fontSize: 'clamp(15px,1.8vw,17px)', color: 'var(--text2)', lineHeight: 1.7, maxWidth: 560, margin: '0 auto 16px' }}>
+            A small, focused team building for the future of remote work from Rwanda.
           </p>
-          {/* Feature pills */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
-            {FEATURES_HIGHLIGHT.map((f, i) => (
-              <span key={i} style={{
-                display: 'inline-flex', alignItems: 'center', gap: 5,
-                padding: '5px 12px', borderRadius: 20,
-                background: 'var(--bg)', border: '1px solid var(--border)',
-                fontSize: 12, fontWeight: 600, color: 'var(--text2)',
-              }}>
-                <span style={{ color: f.color }}>{f.icon}</span> {f.label}
-              </span>
-            ))}
+
+          {/* Team Cards — Big Photos */}
+          <div className="about-team-hero-grid">
+            {/* Dieu Merci */}
+            <div className="about-team-hero-card">
+              <div className="about-team-hero-photo">
+                <span>DN</span>
+                <img src="/founder.jpg" alt="Dieu Merci Niyonkuru" onError={e => { e.currentTarget.style.display = 'none'; }} />
+              </div>
+              <h3 style={{ fontSize: 'clamp(18px,2.5vw,22px)', fontWeight: 800, color: 'var(--text)', margin: '0 0 4px' }}>Dieu Merci Niyonkuru</h3>
+              <p style={{ fontSize: 14, color: '#1976D2', fontWeight: 700, margin: '0 0 10px' }}>CEO & Co-Founder</p>
+              <p style={{ fontSize: 'clamp(13px,1.4vw,14px)', color: 'var(--text2)', lineHeight: 1.7, margin: '0 0 14px', maxWidth: 400 }}>
+                Software engineer and entrepreneur passionate about building tools that make remote teams
+                more productive. Created RemoTeam to solve the real challenges of distributed work.
+              </p>
+              <div className="team-social-links" style={{ justifyContent: 'center' }}>
+                <a href="https://github.com/dieumerci-niyonkuru" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#181717' }} title="GitHub"><GithubIcon /></a>
+                <a href="https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#0A66C2' }} title="LinkedIn"><LinkedinIcon /></a>
+                <a href="https://x.com/dieumercin21" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#000000' }} title="X"><XIcon /></a>
+                <a href="mailto:dieumercin21@gmail.com" className="team-social-link" style={{ '--sl-color': '#EA4335' }} title="Email"><Mail size={15} /></a>
+                <a href="tel:+250793516483" className="team-social-link" style={{ '--sl-color': '#25D366' }} title="Phone"><Phone size={15} /></a>
+              </div>
+            </div>
+
+            {/* Kellia */}
+            <div className="about-team-hero-card">
+              <div className="about-team-hero-photo">
+                <span>BK</span>
+                <img src="/kellia.png" alt="BERWA KAYITARE Kellia" onError={e => { e.currentTarget.style.display = 'none'; }} />
+              </div>
+              <h3 style={{ fontSize: 'clamp(18px,2.5vw,22px)', fontWeight: 800, color: 'var(--text)', margin: '0 0 4px' }}>BERWA KAYITARE Kellia</h3>
+              <p style={{ fontSize: 14, color: '#1976D2', fontWeight: 700, margin: '0 0 10px' }}>Co-Founder & Product Designer</p>
+              <p style={{ fontSize: 'clamp(13px,1.4vw,14px)', color: 'var(--text2)', lineHeight: 1.7, margin: '0 0 14px', maxWidth: 400 }}>
+                Creative product designer with a keen eye for detail and a passion for user-centered design.
+                Drives the design vision that makes RemoTeam beautiful and delightful for teams worldwide.
+              </p>
+              <div className="team-social-links" style={{ justifyContent: 'center' }}>
+                <a href="mailto:berwakellia22@gmail.com" className="team-social-link" style={{ '--sl-color': '#EA4335' }} title="Email"><Mail size={15} /></a>
+                <a href="tel:+250791888161" className="team-social-link" style={{ '--sl-color': '#25D366' }} title="Phone"><Phone size={15} /></a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div style={{ maxWidth: 960, margin: '0 auto', padding: 'clamp(36px,6vw,72px) clamp(16px,4vw,24px)' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: 'clamp(36px,6vw,72px) clamp(16px,4vw,40px)' }}>
+
+        {/* Who We Are */}
+        <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
+          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 24, letterSpacing: '-0.02em', textAlign: 'center' }}>Who we are</h2>
+          <div style={{
+            background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 16,
+            padding: 'clamp(24px,4vw,40px)', marginBottom: 32,
+            fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', lineHeight: 1.85,
+            display: 'flex', flexDirection: 'column', gap: 16,
+          }}>
+            <p style={{ margin: 0 }}>
+              RemoTeam is a platform built to help distributed teams access all the tools they need for collaboration,
+              productivity, and growth — both individually and as an organization.
+            </p>
+            <p style={{ margin: 0 }}>
+              RemoTeam was born in Rwanda from the belief that great teamwork should not depend on physical proximity.
+              We set out to build an all-in-one workspace that brings projects, communication, HR, and business operations
+              together — so teams can focus on what matters most: doing meaningful work.
+            </p>
+            <p style={{ margin: 0 }}>
+              This platform was created to support remote-first teams and organizations around the world in
+              building stronger cultures, shipping faster, and empowering every team member to do their best work
+              from anywhere.
+            </p>
+            <p style={{ margin: 0 }}>
+              RemoTeam focuses on tools that are intuitive, powerful, and human — helping teams stay connected,
+              aligned, and productive no matter where they are.
+            </p>
+          </div>
+
+          <div className="about-whoweare-grid">
+            <div style={{
+              background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 16,
+              padding: 'clamp(24px,3vw,36px)',
+            }}>
+              <h3 style={{ fontSize: 'clamp(20px,3vw,26px)', fontWeight: 800, marginBottom: 16, color: 'var(--text)' }}>
+                Our <span style={{ color: '#1976D2' }}>responsibilities</span>
+              </h3>
+              <div style={{ fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', lineHeight: 1.85, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <p style={{ margin: 0 }}>
+                  We are building RemoTeam to ensure that the key to empowering distributed teams is the belief
+                  that people everywhere have the potential to do great things. Through this platform, our mission
+                  is to give teams access to world-class tools and workflows that help them collaborate, communicate,
+                  and grow together.
+                </p>
+                <p style={{ margin: 0 }}>
+                  We want teams to believe that distance is never a barrier — that with the right tools,
+                  any group of people can build something extraordinary, no matter where they are located.
+                </p>
+              </div>
+            </div>
+
+            <div style={{
+              background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 16,
+              padding: 'clamp(24px,3vw,36px)',
+            }}>
+              <h3 style={{ fontSize: 'clamp(20px,3vw,26px)', fontWeight: 800, marginBottom: 16, color: 'var(--text)' }}>
+                Our <span style={{ color: '#1976D2' }}>goals</span>
+              </h3>
+              <div style={{ fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', lineHeight: 1.85, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <p style={{ margin: 0 }}>
+                  Empowering teams by providing 120+ built-in tools for project management, communication,
+                  HR, analytics, and more — all in one unified platform.
+                </p>
+                <p style={{ margin: 0 }}>
+                  Developing a workspace where every team member feels valued, connected, and heard.
+                  Building technology that increases productivity and helps organizations scale while
+                  keeping their culture strong across any distance.
+                </p>
+              </div>
+            </div>
+          </div>
+        </RevealSection>
 
         {/* Stats Row */}
         <RevealSection style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
@@ -165,7 +258,7 @@ export default function About() {
           <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 16, letterSpacing: '-0.02em' }}>Our Story</h2>
           <div style={{ fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', lineHeight: 1.85, display: 'flex', flexDirection: 'column', gap: 16 }}>
             <p style={{ margin: 0 }}>
-              RemoteTeam Manager started from a simple frustration: managing a distributed team
+              RemoTeam Manager started from a simple frustration: managing a distributed team
               meant juggling a dozen different tools — one for tasks, another for chat, a separate
               one for docs, and yet another for video calls. Context was constantly lost between apps,
               and nothing felt connected.
@@ -175,7 +268,7 @@ export default function About() {
               together — so teams can focus on shipping great work instead of switching between tabs.
             </p>
             <p style={{ margin: 0 }}>
-              Today, RemoteTeam Manager is an open-source platform that combines project management,
+              Today, RemoTeam Manager is an open-source platform that combines project management,
               real-time chat, Kanban boards, knowledge base, OKR tracking, HR management, calendar,
               file sharing, automations, and AI-powered insights into one cohesive experience.
             </p>
@@ -204,144 +297,16 @@ export default function About() {
           </div>
         </RevealSection>
 
-        {/* Tech Stack */}
+        {/* Connect With Us */}
         <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 8, letterSpacing: '-0.02em' }}>Tech Stack</h2>
+          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 8, letterSpacing: '-0.02em' }}>Connect With Us</h2>
           <p style={{ fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', marginBottom: 24 }}>
-            Built with modern, battle-tested technologies
+            Follow us and stay connected across all platforms
           </p>
           <div className="about-tech-grid">
-            {TECH_STACK.map((tech, i) => (
-              <TechCard key={i} tech={tech} index={i} />
+            {SOCIAL_LINKS.map((link, i) => (
+              <SocialCard key={i} link={link} index={i} />
             ))}
-          </div>
-        </RevealSection>
-
-        {/* Team */}
-        <RevealSection delay={0.15} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 8, letterSpacing: '-0.02em' }}>The Team</h2>
-          <p style={{ fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', marginBottom: 32 }}>
-            A small, focused team building for the future of remote work.
-          </p>
-          <div className="about-team-grid">
-            {/* Dieu Merci — CEO & Co-Founder */}
-            <div className="about-team-card"
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; }}
-            >
-              <div style={{
-                width: 96, height: 96, borderRadius: '50%', position: 'relative',
-                background: 'linear-gradient(135deg, #1976D2, #2196F3)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 28, fontWeight: 800, color: '#fff', flexShrink: 0,
-                boxShadow: '0 8px 24px rgba(25,118,210,0.3)',
-                border: '2px solid #1976D2',
-              }}>
-                DN
-                <img
-                  src="/founder.jpg"
-                  alt="Dieu Merci Niyonkuru"
-                  onError={e => { e.currentTarget.style.display = 'none'; }}
-                  style={{
-                    position: 'absolute', inset: 0, width: '100%', height: '100%',
-                    objectFit: 'cover', borderRadius: '50%',
-                  }}
-                />
-              </div>
-              <div style={{ flex: '1 1 200px' }}>
-                <h3 style={{ fontSize: 'clamp(18px,2vw,20px)', fontWeight: 800, marginBottom: 4, color: 'var(--text)' }}>Dieu Merci Niyonkuru</h3>
-                <p style={{ fontSize: 13, color: '#1976D2', fontWeight: 700, marginBottom: 10 }}>CEO & Co-Founder</p>
-                <p style={{ fontSize: 'clamp(13px,1.4vw,14px)', color: 'var(--text2)', lineHeight: 1.7, margin: 0 }}>
-                  Full-stack engineer and entrepreneur passionate about building tools that make remote teams
-                  more productive. Created RemoteTeam to solve the real challenges of distributed work and
-                  empower teams everywhere to collaborate without boundaries.
-                </p>
-                <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-                  {[
-                    { label: 'React', color: '#1976D2' },
-                    { label: 'Django', color: '#1565C0' },
-                    { label: 'TypeScript', color: '#2196F3' },
-                    { label: 'Python', color: '#42A5F5' },
-                  ].map((skill, i) => (
-                    <span key={i} style={{ padding: '3px 8px', borderRadius: 6, fontSize: 10, fontWeight: 700, background: `${skill.color}12`, color: skill.color, border: `1px solid ${skill.color}25` }}>
-                      {skill.label}
-                    </span>
-                  ))}
-                </div>
-                <div className="team-social-links">
-                  <a href="https://github.com/dieumerci-niyonkuru" target="_blank" rel="noreferrer" className="team-social-link" title="GitHub">
-                    <GithubIcon />
-                  </a>
-                  <a href="https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/" target="_blank" rel="noreferrer" className="team-social-link" title="LinkedIn">
-                    <LinkedinIcon />
-                  </a>
-                  <a href="https://x.com/dieumercin21" target="_blank" rel="noreferrer" className="team-social-link" title="X">
-                    <XIcon />
-                  </a>
-                  <a href="mailto:dieumercin21@gmail.com" className="team-social-link" title="Email">
-                    <Mail size={15} />
-                  </a>
-                  <a href="tel:+250793516483" className="team-social-link" title="Phone">
-                    <Phone size={15} />
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Kellia — Co-Founder & Product Designer */}
-            <div className="about-team-card"
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; }}
-            >
-              <div style={{
-                width: 96, height: 96, borderRadius: '50%', position: 'relative',
-                background: 'linear-gradient(135deg, #1976D2, #2196F3)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 28, fontWeight: 800, color: '#fff', flexShrink: 0,
-                boxShadow: '0 8px 24px rgba(25,118,210,0.3)',
-                border: '2px solid #1976D2',
-              }}>
-                BK
-                <img
-                  src="/kellia.png"
-                  alt="BERWA KAYITARE Kellia"
-                  onError={e => { e.currentTarget.style.display = 'none'; }}
-                  style={{
-                    position: 'absolute', inset: 0, width: '100%', height: '100%',
-                    objectFit: 'cover', borderRadius: '50%',
-                  }}
-                />
-              </div>
-              <div style={{ flex: '1 1 200px' }}>
-                <h3 style={{ fontSize: 'clamp(18px,2vw,20px)', fontWeight: 800, marginBottom: 4, color: 'var(--text)' }}>BERWA KAYITARE Kellia</h3>
-                <p style={{ fontSize: 13, color: '#1976D2', fontWeight: 700, marginBottom: 10 }}>Co-Founder & Product Designer</p>
-                <p style={{ fontSize: 'clamp(13px,1.4vw,14px)', color: 'var(--text2)', lineHeight: 1.7, margin: 0 }}>
-                  Creative product designer with a keen eye for detail and a passion for user-centered design.
-                  Drives the design vision that makes RemoteTeam beautiful, intuitive, and delightful
-                  for teams around the world.
-                </p>
-                <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-                  {[
-                    { label: 'UI/UX Design', color: '#1976D2' },
-                    { label: 'Figma', color: '#2196F3' },
-                    { label: 'Product Strategy', color: '#1565C0' },
-                    { label: 'User Research', color: '#42A5F5' },
-                  ].map((skill, i) => (
-                    <span key={i} style={{ padding: '3px 8px', borderRadius: 6, fontSize: 10, fontWeight: 700, background: `${skill.color}12`, color: skill.color, border: `1px solid ${skill.color}25` }}>
-                      {skill.label}
-                    </span>
-                  ))}
-                </div>
-                <div className="team-social-links">
-                  <a href="mailto:berwakellia22@gmail.com" className="team-social-link" title="Email">
-                    <Mail size={15} />
-                  </a>
-                  <a href="tel:+250791888161" className="team-social-link" title="Phone">
-                    <Phone size={15} />
-                  </a>
-                </div>
-              </div>
-            </div>
           </div>
         </RevealSection>
 
@@ -354,7 +319,7 @@ export default function About() {
             Ready to transform your remote team?
           </h2>
           <p style={{ fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>
-            Join thousands of teams already using RemoteTeam Manager to collaborate better.
+            Join thousands of teams already using RemoTeam Manager to collaborate better.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/register" style={{
@@ -403,24 +368,52 @@ export default function About() {
           grid-template-columns: repeat(3, 1fr);
           gap: 12px;
         }
-        .about-team-grid {
+        .about-team-hero-grid {
           display: grid;
-          grid-template-columns: 1fr;
-          gap: 20px;
+          grid-template-columns: repeat(2, 1fr);
+          gap: clamp(20px,3vw,32px);
+          margin-top: 8px;
         }
-        .about-team-card {
-          padding: clamp(20px,4vw,36px);
+        .about-team-hero-card {
+          padding: clamp(20px,3vw,28px) clamp(16px,2.5vw,24px);
           background: var(--bg-card);
           border: 1px solid var(--border);
-          border-radius: 16px;
+          border-radius: 20px;
           display: flex;
-          gap: clamp(16px,3vw,32px);
+          flex-direction: column;
           align-items: center;
-          flex-wrap: wrap;
-          transition: border-color 0.3s, box-shadow 0.3s;
+          text-align: center;
+          transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
         }
-        .about-team-card:hover {
-          box-shadow: 0 12px 32px -8px rgba(25,118,210,0.15);
+        .about-team-hero-card:hover {
+          border-color: var(--brand);
+          box-shadow: 0 16px 48px -8px rgba(25,118,210,0.18);
+          transform: translateY(-4px);
+        }
+        .about-team-hero-photo {
+          width: clamp(120px,15vw,160px);
+          height: clamp(120px,15vw,160px);
+          border-radius: 50%;
+          position: relative;
+          background: linear-gradient(135deg, #1976D2, #2196F3);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: clamp(36px,5vw,56px);
+          font-weight: 800;
+          color: #fff;
+          box-shadow: 0 12px 36px rgba(25,118,210,0.3);
+          border: 4px solid rgba(25,118,210,0.2);
+          margin-bottom: 14px;
+          overflow: hidden;
+        }
+        .about-team-hero-photo img {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          border-radius: 50%;
         }
         .team-social-links {
           display: flex;
@@ -428,29 +421,38 @@ export default function About() {
           margin-top: 12px;
         }
         .team-social-link {
-          width: 32px;
-          height: 32px;
-          border-radius: 8px;
-          background: rgba(25,118,210,0.08);
-          border: 1px solid rgba(25,118,210,0.12);
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+          background: color-mix(in srgb, var(--sl-color, #1976D2) 8%, transparent);
+          border: 1px solid color-mix(in srgb, var(--sl-color, #1976D2) 15%, transparent);
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #1976D2;
+          color: var(--sl-color, #1976D2);
           text-decoration: none;
-          transition: all 0.2s;
+          transition: all 0.25s;
         }
         .team-social-link:hover {
-          background: #1976D2;
+          background: var(--sl-color, #1976D2);
           color: #fff;
-          border-color: #1976D2;
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(25,118,210,0.3);
+          border-color: var(--sl-color, #1976D2);
+          transform: translateY(-3px);
+          box-shadow: 0 6px 16px color-mix(in srgb, var(--sl-color, #1976D2) 35%, transparent);
+        }
+        .about-whoweare-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 20px;
+        }
+        @media (max-width: 900px) {
+          .about-team-hero-grid { grid-template-columns: 1fr; max-width: 480px; margin-left: auto; margin-right: auto; }
         }
         @media (max-width: 768px) {
           .about-values-grid { grid-template-columns: repeat(2, 1fr); }
           .about-stats-grid { grid-template-columns: repeat(2, 1fr); }
           .about-tech-grid { grid-template-columns: repeat(2, 1fr); }
+          .about-whoweare-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 480px) {
           .about-values-grid { grid-template-columns: 1fr; }
@@ -533,27 +535,45 @@ function MilestoneItem({ milestone: m, Icon, index }) {
   );
 }
 
-function TechCard({ tech, index }) {
+function SocialCard({ link, index }) {
   const [hovered, setHovered] = useState(false);
   const { visible, ref } = useReveal();
+  const iconMap = {
+    github: <GithubIcon size={18} />,
+    linkedin: <LinkedinIcon size={18} />,
+    x: <XIcon size={18} />,
+    email: <Mail size={18} />,
+    phone: <Phone size={18} />,
+    globe: <Globe size={18} />,
+  };
   return (
-    <div ref={ref}
+    <a ref={ref} href={link.url} target={link.url.startsWith('/') ? undefined : '_blank'} rel="noreferrer"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        padding: '16px 18px',
-        background: 'var(--bg-card)', border: `1px solid ${hovered ? tech.color : 'var(--border)'}`,
-        borderRadius: 12,
+        display: 'block', padding: '18px 20px', textDecoration: 'none',
+        background: hovered ? `color-mix(in srgb, ${link.color} 6%, var(--bg-card))` : 'var(--bg-card)',
+        border: `1px solid ${hovered ? link.color : 'var(--border)'}`,
+        borderRadius: 14,
         opacity: visible ? 1 : 0,
         transform: visible ? (hovered ? 'translateY(-4px)' : 'translateY(0)') : 'translateY(20px)',
         transition: `all 0.5s cubic-bezier(0.4,0,0.2,1) ${index * 0.06}s`,
-        boxShadow: hovered ? '0 12px 32px -8px rgba(0,0,0,0.25)' : 'none',
+        boxShadow: hovered ? `0 12px 32px -8px color-mix(in srgb, ${link.color} 25%, transparent)` : 'none',
       }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-        <div style={{ width: 8, height: 8, borderRadius: '50%', background: tech.color }} />
-        <h4 style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', margin: 0 }}>{tech.name}</h4>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        <div style={{
+          width: 36, height: 36, borderRadius: 10,
+          background: `color-mix(in srgb, ${link.color} 10%, transparent)`,
+          border: `1px solid color-mix(in srgb, ${link.color} 18%, transparent)`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          color: link.color, transition: 'all 0.25s',
+          ...(hovered ? { background: link.color, color: '#fff' } : {}),
+        }}>
+          {iconMap[link.icon]}
+        </div>
+        <h4 style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', margin: 0 }}>{link.name}</h4>
       </div>
-      <p style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.5, margin: 0 }}>{tech.desc}</p>
-    </div>
+      <p style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.5, margin: 0 }}>{link.desc}</p>
+    </a>
   );
 }

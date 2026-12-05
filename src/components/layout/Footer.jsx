@@ -17,17 +17,30 @@ const LinkedInIcon = () => (
   </svg>
 );
 
+const MailIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+  </svg>
+);
+const PhoneIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+  </svg>
+);
+
 const SOCIALS = [
-  { icon: <TwitterIcon />, href: 'https://x.com/dieumercin21', label: 'X' },
-  { icon: <LinkedInIcon />, href: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', label: 'LinkedIn' },
-  { icon: <GithubIcon />, href: 'https://github.com/dieumerci-niyonkuru/remote-team-manager', label: 'GitHub' },
+  { icon: <GithubIcon />, href: 'https://github.com/dieumerci-niyonkuru', label: 'GitHub', color: '#181717' },
+  { icon: <LinkedInIcon />, href: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', label: 'LinkedIn', color: '#0A66C2' },
+  { icon: <TwitterIcon />, href: 'https://x.com/dieumercin21', label: 'X', color: '#000000' },
+  { icon: <MailIcon />, href: 'mailto:dieumercin21@gmail.com', label: 'Email', color: '#EA4335' },
+  { icon: <PhoneIcon />, href: 'tel:+250793516483', label: 'Phone', color: '#25D366' },
 ];
 
 const YEAR = new Date().getFullYear();
 
 const WHY_LINKS = [
-  { label: 'RemoteTeam vs. Email', to: '/about' },
-  { label: 'RemoteTeam vs. Slack', to: '/about' },
+  { label: 'RemoTeam vs. Email', to: '/about' },
+  { label: 'RemoTeam vs. Slack', to: '/about' },
   { label: 'Enterprise', to: '/about' },
   { label: 'Small Business', to: '/about' },
   { label: 'Productivity', to: '/about' },
@@ -41,8 +54,8 @@ const FOOTER_COLS = [
     title: 'PRODUCT',
     links: [
       { label: 'Watch Demo', to: '/login' },
-      { label: 'Pricing', to: '/#pricing' },
-      { label: 'Paid vs. Free', to: '/#pricing' },
+      { label: 'Pricing', to: '/' },
+      { label: 'Paid vs. Free', to: '/' },
       { label: 'Accessibility', to: '/about' },
       { label: 'Featured Releases', to: '/changelog' },
       { label: 'Changelog', to: '/changelog' },
@@ -190,7 +203,7 @@ function FooterLangPicker() {
             <button className="gt-region-close" onClick={() => setOpen(false)}>&times;</button>
             <div className="gt-region-header">
               <h3>Change Region</h3>
-              <p>Selecting a different region will change the language and content of remoteteam.app.</p>
+              <p>Selecting a different region will change the language and content of remoteam.app.</p>
             </div>
             <div className="gt-region-grid">
               {FT_REGIONS.map(region => (
@@ -366,21 +379,21 @@ export default function Footer() {
           width: 34px;
           height: 34px;
           border-radius: 8px;
-          background: var(--bg3);
-          border: 1px solid var(--border);
-          color: var(--text3);
+          background: color-mix(in srgb, var(--ft-sc, #1976D2) 8%, var(--bg3));
+          border: 1px solid color-mix(in srgb, var(--ft-sc, #1976D2) 15%, var(--border));
+          color: var(--ft-sc, #1976D2);
           display: flex;
           align-items: center;
           justify-content: center;
           text-decoration: none;
-          transition: all 0.2s;
+          transition: all 0.25s;
         }
         .ft-social:hover {
-          background: #1976D2;
+          background: var(--ft-sc, #1976D2);
           color: #fff;
-          border-color: #1976D2;
+          border-color: var(--ft-sc, #1976D2);
           transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(25,118,210,0.3);
+          box-shadow: 0 4px 12px color-mix(in srgb, var(--ft-sc, #1976D2) 35%, transparent);
         }
         .ft-lang-btn {
           display: flex;
@@ -473,9 +486,9 @@ export default function Footer() {
           <div className="ft-left-col">
             <div className="ft-brand-col">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                <img src="/remoteteam-logo.png" alt="RemoteTeam" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }} />
+                <img src="/remoteteam-logo.png" alt="RemoTeam" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }} />
                 <div className="ft-brand-name">
-                  Remote<span>Team</span>
+                  Remo<span>Team</span>
                 </div>
               </div>
               <p className="ft-brand-desc">
@@ -483,14 +496,14 @@ export default function Footer() {
               </p>
               <div className="ft-brand-socials">
                 {SOCIALS.map(s => (
-                  <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="ft-social">
+                  <a key={s.label} href={s.href} target={s.href.startsWith('mailto:') || s.href.startsWith('tel:') ? undefined : '_blank'} rel="noopener noreferrer" aria-label={s.label} className="ft-social" style={{ '--ft-sc': s.color }}>
                     {s.icon}
                   </a>
                 ))}
               </div>
             </div>
             <div className="ft-why-col">
-              <h4 className="ft-col-title">WHY REMOTETEAM?</h4>
+              <h4 className="ft-col-title">WHY REMOTEAM?</h4>
               <ul className="ft-col-list">
                 {WHY_LINKS.map(l => (
                   <li key={l.label}>
@@ -525,7 +538,7 @@ export default function Footer() {
       {/* ── Bottom Bar ── */}
       <div className="ft-bottom">
         <div className="ft-bottom-inner">
-          <span className="ft-copyright">&copy; {YEAR} RemoteTeam Manager. All rights reserved.</span>
+          <span className="ft-copyright">&copy; {YEAR} RemoTeam. All rights reserved.</span>
           <div className="ft-bottom-links">
             <Link to="/about" className="ft-bottom-link">Privacy Policy</Link>
             <Link to="/about" className="ft-bottom-link">Terms of Service</Link>

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import React, { useEffect, useState, useRef } from 'react'
+import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from '../../store'
 import { auth } from '../../services/api'
 import Header from './Header'
@@ -7,26 +7,186 @@ import Footer from './Footer'
 import Sidebar from './Sidebar'
 import CommandPalette from '../common/CommandPalette'
 import CreateWorkspaceModal from '../workspaces/CreateWorkspaceModal'
+import Avatar from '../common/Avatar'
+import NotificationBadge from './NotificationBadge'
 
 import ErrorBoundary from '../ErrorBoundary'
 import ScrollToTopButton from '../common/ScrollToTopButton'
 import { ws } from '../../services/api'
 import { a11yStyles } from '../../styles/a11y'
-import { ChevronDown, Plus, Check } from 'lucide-react'
+import {
+  ChevronDown, Plus, Check, Settings, LogOut, Bell, Globe,
+  User, Shield, Search,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import RegionSwitcher from './RegionSwitcher'
+
+function TopBar() {
+  const { user, logout, lang = 'en', setLang } = useStore();
+  const navigate = useNavigate();
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setShowUserMenu(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const handleLogout = async () => {
+    try { await auth.logout(localStorage.getItem('rtm_refresh')); } catch {}
+    logout();
+    toast.success('Signed out successfully');
+    navigate('/login');
+  };
+
+  const displayName = user?.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : user?.username || 'User';
+  const userRole = user?.role || 'member';
+
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      height: 52, padding: '0 20px', flexShrink: 0,
+      background: 'var(--bg)', borderBottom: '1px solid var(--border)',
+    }}>
+      {/* Left: Search */}
+      <button
+        onClick={() => {
+          const ev = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true });
+          document.dispatchEvent(ev);
+        }}
+        style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          padding: '7px 14px', borderRadius: 10,
+          background: 'var(--bg2)', border: '1px solid var(--border)',
+          color: 'var(--text3)', fontSize: 13, cursor: 'pointer',
+          fontFamily: 'inherit', minWidth: 200,
+        }}
+      >
+        <Search size={14} />
+        <span>Search...</span>
+        <span style={{ marginLeft: 'auto', fontSize: 11, opacity: 0.5, fontWeight: 600 }}>Ctrl+K</span>
+      </button>
+
+      {/* Right: Region, Language, Notifications, User */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {/* Region / Language Switcher (Google Translate) */}
+        <RegionSwitcher />
+
+        {/* Notifications */}
+        <NotificationBadge />
+
+        {/* User Menu */}
+        <div ref={menuRef} style={{ position: 'relative' }}>
+          <button
+            onClick={() => setShowUserMenu(v => !v)}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 8,
+              padding: '4px 10px 4px 4px', borderRadius: 10,
+              background: showUserMenu ? 'var(--bg3)' : 'transparent',
+              border: '1px solid transparent', cursor: 'pointer',
+              transition: '0.15s',
+            }}
+            onMouseEnter={e => { if (!showUserMenu) e.currentTarget.style.background = 'var(--bg2)'; }}
+            onMouseLeave={e => { if (!showUserMenu) e.currentTarget.style.background = 'transparent'; }}
+          >
+            <Avatar user={user} size={30} status="online" />
+            <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
+              <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text)', lineHeight: 1.2 }}>{displayName}</span>
+              <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--text3)', textTransform: 'capitalize' }}>{userRole.replace('_', ' ')}</span>
+            </div>
+            <ChevronDown size={12} style={{ color: 'var(--text3)', transition: '0.2s', transform: showUserMenu ? 'rotate(180deg)' : 'none' }} />
+          </button>
+
+          {showUserMenu && (
+            <div style={{
+              position: 'absolute', top: '100%', right: 0, marginTop: 6,
+              background: 'var(--bg)', border: '1px solid var(--border)',
+              borderRadius: 12, boxShadow: '0 12px 40px rgba(0,0,0,0.12)',
+              minWidth: 220, padding: 6, zIndex: 200,
+            }}>
+              {/* User Info Header */}
+              <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)', marginBottom: 4 }}>
+                <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{displayName}</p>
+                <p style={{ fontSize: 11.5, color: 'var(--text3)', margin: '2px 0 0' }}>{user?.email}</p>
+              </div>
+
+              {/* Menu Items */}
+              {[
+                { label: 'My Profile', icon: User, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
+                { label: 'Settings', icon: Settings, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
+                { label: 'Notifications', icon: Bell, onClick: () => { navigate('/notifications'); setShowUserMenu(false); } },
+                ...(userRole === 'super_admin' || userRole === 'admin' || userRole === 'owner' ? [
+                  { label: 'Super Admin', icon: Shield, onClick: () => { navigate('/super-admin'); setShowUserMenu(false); } },
+                ] : []),
+              ].map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={i}
+                    onClick={item.onClick}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+                      padding: '9px 12px', borderRadius: 8,
+                      background: 'transparent', border: 'none', cursor: 'pointer',
+                      fontSize: 13, fontWeight: 500, color: 'var(--text2)',
+                      fontFamily: 'inherit', transition: '0.15s', textAlign: 'left',
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg2)'; e.currentTarget.style.color = 'var(--text)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text2)'; }}
+                  >
+                    <Icon size={15} />
+                    {item.label}
+                  </button>
+                );
+              })}
+
+              {/* Logout */}
+              <div style={{ borderTop: '1px solid var(--border)', marginTop: 4, paddingTop: 4 }}>
+                <button
+                  onClick={handleLogout}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+                    padding: '9px 12px', borderRadius: 8,
+                    background: 'transparent', border: 'none', cursor: 'pointer',
+                    fontSize: 13, fontWeight: 600, color: '#dc2626',
+                    fontFamily: 'inherit', transition: '0.15s', textAlign: 'left',
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.06)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                >
+                  <LogOut size={15} />
+                  Sign Out
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
 
 export default function Layout({ showFooter = true }) {
   const { theme, isAuth, user, setUser, setWorkspaces, workspaces, activeWorkspace, setActiveWorkspace, logout } = useStore()
   const [showWsMenu, setShowWsMenu] = useState(false)
   const [showCreateWs, setShowCreateWs] = useState(false)
   const [authChecked, setAuthChecked] = useState(false)
-  
+
   React.useEffect(() => {
     const root = window.document.documentElement;
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
   }, [theme]);
 
-  // Validate token on mount — refresh user state if token exists but user is null
   React.useEffect(() => {
     const token = localStorage.getItem('rtm_access');
     if (token && !user) {
@@ -49,7 +209,7 @@ export default function Layout({ showFooter = true }) {
         if (data.length > 0 && !activeWorkspace) {
           setActiveWorkspace(data[0])
         }
-      }).catch(err => console.error('Failed to load workspaces', err))
+      }).catch(() => {})
     }
   }, [isAuth])
 
@@ -63,91 +223,20 @@ export default function Layout({ showFooter = true }) {
 
   return (
     <>
+      <ScrollToTop />
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <style dangerouslySetInnerHTML={{ __html: a11yStyles }} />
       <div id="main-content" className={`${theme} min-h-screen bg-[var(--bg)] text-[var(--text)] transition-colors duration-500`}>
       {isAuth ? (
-        // Authenticated Dashboard Layout
         <div className="flex flex-col md:flex-row h-screen overflow-hidden" style={{ background: 'var(--bg)' }}>
           <Sidebar />
-          
+
           <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
             <CommandPalette />
 
-            {/* Workspace Switcher Bar */}
-            {workspaces.length > 0 && (
-              <div data-ws-switcher style={{ position: 'relative', flexShrink: 0 }}>
-                <button
-                  onClick={() => setShowWsMenu(v => !v)}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-                    padding: 'clamp(5px, 1vw, 6px) clamp(10px, 2vw, 16px)', background: 'var(--bg2)', borderBottom: '1px solid var(--border)',
-                    border: 'none', cursor: 'pointer', textAlign: 'left',
-                  }}
-                >
-                  <div style={{
-                    width: 22, height: 22, borderRadius: 6, background: 'var(--brand)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    color: '#fff', fontSize: 10, fontWeight: 900, flexShrink: 0,
-                  }}>
-                    {activeWorkspace?.name?.charAt(0) || 'W'}
-                  </div>
-                  <span title={activeWorkspace?.name || 'Select Workspace'} style={{ fontSize: 'clamp(11px, 1.8vw, 12)', fontWeight: 700, color: 'var(--text)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {activeWorkspace?.name || 'Select Workspace'}
-                  </span>
-                  <ChevronDown size={14} style={{ color: 'var(--text3)', transition: 'transform 0.2s', transform: showWsMenu ? 'rotate(180deg)' : 'none', flexShrink: 0 }} />
-                </button>
+            {/* Top Bar with user menu */}
+            <TopBar />
 
-                {showWsMenu && (
-                  <div style={{
-                    position: 'absolute', top: '100%', left: 0, right: 0, maxHeight: 300, overflowY: 'auto',
-                    background: 'var(--bg2)', borderBottom: '1px solid var(--border)',
-                    boxShadow: '0 12px 32px rgba(0,0,0,0.4)', zIndex: 200,
-                  }}>
-                    {workspaces.map(w => (
-                      <button
-                        key={w.id}
-                        onClick={() => { setActiveWorkspace(w); setShowWsMenu(false); }}
-                        style={{
-                          display: 'flex', alignItems: 'center', gap: 10, width: '100%',
-                          padding: 'clamp(7px, 1.5vw, 8px) clamp(10px, 2vw, 16px)', border: 'none', cursor: 'pointer', textAlign: 'left',
-                          background: activeWorkspace?.id === w.id ? 'var(--brand-bg)' : 'transparent',
-                          color: activeWorkspace?.id === w.id ? 'var(--brand)' : 'var(--text2)',
-                          transition: '0.15s',
-                        }}
-                        onMouseEnter={e => { if (activeWorkspace?.id !== w.id) e.currentTarget.style.background = 'var(--bg3)'; }}
-                        onMouseLeave={e => { if (activeWorkspace?.id !== w.id) e.currentTarget.style.background = 'transparent'; }}
-                      >
-                        <div style={{
-                          width: 24, height: 24, borderRadius: 6, background: activeWorkspace?.id === w.id ? 'var(--brand)' : 'var(--bg3)',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          color: activeWorkspace?.id === w.id ? '#fff' : 'var(--text3)', fontSize: 10, fontWeight: 700, flexShrink: 0,
-                        }}>
-                          {w.name.charAt(0)}
-                        </div>
-                        <span title={w.name} style={{ fontSize: 'clamp(12px, 1.8vw, 13)', fontWeight: 600, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{w.name}</span>
-                        {activeWorkspace?.id === w.id && <Check size={14} style={{ color: 'var(--brand)', flexShrink: 0 }} />}
-                      </button>
-                    ))}
-                    <div style={{ borderTop: '1px solid var(--border)', padding: '4px 8px' }}>
-                      <button
-                        onClick={() => { setShowCreateWs(true); setShowWsMenu(false); }}
-                        style={{
-                          display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-                          padding: '8px 10px', border: 'none', cursor: 'pointer', borderRadius: 6,
-                          background: 'transparent', color: 'var(--brand)', fontSize: 12, fontWeight: 700,
-                        }}
-                        onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
-                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                      >
-                        <Plus size={14} /> Create New Workspace
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-            
             {/* Main Content Area */}
             <div className="flex-1 overflow-y-auto relative">
               <ErrorBoundary>
@@ -163,7 +252,6 @@ export default function Layout({ showFooter = true }) {
           />
         </div>
       ) : (
-        // Public Marketing Layout
         <div className="flex flex-col min-h-screen relative">
           <Header />
           <main className="flex-1" style={{ paddingTop: 72 }}>
@@ -176,7 +264,6 @@ export default function Layout({ showFooter = true }) {
         </div>
       )}
 
-      {/* Global CSS for Tailwind Scrollbars */}
       <style>{`
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }

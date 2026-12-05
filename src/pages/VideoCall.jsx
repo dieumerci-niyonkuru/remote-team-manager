@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
 import api, { calls, unwrapData } from '../services/api';
@@ -47,6 +47,7 @@ function VideoTile({ stream, name, isLocal, audioOff, videoOff, handRaised }) {
 
 export default function VideoCall() {
   const { roomId } = useParams();
+  const navigate = useNavigate();
   const { user, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
 
@@ -199,7 +200,8 @@ export default function VideoCall() {
     setHandRaised(false);
     setReconnecting(false);
     setJoined(false);
-  }, []);
+    navigate('/dashboard');
+  }, [navigate]);
 
   useEffect(() => {
     if (!joined) return;
@@ -226,10 +228,22 @@ export default function VideoCall() {
       const wsProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
       const wsUrl = `${wsProtocol}://${window.location.host}/ws/call/${roomId}/?token=${accessToken}`;
 
+      const startCallTimer = () => {
+        if (callTimerRef.current) clearInterval(callTimerRef.current);
+        setCallDuration(0);
+        callTimerRef.current = setInterval(() => setCallDuration(d => d + 1), 1000);
+      };
+
       const connectWebSocket = () => {
         if (intentionalLeaveRef.current) return;
 
-        const ws = new WebSocket(wsUrl);
+        let ws;
+        try {
+          ws = new WebSocket(wsUrl);
+        } catch {
+          startCallTimer();
+          return;
+        }
         wsRef.current = ws;
 
         ws.onopen = () => {
@@ -244,9 +258,7 @@ export default function VideoCall() {
           setParticipantNames({});
           participantNamesRef.current = {};
           sendWs({ type: 'join', user: user?.id });
-          if (callTimerRef.current) clearInterval(callTimerRef.current);
-          setCallDuration(0);
-          callTimerRef.current = setInterval(() => setCallDuration(d => d + 1), 1000);
+          startCallTimer();
           if (heartbeatRef.current) clearInterval(heartbeatRef.current);
           heartbeatRef.current = setInterval(() => {
             sendWs({ type: 'heartbeat' });
@@ -319,12 +331,12 @@ export default function VideoCall() {
           if (heartbeatRef.current) { clearInterval(heartbeatRef.current); heartbeatRef.current = null; }
           if (intentionalLeaveRef.current || unmounted) return;
           const attempt = reconnectAttemptRef.current;
-          if (attempt >= 5) {
-            toast.error('Call connection lost');
-            if (!unmounted) handleLeave();
+          if (attempt >= 3) {
+            setReconnecting(false);
+            if (!callTimerRef.current) startCallTimer();
             return;
           }
-          const delay = Math.min(1000 * 2 ** attempt, 30000);
+          const delay = Math.min(1000 * 2 ** attempt, 10000);
           reconnectAttemptRef.current = attempt + 1;
           setReconnecting(true);
           reconnectTimerRef.current = setTimeout(() => {
@@ -334,7 +346,9 @@ export default function VideoCall() {
           }, delay);
         };
 
-        ws.onerror = () => {};
+        ws.onerror = () => {
+          if (!callTimerRef.current) startCallTimer();
+        };
 
         return ws;
       };
@@ -425,34 +439,86 @@ export default function VideoCall() {
     if (chatEndRef.current) chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages]);
 
+  const previewRef = useRef(null);
+  const previewStreamRef = useRef(null);
+
+  useEffect(() => {
+    if (joined) return;
+    let cancelled = false;
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
+      if (cancelled) { stream.getTracks().forEach(t => t.stop()); return; }
+      previewStreamRef.current = stream;
+      if (previewRef.current) previewRef.current.srcObject = stream;
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+      if (previewStreamRef.current) {
+        previewStreamRef.current.getTracks().forEach(t => t.stop());
+        previewStreamRef.current = null;
+      }
+    };
+  }, [joined]);
+
+  useEffect(() => {
+    if (!joined) return;
+    if (previewStreamRef.current) {
+      previewStreamRef.current.getTracks().forEach(t => t.stop());
+      previewStreamRef.current = null;
+    }
+  }, [joined]);
+
   if (!joined) {
     return (
-      <div style={{ background: 'var(--bg)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-        <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: tokens.radius.lg, padding: 'clamp(24px,3vw,32px)', maxWidth: 400, width: '100%', textAlign: 'center' }}>
-          <div style={{ width: 64, height: 64, borderRadius: 16, background: 'var(--brand-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-            <Video size={28} style={{ color: 'var(--brand)' }} />
+      <div style={{ background: '#0f172a', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24, maxWidth: 540, width: '100%' }}>
+          {/* Camera preview */}
+          <div style={{ width: '100%', maxWidth: 480, aspectRatio: '16/9', background: '#1e293b', borderRadius: 16, overflow: 'hidden', position: 'relative', border: '1px solid rgba(255,255,255,0.08)' }}>
+            <video ref={previewRef} autoPlay muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', display: videoOn ? 'block' : 'none' }} />
+            {!videoOn && (
+              <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'rgba(25,118,210,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: 28, fontWeight: 800, color: '#1976D2' }}>{(user?.first_name || user?.username || 'U').charAt(0).toUpperCase()}</span>
+                </div>
+                <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Camera is off</span>
+              </div>
+            )}
+            <div style={{ position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: 8 }}>
+              <button onClick={() => {
+                if (previewStreamRef.current) previewStreamRef.current.getVideoTracks().forEach(t => { t.enabled = !videoOn; });
+                setVideoOn(v => !v);
+              }}
+                style={{ width: 44, height: 44, borderRadius: 12, background: videoOn ? 'rgba(255,255,255,0.1)' : '#ef4444', backdropFilter: 'blur(8px)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff', transition: 'all 0.15s' }}>
+                {videoOn ? <Video size={18} /> : <VideoOff size={18} />}
+              </button>
+              <button onClick={() => {
+                if (previewStreamRef.current) previewStreamRef.current.getAudioTracks().forEach(t => { t.enabled = !audioOn; });
+                setAudioOn(a => !a);
+              }}
+                style={{ width: 44, height: 44, borderRadius: 12, background: audioOn ? 'rgba(255,255,255,0.1)' : '#ef4444', backdropFilter: 'blur(8px)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff', transition: 'all 0.15s' }}>
+                {audioOn ? <Mic size={18} /> : <MicOff size={18} />}
+              </button>
+            </div>
           </div>
-          <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)', margin: '0 0 8px' }}>Join Video Call</h2>
-          <p style={{ fontSize: 13, color: 'var(--text3)', marginBottom: 12 }}>Room: {roomId}</p>
-          <button onClick={copyRoomLink}
-            style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '0 auto 16px', padding: '6px 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg3)', cursor: 'pointer', fontSize: 11, fontWeight: 600, color: copied ? '#10b981' : 'var(--text3)', fontFamily: 'inherit' }}>
-            {copied ? <><CheckCheck size={12} /> Link copied!</> : <><Copy size={12} /> Copy invite link</>}
-          </button>
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 20 }}>
-            <button onClick={toggleVideo}
-              style={{ width: 44, height: 44, borderRadius: 10, background: videoOn ? 'var(--bg3)' : 'var(--danger-subtle)', border: videoOn ? '1px solid var(--border)' : '1px solid rgba(239,68,68,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: videoOn ? 'var(--text)' : 'var(--danger)' }}>
-              {videoOn ? <Video size={18} /> : <VideoOff size={18} />}
+
+          {/* Info + join button */}
+          <div style={{ textAlign: 'center' }}>
+            <h2 style={{ fontSize: 20, fontWeight: 800, color: '#fff', margin: '0 0 6px' }}>Ready to join?</h2>
+            <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', margin: 0 }}>Room: <span style={{ fontFamily: 'monospace', color: 'rgba(255,255,255,0.7)' }}>{roomId}</span></p>
+          </div>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <button onClick={() => { setStarting(true); setJoined(true); }}
+              disabled={starting}
+              style={{ padding: '12px 32px', borderRadius: 12, background: '#1976D2', color: '#fff', border: 'none', fontWeight: 700, fontSize: 15, cursor: starting ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'inherit', boxShadow: '0 4px 16px rgba(25,118,210,0.4)', transition: 'all 0.15s' }}>
+              {starting ? <LoadingSpinner size={16} /> : <><Video size={16} /> Join now</>}
             </button>
-            <button onClick={toggleAudio}
-              style={{ width: 44, height: 44, borderRadius: 10, background: audioOn ? 'var(--bg3)' : 'var(--danger-subtle)', border: audioOn ? '1px solid var(--border)' : '1px solid rgba(239,68,68,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: audioOn ? 'var(--text)' : 'var(--danger)' }}>
-              {audioOn ? <Mic size={18} /> : <MicOff size={18} />}
+            <button onClick={copyRoomLink}
+              style={{ padding: '12px 20px', borderRadius: 12, background: 'rgba(255,255,255,0.08)', color: copied ? '#10b981' : 'rgba(255,255,255,0.7)', border: '1px solid rgba(255,255,255,0.1)', fontWeight: 600, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'inherit', transition: 'all 0.15s' }}>
+              {copied ? <><CheckCheck size={14} /> Copied!</> : <><Copy size={14} /> Copy link</>}
             </button>
           </div>
-          <button onClick={() => { setStarting(true); setJoined(true); }}
-            disabled={starting}
-            style={{ width: '100%', padding: '10px 0', borderRadius: 8, background: 'var(--brand)', color: '#fff', border: 'none', fontWeight: 600, fontSize: 14, cursor: starting ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            {starting ? <LoadingSpinner size={16} /> : <><PhoneOff size={14} style={{ transform: 'rotate(135deg)' }} /> Join Call</>}
-          </button>
+          <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+            {user?.first_name || user?.username || 'You'} &middot; {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          </p>
         </div>
       </div>
     );

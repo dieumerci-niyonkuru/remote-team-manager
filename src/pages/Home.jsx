@@ -8,7 +8,9 @@ import {
   ChevronDown, Monitor, Cpu, Calendar, FileText, Briefcase,
   Heart, Headphones, Workflow, UserCheck,
   Clock, BookOpen, Rocket, TrendingUp,
-  Play, ExternalLink
+  Play, ExternalLink,
+  Bot, Mic, LayoutDashboard, ClipboardList, Link2, Repeat,
+  Server, Plug, Code, PenTool, Kanban, Database
 } from 'lucide-react';
 
 /* ═══════════════════════ DATA ═══════════════════════ */
@@ -77,6 +79,65 @@ const STATS = [
   { label: 'Uptime SLA', end: 99.9, suffix: '%' },
 ];
 
+const PLATFORM_CAPABILITIES = [
+  {
+    heading: 'AI agents',
+    items: [
+      { icon: Bot, label: 'AI Assistant', to: '/ai' },
+      { icon: Cpu, label: 'Agent Builder', to: '/automations' },
+      { icon: Mic, label: 'Notetaker', to: '/meetings' },
+      { icon: Workflow, label: 'AI Workflows', to: '/workflow-builder' },
+    ],
+  },
+  {
+    heading: 'Flexible workspace',
+    items: [
+      { icon: Kanban, label: 'Task Boards', to: '/projects' },
+      { icon: LayoutDashboard, label: 'Dashboards', to: '/dashboard' },
+      { icon: BookOpen, label: 'Docs & Wiki', to: '/wiki' },
+      { icon: ClipboardList, label: 'Forms', to: '/form-builder' },
+    ],
+  },
+  {
+    heading: 'Connectivity & tools',
+    items: [
+      { icon: Link2, label: 'Integrations', to: '/integrations' },
+      { icon: Repeat, label: 'Automations', to: '/automations' },
+      { icon: Server, label: 'Our Infra', to: '/about' },
+      { icon: Plug, label: 'API & Webhooks', to: '/api-playground' },
+    ],
+  },
+];
+
+const REPLACES_TOOLS = [
+  { name: 'ClickUp', category: 'Project Management' },
+  { name: 'Asana', category: 'Project Management' },
+  { name: 'Monday', category: 'Project Management' },
+  { name: 'Trello', category: 'Task Tracking' },
+  { name: 'Jira', category: 'Dev Tools' },
+  { name: 'Notion', category: 'Knowledge' },
+  { name: 'Slack', category: 'Chat' },
+  { name: 'Teams', category: 'Communication' },
+  { name: 'Zoom', category: 'Video' },
+  { name: 'Google Meet', category: 'Video' },
+  { name: 'Basecamp', category: 'Project Comms' },
+  { name: 'Wrike', category: 'Planning' },
+  { name: 'Smartsheet', category: 'Scheduling' },
+  { name: 'Zoho Projects', category: 'Projects' },
+  { name: 'Teamwork', category: 'Tracking' },
+  { name: 'Hive', category: 'Analytics' },
+  { name: 'ProofHub', category: 'Proofing' },
+  { name: 'Miro', category: 'Whiteboard' },
+  { name: 'Confluence', category: 'Wiki' },
+  { name: 'Google Workspace', category: 'Docs' },
+  { name: 'FigJam', category: 'Brainstorm' },
+  { name: 'Clockify', category: 'Time Tracking' },
+  { name: 'Toggl', category: 'Time Tracking' },
+  { name: 'Loom', category: 'Async Video' },
+  { name: 'Geekbot', category: 'Standups' },
+  { name: 'Donut', category: 'Team Building' },
+];
+
 const PLANS = [
   { name: 'Starter', price: '$0', period: '/mo', desc: 'For small teams getting started.', features: ['Up to 5 members', '3 Workspaces', 'Basic Chat & Tasks', 'Task Boards', '5 GB Storage'], cta: 'Get Started Free', popular: false },
   { name: 'Pro', price: '$29', period: '/mo', desc: 'Everything growing teams need.', features: ['Unlimited members', 'Unlimited Workspaces', 'AI Task Intelligence', 'Advanced Analytics', 'Video Meetings', '100 GB Storage', 'Priority Support'], cta: 'Start Free Trial', popular: true },
@@ -84,14 +145,14 @@ const PLANS = [
 ];
 
 const TESTIMONIALS = [
-  { quote: 'RemoteTeam replaced 6 different tools for us. Our team is finally aligned across 12 time zones.', name: 'Sarah Jenkins', title: 'VP Engineering, Acme Corp', initials: 'SJ' },
+  { quote: 'RemoTeam replaced 6 different tools for us. Our team is finally aligned across 12 time zones.', name: 'Sarah Jenkins', title: 'VP Engineering, Acme Corp', initials: 'SJ' },
   { quote: 'The AI insights alone saved us 20 hours per sprint. Best investment we made this year.', name: 'David Chen', title: 'CTO, GlobalTech', initials: 'DC' },
   { quote: 'My team refused to go back after the first week. The UX is leagues ahead of anything else.', name: 'Elena Rodriguez', title: 'Product Lead, Quantum', initials: 'ER' },
   { quote: 'From hiring to payroll, everything lives in one place now. HR has never been this smooth.', name: 'James Mitchell', title: 'HR Director, NovaTech', initials: 'JM' },
 ];
 
 const FAQ = [
-  { q: 'Is RemoteTeam free to use?', a: 'Yes — the Starter plan is free forever for teams up to 5 members. No credit card required. Upgrade anytime.' },
+  { q: 'Is RemoTeam free to use?', a: 'Yes — the Starter plan is free forever for teams up to 5 members. No credit card required. Upgrade anytime.' },
   { q: 'Can I migrate from other tools?', a: 'Absolutely. We support one-click imports from Jira, Asana, Trello, Slack, and more. Our team can help with custom migrations.' },
   { q: 'Is my data secure?', a: 'AES-256 encryption at rest, TLS 1.3 in transit, SOC 2 Type II compliant. Your workspace data is always yours.' },
   { q: 'How many features are included?', a: 'All 120+ features are available across plans. Pro and Enterprise unlock advanced analytics, AI, and priority support.' },
@@ -317,7 +378,7 @@ function MockupCard({ type, color }) {
         <div className="mockup-dots">
           <span style={{ background: '#ef4444' }} /><span style={{ background: '#f59e0b' }} /><span style={{ background: '#10b981' }} />
         </div>
-        <div className="mockup-url" style={{ background: `${color}10`, color }}>remoteteam.app</div>
+        <div className="mockup-url" style={{ background: `${color}10`, color }}>remoteam.app</div>
       </div>
       <div className="mockup-body">
         {type === 'projects' && (
@@ -440,12 +501,12 @@ function FeatureMarquee() {
 const TOUR_SCENES = [
   {
     id: 'intro',
-    title: 'Welcome to RemoteTeam',
+    title: 'Welcome to RemoTeam',
     subtitle: '120+ tools. One platform. Zero switching.',
     color: '#1976D2',
     render: () => (
       <div className="tour-intro">
-        <img src="/remoteteam-logo.png" alt="RemoteTeam" className="tour-logo-anim" />
+        <img src="/remoteteam-logo.png" alt="RemoTeam" className="tour-logo-anim" />
         <div className="tour-intro-text">
           <div className="tour-intro-headline">Your Entire Team,<br/>One <span style={{ color: '#1976D2' }}>Platform</span></div>
           <div className="tour-intro-sub">Projects · Chat · HR · Payroll · Analytics · 115 more</div>
@@ -649,7 +710,7 @@ function ProductTour() {
       <div className="tour-screen">
         <div className="tour-screen-chrome">
           <div className="mockup-dots"><span style={{ background: '#ef4444' }} /><span style={{ background: '#f59e0b' }} /><span style={{ background: '#10b981' }} /></div>
-          <div className="tour-url">remoteteam.app/{scene.id === 'intro' ? '' : scene.id}</div>
+          <div className="tour-url">remoteam.app/{scene.id === 'intro' ? '' : scene.id}</div>
         </div>
         <div className="tour-viewport" key={sceneIdx}>
           {scene.render()}
@@ -680,7 +741,7 @@ function ProductTour() {
       </div>
       {!started && (
         <div className="tour-overlay" onClick={handlePlay}>
-          <img src="/remoteteam-logo.png" alt="RemoteTeam" style={{ width: 72, height: 72, borderRadius: '50%', marginBottom: 12 }} />
+          <img src="/remoteteam-logo.png" alt="RemoTeam" style={{ width: 72, height: 72, borderRadius: '50%', marginBottom: 12 }} />
           <div className="tour-overlay-play"><Play size={28} fill="#fff" color="#fff" /></div>
           <p className="tour-overlay-text">Watch Product Tour</p>
         </div>
@@ -773,7 +834,7 @@ export default function Home() {
         </div>
 
         <div className="hero-preview">
-          <img src="/remoteteam-banner.png" alt="RemoteTeam — Work Together From Anywhere" className="hero-banner-img" />
+          <img src="/remoteteam-banner.png" alt="RemoTeam — Work Together From Anywhere" className="hero-banner-img" />
         </div>
       </section>
 
@@ -789,6 +850,56 @@ export default function Home() {
               {i < STATS.length - 1 && <div className="stat-divider" />}
             </React.Fragment>
           ))}
+        </div>
+      </section>
+
+      {/* ═══ PLATFORM CAPABILITIES ═══ */}
+      <section className="capabilities-section">
+        <div className="section-container">
+          <h2 className="capabilities-heading">PLATFORM CAPABILITIES</h2>
+          <div className="capabilities-grid">
+            {PLATFORM_CAPABILITIES.map(col => (
+              <div key={col.heading} className="capabilities-col">
+                <h3 className="capabilities-col-title">{col.heading}</h3>
+                <div className="capabilities-items">
+                  {col.items.map(item => (
+                    <div key={item.label} className="capabilities-item" onClick={() => navigate(item.to)}>
+                      <div className="capabilities-icon-wrap">
+                        <item.icon size={20} />
+                      </div>
+                      <span className="capabilities-label">{item.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ REPLACE YOUR STACK ═══ */}
+      <section className="replace-section">
+        <div className="section-container" style={{ textAlign: 'center' }}>
+          <p className="section-eyebrow">One platform, zero app switching</p>
+          <h2 className="section-title">Replace your entire tool stack</h2>
+          <p className="section-subtitle">RemoTeam combines the best of 26+ popular tools into one unified workspace — so your team can stop juggling apps and start shipping.</p>
+          <div className="replace-grid">
+            {REPLACES_TOOLS.map(tool => (
+              <div key={tool.name} className="replace-chip" onClick={() => navigate('/register')}>
+                <span className="replace-chip-name">{tool.name}</span>
+                <span className="replace-chip-cat">{tool.category}</span>
+              </div>
+            ))}
+          </div>
+          <div className="replace-arrow-row">
+            <div className="replace-arrow-line" />
+            <div className="replace-arrow-badge">
+              <ArrowRight size={16} />
+              <span>All built into</span>
+              <strong>RemoTeam</strong>
+            </div>
+            <div className="replace-arrow-line" />
+          </div>
         </div>
       </section>
 
@@ -826,7 +937,7 @@ export default function Home() {
       <section className="video-section">
         <div className="section-container" style={{ textAlign: 'center' }}>
           <p className="section-eyebrow">See it in action</p>
-          <h2 className="section-title">Watch how teams use RemoteTeam</h2>
+          <h2 className="section-title">Watch how teams use RemoTeam</h2>
           <p className="section-subtitle">An interactive tour of the platform that replaces your entire tool stack.</p>
           <ProductTour />
         </div>
@@ -893,7 +1004,7 @@ export default function Home() {
         <div className="final-cta-bg" aria-hidden="true" />
         <div className="final-cta-content">
           <h2>Ready to transform how your team works?</h2>
-          <p>Join 500+ teams already using RemoteTeam. Free forever for small teams.</p>
+          <p>Join 500+ teams already using RemoTeam. Free forever for small teams.</p>
           <div className="final-cta-actions">
             <button onClick={() => navigate('/register')} className="final-cta-btn-primary">Get Started Free <ArrowRight size={14} /></button>
             <button onClick={() => navigate('/login')} className="final-cta-btn-outline">Sign In</button>
@@ -981,6 +1092,141 @@ export default function Home() {
         .stat-number { font-size: clamp(28px,4vw,48px); font-weight: 800; letter-spacing: -0.04em; color: var(--text); margin: 0; font-family: var(--font-display); }
         .stat-label { font-size: 11px; font-weight: 600; color: var(--text3); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.1em; }
         .stat-divider { width: 1px; height: 40px; background: var(--border); flex-shrink: 0; }
+
+        /* ── PLATFORM CAPABILITIES ── */
+        .capabilities-section {
+          padding: clamp(60px,10vw,100px) clamp(16px,4vw,24px);
+          background: var(--bg);
+        }
+        .capabilities-heading {
+          font-size: clamp(22px,3.5vw,32px);
+          font-weight: 300;
+          letter-spacing: 0.08em;
+          color: var(--text);
+          margin: 0 0 clamp(32px,5vw,48px);
+          font-family: var(--font-display);
+        }
+        .capabilities-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: clamp(24px,4vw,48px);
+        }
+        .capabilities-col-title {
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--text3);
+          margin: 0 0 24px;
+          letter-spacing: 0.02em;
+        }
+        .capabilities-items {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+        .capabilities-item {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          cursor: default;
+          transition: transform 0.2s;
+        }
+        .capabilities-item:hover {
+          transform: translateX(4px);
+        }
+        .capabilities-icon-wrap {
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          background: var(--bg2);
+          border: 1px solid var(--border);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--text3);
+          flex-shrink: 0;
+          transition: all 0.2s;
+        }
+        .capabilities-item:hover .capabilities-icon-wrap {
+          border-color: #1976D2;
+          color: #1976D2;
+          background: rgba(25,118,210,0.06);
+        }
+        .capabilities-label {
+          font-size: 15px;
+          font-weight: 700;
+          color: var(--text);
+        }
+
+        /* ── REPLACE STACK ── */
+        .replace-section {
+          padding: clamp(60px,10vw,100px) clamp(16px,4vw,24px);
+          background: var(--bg2);
+        }
+        .replace-grid {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          justify-content: center;
+          margin: 0 auto 32px;
+          max-width: 900px;
+        }
+        .replace-chip {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 16px;
+          border-radius: 10px;
+          background: var(--bg);
+          border: 1px solid var(--border);
+          transition: all 0.2s;
+          cursor: default;
+        }
+        .replace-chip:hover {
+          border-color: #1976D2;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(25,118,210,0.1);
+        }
+        .replace-chip-name {
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--text);
+        }
+        .replace-chip-cat {
+          font-size: 10px;
+          font-weight: 600;
+          color: var(--text3);
+          padding: 2px 6px;
+          border-radius: 4px;
+          background: var(--bg2);
+        }
+        .replace-arrow-row {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          max-width: 500px;
+          margin: 0 auto;
+        }
+        .replace-arrow-line {
+          flex: 1;
+          height: 1px;
+          background: var(--border);
+        }
+        .replace-arrow-badge {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 20px;
+          border-radius: 12px;
+          background: linear-gradient(135deg, #1976D2, #2196F3);
+          color: #fff;
+          font-size: 13px;
+          font-weight: 600;
+          white-space: nowrap;
+          box-shadow: 0 4px 16px rgba(25,118,210,0.3);
+        }
+        .replace-arrow-badge strong {
+          font-weight: 800;
+        }
 
         /* ── SHOWCASE ── */
         .showcase-section { padding: clamp(80px,12vw,140px) clamp(16px,4vw,24px); overflow: hidden; position: relative; }
@@ -1212,6 +1458,8 @@ export default function Home() {
           .stats-inner { display: grid !important; grid-template-columns: repeat(2, 1fr); gap: 20px; }
           .showcase { flex-direction: column !important; }
           .showcase-visual { max-width: 100%; }
+          .capabilities-grid { grid-template-columns: 1fr; gap: 32px; }
+          .replace-grid { gap: 6px; }
           .hero-banner-img { border-radius: 12px; }
           .mockup-kanban { flex-direction: column; }
           .mockup-chat-sidebar { display: none; }

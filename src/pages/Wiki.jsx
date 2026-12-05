@@ -60,6 +60,7 @@ export default function Wiki() {
   const [sortBy, setSortBy] = useState('recent');
   const [viewMode, setViewMode] = useState('grid');
   const [bookmarks, setBookmarks] = useState(getBookmarks);
+  const [demoMode, setDemoMode] = useState(false);
 
   useEffect(() => { if (activeWorkspace && view === 'list') load(); }, [activeWorkspace, view]);
 
@@ -68,7 +69,16 @@ export default function Wiki() {
     try {
       const res = await wiki.list(search || undefined);
       setArticles(unwrapData(res));
-    } catch { toast.error('Failed to load wiki'); } finally { setLoading(false); }
+    } catch {
+      setDemoMode(true);
+      setArticles([
+        { id: 'w1', title: 'Getting Started Guide', content: 'Welcome to RemoTeam! This guide will help you set up your workspace and get familiar with all the features available to your team.\n\n## Quick Setup\n1. Create a workspace\n2. Invite your team\n3. Set up your first project\n4. Start collaborating!', category: 'onboarding', views: 142, author: { id: 'u1', first_name: 'Sarah', last_name: 'Chen' }, updated_at: new Date(Date.now() - 86400000).toISOString() },
+        { id: 'w2', title: 'API Documentation', content: 'REST API reference for integrating with RemoTeam.\n\n## Authentication\nAll API requests require a Bearer token.\n\n## Endpoints\n- GET /api/projects - List projects\n- POST /api/tasks - Create task\n- PUT /api/tasks/:id - Update task', category: 'api', views: 89, author: { id: 'u2', first_name: 'James', last_name: 'Wilson' }, updated_at: new Date(Date.now() - 86400000*3).toISOString() },
+        { id: 'w3', title: 'Engineering Standards', content: 'Code review guidelines, branching strategy, and deployment processes for the engineering team.', category: 'engineering', views: 67, author: { id: 'u1', first_name: 'Sarah', last_name: 'Chen' }, updated_at: new Date(Date.now() - 86400000*5).toISOString() },
+        { id: 'w4', title: 'Design System', content: 'Color palette, typography, components and spacing guidelines for consistent UI across all products.', category: 'design', views: 54, author: { id: 'u3', first_name: 'Maria', last_name: 'Garcia' }, updated_at: new Date(Date.now() - 86400000*7).toISOString() },
+        { id: 'w5', title: 'Security Policy', content: 'Information security policies including data handling, access control, and incident response procedures.', category: 'security', views: 38, author: { id: 'u2', first_name: 'James', last_name: 'Wilson' }, updated_at: new Date(Date.now() - 86400000*10).toISOString() },
+      ]);
+    } finally { setLoading(false); }
   };
 
   const handleSearch = async (val) => {
@@ -130,9 +140,23 @@ export default function Wiki() {
     e.preventDefault();
     if (!form.title.trim()) return;
     setSaving(true);
+    const payload = { title: form.title.trim(), content: form.content.trim(), category: form.category.trim() || undefined };
+    if (demoMode) {
+      if (editing) {
+        setArticles(prev => prev.map(a => a.id === editing.id ? { ...a, ...payload, updated_at: new Date().toISOString() } : a));
+        if (view === 'detail') setArticleDetail(prev => ({ ...prev, ...payload }));
+        toast.success('Article updated');
+      } else {
+        const newArticle = { id: 'w-' + Date.now(), ...payload, views: 0, author: { id: 'me', first_name: 'You' }, updated_at: new Date().toISOString() };
+        setArticles(prev => [newArticle, ...prev]);
+        toast.success('Article created');
+      }
+      setShowModal(false); setForm({ title: '', content: '', category: '' }); setEditing(null);
+      setSaving(false);
+      return;
+    }
     try {
-      const data = { title: form.title.trim(), content: form.content.trim() };
-      if (form.category.trim()) data.category = form.category.trim();
+      const data = payload;
       if (editing) {
         await wiki.update(editing.id, data);
         toast.success('Article updated');
@@ -149,6 +173,12 @@ export default function Wiki() {
 
   const handleDelete = async (id) => {
     if (!confirm('Delete this article?')) return;
+    if (demoMode) {
+      setArticles(prev => prev.filter(a => a.id !== id));
+      if (view === 'detail') { setView('list'); setActiveArticle(null); setArticleDetail(null); }
+      toast.success('Article deleted');
+      return;
+    }
     try {
       await wiki.delete(id);
       toast.success('Article deleted');

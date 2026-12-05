@@ -86,20 +86,73 @@ export default function Projects() {
     try { localStorage.setItem('rtm-starred-projects', JSON.stringify(starred)); } catch {}
   }, [starred]);
 
+  const DEMO_PROJECTS = [
+    { id: 'p1', name: 'Platform', description: 'Main product platform development', status: 'active', created_at: new Date(Date.now() - 30*86400000).toISOString(), task_count: 12, completed_count: 5 },
+    { id: 'p2', name: 'Backend API', description: 'REST API and microservices', status: 'active', created_at: new Date(Date.now() - 20*86400000).toISOString(), task_count: 8, completed_count: 3 },
+    { id: 'p3', name: 'DevOps', description: 'CI/CD, infrastructure, and monitoring', status: 'active', created_at: new Date(Date.now() - 15*86400000).toISOString(), task_count: 6, completed_count: 4 },
+    { id: 'p4', name: 'Mobile App', description: 'iOS and Android companion app', status: 'planning', created_at: new Date(Date.now() - 5*86400000).toISOString(), task_count: 3, completed_count: 0 },
+    { id: 'p5', name: 'Documentation', description: 'User guides and API docs', status: 'active', created_at: new Date(Date.now() - 10*86400000).toISOString(), task_count: 4, completed_count: 2 },
+  ];
+
+  const [demoMode, setDemoMode] = useState(false);
+
   const loadProjects = async () => {
     setLoading(true);
     try {
       const res = await proj.list(activeWorkspace.id);
       setProjects(unwrapData(res));
+      setDemoMode(false);
     } catch {
-      toast.error('Failed to load projects');
+      setProjects(DEMO_PROJECTS);
+      setDemoMode(true);
     } finally {
       setLoading(false);
     }
   };
 
+  const [boardTasks, setBoardTasks] = useState([]);
+  const [boardLoading, setBoardLoading] = useState(false);
+
   const toggleStar = (id) => {
     setStarred(prev => prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]);
+  };
+
+  const loadBoardTasks = async () => {
+    if (!activeWorkspace || projects.length === 0) return;
+    setBoardLoading(true);
+    try {
+      const results = await Promise.all(
+        projects.map(p =>
+          task.list(activeWorkspace.id, p.id)
+            .then(res => unwrapData(res).map(t => ({ ...t, _projectName: p.name, _projectId: p.id })))
+            .catch(() => [])
+        )
+      );
+      setBoardTasks(results.flat());
+    } catch {}
+    setBoardLoading(false);
+  };
+
+  useEffect(() => {
+    if (viewMode === 'board' && projects.length > 0) loadBoardTasks();
+  }, [viewMode, projects.length]);
+
+  const boardStatusChange = async (taskId, projectId, oldStatus, newStatus) => {
+    setBoardTasks(prev => prev.map(t => t.id === Number(taskId) ? { ...t, status: newStatus } : t));
+    try {
+      await task.update(activeWorkspace.id, Number(projectId), Number(taskId), { status: newStatus });
+    } catch {
+      setBoardTasks(prev => prev.map(t => t.id === Number(taskId) ? { ...t, status: oldStatus } : t));
+      toast.error('Failed to update');
+    }
+  };
+
+  const boardAddTask = async (projectId, title, status) => {
+    try {
+      await task.create(activeWorkspace.id, Number(projectId), { title, status, priority: 'medium' });
+      toast.success('Task created');
+      loadBoardTasks();
+    } catch { toast.error('Failed to create task'); }
   };
 
   const toggleExpand = async (p) => {
@@ -259,7 +312,7 @@ export default function Projects() {
           {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <div style={{ display: 'flex', gap: 2, background: 'var(--bg3)', borderRadius: 8, padding: 2, border: '1px solid var(--border)' }}>
-          {[{ mode: 'grid', icon: LayoutGrid }, { mode: 'list', icon: List }].map(({ mode, icon: Icon }) => (
+          {[{ mode: 'grid', icon: LayoutGrid }, { mode: 'list', icon: List }, { mode: 'board', icon: FolderKanban }].map(({ mode, icon: Icon }) => (
             <button key={mode} onClick={() => setViewMode(mode)}
               style={{
                 padding: '5px 8px', borderRadius: 6, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center',
@@ -284,6 +337,8 @@ export default function Projects() {
           actionLabel={!search && statusFilter === 'all' ? 'Create Project' : undefined}
           onAction={!search && statusFilter === 'all' ? () => setShowCreate(true) : undefined}
         />
+      ) : viewMode === 'board' ? (
+        <KanbanBoard tasks={boardTasks} projects={projects} onStatusChange={boardStatusChange} onAddTask={boardAddTask} loading={boardLoading} />
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map(p => <ProjectCard key={p.id} project={p} starred={starred} onToggleStar={toggleStar} onEdit={setEditTarget} onDelete={setDeleteTarget} onCycleStatus={cycleProjectStatus} onDuplicate={duplicateProject} onExpand={toggleExpand} expandedId={expandedId} projectTasks={projectTasks} loadingTasks={loadingTasks} cycleTaskStatus={cycleTaskStatus} getProgress={getProgress} />)}
@@ -509,6 +564,153 @@ function ProjectListItem({ project: p, starred, onToggleStar, onEdit, onDelete, 
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+function KanbanBoard({ tasks, projects, onStatusChange, onAddTask, loading }) {
+  const [dragOverCol, setDragOverCol] = useState(null);
+  const [addingIn, setAddingIn] = useState(null);
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [newTaskProject, setNewTaskProject] = useState('');
+
+  const columns = TASK_STATUS_CYCLE.map(status => ({
+    status,
+    label: TASK_STATUS_LABEL[status],
+    tasks: tasks.filter(t => t.status === status),
+    color: status === 'todo' ? '#6b7280' : status === 'in_progress' ? '#1976D2' : status === 'review' ? '#f59e0b' : '#10b981',
+  }));
+
+  const handleDragStart = (e, t) => {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', JSON.stringify({ id: t.id, projectId: t._projectId || t.project?.id, status: t.status }));
+    e.currentTarget.style.opacity = '0.4';
+    e.currentTarget.style.transform = 'rotate(2deg)';
+  };
+
+  const handleDragEnd = (e) => {
+    e.currentTarget.style.opacity = '1';
+    e.currentTarget.style.transform = '';
+    setDragOverCol(null);
+  };
+
+  const handleDrop = (e, newStatus) => {
+    e.preventDefault();
+    setDragOverCol(null);
+    try {
+      const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+      if (data.status !== newStatus) onStatusChange(data.id, data.projectId, data.status, newStatus);
+    } catch {}
+  };
+
+  const handleAddTask = () => {
+    if (!newTaskTitle.trim() || !newTaskProject) return;
+    onAddTask(newTaskProject, newTaskTitle.trim(), addingIn);
+    setNewTaskTitle('');
+    setNewTaskProject('');
+    setAddingIn(null);
+  };
+
+  if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}><LoadingSpinner size={28} /></div>;
+  if (tasks.length === 0 && projects.length > 0) return (
+    <EmptyState icon={<FolderKanban size={24} />} title="No tasks yet" description="Create tasks in your projects to see them on the board." />
+  );
+
+  return (
+    <div style={{ display: 'flex', gap: 14, overflowX: 'auto', paddingBottom: 16, minHeight: 420 }}>
+      {columns.map(col => (
+        <div key={col.status}
+          onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setDragOverCol(col.status); }}
+          onDragLeave={() => setDragOverCol(null)}
+          onDrop={e => handleDrop(e, col.status)}
+          style={{
+            flex: '0 0 280px', minWidth: 280, background: dragOverCol === col.status ? 'rgba(25,118,210,0.04)' : 'var(--bg2)',
+            borderRadius: 14, border: `1.5px solid ${dragOverCol === col.status ? 'var(--brand)' : 'var(--border)'}`,
+            display: 'flex', flexDirection: 'column', transition: 'border-color 0.2s, background 0.2s',
+          }}>
+          {/* Column header */}
+          <div style={{ padding: '14px 14px 10px', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ width: 10, height: 10, borderRadius: '50%', background: col.color, flexShrink: 0 }} />
+            <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text)', flex: 1, letterSpacing: '-0.01em' }}>{col.label}</span>
+            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', background: 'var(--bg3)', padding: '2px 8px', borderRadius: 10, minWidth: 20, textAlign: 'center' }}>{col.tasks.length}</span>
+            <button onClick={() => { setAddingIn(col.status); setNewTaskProject(projects[0]?.id ? String(projects[0].id) : ''); }}
+              style={{ background: 'none', border: 'none', padding: 2, cursor: 'pointer', color: col.color, display: 'flex', borderRadius: 4, transition: 'color 0.15s' }}
+              onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; }}
+              onMouseLeave={e => { e.currentTarget.style.color = col.color; }}>
+              <Plus size={16} />
+            </button>
+          </div>
+          <div style={{ width: '100%', height: 2, background: col.color, opacity: 0.6 }} />
+
+          {/* Task cards */}
+          <div style={{ flex: 1, padding: 8, display: 'flex', flexDirection: 'column', gap: 8, overflowY: 'auto', maxHeight: 'calc(100vh - 340px)' }}>
+            {col.tasks.map(t => (
+              <div key={t.id} draggable onDragStart={e => handleDragStart(e, t)} onDragEnd={handleDragEnd}
+                style={{
+                  background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px',
+                  cursor: 'grab', transition: 'box-shadow 0.2s, transform 0.15s, border-color 0.15s',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = `${col.color}60`; e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,0,0,0.07)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = ''; e.currentTarget.style.transform = ''; }}>
+                {/* Project breadcrumb */}
+                <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--text3)', marginBottom: 6, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <FolderKanban size={9} />
+                  {t._projectName || 'Project'}
+                </div>
+                {/* Task title */}
+                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', lineHeight: 1.4, marginBottom: 10 }}>{t.title}</div>
+                {/* Meta row */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {/* Priority flag */}
+                  <div title={t.priority} style={{ width: 16, height: 5, borderRadius: 3, background: PRIORITY_COLORS[t.priority] || 'var(--text3)' }} />
+                  {/* Due date */}
+                  {t.due_date && (
+                    <span style={{ fontSize: 10, fontWeight: 600, color: isPast(new Date(t.due_date)) && t.status !== 'done' ? '#ef4444' : 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}>
+                      <Calendar size={9} /> {format(new Date(t.due_date), 'MMM d')}
+                    </span>
+                  )}
+                  <div style={{ flex: 1 }} />
+                  {/* Assignee avatar */}
+                  {(t.assigned_to_name || t.assigned_to) && (
+                    <div style={{ width: 24, height: 24, borderRadius: '50%', background: `${col.color}20`, border: `1.5px solid ${col.color}40`, color: col.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 800 }}>
+                      {(t.assigned_to_name || 'U').charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Add task area */}
+          <div style={{ padding: '6px 8px 10px' }}>
+            {addingIn === col.status ? (
+              <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10, padding: 10 }}>
+                <input autoFocus value={newTaskTitle} onChange={e => setNewTaskTitle(e.target.value)}
+                  placeholder="Task name..." onKeyDown={e => { if (e.key === 'Escape') { setAddingIn(null); setNewTaskTitle(''); } if (e.key === 'Enter') handleAddTask(); }}
+                  style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', marginBottom: 6 }} />
+                <select value={newTaskProject} onChange={e => setNewTaskProject(e.target.value)}
+                  style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 11, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', cursor: 'pointer', marginBottom: 8 }}>
+                  <option value="">Select project</option>
+                  {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button onClick={() => { setAddingIn(null); setNewTaskTitle(''); setNewTaskProject(''); }}
+                    style={{ padding: '5px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg2)', color: 'var(--text3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Cancel</button>
+                  <button onClick={handleAddTask}
+                    style={{ padding: '5px 12px', borderRadius: 6, border: 'none', background: 'var(--brand)', color: '#fff', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', opacity: !newTaskTitle.trim() || !newTaskProject ? 0.5 : 1 }}>Save</button>
+                </div>
+              </div>
+            ) : (
+              <button onClick={() => { setAddingIn(col.status); setNewTaskProject(projects[0]?.id ? String(projects[0].id) : ''); }}
+                style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'transparent', border: '1px dashed var(--border)', color: 'var(--text3)', fontSize: 12, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, transition: 'all 0.15s', fontFamily: 'inherit' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.color = 'var(--brand)'; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text3)'; }}>
+                <Plus size={12} /> NEW TASK
+              </button>
+            )}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

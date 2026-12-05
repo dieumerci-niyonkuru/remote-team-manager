@@ -82,6 +82,7 @@ const ClientPortal    = React.lazy(() => import('./pages/ClientPortal'))
 const CapacityPlanner = React.lazy(() => import('./pages/CapacityPlanner'))
 const VendorManagement = React.lazy(() => import('./pages/VendorManagement'))
 const DocTemplates    = React.lazy(() => import('./pages/DocTemplates'))
+const Templates       = React.lazy(() => import('./pages/Templates'))
 const ProposalBuilder = React.lazy(() => import('./pages/ProposalBuilder'))
 const SLAMonitor      = React.lazy(() => import('./pages/SLAMonitor'))
 const InterviewPipeline = React.lazy(() => import('./pages/InterviewPipeline'))
@@ -90,6 +91,8 @@ const ServiceDesk     = React.lazy(() => import('./pages/ServiceDesk'))
 const BenefitsDashboard = React.lazy(() => import('./pages/BenefitsDashboard'))
 const RoomBooking     = React.lazy(() => import('./pages/RoomBooking'))
 const WorkflowBuilder = React.lazy(() => import('./pages/WorkflowBuilder'))
+const SuperAdmin    = React.lazy(() => import('./pages/SuperAdmin'))
+const VideoLobby    = React.lazy(() => import('./pages/VideoLobby'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -184,7 +187,8 @@ function RouterContent() {
             <Route path="/clients" element={<Protected><ClientPortal /></Protected>} />
             <Route path="/capacity" element={<Protected><CapacityPlanner /></Protected>} />
             <Route path="/vendors" element={<Protected><VendorManagement /></Protected>} />
-            <Route path="/templates" element={<Protected><DocTemplates /></Protected>} />
+            <Route path="/templates" element={<Protected><Templates /></Protected>} />
+            <Route path="/doc-templates" element={<Protected><DocTemplates /></Protected>} />
             <Route path="/proposals" element={<Protected><ProposalBuilder /></Protected>} />
             <Route path="/sla" element={<Protected><SLAMonitor /></Protected>} />
             <Route path="/interviews" element={<Protected><InterviewPipeline /></Protected>} />
@@ -193,12 +197,14 @@ function RouterContent() {
             <Route path="/benefits" element={<Protected><BenefitsDashboard /></Protected>} />
             <Route path="/room-booking" element={<Protected><RoomBooking /></Protected>} />
             <Route path="/workflow-builder" element={<Protected><WorkflowBuilder /></Protected>} />
+            <Route path="/super-admin" element={<Protected><SuperAdmin /></Protected>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
             <Route path="/notifications" element={<Protected><Notifications /></Protected>} />
             <Route path="/settings" element={<Protected><Settings /></Protected>} />
             <Route path="/profile" element={<Protected><Settings /></Protected>} />
+            <Route path="/call" element={<Protected><VideoLobby /></Protected>} />
           </Route>
           <Route path="/call/:roomId" element={<Protected><VideoCall /></Protected>} />
           <Route path="/join/:token" element={<JoinWorkspace />} />

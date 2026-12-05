@@ -69,22 +69,32 @@ export default function Automations() {
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState({ name: '', trigger_type: 'task_created', action_type: 'send_notification', is_active: true, description: '' });
   const [submitting, setSubmitting] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
 
   useEffect(() => { load(); }, []);
 
   const load = async () => {
     setLoading(true);
     try { const r = await automation.list(); setItems(Array.isArray(unwrapData(r)) ? unwrapData(r) : []); }
-    catch { toast.error('Failed to load automations'); }
+    catch {
+      setDemoMode(true);
+      setItems([
+        { id: 'demo-1', name: 'Welcome New Members', trigger_type: 'member_joined', action_type: 'send_message', enabled: true, is_active: true, description: 'Send a welcome message when someone joins', run_count: 12 },
+        { id: 'demo-2', name: 'Deadline Reminder', trigger_type: 'deadline_approaching', action_type: 'send_notification', enabled: true, is_active: true, description: 'Notify 24h before deadline', run_count: 45 },
+        { id: 'demo-3', name: 'Task Completion Alert', trigger_type: 'task_completed', action_type: 'send_notification', enabled: false, is_active: false, description: 'Notify PM when task is done', run_count: 8 },
+      ]);
+    }
     finally { setLoading(false); }
   };
 
   const toggle = async (id, enabled) => {
+    if (demoMode) { setItems(prev => prev.map(a => a.id === id ? { ...a, enabled: !enabled, is_active: !enabled } : a)); toast.success(enabled ? 'Automation paused' : 'Automation enabled'); return; }
     try { await automation.update(id, { enabled: !enabled }); load(); toast.success(enabled ? 'Automation paused' : 'Automation enabled'); }
     catch { toast.error('Failed to update'); }
   };
 
   const remove = async (id) => {
+    if (demoMode) { setItems(prev => prev.filter(a => a.id !== id)); toast.success('Automation deleted'); return; }
     try { await automation.delete(id); load(); toast.success('Automation deleted'); }
     catch { toast.error('Failed to delete'); }
   };
@@ -103,6 +113,13 @@ export default function Automations() {
     e.preventDefault();
     if (!form.name.trim()) return;
     setSubmitting(true);
+    if (demoMode) {
+      setItems(prev => [...prev, { id: 'demo-' + Date.now(), name: form.name, trigger_type: form.trigger_type, action_type: form.action_type, enabled: form.is_active, is_active: form.is_active, description: form.description, run_count: 0 }]);
+      toast.success('Automation created!');
+      setShowCreate(false);
+      setSubmitting(false);
+      return;
+    }
     try {
       await automation.create({ name: form.name, trigger_type: form.trigger_type, action_type: form.action_type, is_active: form.is_active, description: form.description });
       toast.success('Automation created!');

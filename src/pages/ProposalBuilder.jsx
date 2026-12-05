@@ -15,7 +15,7 @@ const load = () => {
       proposals: [
         { id: 1, title: 'RTM Enterprise Deployment', client: 'Acme Corporation', status: 'Sent', currency: 'USD', validUntil: '2027-01-15', createdAt: '2026-11-20', starred: true,
           sections: [
-            { title: 'Executive Summary', content: 'Full deployment of RemoteTeam Manager for 500+ users across 3 offices, including custom integrations, SSO, and dedicated support.' },
+            { title: 'Executive Summary', content: 'Full deployment of RemoTeam for 500+ users across 3 offices, including custom integrations, SSO, and dedicated support.' },
             { title: 'Scope of Work', content: '- Platform setup and configuration\n- SSO/SAML integration\n- Custom API integrations (Jira, Salesforce)\n- Data migration from existing tools\n- 3-month onboarding support' },
             { title: 'Timeline', content: 'Phase 1 (Weeks 1-2): Setup and configuration\nPhase 2 (Weeks 3-4): Integrations and testing\nPhase 3 (Weeks 5-8): Rollout and training\nPhase 4 (Months 3-5): Optimization and support' },
           ],

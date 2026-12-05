@@ -43,6 +43,14 @@ function saveProfiles(profiles) {
   try { localStorage.setItem('rtm-team-profiles', JSON.stringify(profiles)); } catch {}
 }
 
+const ROLE_TYPES = [
+  { key: 'owner', label: 'Owner', desc: 'Full access. Can manage billing, delete workspace.', color: '#7c3aed', icon: Crown },
+  { key: 'admin', label: 'Admin', desc: 'Can manage members, channels, and all settings.', color: '#f59e0b', icon: Shield },
+  { key: 'member', label: 'Member', desc: 'Can create tasks, channels, and use all features.', color: '#1976D2', icon: Users },
+  { key: 'limited_member', label: 'Limited Member', desc: 'Can view and comment, but cannot create or delete.', color: '#6b7280', icon: Globe },
+  { key: 'guest', label: 'Guest', desc: 'View-only access to shared items. Cannot edit.', color: '#9ca3af', icon: Mail },
+];
+
 function MemberDetailModal({ member, tasks, onClose, onSave }) {
   const u = member.user || {};
   const uid = member.id || u.id;
@@ -55,6 +63,8 @@ function MemberDetailModal({ member, tasks, onClose, onSave }) {
   const [bio, setBio] = useState(profile.bio || '');
   const [addSkill, setAddSkill] = useState('');
   const [showSkillPicker, setShowSkillPicker] = useState(false);
+  const [memberRole, setMemberRole] = useState(member.role || 'member');
+  const [showRolePicker, setShowRolePicker] = useState(false);
 
   const memberTasks = tasks.filter(t => (t.assigned_to || t.assignee) === uid);
   const completed = memberTasks.filter(t => t.status === 'done' || t.status === 'completed').length;
@@ -62,9 +72,19 @@ function MemberDetailModal({ member, tasks, onClose, onSave }) {
   const overdue = memberTasks.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'completed').length;
   const completionRate = memberTasks.length > 0 ? Math.round((completed / memberTasks.length) * 100) : 0;
 
+  const handleRoleChange = (newRole) => {
+    setMemberRole(newRole);
+    setShowRolePicker(false);
+    const profiles = getStoredProfiles();
+    profiles[uid] = { ...profiles[uid], role: newRole };
+    saveProfiles(profiles);
+    try { ws.updateMember(member.id, { role: newRole }); } catch {}
+    toast.success(`Role changed to ${ROLE_TYPES.find(r => r.key === newRole)?.label || newRole}`);
+  };
+
   const handleSave = () => {
     const profiles = getStoredProfiles();
-    profiles[uid] = { skills, timezone, title, bio };
+    profiles[uid] = { skills, timezone, title, bio, role: memberRole };
     saveProfiles(profiles);
     onSave?.();
     toast.success('Profile updated');
@@ -86,10 +106,39 @@ function MemberDetailModal({ member, tasks, onClose, onSave }) {
               {u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || 'Unknown'}
             </h2>
             <p style={{ fontSize: 12, color: 'var(--text3)', margin: '2px 0' }}>{u.email}</p>
-            <Badge variant={ROLE_VARIANT[member.role] || 'secondary'} size="xs">
-              {member.role === 'owner' && <Crown size={9} className="mr-1" />}
-              {member.role}
-            </Badge>
+            <div style={{ position: 'relative', display: 'inline-block' }}>
+              <button onClick={() => setShowRolePicker(!showRolePicker)}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, color: ROLE_TYPES.find(r => r.key === memberRole)?.color || 'var(--brand)', background: `${ROLE_TYPES.find(r => r.key === memberRole)?.color || 'var(--brand)'}15`, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+                {memberRole === 'owner' && <Crown size={9} />}
+                {memberRole === 'admin' && <Shield size={9} />}
+                {ROLE_TYPES.find(r => r.key === memberRole)?.label || memberRole}
+                <ChevronDown size={10} />
+              </button>
+              {showRolePicker && (
+                <div style={{ position: 'absolute', top: '100%', left: 0, marginTop: 4, background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 12px 32px rgba(0,0,0,0.25)', zIndex: 20, width: 280, padding: 6, overflow: 'hidden' }}>
+                  <div style={{ padding: '6px 10px 8px', borderBottom: '1px solid var(--border)', marginBottom: 4 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Change Role</span>
+                  </div>
+                  {ROLE_TYPES.map(role => (
+                    <button key={role.key} onClick={() => handleRoleChange(role.key)}
+                      style={{ display: 'flex', alignItems: 'flex-start', gap: 10, width: '100%', padding: '8px 10px', border: 'none', background: memberRole === role.key ? 'rgba(25,118,210,0.08)' : 'transparent', borderRadius: 6, cursor: 'pointer', textAlign: 'left', transition: 'background 0.12s' }}
+                      onMouseEnter={e => { if (memberRole !== role.key) e.currentTarget.style.background = 'var(--bg3)'; }}
+                      onMouseLeave={e => { if (memberRole !== role.key) e.currentTarget.style.background = 'transparent'; }}>
+                      <div style={{ width: 28, height: 28, borderRadius: 8, background: `${role.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>
+                        <role.icon size={14} style={{ color: role.color }} />
+                      </div>
+                      <div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: memberRole === role.key ? 'var(--brand)' : 'var(--text)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                          {role.label}
+                          {memberRole === role.key && <CheckCircle2 size={12} style={{ color: 'var(--brand)' }} />}
+                        </div>
+                        <div style={{ fontSize: 10, color: 'var(--text3)', lineHeight: 1.4, marginTop: 1 }}>{role.desc}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
