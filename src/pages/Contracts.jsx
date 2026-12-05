@@ -6,7 +6,12 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-contracts';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_CONTRACTS = [
+  { id: 1, title: 'Sarah Chen - Employment Agreement', type: 'employment', status: 'active', party: 'Sarah Chen', startDate: new Date(Date.now()-365*86400000).toISOString().slice(0,10), endDate: '', value: 120000, notes: 'Full-time Lead Engineer', created: Date.now()-365*86400000 },
+  { id: 2, title: 'CloudHost - SaaS Platform NDA', type: 'nda', status: 'active', party: 'CloudHost Inc.', startDate: new Date(Date.now()-90*86400000).toISOString().slice(0,10), endDate: new Date(Date.now()+275*86400000).toISOString().slice(0,10), value: 0, notes: 'Mutual NDA for API partnership', created: Date.now()-90*86400000 },
+  { id: 3, title: 'Alex Kim - Freelance Contract', type: 'freelance', status: 'active', party: 'Alex Kim', startDate: new Date(Date.now()-60*86400000).toISOString().slice(0,10), endDate: new Date(Date.now()+30*86400000).toISOString().slice(0,10), value: 15000, notes: 'DevOps consulting, 3-month engagement', created: Date.now()-60*86400000 },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_CONTRACTS; } catch { return SEED_CONTRACTS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TYPES = [

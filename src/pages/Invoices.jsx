@@ -6,7 +6,13 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-invoices';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_INVOICES = [
+  { id: 1, number: 'INV-001', client: 'Acme Corp', status: 'paid', amount: 5000, currency: 'USD', issueDate: new Date(Date.now()-30*86400000).toISOString().slice(0,10), dueDate: new Date(Date.now()-15*86400000).toISOString().slice(0,10), items: [{ desc: 'Platform development - January', qty: 1, price: 5000 }], created: Date.now()-30*86400000 },
+  { id: 2, number: 'INV-002', client: 'TechStartup Ltd', status: 'sent', amount: 3200, currency: 'USD', issueDate: new Date(Date.now()-7*86400000).toISOString().slice(0,10), dueDate: new Date(Date.now()+23*86400000).toISOString().slice(0,10), items: [{ desc: 'API integration consulting', qty: 40, price: 80 }], created: Date.now()-7*86400000 },
+  { id: 3, number: 'INV-003', client: 'DesignCo', status: 'draft', amount: 1800, currency: 'USD', issueDate: new Date().toISOString().slice(0,10), dueDate: new Date(Date.now()+30*86400000).toISOString().slice(0,10), items: [{ desc: 'UI/UX design review', qty: 1, price: 1800 }], created: Date.now() },
+  { id: 4, number: 'INV-004', client: 'Acme Corp', status: 'overdue', amount: 7500, currency: 'USD', issueDate: new Date(Date.now()-60*86400000).toISOString().slice(0,10), dueDate: new Date(Date.now()-15*86400000).toISOString().slice(0,10), items: [{ desc: 'Platform development - December', qty: 1, price: 7500 }], created: Date.now()-60*86400000 },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_INVOICES; } catch { return SEED_INVOICES; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const STATUSES = [

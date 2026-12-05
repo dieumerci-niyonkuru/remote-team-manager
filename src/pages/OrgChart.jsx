@@ -5,7 +5,15 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-orgchart';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_ORG = [
+  { id: 1, name: 'Dieu Merci', title: 'CEO & Co-Founder', department: 'leadership', email: '', managerId: null, location: 'Remote' },
+  { id: 2, name: 'Sarah Chen', title: 'Lead Engineer', department: 'engineering', email: 'sarah@example.com', managerId: 1, location: 'San Francisco' },
+  { id: 3, name: 'James Wilson', title: 'Product Designer', department: 'design', email: 'james@example.com', managerId: 1, location: 'London' },
+  { id: 4, name: 'Maria Garcia', title: 'Backend Developer', department: 'engineering', email: 'maria@example.com', managerId: 2, location: 'Berlin' },
+  { id: 5, name: 'Alex Kim', title: 'DevOps Engineer', department: 'engineering', email: 'alex@example.com', managerId: 2, location: 'Seoul' },
+  { id: 6, name: 'Emily Brown', title: 'Marketing Manager', department: 'marketing', email: 'emily@example.com', managerId: 1, location: 'New York' },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_ORG; } catch { return SEED_ORG; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const DEPARTMENTS = [

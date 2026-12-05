@@ -5,7 +5,17 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-status-page';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"services":[],"incidents":[]}'); } catch { return { services: [], incidents: [] }; } };
+const SEED_STATUS = { services: [
+  { id: 1, name: 'Web Application', type: 'web', status: 'operational', uptime: 99.98 },
+  { id: 2, name: 'REST API', type: 'api', status: 'operational', uptime: 99.95 },
+  { id: 3, name: 'Database Cluster', type: 'database', status: 'operational', uptime: 99.99 },
+  { id: 4, name: 'WebSocket Server', type: 'api', status: 'operational', uptime: 99.9 },
+  { id: 5, name: 'File Storage', type: 'storage', status: 'degraded', uptime: 99.5 },
+  { id: 6, name: 'Email Service', type: 'email', status: 'operational', uptime: 99.8 },
+], incidents: [
+  { id: 1, title: 'File upload slowness', service: 'File Storage', status: 'monitoring', severity: 'minor', created: Date.now()-7200000, description: 'Increased latency on file uploads due to storage provider maintenance.' },
+]};
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && (d.services?.length || d.incidents?.length) ? d : SEED_STATUS; } catch { return SEED_STATUS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const SERVICE_STATUSES = [

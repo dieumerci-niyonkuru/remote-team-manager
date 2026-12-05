@@ -6,7 +6,14 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-bookmarks';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"items":[],"folders":[]}'); } catch { return { items: [], folders: [] }; } };
+const SEED_BOOKMARKS = { items: [
+  { id: 1, title: 'Project Dashboard', url: '/dashboard', folder: 'Work', color: '#3b82f6', created: Date.now()-7*86400000 },
+  { id: 2, title: 'Sprint Board', url: '/sprint-planning', folder: 'Work', color: '#10b981', created: Date.now()-5*86400000 },
+  { id: 3, title: 'API Documentation', url: '/wiki', folder: 'Reference', color: '#8b5cf6', created: Date.now()-14*86400000 },
+  { id: 4, title: 'Team Directory', url: '/team', folder: 'People', color: '#f59e0b', created: Date.now()-10*86400000 },
+  { id: 5, title: 'Analytics', url: '/analytics', folder: 'Work', color: '#ef4444', created: Date.now()-3*86400000 },
+], folders: [{ name: 'Work', color: '#3b82f6' }, { name: 'Reference', color: '#8b5cf6' }, { name: 'People', color: '#f59e0b' }] };
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.items?.length ? d : SEED_BOOKMARKS; } catch { return SEED_BOOKMARKS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#2196F3', '#6b7280'];

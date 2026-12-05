@@ -5,7 +5,12 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-meeting-notes';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_NOTES = [
+  { id: 1, title: 'Sprint 12 Planning', type: 'planning', content: '## Sprint Goal\nShip user dashboard v2 and fix critical auth bugs.\n\n## Items to Discuss\n1. Dashboard redesign scope\n2. Auth token refresh bug\n3. Mobile responsive issues\n\n## Capacity\n- Sarah: 8 pts\n- James: 6 pts\n- Maria: 8 pts\n\n## Decisions\n- Prioritize auth fix over new features', attendees: 'Sarah, James, Maria', starred: true, date: new Date(Date.now()-2*86400000).toISOString().slice(0,10), created: Date.now()-2*86400000 },
+  { id: 2, title: 'Weekly Standup - Monday', type: 'standup', content: '## Yesterday\n- Deployed API v2.1\n- Fixed pagination bug\n\n## Today\n- Dashboard redesign kickoff\n- Code review backlog\n\n## Blockers\n- Waiting on design specs for mobile nav', attendees: 'Full team', starred: false, date: new Date(Date.now()-1*86400000).toISOString().slice(0,10), created: Date.now()-86400000 },
+  { id: 3, title: 'Sprint 11 Retro', type: 'retro', content: '## What Went Well\n- Shipped 2 days early\n- Zero production incidents\n\n## What Could Improve\n- PR review turnaround time\n- Better async standups\n\n## Action Items\n- [ ] Set up PR review SLA\n- [ ] Try async standup bot', attendees: 'Sarah, James, Maria, Alex', starred: false, date: new Date(Date.now()-7*86400000).toISOString().slice(0,10), created: Date.now()-7*86400000 },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_NOTES; } catch { return SEED_NOTES; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TYPES = [

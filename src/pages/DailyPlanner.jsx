@@ -5,7 +5,18 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-daily-planner';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { return {}; } };
+const today = () => new Date().toISOString().slice(0, 10);
+const SEED_PLANNER = (() => {
+  const d = today();
+  return { [d]: { tasks: [
+    { id: 1, text: 'Review pull requests', block: 'morning', done: false, priority: 'high' },
+    { id: 2, text: 'Sprint planning meeting', block: 'morning', done: false, priority: 'medium' },
+    { id: 3, text: 'Code review for auth feature', block: 'afternoon', done: false, priority: 'high' },
+    { id: 4, text: 'Write API documentation', block: 'afternoon', done: false, priority: 'low' },
+    { id: 5, text: 'Team retrospective', block: 'evening', done: false, priority: 'medium' },
+  ], goal: 'Finish auth feature review and unblock the team' } };
+})();
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && Object.keys(d).length ? d : SEED_PLANNER; } catch { return SEED_PLANNER; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TIME_BLOCKS = [

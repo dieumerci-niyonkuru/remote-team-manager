@@ -6,7 +6,14 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-feedback360';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"cycles":[],"reviews":[]}'); } catch { return { cycles: [], reviews: [] }; } };
+const SEED_FEEDBACK = { cycles: [
+  { id: 1, name: 'Q4 2024 Review Cycle', status: 'active', startDate: new Date(Date.now()-14*86400000).toISOString().slice(0,10), endDate: new Date(Date.now()+14*86400000).toISOString().slice(0,10), participants: ['Sarah Chen', 'James Wilson', 'Maria Garcia', 'Alex Kim'], created: Date.now()-14*86400000 },
+  { id: 2, name: 'Q3 2024 Review Cycle', status: 'completed', startDate: new Date(Date.now()-120*86400000).toISOString().slice(0,10), endDate: new Date(Date.now()-90*86400000).toISOString().slice(0,10), participants: ['Sarah Chen', 'James Wilson', 'Maria Garcia'], created: Date.now()-120*86400000 },
+], reviews: [
+  { id: 1, cycleId: 1, reviewer: 'Sarah Chen', reviewee: 'James Wilson', ratings: { communication: 4, technical: 5, teamwork: 4, leadership: 3, growth: 4 }, feedback: 'James consistently delivers high-quality designs and communicates well with engineering.', created: Date.now()-3*86400000 },
+  { id: 2, cycleId: 1, reviewer: 'James Wilson', reviewee: 'Sarah Chen', ratings: { communication: 5, technical: 5, teamwork: 5, leadership: 5, growth: 4 }, feedback: 'Sarah is an outstanding tech lead who unblocks the team and writes excellent code.', created: Date.now()-2*86400000 },
+]};
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.cycles?.length ? d : SEED_FEEDBACK; } catch { return SEED_FEEDBACK; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const DIMENSIONS = [

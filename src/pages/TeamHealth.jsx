@@ -6,7 +6,15 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-team-health';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"checks":[],"notes":[]}'); } catch { return { checks: [], notes: [] }; } };
+const SEED_HEALTH = { checks: [
+  { id: 1, date: new Date(Date.now()-7*86400000).toISOString().slice(0,10), ratings: { teamwork: 4, communication: 3, morale: 4, pace: 3, learning: 5 }, participants: 5 },
+  { id: 2, date: new Date(Date.now()-14*86400000).toISOString().slice(0,10), ratings: { teamwork: 4, communication: 4, morale: 3, pace: 4, learning: 4 }, participants: 5 },
+  { id: 3, date: new Date(Date.now()-21*86400000).toISOString().slice(0,10), ratings: { teamwork: 3, communication: 3, morale: 4, pace: 3, learning: 3 }, participants: 4 },
+], notes: [
+  { id: 1, text: 'Team feels positive about new sprint cadence', date: new Date(Date.now()-7*86400000).toISOString().slice(0,10) },
+  { id: 2, text: 'Need more async communication tools', date: new Date(Date.now()-14*86400000).toISOString().slice(0,10) },
+]};
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.checks?.length ? d : SEED_HEALTH; } catch { return SEED_HEALTH; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const DIMENSIONS = [

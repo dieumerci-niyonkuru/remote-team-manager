@@ -6,7 +6,18 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-competitors';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"competitors":[],"features":[]}'); } catch { return { competitors: [], features: [] }; } };
+const SEED_COMP = { competitors: [
+  { id: 1, name: 'ClickUp', website: 'clickup.com', tier: 'enterprise', notes: 'Full project management suite', strengths: 'Feature-rich, good integrations', weaknesses: 'Steep learning curve, slow' },
+  { id: 2, name: 'Linear', website: 'linear.app', tier: 'growth', notes: 'Developer-focused tracker', strengths: 'Fast UI, great shortcuts', weaknesses: 'Limited non-dev features' },
+  { id: 3, name: 'Notion', website: 'notion.so', tier: 'enterprise', notes: 'All-in-one workspace', strengths: 'Flexible docs, database views', weaknesses: 'No real PM, slow search' },
+], features: [
+  { id: 1, name: 'Real-time Chat', us: true, competitors: { 1: true, 2: false, 3: false } },
+  { id: 2, name: 'Video Calls', us: true, competitors: { 1: false, 2: false, 3: false } },
+  { id: 3, name: 'Sprint Planning', us: true, competitors: { 1: true, 2: true, 3: false } },
+  { id: 4, name: 'Wiki/Docs', us: true, competitors: { 1: true, 2: false, 3: true } },
+  { id: 5, name: 'OKR Tracking', us: true, competitors: { 1: true, 2: false, 3: false } },
+]};
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.competitors?.length ? d : SEED_COMP; } catch { return SEED_COMP; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [

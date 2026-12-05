@@ -6,7 +6,14 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-assets';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_ASSETS = [
+  { id: 1, name: 'MacBook Pro 16"', category: 'laptop', serial: 'C02X12345', assignee: 'Sarah Chen', status: 'in_use', purchaseDate: '2024-03-15', value: 2499, notes: 'M3 Pro, 36GB RAM', created: Date.now()-200*86400000 },
+  { id: 2, name: 'MacBook Air 15"', category: 'laptop', serial: 'C02X67890', assignee: 'James Wilson', status: 'in_use', purchaseDate: '2024-06-01', value: 1299, notes: 'M3, 16GB RAM', created: Date.now()-150*86400000 },
+  { id: 3, name: 'AWS Root Account', category: 'license', serial: '', assignee: 'Alex Kim', status: 'active', purchaseDate: '2024-01-01', value: 0, notes: 'Production infrastructure', created: Date.now()-365*86400000 },
+  { id: 4, name: 'Figma Enterprise', category: 'license', serial: '', assignee: 'Design Team', status: 'active', purchaseDate: '2024-07-01', value: 540, notes: '5 seats, annual', created: Date.now()-120*86400000 },
+  { id: 5, name: 'Dell Monitor 27" 4K', category: 'monitor', serial: 'DL-99887', assignee: 'Maria Garcia', status: 'in_use', purchaseDate: '2024-04-10', value: 450, notes: 'USB-C, 60Hz', created: Date.now()-180*86400000 },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_ASSETS; } catch { return SEED_ASSETS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [

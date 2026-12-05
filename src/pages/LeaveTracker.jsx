@@ -6,7 +6,12 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-leaves';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"requests":[],"balances":{}}'); } catch { return { requests: [], balances: {} }; } };
+const SEED_LEAVE = { requests: [
+  { id: 1, employee: 'Sarah Chen', type: 'vacation', start: new Date(Date.now()+14*86400000).toISOString().slice(0,10), end: new Date(Date.now()+21*86400000).toISOString().slice(0,10), status: 'approved', reason: 'Winter holiday', created: Date.now()-5*86400000 },
+  { id: 2, employee: 'James Wilson', type: 'sick', start: new Date(Date.now()-2*86400000).toISOString().slice(0,10), end: new Date(Date.now()-1*86400000).toISOString().slice(0,10), status: 'approved', reason: 'Flu', created: Date.now()-2*86400000 },
+  { id: 3, employee: 'Maria Garcia', type: 'personal', start: new Date(Date.now()+7*86400000).toISOString().slice(0,10), end: new Date(Date.now()+7*86400000).toISOString().slice(0,10), status: 'pending', reason: 'Appointment', created: Date.now()-86400000 },
+], balances: { vacation: 15, sick: 10, personal: 5 } };
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.requests?.length ? d : SEED_LEAVE; } catch { return SEED_LEAVE; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const LEAVE_TYPES = [

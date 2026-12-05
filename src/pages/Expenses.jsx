@@ -5,7 +5,14 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-expenses';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"expenses":[],"budgets":{}}'); } catch { return { expenses: [], budgets: {} }; } };
+const SEED_EXPENSES = { expenses: [
+  { id: 1, title: 'AWS Hosting - December', category: 'software', amount: 2400, status: 'approved', date: new Date(Date.now()-5*86400000).toISOString().slice(0,10), submitter: 'Sarah Chen', receipt: true, created: Date.now()-5*86400000 },
+  { id: 2, title: 'Figma Team Plan', category: 'software', amount: 45, status: 'approved', date: new Date(Date.now()-10*86400000).toISOString().slice(0,10), submitter: 'James Wilson', receipt: true, created: Date.now()-10*86400000 },
+  { id: 3, title: 'Team Lunch - Sprint Review', category: 'meals', amount: 185, status: 'pending', date: new Date(Date.now()-2*86400000).toISOString().slice(0,10), submitter: 'Maria Garcia', receipt: false, created: Date.now()-2*86400000 },
+  { id: 4, title: 'Conference Ticket - DevSummit', category: 'travel', amount: 599, status: 'pending', date: new Date(Date.now()-1*86400000).toISOString().slice(0,10), submitter: 'Alex Kim', receipt: true, created: Date.now()-86400000 },
+  { id: 5, title: 'Office Supplies', category: 'office', amount: 120, status: 'rejected', date: new Date(Date.now()-15*86400000).toISOString().slice(0,10), submitter: 'Emily Brown', receipt: true, created: Date.now()-15*86400000 },
+], budgets: { software: 5000, travel: 2000, meals: 500, office: 300 } };
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.expenses?.length ? d : SEED_EXPENSES; } catch { return SEED_EXPENSES; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [

@@ -5,7 +5,12 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-sops';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_SOPS = [
+  { id: 1, title: 'Code Review Process', category: 'engineering', content: '## Steps\n1. Author opens PR with description\n2. At least 1 reviewer assigned\n3. Review within 24 hours\n4. All comments resolved before merge\n5. CI must pass\n6. Squash merge to main', version: '2.0', owner: 'Sarah Chen', starred: true, lastReviewed: new Date(Date.now()-7*86400000).toISOString().slice(0,10), created: Date.now()-60*86400000 },
+  { id: 2, title: 'New Employee Onboarding', category: 'hr', content: '## Day 1\n- IT setup: laptop, accounts, VPN\n- HR paperwork\n- Meet buddy\n\n## Week 1\n- Architecture overview\n- First PR (small fix)\n- Team introductions\n\n## Month 1\n- Complete onboarding checklist\n- First solo feature', version: '1.5', owner: 'Emily Brown', starred: false, lastReviewed: new Date(Date.now()-14*86400000).toISOString().slice(0,10), created: Date.now()-90*86400000 },
+  { id: 3, title: 'Incident Escalation', category: 'operations', content: '## Severity Levels\n- P1: All users affected → page on-call immediately\n- P2: Major feature down → notify team lead\n- P3: Minor impact → next business day\n- P4: Cosmetic → backlog', version: '3.0', owner: 'Alex Kim', starred: true, lastReviewed: new Date(Date.now()-3*86400000).toISOString().slice(0,10), created: Date.now()-120*86400000 },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_SOPS; } catch { return SEED_SOPS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [

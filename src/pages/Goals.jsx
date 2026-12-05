@@ -5,7 +5,16 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-goals-habits';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"goals":[],"habits":[]}'); } catch { return { goals: [], habits: [] }; } };
+const SEED = { goals: [
+  { id: 1, title: 'Ship v2.0 of the platform', type: 'career', progress: 65, target: 100, deadline: new Date(Date.now()+30*86400000).toISOString().slice(0,10), created: Date.now()-14*86400000 },
+  { id: 2, title: 'Learn TypeScript', type: 'skill', progress: 40, target: 100, deadline: new Date(Date.now()+60*86400000).toISOString().slice(0,10), created: Date.now()-30*86400000 },
+  { id: 3, title: 'Mentor 2 junior developers', type: 'team', progress: 50, target: 100, deadline: new Date(Date.now()+45*86400000).toISOString().slice(0,10), created: Date.now()-20*86400000 },
+], habits: [
+  { id: 1, title: 'Morning code review', frequency: 'weekday', streak: 5, completions: {}, created: Date.now()-10*86400000 },
+  { id: 2, title: 'Write documentation', frequency: 'daily', streak: 3, completions: {}, created: Date.now()-7*86400000 },
+  { id: 3, title: 'Team standup', frequency: 'weekday', streak: 8, completions: {}, created: Date.now()-14*86400000 },
+]};
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && (d.goals?.length || d.habits?.length) ? d : SEED; } catch { return SEED; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const GOAL_TYPES = [

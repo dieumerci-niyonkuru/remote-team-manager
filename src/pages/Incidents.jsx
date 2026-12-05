@@ -6,7 +6,12 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-incidents';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_INCIDENTS = [
+  { id: 1, title: 'API Gateway High Latency', severity: 'high', status: 'monitoring', category: 'infrastructure', description: 'API response times increased to 2s+. Identified bottleneck in load balancer config.', assignee: 'Sarah Chen', created: Date.now()-3600000, updates: [{ text: 'Investigating root cause', time: Date.now()-3000000 }, { text: 'Found misconfigured rate limiter', time: Date.now()-1800000 }] },
+  { id: 2, title: 'Email Notifications Delayed', severity: 'medium', status: 'resolved', category: 'application', description: 'Email queue backed up due to SMTP provider rate limit.', assignee: 'James Wilson', created: Date.now()-86400000, resolved: Date.now()-43200000, updates: [] },
+  { id: 3, title: 'Database Connection Pool Exhaustion', severity: 'critical', status: 'postmortem', category: 'database', description: 'Production DB hit max connections causing 500 errors for 12 minutes.', assignee: 'Maria Garcia', created: Date.now()-3*86400000, resolved: Date.now()-3*86400000+1800000, updates: [] },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_INCIDENTS; } catch { return SEED_INCIDENTS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const SEVERITIES = [

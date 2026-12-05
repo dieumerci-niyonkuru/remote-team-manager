@@ -6,7 +6,21 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-sprints';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_SPRINTS = [
+  { id: 1, name: 'Sprint 12', goal: 'Ship dashboard v2 and auth fixes', status: 'active', startDate: new Date(Date.now()-7*86400000).toISOString().slice(0,10), endDate: new Date(Date.now()+7*86400000).toISOString().slice(0,10), items: [
+    { id: 101, title: 'Dashboard redesign', type: 'story', points: 5, status: 'in_progress', assignee: 'Sarah' },
+    { id: 102, title: 'Auth token refresh bug', type: 'bug', points: 3, status: 'done', assignee: 'James' },
+    { id: 103, title: 'Add analytics charts', type: 'story', points: 8, status: 'todo', assignee: 'Maria' },
+    { id: 104, title: 'Fix mobile nav overflow', type: 'bug', points: 2, status: 'in_progress', assignee: 'Alex' },
+    { id: 105, title: 'Write API integration tests', type: 'task', points: 3, status: 'todo', assignee: 'Sarah' },
+  ]},
+  { id: 2, name: 'Sprint 11', goal: 'Chat system and notifications', status: 'completed', startDate: new Date(Date.now()-21*86400000).toISOString().slice(0,10), endDate: new Date(Date.now()-7*86400000).toISOString().slice(0,10), items: [
+    { id: 201, title: 'Real-time chat', type: 'story', points: 13, status: 'done', assignee: 'James' },
+    { id: 202, title: 'Push notifications', type: 'story', points: 8, status: 'done', assignee: 'Maria' },
+    { id: 203, title: 'Emoji reactions', type: 'story', points: 3, status: 'done', assignee: 'Alex' },
+  ]},
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_SPRINTS; } catch { return SEED_SPRINTS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const ITEM_TYPES = [

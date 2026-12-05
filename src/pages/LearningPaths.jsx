@@ -5,7 +5,22 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-learning';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"paths":[],"completions":{}}'); } catch { return { paths: [], completions: {} }; } };
+const SEED_LEARNING = { paths: [
+  { id: 1, title: 'React Advanced Patterns', description: 'Compound components, render props, custom hooks', category: 'engineering', difficulty: 'advanced', items: [
+    { id: 101, title: 'Compound Components', type: 'article', duration: '20 min' },
+    { id: 102, title: 'Custom Hook Patterns', type: 'video', duration: '45 min' },
+    { id: 103, title: 'React Performance', type: 'course', duration: '2 hrs' },
+  ], created: Date.now()-30*86400000 },
+  { id: 2, title: 'DevOps Fundamentals', description: 'CI/CD, Docker, Kubernetes basics', category: 'engineering', difficulty: 'intermediate', items: [
+    { id: 201, title: 'Docker Essentials', type: 'course', duration: '3 hrs' },
+    { id: 202, title: 'GitHub Actions CI/CD', type: 'tutorial', duration: '1 hr' },
+  ], created: Date.now()-45*86400000 },
+  { id: 3, title: 'Technical Writing', description: 'Write clear docs, ADRs, and RFCs', category: 'general', difficulty: 'beginner', items: [
+    { id: 301, title: 'Writing Good Documentation', type: 'article', duration: '15 min' },
+    { id: 302, title: 'ADR Templates', type: 'template', duration: '10 min' },
+  ], created: Date.now()-60*86400000 },
+], completions: { 101: true, 201: true } };
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.paths?.length ? d : SEED_LEARNING; } catch { return SEED_LEARNING; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [

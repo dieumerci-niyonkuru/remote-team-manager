@@ -6,7 +6,13 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-knowledge';
-const getData = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_KB = [
+  { id: 1, title: 'REST API Pagination Pattern', content: 'Use cursor-based pagination for large datasets. Include `next_cursor` in response.\n\n```\nGET /api/items?cursor=abc&limit=20\n```\n\nReturn: `{ data: [...], next_cursor: "def" }`', category: 'architecture', tags: ['api', 'backend'], starred: true, views: 24, created: Date.now()-7*86400000 },
+  { id: 2, title: 'Why we chose WebSockets over SSE', content: 'Decision: Use WebSockets for real-time features.\n\nReason: We need bidirectional communication for chat and presence. SSE is server-to-client only.\n\nTrade-off: More complex connection management, but enables typing indicators and live cursors.', category: 'decision', tags: ['architecture', 'real-time'], starred: false, views: 18, created: Date.now()-14*86400000 },
+  { id: 3, title: 'Debugging Production Memory Leaks', content: '1. Take heap snapshot with `--inspect`\n2. Compare snapshots over time\n3. Look for growing retained sizes\n4. Common causes: unclosed event listeners, circular references in closures', category: 'troubleshooting', tags: ['debugging', 'node'], starred: false, views: 12, created: Date.now()-21*86400000 },
+  { id: 4, title: 'Onboarding Checklist for New Devs', content: '- [ ] Clone repo and run setup script\n- [ ] Get access to staging environment\n- [ ] Read architecture overview in Wiki\n- [ ] Pair with buddy on first PR\n- [ ] Join #engineering channel', category: 'process', tags: ['onboarding', 'team'], starred: true, views: 31, created: Date.now()-30*86400000 },
+];
+const getData = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_KB; } catch { return SEED_KB; } };
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [

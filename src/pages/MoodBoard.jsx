@@ -6,7 +6,17 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-moodboard';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"boards":[],"cards":[]}'); } catch { return { boards: [], cards: [] }; } };
+const SEED_MOOD = { boards: [
+  { id: 1, name: 'Brand Inspiration', color: '#3b82f6', created: Date.now()-14*86400000 },
+  { id: 2, name: 'UI Ideas', color: '#8b5cf6', created: Date.now()-7*86400000 },
+], cards: [
+  { id: 1, boardId: 1, type: 'note', content: 'Clean, minimal design with strong typography and lots of whitespace', color: '#3b82f6', starred: true, created: Date.now()-10*86400000 },
+  { id: 2, boardId: 1, type: 'color', content: '#1976D2', label: 'Brand Primary Blue', starred: false, created: Date.now()-9*86400000 },
+  { id: 3, boardId: 1, type: 'note', content: 'Inspiration: Linear, Vercel, Raycast - fast, keyboard-first interfaces', color: '#10b981', starred: true, created: Date.now()-8*86400000 },
+  { id: 4, boardId: 2, type: 'note', content: 'Sidebar with collapsible sections and icon-only mode', color: '#8b5cf6', starred: false, created: Date.now()-5*86400000 },
+  { id: 5, boardId: 2, type: 'note', content: 'Dashboard cards with subtle hover animations and micro-interactions', color: '#f59e0b', starred: false, created: Date.now()-3*86400000 },
+]};
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.boards?.length ? d : SEED_MOOD; } catch { return SEED_MOOD; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CARD_TYPES = [

@@ -5,7 +5,12 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-polls';
-const getData = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_POLLS = [
+  { id: 1, question: 'Which framework for the mobile app?', type: 'decision', options: [{ text: 'React Native', votes: 4 }, { text: 'Flutter', votes: 2 }, { text: 'Native (Swift/Kotlin)', votes: 1 }], anonymous: false, closed: false, created: Date.now()-2*86400000, creator: 'Sarah Chen' },
+  { id: 2, question: 'Best day for team retrospective?', type: 'planning', options: [{ text: 'Monday', votes: 1 }, { text: 'Wednesday', votes: 3 }, { text: 'Friday', votes: 5 }], anonymous: false, closed: true, created: Date.now()-7*86400000, creator: 'James Wilson' },
+  { id: 3, question: 'Rate the new onboarding experience (1-5)', type: 'feedback', options: [{ text: '5 - Excellent', votes: 3 }, { text: '4 - Good', votes: 4 }, { text: '3 - Average', votes: 1 }, { text: '2 - Needs work', votes: 0 }], anonymous: true, closed: false, created: Date.now()-86400000, creator: 'Maria Garcia' },
+];
+const getData = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_POLLS; } catch { return SEED_POLLS; } };
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TYPES = [

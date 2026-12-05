@@ -5,7 +5,12 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-snippets';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_SNIPPETS = [
+  { id: 1, title: 'useDebounce Hook', language: 'javascript', code: 'function useDebounce(value, delay) {\n  const [debounced, setDebounced] = useState(value);\n  useEffect(() => {\n    const timer = setTimeout(() => setDebounced(value), delay);\n    return () => clearTimeout(timer);\n  }, [value, delay]);\n  return debounced;\n}', tags: ['react', 'hooks'], starred: true, created: Date.now()-5*86400000 },
+  { id: 2, title: 'API Error Handler', language: 'typescript', code: 'async function apiCall<T>(fn: () => Promise<T>): Promise<[T, null] | [null, Error]> {\n  try {\n    const result = await fn();\n    return [result, null];\n  } catch (err) {\n    return [null, err as Error];\n  }\n}', tags: ['api', 'error-handling'], starred: false, created: Date.now()-10*86400000 },
+  { id: 3, title: 'Python Retry Decorator', language: 'python', code: 'import time\nfrom functools import wraps\n\ndef retry(max_attempts=3, delay=1):\n    def decorator(func):\n        @wraps(func)\n        def wrapper(*args, **kwargs):\n            for attempt in range(max_attempts):\n                try:\n                    return func(*args, **kwargs)\n                except Exception as e:\n                    if attempt == max_attempts - 1:\n                        raise\n                    time.sleep(delay * (attempt + 1))\n        return wrapper\n    return decorator', tags: ['python', 'resilience'], starred: true, created: Date.now()-15*86400000 },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_SNIPPETS; } catch { return SEED_SNIPPETS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const LANGUAGES = [

@@ -9,7 +9,15 @@ import {
 import LoadingSpinner from '../components/common/LoadingSpinner';
 
 const LS_KEY = 'rtm-roadmap';
-const getData = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"items":[]}'); } catch { return { items: [] }; } };
+const SEED_ROADMAP = { items: [
+  { id: 1, title: 'Platform v2.0 Launch', description: 'Complete UI redesign with new brand palette', status: 'in_progress', quarter: 'Q4', year: new Date().getFullYear(), priority: 'high', created: Date.now()-30*86400000 },
+  { id: 2, title: 'Mobile App Beta', description: 'iOS and Android apps with core features', status: 'planned', quarter: 'Q1', year: new Date().getFullYear()+1, priority: 'high', created: Date.now()-20*86400000 },
+  { id: 3, title: 'AI-Powered Task Suggestions', description: 'Smart task recommendations based on project context', status: 'planned', quarter: 'Q1', year: new Date().getFullYear()+1, priority: 'medium', created: Date.now()-15*86400000 },
+  { id: 4, title: 'Real-time Collaboration', description: 'Live cursors, co-editing, and presence indicators', status: 'done', quarter: 'Q3', year: new Date().getFullYear(), priority: 'high', created: Date.now()-90*86400000 },
+  { id: 5, title: 'Enterprise SSO & SCIM', description: 'SAML/OIDC SSO and automated user provisioning', status: 'planned', quarter: 'Q2', year: new Date().getFullYear()+1, priority: 'medium', created: Date.now()-10*86400000 },
+  { id: 6, title: 'Video Conferencing', description: 'Built-in WebRTC video calls with screen sharing', status: 'review', quarter: 'Q4', year: new Date().getFullYear(), priority: 'high', created: Date.now()-45*86400000 },
+]};
+const getData = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.items?.length ? d : SEED_ROADMAP; } catch { return SEED_ROADMAP; } };
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const STATUSES = [

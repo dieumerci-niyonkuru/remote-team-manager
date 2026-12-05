@@ -5,7 +5,12 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-decisions';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_DECISIONS = [
+  { id: 1, title: 'Adopt TypeScript for all new frontend code', status: 'decided', context: 'Growing codebase with increasing type-related bugs. Need better IDE support and refactoring confidence.', decision: 'All new React components must be written in TypeScript. Existing JS files migrated opportunistically.', participants: 'Sarah, James, Maria', date: new Date(Date.now()-14*86400000).toISOString().slice(0,10), created: Date.now()-14*86400000 },
+  { id: 2, title: 'Use PostgreSQL over MongoDB for new services', status: 'implemented', context: 'Need ACID transactions for payment and billing features. Relational data model fits better.', decision: 'PostgreSQL is the default database. MongoDB remains for event logs only.', participants: 'Sarah, Alex', date: new Date(Date.now()-30*86400000).toISOString().slice(0,10), created: Date.now()-30*86400000 },
+  { id: 3, title: 'Weekly async standups vs daily sync standups', status: 'discussing', context: 'Remote team across 4 time zones. Sync standups exclude APAC members.', decision: '', participants: 'Full team', date: new Date(Date.now()-3*86400000).toISOString().slice(0,10), created: Date.now()-3*86400000 },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_DECISIONS; } catch { return SEED_DECISIONS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const STATUSES = [

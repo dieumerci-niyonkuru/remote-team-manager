@@ -6,7 +6,31 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-runbooks';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_RUNBOOKS = [
+  { id: 1, title: 'Production Deployment', category: 'deployment', severity: 'high', starred: true, steps: [
+    { text: 'Run test suite: `npm test`', done: false },
+    { text: 'Build production bundle: `npm run build`', done: false },
+    { text: 'Deploy to staging and verify', done: false },
+    { text: 'Run smoke tests on staging', done: false },
+    { text: 'Deploy to production via CI/CD', done: false },
+    { text: 'Monitor error rates for 15 minutes', done: false },
+  ], lastRun: Date.now()-3*86400000, owner: 'Sarah Chen', created: Date.now()-30*86400000 },
+  { id: 2, title: 'Database Backup & Restore', category: 'database', severity: 'critical', starred: true, steps: [
+    { text: 'Connect to DB host via SSH', done: false },
+    { text: 'Run `pg_dump` with timestamp', done: false },
+    { text: 'Upload backup to S3', done: false },
+    { text: 'Verify backup integrity', done: false },
+  ], lastRun: Date.now()-7*86400000, owner: 'Maria Garcia', created: Date.now()-60*86400000 },
+  { id: 3, title: 'Incident Response', category: 'incident', severity: 'critical', starred: false, steps: [
+    { text: 'Acknowledge in #incidents channel', done: false },
+    { text: 'Assign incident commander', done: false },
+    { text: 'Identify affected services', done: false },
+    { text: 'Communicate status to stakeholders', done: false },
+    { text: 'Implement fix or rollback', done: false },
+    { text: 'Write post-mortem within 48 hours', done: false },
+  ], lastRun: null, owner: 'Alex Kim', created: Date.now()-45*86400000 },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_RUNBOOKS; } catch { return SEED_RUNBOOKS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [

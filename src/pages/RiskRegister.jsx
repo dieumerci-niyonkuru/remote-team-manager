@@ -5,7 +5,12 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-risks';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_RISKS = [
+  { id: 1, title: 'Key engineer departure', likelihood: 'possible', impact: 'major', status: 'mitigating', category: 'team', owner: 'Sarah Chen', mitigation: 'Cross-training, documentation, competitive compensation review', created: Date.now()-20*86400000 },
+  { id: 2, title: 'Third-party API deprecation', likelihood: 'likely', impact: 'moderate', status: 'monitoring', category: 'technical', owner: 'James Wilson', mitigation: 'Abstract integrations behind adapter layer, monitor vendor changelogs', created: Date.now()-30*86400000 },
+  { id: 3, title: 'Data breach via supply chain', likelihood: 'rare', impact: 'critical', status: 'open', category: 'security', owner: 'Alex Kim', mitigation: 'Regular dependency audits, Dependabot enabled, SOC 2 compliance roadmap', created: Date.now()-45*86400000 },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_RISKS; } catch { return SEED_RISKS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const LIKELIHOOD = [

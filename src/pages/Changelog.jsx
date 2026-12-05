@@ -5,7 +5,14 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-changelog';
-const load = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_CHANGELOG = [
+  { id: 1, version: '2.1.0', title: 'Real-time Chat & Video Calls', category: 'feature', description: 'Added WebSocket-powered chat with channels, threads, reactions, and WebRTC video conferencing with screen sharing.', author: 'Engineering Team', date: new Date(Date.now()-3*86400000).toISOString().slice(0,10), created: Date.now()-3*86400000 },
+  { id: 2, version: '2.0.1', title: 'Auth Token Refresh Fix', category: 'bugfix', description: 'Fixed an issue where expired tokens caused silent logouts. Sessions now refresh automatically.', author: 'James Wilson', date: new Date(Date.now()-7*86400000).toISOString().slice(0,10), created: Date.now()-7*86400000 },
+  { id: 3, version: '2.0.0', title: 'Platform Redesign with Blue Palette', category: 'improvement', description: 'Complete UI overhaul with unified blue brand palette, dark mode support, and responsive layout improvements.', author: 'Design Team', date: new Date(Date.now()-14*86400000).toISOString().slice(0,10), created: Date.now()-14*86400000 },
+  { id: 4, version: '1.9.0', title: 'OKR & Sprint Planning', category: 'feature', description: 'New Objectives & Key Results tracking and Sprint Planning board with velocity charts.', author: 'Sarah Chen', date: new Date(Date.now()-21*86400000).toISOString().slice(0,10), created: Date.now()-21*86400000 },
+  { id: 5, version: '1.8.5', title: 'Database Migration Performance', category: 'maintenance', description: 'Optimized database migrations to run 3x faster. Reduced deployment downtime from 90s to 30s.', author: 'Maria Garcia', date: new Date(Date.now()-30*86400000).toISOString().slice(0,10), created: Date.now()-30*86400000 },
+];
+const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_CHANGELOG; } catch { return SEED_CHANGELOG; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [

@@ -16,7 +16,11 @@ const TOOLS = [
 ];
 
 const LS_KEY = 'rtm-whiteboard';
-const getBoards = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+const SEED_BOARDS = [
+  { id: 1, name: 'Architecture Diagram', created: Date.now()-7*86400000, elements: [] },
+  { id: 2, name: 'Sprint Retrospective', created: Date.now()-3*86400000, elements: [] },
+];
+const getBoards = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_BOARDS; } catch { return SEED_BOARDS; } };
 const saveBoards = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 export default function Whiteboard() {
