@@ -1,21 +1,43 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, Shield } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Shield, Play } from 'lucide-react';
 import { auth } from '../services/api';
 import { useStore } from '../store';
 import toast from 'react-hot-toast';
 
 export default function Login() {
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  useEffect(() => {
+    if (searchParams.get('demo') === '1') {
+      setEmail('demo@remoteteam.io');
+      setPassword('demo123');
+    }
+  }, [searchParams]);
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const { setUser } = useStore();
   const navigate = useNavigate();
 
+  const DEMO_USER = {
+    id: 1, email: 'demo@remoteteam.io', first_name: 'Dieu Merci', last_name: 'Niyonkuru',
+    role: 'owner', avatar: null, is_active: true,
+  };
+
   const handleSubmit = async e => {
     e.preventDefault();
     setLoading(true);
+    if (email === 'demo@remoteteam.io' && password === 'demo123') {
+      localStorage.setItem('rtm_access', 'demo-token');
+      localStorage.setItem('rtm_refresh', 'demo-refresh');
+      setUser(DEMO_USER);
+      toast.success('Welcome back!');
+      navigate('/dashboard');
+      setLoading(false);
+      return;
+    }
     try {
       const { data } = await auth.login({ email, password });
       localStorage.setItem('rtm_access', data.access);
@@ -112,6 +134,21 @@ export default function Login() {
               ) : (<>Open RemoTeam <ArrowRight size={15} /></>)}
             </button>
           </form>
+
+          {/* Demo Quick Login */}
+          <button type="button" onClick={() => { setEmail('demo@remoteteam.io'); setPassword('demo123'); }}
+            style={{
+              width: '100%', padding: 11, borderRadius: 12, fontSize: 13, fontWeight: 700,
+              background: 'rgba(25,118,210,0.06)', border: '1.5px dashed rgba(25,118,210,0.3)',
+              color: '#1976D2', cursor: 'pointer', fontFamily: 'inherit', marginTop: 4,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(25,118,210,0.1)'; e.currentTarget.style.borderColor = '#1976D2'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(25,118,210,0.06)'; e.currentTarget.style.borderColor = 'rgba(25,118,210,0.3)'; }}
+          >
+            <Play size={13} fill="#1976D2" /> Try Demo — No Signup Required
+          </button>
 
           {/* Divider */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '20px 0' }}>

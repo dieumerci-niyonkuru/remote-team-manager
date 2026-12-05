@@ -289,7 +289,7 @@ export default function Header() {
 
             {isAuth ? (
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <Button variant="secondary" onClick={() => navigate('/dashboard')} size="sm" className="font-black hdr-desktop">Remote Places</Button>
+                <Button variant="secondary" onClick={() => navigate('/dashboard')} size="sm" className="font-black hdr-desktop" style={{ background: pathname.startsWith('/dashboard') ? 'rgba(25,118,210,0.15)' : undefined, color: pathname.startsWith('/dashboard') ? '#1976D2' : undefined }}>Dashboard</Button>
                 <Button variant="ghost" onClick={handleLogout} size="sm" className="font-black">{t('auth.logout', 'Sign Out')}</Button>
               </div>
             ) : (

@@ -461,7 +461,10 @@ function NavGroup({ links, collapsed }) {
         <NavLink
           key={link.to}
           to={link.to}
-          style={{ borderRadius: tokens.radius.md }}
+          style={({ isActive }) => ({
+            borderRadius: tokens.radius.md,
+            background: isActive ? 'rgba(25,118,210,0.1)' : 'transparent',
+          })}
           className={({ isActive }) => `
             flex items-center gap-3 px-3 py-1.5 transition-all duration-200 group relative min-h-[34px]
             ${isActive ? 'font-bold' : 'hover:opacity-90'}

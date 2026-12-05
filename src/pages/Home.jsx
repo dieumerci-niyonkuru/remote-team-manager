@@ -826,8 +826,8 @@ export default function Home() {
             <button onClick={() => navigate('/register')} className="hero-cta-primary">
               Start Free <ArrowRight size={16} />
             </button>
-            <button onClick={() => navigate('/login')} className="hero-cta-secondary">
-              <Play size={14} /> See Demo
+            <button onClick={() => navigate('/login?demo=1')} className="hero-cta-secondary">
+              <Play size={14} /> Try Demo
             </button>
           </div>
           <p className="hero-footnote">Free forever for teams up to 5. No credit card.</p>
