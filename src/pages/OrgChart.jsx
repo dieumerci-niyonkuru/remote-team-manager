@@ -6,7 +6,7 @@ import {
 
 const LS_KEY = 'rtm-orgchart';
 const SEED_ORG = [
-  { id: 1, name: 'Dieu Merci', title: 'CEO & Co-Founder', department: 'leadership', email: '', managerId: null, location: 'Remote' },
+  { id: 1, name: 'Dieu Merci', title: 'Founder & CEO', department: 'leadership', email: '', managerId: null, location: 'Remote' },
   { id: 2, name: 'Sarah Chen', title: 'Lead Engineer', department: 'engineering', email: 'sarah@example.com', managerId: 1, location: 'San Francisco' },
   { id: 3, name: 'James Wilson', title: 'Product Designer', department: 'design', email: 'james@example.com', managerId: 1, location: 'London' },
   { id: 4, name: 'Maria Garcia', title: 'Backend Developer', department: 'engineering', email: 'maria@example.com', managerId: 2, location: 'Berlin' },
