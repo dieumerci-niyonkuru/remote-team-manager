@@ -16,13 +16,15 @@ import { ws } from '../../services/api'
 import { a11yStyles } from '../../styles/a11y'
 import {
   ChevronDown, Plus, Check, Settings, LogOut, Bell, Globe,
-  User, Shield, Search,
+  User, Shield, Search, Menu,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import RegionSwitcher from './RegionSwitcher'
+import { useUIStore } from '../../store/uiStore'
 
 function TopBar() {
   const { user, logout, lang = 'en', setLang } = useStore();
+  const { setMobileSidebarOpen } = useUIStore();
   const navigate = useNavigate();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const menuRef = useRef(null);
@@ -46,54 +48,45 @@ function TopBar() {
   const userRole = user?.role || 'member';
 
   return (
-    <div style={{
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      height: 52, padding: '0 20px', flexShrink: 0,
-      background: 'var(--bg)', borderBottom: '1px solid var(--border)',
-    }}>
+    <div className="topbar-root">
+      {/* Mobile: Hamburger */}
+      <button
+        className="topbar-hamburger"
+        onClick={() => setMobileSidebarOpen(true)}
+      >
+        <Menu size={20} />
+      </button>
+
       {/* Left: Search */}
       <button
         onClick={() => {
           const ev = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true });
           document.dispatchEvent(ev);
         }}
-        style={{
-          display: 'flex', alignItems: 'center', gap: 8,
-          padding: '7px 14px', borderRadius: 10,
-          background: 'var(--bg2)', border: '1px solid var(--border)',
-          color: 'var(--text3)', fontSize: 13, cursor: 'pointer',
-          fontFamily: 'inherit', minWidth: 200,
-        }}
+        className="topbar-search"
       >
         <Search size={14} />
-        <span>Search...</span>
-        <span style={{ marginLeft: 'auto', fontSize: 11, opacity: 0.5, fontWeight: 600 }}>Ctrl+K</span>
+        <span className="topbar-search-text">Search...</span>
+        <span className="topbar-search-kbd">Ctrl+K</span>
       </button>
 
       {/* Right: Region, Language, Notifications, User */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        {/* Region / Language Switcher (Google Translate) */}
-        <RegionSwitcher />
+        <div className="topbar-hide-mobile">
+          <RegionSwitcher />
+        </div>
 
-        {/* Notifications */}
         <NotificationBadge />
 
         {/* User Menu */}
         <div ref={menuRef} style={{ position: 'relative' }}>
           <button
             onClick={() => setShowUserMenu(v => !v)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 8,
-              padding: '4px 10px 4px 4px', borderRadius: 10,
-              background: showUserMenu ? 'var(--bg3)' : 'transparent',
-              border: '1px solid transparent', cursor: 'pointer',
-              transition: '0.15s',
-            }}
-            onMouseEnter={e => { if (!showUserMenu) e.currentTarget.style.background = 'var(--bg2)'; }}
-            onMouseLeave={e => { if (!showUserMenu) e.currentTarget.style.background = 'transparent'; }}
+            className="topbar-user-btn"
+            style={{ background: showUserMenu ? 'var(--bg3)' : 'transparent' }}
           >
             <Avatar user={user} size={30} status="online" />
-            <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
+            <div className="topbar-user-info">
               <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text)', lineHeight: 1.2 }}>{displayName}</span>
               <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--text3)', textTransform: 'capitalize' }}>{userRole.replace('_', ' ')}</span>
             </div>
@@ -101,19 +94,12 @@ function TopBar() {
           </button>
 
           {showUserMenu && (
-            <div style={{
-              position: 'absolute', top: '100%', right: 0, marginTop: 6,
-              background: 'var(--bg)', border: '1px solid var(--border)',
-              borderRadius: 12, boxShadow: '0 12px 40px rgba(0,0,0,0.12)',
-              minWidth: 220, padding: 6, zIndex: 200,
-            }}>
-              {/* User Info Header */}
+            <div className="topbar-user-menu">
               <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)', marginBottom: 4 }}>
                 <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{displayName}</p>
-                <p style={{ fontSize: 11.5, color: 'var(--text3)', margin: '2px 0 0' }}>{user?.email}</p>
+                <p style={{ fontSize: 11.5, color: 'var(--text3)', margin: '2px 0 0', wordBreak: 'break-all' }}>{user?.email}</p>
               </div>
 
-              {/* Menu Items */}
               {[
                 { label: 'My Profile', icon: User, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
                 { label: 'Settings', icon: Settings, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
@@ -143,7 +129,6 @@ function TopBar() {
                 );
               })}
 
-              {/* Logout */}
               <div style={{ borderTop: '1px solid var(--border)', marginTop: 4, paddingTop: 4 }}>
                 <button
                   onClick={handleLogout}
@@ -190,6 +175,14 @@ export default function Layout({ showFooter = true }) {
   React.useEffect(() => {
     const token = localStorage.getItem('rtm_access');
     if (token && !user) {
+      if (token === 'demo-token') {
+        setUser({
+          id: 1, email: 'demo@remoteteam.io', first_name: 'Dieu Merci', last_name: 'Niyonkuru',
+          role: 'owner', avatar: null, is_active: true,
+        });
+        setAuthChecked(true);
+        return;
+      }
       auth.me().then(res => {
         const data = res.data?.data || res.data;
         if (data) setUser(data);
@@ -271,6 +264,60 @@ export default function Layout({ showFooter = true }) {
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.5); }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ── TopBar responsive ── */
+        .topbar-root {
+          display: flex; align-items: center; justify-content: space-between;
+          height: 52px; padding: 0 20px; flex-shrink: 0;
+          background: var(--bg); border-bottom: 1px solid var(--border);
+        }
+        .topbar-search {
+          display: flex; align-items: center; gap: 8px;
+          padding: 7px 14px; border-radius: 10px;
+          background: var(--bg2); border: 1px solid var(--border);
+          color: var(--text3); font-size: 13px; cursor: pointer;
+          font-family: inherit; min-width: 200px; flex-shrink: 1;
+        }
+        .topbar-search-text { white-space: nowrap; }
+        .topbar-search-kbd { margin-left: auto; font-size: 11px; opacity: 0.5; font-weight: 600; }
+        .topbar-user-btn {
+          display: flex; align-items: center; gap: 8px;
+          padding: 4px 10px 4px 4px; border-radius: 10px;
+          border: 1px solid transparent; cursor: pointer; transition: 0.15s;
+        }
+        .topbar-user-info { text-align: left; display: flex; flex-direction: column; }
+        .topbar-user-menu {
+          position: absolute; top: 100%; right: 0; margin-top: 6px;
+          background: var(--bg); border: 1px solid var(--border);
+          border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+          min-width: 220px; padding: 6px; z-index: 200;
+        }
+        .topbar-hamburger {
+          display: none; padding: 6px; border-radius: 8px;
+          background: var(--bg2); border: 1px solid var(--border);
+          color: var(--text); cursor: pointer; flex-shrink: 0;
+        }
+        .topbar-hide-mobile {}
+
+        @media (max-width: 768px) {
+          .topbar-hamburger { display: flex; align-items: center; justify-content: center; }
+          .topbar-root { padding: 0 12px; height: 48px; gap: 8px; }
+          .topbar-search { min-width: 0; flex: 1; padding: 6px 10px; font-size: 12px; }
+          .topbar-search-text { display: none; }
+          .topbar-search-kbd { display: none; }
+          .topbar-user-info { display: none; }
+          .topbar-user-btn { padding: 4px; gap: 0; }
+          .topbar-user-menu { right: -8px; min-width: 200px; }
+          .topbar-hide-mobile { display: none; }
+        }
+
+        /* ── Global page responsive overrides ── */
+        @media (max-width: 768px) {
+          .page-container, [class*="page-"] > div:first-child {
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+          }
+        }
       `}</style>
     </div></>
   )

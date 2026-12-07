@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import * as tokens from '../../styles/tokens';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useStore } from '../../store';
+import { useUIStore } from '../../store/uiStore';
 import { getT } from '../../i18n';
 import CreateWorkspaceModal from '../workspaces/CreateWorkspaceModal';
 import {
@@ -49,9 +50,9 @@ function CollapsibleSection({ title, children, collapsed, defaultOpen = false })
 
 export default function Sidebar() {
   const { workspaces, activeWorkspace, setActiveWorkspace, user, status, isSyncing, lang = 'en' } = useStore();
+  const { mobileSidebarOpen: mobileOpen, setMobileSidebarOpen: setMobileOpen } = useUIStore();
   const t = getT(lang || 'en');
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [showWorkspaceMenu, setShowWorkspaceMenu] = useState(false);
   const [showCreateWsModal, setShowCreateWsModal] = useState(false);
   const [showQuickTools, setShowQuickTools] = useState(false);
@@ -386,17 +387,6 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Mobile Menu Header */}
-      <div className="md:hidden flex items-center px-3 shrink-0" style={{ height: 52, background: 'var(--bg2)', borderBottom: '1px solid var(--border)' }}>
-        <button
-          onClick={() => setMobileOpen(true)}
-          className="p-2 rounded-lg"
-          style={{ background: 'var(--bg3)', border: '1px solid var(--border)', color: 'var(--text)' }}
-        >
-          <Menu size={20} />
-        </button>
-      </div>
-
       {/* Mobile Drawer Overlay */}
       {mobileOpen && (
         <div
