@@ -124,7 +124,7 @@ export default function About() {
                 <img src="/founder.jpg" alt="Dieu Merci Niyonkuru" onError={e => { e.currentTarget.style.display = 'none'; }} />
               </div>
               <h3 style={{ fontSize: 'clamp(18px,2.5vw,22px)', fontWeight: 800, color: 'var(--text)', margin: '0 0 4px' }}>Dieu Merci Niyonkuru</h3>
-              <p style={{ fontSize: 14, color: '#1976D2', fontWeight: 700, margin: '0 0 10px' }}>Founder & CEO</p>
+              <p style={{ fontSize: 14, color: '#1976D2', fontWeight: 700, margin: '0 0 10px' }}>Founder & CEO of RemoTeam</p>
               <p style={{ fontSize: 'clamp(13px,1.4vw,14px)', color: 'var(--text2)', lineHeight: 1.7, margin: '0 0 14px', maxWidth: 400 }}>
                 Software engineer and entrepreneur passionate about building tools that make remote teams
                 more productive. Created RemoTeam to solve the real challenges of distributed work.
