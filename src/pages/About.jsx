@@ -43,10 +43,10 @@ const MILESTONES = [
 ];
 
 const SOCIAL_LINKS = [
-  { name: 'LinkedIn', desc: 'Follow us for updates and opportunities', url: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', color: '#0A66C2', icon: 'linkedin' },
-  { name: 'X (Twitter)', desc: 'Latest news, tips, and announcements', url: 'https://x.com/dieumercin21', color: '#000000', icon: 'x' },
-  { name: 'Email', desc: 'Get in touch with our team directly', url: 'mailto:dieumercin21@gmail.com', color: '#EA4335', icon: 'email' },
-  { name: 'Phone', desc: 'Call us for support or inquiries', url: 'tel:+250793516483', color: '#25D366', icon: 'phone' },
+  { name: 'LinkedIn', desc: 'Follow us for updates and opportunities', url: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', color: '#1976D2', icon: 'linkedin' },
+  { name: 'X (Twitter)', desc: 'Latest news, tips, and announcements', url: 'https://x.com/dieumercin21', color: '#1565C0', icon: 'x' },
+  { name: 'Email', desc: 'Get in touch with our team directly', url: 'mailto:dieumercin21@gmail.com', color: '#2196F3', icon: 'email' },
+  { name: 'Phone', desc: 'Call us for support or inquiries', url: 'tel:+250793516483', color: '#42A5F5', icon: 'phone' },
   { name: 'Website', desc: 'Visit remoteam.app for the full experience', url: '/', color: '#1976D2', icon: 'globe' },
 ];
 
@@ -126,10 +126,10 @@ export default function About() {
                 more productive. Created RemoTeam to solve the real challenges of distributed work.
               </p>
               <div className="team-social-links" style={{ justifyContent: 'center' }}>
-                <a href="https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#0A66C2' }} title="LinkedIn"><LinkedinIcon /></a>
-                <a href="https://x.com/dieumercin21" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#000000' }} title="X"><XIcon /></a>
-                <a href="mailto:dieumercin21@gmail.com" className="team-social-link" style={{ '--sl-color': '#EA4335' }} title="Email"><Mail size={15} /></a>
-                <a href="tel:+250793516483" className="team-social-link" style={{ '--sl-color': '#25D366' }} title="Phone"><Phone size={15} /></a>
+                <a href="https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#1976D2' }} title="LinkedIn"><LinkedinIcon /></a>
+                <a href="https://x.com/dieumercin21" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#1565C0' }} title="X"><XIcon /></a>
+                <a href="mailto:dieumercin21@gmail.com" className="team-social-link" style={{ '--sl-color': '#2196F3' }} title="Email"><Mail size={15} /></a>
+                <a href="tel:+250793516483" className="team-social-link" style={{ '--sl-color': '#42A5F5' }} title="Phone"><Phone size={15} /></a>
               </div>
             </div>
 
@@ -146,8 +146,8 @@ export default function About() {
                 Drives the design vision that makes RemoTeam beautiful and delightful for teams worldwide.
               </p>
               <div className="team-social-links" style={{ justifyContent: 'center' }}>
-                <a href="mailto:berwakellia22@gmail.com" className="team-social-link" style={{ '--sl-color': '#EA4335' }} title="Email"><Mail size={15} /></a>
-                <a href="tel:+250791888161" className="team-social-link" style={{ '--sl-color': '#25D366' }} title="Phone"><Phone size={15} /></a>
+                <a href="mailto:berwakellia22@gmail.com" className="team-social-link" style={{ '--sl-color': '#2196F3' }} title="Email"><Mail size={15} /></a>
+                <a href="tel:+250791888161" className="team-social-link" style={{ '--sl-color': '#42A5F5' }} title="Phone"><Phone size={15} /></a>
               </div>
             </div>
           </div>

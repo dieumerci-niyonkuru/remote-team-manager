@@ -24,10 +24,10 @@ const PhoneIcon = () => (
 );
 
 const SOCIALS = [
-  { icon: <LinkedInIcon />, href: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', label: 'LinkedIn', color: '#0A66C2' },
-  { icon: <TwitterIcon />, href: 'https://x.com/dieumercin21', label: 'X', color: '#000000' },
-  { icon: <MailIcon />, href: 'mailto:dieumercin21@gmail.com', label: 'Email', color: '#EA4335' },
-  { icon: <PhoneIcon />, href: 'tel:+250793516483', label: 'Phone', color: '#25D366' },
+  { icon: <LinkedInIcon />, href: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', label: 'LinkedIn', color: '#1976D2' },
+  { icon: <TwitterIcon />, href: 'https://x.com/dieumercin21', label: 'X', color: '#1565C0' },
+  { icon: <MailIcon />, href: 'mailto:dieumercin21@gmail.com', label: 'Email', color: '#2196F3' },
+  { icon: <PhoneIcon />, href: 'tel:+250793516483', label: 'Phone', color: '#42A5F5' },
 ];
 
 const YEAR = new Date().getFullYear();
