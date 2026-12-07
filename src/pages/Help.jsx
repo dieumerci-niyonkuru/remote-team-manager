@@ -472,7 +472,7 @@ const hpStyles = `
 
   .hp-hero-content {
     position: relative; z-index: 1;
-    max-width: 660px; margin: 0 auto;
+    max-width: 800px; width: 100%; margin: 0 auto;
   }
   .hp-hero-badge {
     display: inline-flex; align-items: center; gap: 6px;
@@ -495,7 +495,7 @@ const hpStyles = `
   .hp-hero-sub {
     font-size: clamp(15px,1.5vw,17px);
     color: var(--text2); line-height: 1.75; margin: 0 0 32px;
-    max-width: 560px; margin-left: auto; margin-right: auto;
+    max-width: 700px; margin-left: auto; margin-right: auto;
   }
 
   .hp-quick-nav {
@@ -526,7 +526,7 @@ const hpStyles = `
     border-bottom: 1px solid var(--border);
   }
   .hp-section-inner {
-    max-width: 1060px; margin: 0 auto;
+    max-width: 1200px; margin: 0 auto;
   }
   .hp-section-header {
     text-align: center; margin-bottom: 44px;
@@ -545,7 +545,7 @@ const hpStyles = `
   .hp-section-sub {
     font-size: 15px; color: var(--text2);
     line-height: 1.65; margin: 0;
-    max-width: 500px; margin-left: auto; margin-right: auto;
+    max-width: 600px; margin-left: auto; margin-right: auto;
   }
 
   /* ═══════════════ STEPS ═══════════════ */
@@ -802,7 +802,7 @@ const hpStyles = `
 
   /* ═══════════════ FAQ ═══════════════ */
   .hp-faq-wrap {
-    max-width: 740px; margin: 0 auto;
+    max-width: 900px; margin: 0 auto;
   }
 
   /* ═══════════════ CONTACT ═══════════════ */
@@ -876,7 +876,7 @@ const hpStyles = `
   }
   .hp-bottom-inner {
     position: relative; z-index: 1;
-    max-width: 540px; margin: 0 auto;
+    max-width: 700px; margin: 0 auto;
   }
   .hp-bottom-icon {
     color: #1976D2; margin-bottom: 16px;
