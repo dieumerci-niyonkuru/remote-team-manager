@@ -153,7 +153,8 @@ export default function RiskRegister() {
       {/* Risk Matrix */}
       <div style={cardBase}>
         <h3 style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)', margin: '0 0 10px' }}>Risk Heat Map</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: '30px repeat(5, 1fr)', gridTemplateRows: 'repeat(5, 28px) 20px', gap: 2, alignItems: 'center' }}>
+        <div style={{ overflowX: 'auto' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '30px repeat(5, 1fr)', gridTemplateRows: 'repeat(5, 28px) 20px', gap: 2, alignItems: 'center', minWidth: 320 }}>
           {[5, 4, 3, 2, 1].map(impactVal => (
             <>
               <span key={`l${impactVal}`} style={{ fontSize: 8, color: 'var(--text3)', textAlign: 'right', paddingRight: 4 }}>{impactVal}</span>
@@ -175,6 +176,7 @@ export default function RiskRegister() {
           ))}
           <span />
           {[1, 2, 3, 4, 5].map(i => <span key={i} style={{ fontSize: 8, color: 'var(--text3)', textAlign: 'center' }}>{i}</span>)}
+        </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
           <span style={{ fontSize: 8, color: 'var(--text3)' }}>↑ Impact</span>

@@ -294,7 +294,7 @@ export default function Calendar() {
                 </h2>
                 <button onClick={() => setCurrentWeek(addWeeks(currentWeek, 1))} style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text3)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><ChevronRight size={14} /></button>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '50px repeat(7, 1fr)', gap: 1, overflowX: 'auto' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '50px repeat(7, minmax(80px, 1fr))', gap: 1, overflowX: 'auto' }}>
                 {/* Header */}
                 <div />
                 {weekDays.map(d => (

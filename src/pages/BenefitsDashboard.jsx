@@ -188,7 +188,7 @@ export default function BenefitsDashboard() {
                   <div style={{ fontSize: 11, color: 'var(--text2)', marginTop: 2 }}>{plan.provider} · {plan.type}</div>
                   <p style={{ fontSize: 12, color: 'var(--text2)', margin: '6px 0', lineHeight: 1.5 }}>{plan.description}</p>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, marginTop: 8, marginBottom: 8 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: 4, marginTop: 8, marginBottom: 8 }}>
                     <div style={{ background: 'var(--bg3)', borderRadius: 8, padding: '6px 8px', textAlign: 'center' }}>
                       <div style={{ fontSize: 14, fontWeight: 800, color: '#10b981' }}>{fmt(plan.employerPays)}</div>
                       <div style={{ fontSize: 9, color: 'var(--text3)' }}>Employer/mo</div>

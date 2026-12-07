@@ -136,7 +136,7 @@ export default function DailyPlanner() {
       </div>
 
       {/* Week overview */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(42px, 1fr))', gap: 4 }}>
         {weekDays.map(wd => {
           const isSel = wd.key === key;
           const pct = wd.total > 0 ? Math.round((wd.done / wd.total) * 100) : 0;

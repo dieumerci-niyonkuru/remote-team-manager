@@ -203,7 +203,7 @@ export default function CompetitiveAnalysis() {
             </div>
             <div>
               <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase' }}>Dimension Scores (1-5)</span>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: 6 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 6, marginTop: 6 }}>
                 {DIMENSIONS.map(d => (
                   <div key={d.key}>
                     <span style={{ fontSize: 10, color: 'var(--text3)' }}>{d.label}</span>

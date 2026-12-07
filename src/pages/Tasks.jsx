@@ -386,7 +386,7 @@ function TaskRow({ task: t, selected, onToggleSelect, onCycleStatus, onEdit, onD
 
 function KanbanBoard({ tasks, onCycleStatus, onEdit, onDelete, onDetail }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, overflowX: 'auto', minWidth: 0 }} className="kanban-grid">
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(240px, 1fr))', gap: 12, overflowX: 'auto', minWidth: 0 }} className="kanban-grid">
       {STATUS_CYCLE.map(status => {
         const cfg = STATUS_CONFIG[status];
         const columnTasks = tasks.filter(t => t.status === status);

@@ -204,7 +204,7 @@ export default function SuperAdmin() {
       {activeTab === 'overview' && (
         <div>
           {/* Stats Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 28 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 28 }}>
             {[
               { label: 'Total Users', value: stats.totalUsers, icon: Users, color: '#1976D2', bg: 'rgba(25,118,210,0.08)', trend: '+3 this month' },
               { label: 'Active Now', value: stats.activeUsers, icon: Activity, color: '#059669', bg: 'rgba(5,150,105,0.08)', trend: `${Math.round(stats.activeUsers/stats.totalUsers*100)}% of total` },
@@ -511,7 +511,7 @@ export default function SuperAdmin() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 14 }}>
             {filteredModules.map(mod => {
               const Icon = mod.icon;
               return (

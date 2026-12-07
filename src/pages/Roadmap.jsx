@@ -191,7 +191,7 @@ export default function Roadmap() {
 
       {/* Timeline View */}
       {viewMode === 'timeline' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
           {QUARTERS.map(q => {
             const items = byQuarter[q] || [];
             const now = new Date();

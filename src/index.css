@@ -685,6 +685,40 @@ dialog { outline: none; }
   }
 }
 
+/* ── All pages: mobile content padding & grids ──────────── */
+@media (max-width: 768px) {
+  /* Page wrapper containers — tighter padding on mobile */
+  [style*="padding: clamp(16px"],
+  [style*="padding: clamp(20px"],
+  [style*="padding: clamp(24px"] {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* Kanban boards scroll horizontally */
+  .kanban-grid { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+
+  /* Tab bars: horizontal scroll instead of wrapping */
+  [style*="display: 'flex'"][style*="gap"] > button,
+  [style*="display: flex"][style*="gap"] > button {
+    flex-shrink: 0;
+  }
+
+  /* Full-width buttons on mobile */
+  [style*="display: 'flex'"][style*="gap: 12"] > button:only-child,
+  [style*="display: 'flex'"][style*="gap: 8"] > button:only-child {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Extra small: stack flex rows that have many items */
+  [style*="display: 'flex'"][style*="justifyContent: 'space-between'"] {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+}
+
 /* ── Typography clamp ────────────────────────────────────── */
 .heading-responsive { font-size: clamp(20px, 4vw, 48px); }
 .subheading-responsive { font-size: clamp(14px, 2vw, 20px); }

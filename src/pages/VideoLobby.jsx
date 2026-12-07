@@ -57,7 +57,7 @@ export default function VideoLobby() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
         {/* Start New Call */}
         <div style={{
           background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 16,
@@ -181,7 +181,7 @@ export default function VideoLobby() {
 
       <div style={{ marginTop: recentRooms.length > 0 ? 16 : 32, background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 16, padding: 24 }}>
         <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }}>Quick Tips</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
           {[
             { icon: Copy, title: 'Share the room code', desc: 'Copy the room ID and send it to your team to join' },
             { icon: Video, title: 'Camera & microphone', desc: 'Allow browser access to your camera and mic before joining' },

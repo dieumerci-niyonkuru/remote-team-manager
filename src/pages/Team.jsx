@@ -143,7 +143,7 @@ function MemberDetailModal({ member, tasks, onClose, onSave }) {
         </div>
 
         {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: 8, marginBottom: 20 }}>
           {[
             { label: 'Tasks', value: memberTasks.length, color: 'var(--brand)' },
             { label: 'Done', value: completed, color: '#10b981' },
