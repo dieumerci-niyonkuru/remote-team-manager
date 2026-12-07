@@ -773,6 +773,10 @@ export default function Home() {
 
       {/* ═══ HERO ═══ */}
       <section className="hero">
+        <div className="hero-photo-bg" aria-hidden="true">
+          <img src="/hero-bg.png" alt="" className="hero-photo-bg-img" />
+          <div className="hero-photo-bg-overlay" />
+        </div>
         <HeroCanvas />
         <div className="hero-bg" aria-hidden="true">
           <div className="hero-gradient" />
@@ -964,7 +968,11 @@ export default function Home() {
         .home-page { background: var(--bg); color: var(--text); min-height: 100vh; font-family: inherit; overflow-x: hidden; }
 
         /* ── HERO ── */
-        .hero { position: relative; padding: clamp(60px,8vh,100px) clamp(16px,4vw,24px) clamp(60px,8vw,100px); display: flex; flex-direction: column; align-items: center; overflow: hidden; background: linear-gradient(180deg, var(--bg) 0%, rgba(25,118,210,0.03) 50%, var(--bg) 100%); }
+        .hero { position: relative; padding: clamp(60px,8vh,100px) clamp(16px,4vw,24px) clamp(60px,8vw,100px); display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+        .hero-photo-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+        .hero-photo-bg-img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+        .hero-photo-bg-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.88) 40%, rgba(255,255,255,0.95) 70%, var(--bg) 100%); }
+        [data-theme="dark"] .hero-photo-bg-overlay { background: linear-gradient(180deg, rgba(15,23,42,0.75) 0%, rgba(15,23,42,0.82) 40%, rgba(15,23,42,0.92) 70%, var(--bg) 100%); }
         .hero-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
         .hero-gradient { position: absolute; inset: 0; background: linear-gradient(160deg, rgba(25,118,210,0.14) 0%, rgba(33,150,243,0.07) 35%, transparent 65%, rgba(25,118,210,0.04) 100%); }
         .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(25,118,210,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(25,118,210,0.035) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, black, transparent); -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, black, transparent); }
