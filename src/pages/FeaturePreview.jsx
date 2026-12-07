@@ -9,8 +9,24 @@ import {
   TrendingUp, Package, Plane, DollarSign, Terminal, Share2,
   Download, UserCheck, Building, LayoutList, FileSpreadsheet,
   Hammer, Headphones, Gift, DoorOpen, Workflow, Gauge, ArrowRight,
-  Play, ChevronRight, Globe, Lock, Cpu, Eye
+  Play, ChevronRight, Globe, Lock, Cpu, Eye, Star, Award,
+  Layers, Check
 } from 'lucide-react';
+
+const RELATED_FEATURES = [
+  { name: 'Projects', icon: FolderKanban, to: '/projects', desc: 'Kanban boards & milestones' },
+  { name: 'Tasks', icon: CheckSquare, to: '/tasks', desc: 'Track & assign work items' },
+  { name: 'Team Chat', icon: MessageSquare, to: '/chat', desc: 'Real-time messaging' },
+  { name: 'Video', icon: Video, to: '/call', desc: 'HD calls & screen share' },
+  { name: 'Wiki', icon: BookOpen, to: '/wiki', desc: 'Knowledge base & docs' },
+  { name: 'AI Assistant', icon: Sparkles, to: '/ai', desc: 'AI-powered insights' },
+  { name: 'Calendar', icon: Calendar, to: '/calendar', desc: 'Shared team calendar' },
+  { name: 'Analytics', icon: BarChart3, to: '/analytics', desc: 'Reports & dashboards' },
+  { name: 'Automations', icon: Zap, to: '/automations', desc: 'No-code workflows' },
+  { name: 'HR Module', icon: Briefcase, to: '/hr', desc: 'People operations' },
+  { name: 'Time Tracker', icon: Clock, to: '/time-tracker', desc: 'Log hours & timesheets' },
+  { name: 'Integrations', icon: Blocks, to: '/integrations', desc: 'Connect 50+ tools' },
+];
 
 const FEATURES = {
   '/dashboard': {
@@ -907,29 +923,35 @@ export default function FeaturePreview() {
   const { pathname } = useLocation();
   const feature = FEATURES[pathname];
 
-  if (!feature) {
-    return (
-      <DefaultPreview />
-    );
-  }
+  if (!feature) return <DefaultPreview />;
 
   const Icon = feature.icon;
+  const related = RELATED_FEATURES.filter(f => f.to !== pathname).slice(0, 6);
 
   return (
     <div className="fp-root">
       <style>{fpStyles}</style>
 
+      {/* ═══ HERO ═══ */}
       <section className="fp-hero">
         <div className="fp-hero-bg" aria-hidden="true">
-          <div className="fp-hero-orb fp-hero-orb-1" />
-          <div className="fp-hero-orb fp-hero-orb-2" />
+          <div className="fp-hero-orb fp-orb-1" />
+          <div className="fp-hero-orb fp-orb-2" />
+          <div className="fp-hero-orb fp-orb-3" />
           <div className="fp-hero-grid" />
+          <div className="fp-hero-glow" />
         </div>
 
         <div className="fp-hero-content">
-          <div className="fp-icon-wrap">
-            <Icon size={32} />
+          <div className="fp-badge">
+            <Star size={12} /> RemoTeam Feature
           </div>
+
+          <div className="fp-icon-wrap">
+            <Icon size={34} />
+            <div className="fp-icon-ring" />
+          </div>
+
           <h1 className="fp-title">{feature.name}</h1>
           <p className="fp-tagline">{feature.tagline}</p>
           <p className="fp-desc">{feature.desc}</p>
@@ -939,29 +961,113 @@ export default function FeaturePreview() {
               Open RemoTeam <ArrowRight size={16} />
             </Link>
             <Link to="/login?demo=1" className="fp-cta-secondary">
-              <Play size={14} fill="#1976D2" /> Try Demo
+              <Play size={14} fill="#1976D2" /> Try Demo — Free
             </Link>
+          </div>
+
+          <div className="fp-trust-row">
+            <div className="fp-trust-item"><Shield size={13} /> Enterprise Security</div>
+            <div className="fp-trust-item"><Check size={13} /> Free Plan Available</div>
+            <div className="fp-trust-item"><Globe size={13} /> 20+ Languages</div>
           </div>
         </div>
       </section>
 
+      {/* ═══ CAPABILITIES ═══ */}
       <section className="fp-capabilities">
         <div className="fp-cap-inner">
-          <h2 className="fp-cap-heading">What you can do with {feature.name}</h2>
+          <div className="fp-cap-header">
+            <div className="fp-cap-label"><Layers size={14} /> Capabilities</div>
+            <h2 className="fp-cap-heading">What you can do with <span className="fp-gradient-text">{feature.name}</span></h2>
+          </div>
           <div className="fp-cap-grid">
             {feature.capabilities.map((cap, i) => (
               <div key={i} className="fp-cap-card">
-                <div className="fp-cap-num">{String(i + 1).padStart(2, '0')}</div>
-                <p className="fp-cap-text">{cap}</p>
+                <div className="fp-cap-check"><Check size={16} /></div>
+                <div>
+                  <p className="fp-cap-text">{cap}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* ═══ MOCKUP VISUAL ═══ */}
+      <section className="fp-visual-section">
+        <div className="fp-visual-inner">
+          <div className="fp-mockup">
+            <div className="fp-mockup-bar">
+              <div className="fp-mockup-dots">
+                <span /><span /><span />
+              </div>
+              <div className="fp-mockup-url">remoteam.app/{pathname.slice(1)}</div>
+            </div>
+            <div className="fp-mockup-body">
+              <div className="fp-mockup-sidebar">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="fp-mockup-nav-item" style={{ width: `${60 + Math.random() * 30}%`, opacity: i === 0 ? 1 : 0.4 }} />
+                ))}
+              </div>
+              <div className="fp-mockup-content">
+                <div className="fp-mockup-topbar" />
+                <div className="fp-mockup-cards-row">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="fp-mockup-card-placeholder">
+                      <div className="fp-mockup-card-header" />
+                      <div className="fp-mockup-card-line" style={{ width: '80%' }} />
+                      <div className="fp-mockup-card-line" style={{ width: '60%' }} />
+                    </div>
+                  ))}
+                </div>
+                <div className="fp-mockup-table">
+                  {[...Array(4)].map((_, i) => (
+                    <div key={i} className="fp-mockup-table-row" style={{ opacity: 1 - i * 0.15 }} />
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="fp-mockup-label">
+              <Icon size={14} /> {feature.name} Interface Preview
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ RELATED FEATURES ═══ */}
+      <section className="fp-related">
+        <div className="fp-related-inner">
+          <div className="fp-cap-header">
+            <div className="fp-cap-label"><Sparkles size={14} /> More Features</div>
+            <h2 className="fp-cap-heading">Explore more of RemoTeam</h2>
+          </div>
+          <div className="fp-related-grid">
+            {related.map((f, i) => {
+              const FIcon = f.icon;
+              return (
+                <Link key={i} to={f.to} className="fp-related-card">
+                  <div className="fp-related-icon"><FIcon size={18} /></div>
+                  <div className="fp-related-info">
+                    <span className="fp-related-name">{f.name}</span>
+                    <span className="fp-related-desc">{f.desc}</span>
+                  </div>
+                  <ArrowRight size={14} className="fp-related-arrow" />
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ BOTTOM CTA ═══ */}
       <section className="fp-bottom-cta">
+        <div className="fp-bottom-bg" aria-hidden="true">
+          <div className="fp-bottom-orb-1" />
+          <div className="fp-bottom-orb-2" />
+        </div>
         <div className="fp-bottom-inner">
-          <h2 className="fp-bottom-h">Ready to get started?</h2>
+          <Award size={36} className="fp-bottom-award" />
+          <h2 className="fp-bottom-h">Start using {feature.name} today</h2>
           <p className="fp-bottom-sub">Join thousands of remote teams already using RemoTeam to work better together.</p>
           <div className="fp-cta-row">
             <Link to="/register" className="fp-cta-primary">
@@ -983,12 +1089,14 @@ function DefaultPreview() {
       <style>{fpStyles}</style>
       <section className="fp-hero">
         <div className="fp-hero-bg" aria-hidden="true">
-          <div className="fp-hero-orb fp-hero-orb-1" />
-          <div className="fp-hero-orb fp-hero-orb-2" />
+          <div className="fp-hero-orb fp-orb-1" />
+          <div className="fp-hero-orb fp-orb-2" />
           <div className="fp-hero-grid" />
+          <div className="fp-hero-glow" />
         </div>
         <div className="fp-hero-content">
-          <div className="fp-icon-wrap"><Lock size={32} /></div>
+          <div className="fp-badge"><Star size={12} /> RemoTeam</div>
+          <div className="fp-icon-wrap"><Lock size={34} /><div className="fp-icon-ring" /></div>
           <h1 className="fp-title">Sign in to continue</h1>
           <p className="fp-tagline">This feature is part of your RemoTeam workspace</p>
           <p className="fp-desc">
@@ -997,7 +1105,12 @@ function DefaultPreview() {
           </p>
           <div className="fp-cta-row">
             <Link to="/register" className="fp-cta-primary">Open RemoTeam <ArrowRight size={16} /></Link>
-            <Link to="/login?demo=1" className="fp-cta-secondary"><Play size={14} fill="#1976D2" /> Try Demo</Link>
+            <Link to="/login?demo=1" className="fp-cta-secondary"><Play size={14} fill="#1976D2" /> Try Demo — Free</Link>
+          </div>
+          <div className="fp-trust-row">
+            <div className="fp-trust-item"><Shield size={13} /> Enterprise Security</div>
+            <div className="fp-trust-item"><Check size={13} /> Free Plan Available</div>
+            <div className="fp-trust-item"><Globe size={13} /> 20+ Languages</div>
           </div>
         </div>
       </section>
@@ -1006,259 +1119,397 @@ function DefaultPreview() {
 }
 
 const fpStyles = `
-  .fp-root {
-    min-height: 100vh;
-    background: var(--bg);
-  }
+  .fp-root { min-height: 100vh; background: var(--bg); }
 
-  /* ── Hero ── */
+  /* ═══ HERO ═══ */
   .fp-hero {
     position: relative;
-    padding: clamp(100px,12vh,160px) clamp(16px,4vw,24px) clamp(60px,8vh,100px);
-    display: flex;
-    justify-content: center;
-    overflow: hidden;
+    padding: clamp(110px,14vh,180px) clamp(16px,4vw,24px) clamp(60px,8vh,100px);
+    display: flex; justify-content: center; overflow: hidden;
   }
-  .fp-hero-bg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
+  .fp-hero-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .fp-orb-1 {
+    position: absolute; top: -100px; right: 5%;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(25,118,210,0.12) 0%, transparent 65%);
+    animation: fp-float 20s ease-in-out infinite;
   }
-  .fp-hero-orb-1 {
-    position: absolute;
-    top: -60px;
-    right: -40px;
-    width: 400px;
-    height: 400px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(25,118,210,0.12) 0%, transparent 70%);
+  .fp-orb-2 {
+    position: absolute; bottom: -80px; left: 2%;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(33,150,243,0.09) 0%, transparent 65%);
+    animation: fp-float 25s ease-in-out infinite reverse;
   }
-  .fp-hero-orb-2 {
-    position: absolute;
-    bottom: -80px;
-    left: -60px;
-    width: 350px;
-    height: 350px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(33,150,243,0.08) 0%, transparent 70%);
+  .fp-orb-3 {
+    position: absolute; top: 30%; left: 45%;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(21,101,192,0.06) 0%, transparent 65%);
+    animation: fp-float 18s ease-in-out infinite 5s;
   }
   .fp-hero-grid {
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     background-image:
-      linear-gradient(rgba(25,118,210,0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(25,118,210,0.04) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse 60% 60% at 50% 40%, black 20%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 40%, black 20%, transparent 100%);
+      linear-gradient(rgba(25,118,210,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(25,118,210,0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 55% 55% at 50% 40%, black 10%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 55% 55% at 50% 40%, black 10%, transparent 100%);
+  }
+  .fp-hero-glow {
+    position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(25,118,210,0.07) 0%, transparent 70%);
+    filter: blur(50px);
+  }
+  @keyframes fp-float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(15px, -20px) scale(1.03); }
+    66% { transform: translate(-10px, 10px) scale(0.97); }
   }
 
   .fp-hero-content {
-    position: relative;
-    z-index: 1;
-    max-width: 640px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    position: relative; z-index: 1;
+    max-width: 660px; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+  }
+
+  .fp-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 16px; border-radius: 50px;
+    background: rgba(25,118,210,0.08);
+    border: 1px solid rgba(25,118,210,0.15);
+    color: #1976D2; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.03em; margin-bottom: 24px;
   }
 
   .fp-icon-wrap {
-    width: 72px;
-    height: 72px;
-    border-radius: 20px;
+    position: relative;
+    width: 80px; height: 80px; border-radius: 22px;
     background: linear-gradient(135deg, #1976D2, #42A5F5);
     color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     margin-bottom: 24px;
-    box-shadow: 0 8px 32px rgba(25,118,210,0.25);
+    box-shadow: 0 10px 40px rgba(25,118,210,0.3);
+  }
+  .fp-icon-ring {
+    position: absolute; inset: -6px; border-radius: 26px;
+    border: 2px solid rgba(25,118,210,0.15);
+    animation: fp-pulse 3s ease-in-out infinite;
+  }
+  @keyframes fp-pulse {
+    0%, 100% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.04); }
   }
 
   .fp-title {
-    font-size: clamp(28px,4vw,42px);
-    font-weight: 900;
-    letter-spacing: -0.03em;
-    color: var(--text);
-    margin: 0 0 10px;
-    line-height: 1.15;
+    font-size: clamp(32px,5vw,50px); font-weight: 900;
+    letter-spacing: -0.04em; color: var(--text);
+    margin: 0 0 10px; line-height: 1.1;
   }
-
   .fp-tagline {
-    font-size: clamp(16px,2vw,20px);
-    font-weight: 600;
-    color: #1976D2;
-    margin: 0 0 16px;
-    line-height: 1.4;
+    font-size: clamp(16px,2vw,20px); font-weight: 600;
+    color: #1976D2; margin: 0 0 16px; line-height: 1.4;
   }
-
   .fp-desc {
-    font-size: clamp(14px,1.5vw,16px);
-    color: var(--text2);
-    line-height: 1.7;
-    margin: 0 0 32px;
-    max-width: 540px;
+    font-size: clamp(14px,1.5vw,16px); color: var(--text2);
+    line-height: 1.75; margin: 0 0 32px; max-width: 540px;
   }
 
   .fp-cta-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: flex; align-items: center; gap: 12px;
+    flex-wrap: wrap; justify-content: center;
   }
-
   .fp-cta-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 14px 28px;
-    border-radius: 12px;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 15px 30px; border-radius: 14px;
     background: linear-gradient(135deg, #1976D2, #2196F3);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 800;
-    text-decoration: none;
-    box-shadow: 0 8px 24px rgba(25,118,210,0.3);
-    transition: all 0.2s;
-    font-family: inherit;
+    color: #fff; font-size: 15px; font-weight: 800;
+    text-decoration: none; font-family: inherit;
+    box-shadow: 0 8px 28px rgba(25,118,210,0.3);
+    transition: all 0.25s;
   }
   .fp-cta-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 32px rgba(25,118,210,0.4);
+    box-shadow: 0 14px 36px rgba(25,118,210,0.4);
   }
-
   .fp-cta-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 13px 24px;
-    border-radius: 12px;
-    background: var(--bg2);
-    border: 1.5px solid var(--border);
-    color: #1976D2;
-    font-size: 15px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: all 0.2s;
-    font-family: inherit;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 14px 26px; border-radius: 14px;
+    background: var(--bg2); border: 1.5px solid var(--border);
+    color: #1976D2; font-size: 15px; font-weight: 700;
+    text-decoration: none; font-family: inherit;
+    transition: all 0.25s;
   }
   .fp-cta-secondary:hover {
-    border-color: #1976D2;
-    background: rgba(25,118,210,0.06);
+    border-color: #1976D2; background: rgba(25,118,210,0.06);
+    transform: translateY(-2px); box-shadow: 0 4px 16px rgba(25,118,210,0.1);
   }
-
   .fp-cta-ghost {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 13px 24px;
-    border-radius: 12px;
-    color: var(--text2);
-    font-size: 15px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: all 0.2s;
-    font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 14px 26px; border-radius: 14px;
+    color: var(--text2); font-size: 15px; font-weight: 700;
+    text-decoration: none; font-family: inherit; transition: all 0.2s;
   }
-  .fp-cta-ghost:hover {
-    color: #1976D2;
+  .fp-cta-ghost:hover { color: #1976D2; }
+
+  .fp-trust-row {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    justify-content: center; margin-top: 28px;
+  }
+  .fp-trust-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 600; color: var(--text3);
   }
 
-  /* ── Capabilities ── */
+  /* ═══ CAPABILITIES ═══ */
   .fp-capabilities {
-    padding: clamp(40px,6vh,80px) clamp(16px,4vw,24px);
+    padding: clamp(56px,8vh,96px) clamp(16px,4vw,24px);
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
   }
-  .fp-cap-inner {
-    max-width: 900px;
-    margin: 0 auto;
+  .fp-cap-inner, .fp-related-inner { max-width: 960px; margin: 0 auto; }
+  .fp-cap-header { text-align: center; margin-bottom: 40px; }
+  .fp-cap-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 800; color: #1976D2;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 10px;
   }
   .fp-cap-heading {
-    font-size: clamp(20px,2.5vw,28px);
-    font-weight: 900;
-    color: var(--text);
-    text-align: center;
-    margin: 0 0 40px;
-    letter-spacing: -0.02em;
+    font-size: clamp(22px,3vw,32px); font-weight: 900;
+    color: var(--text); margin: 0; letter-spacing: -0.03em;
+  }
+  .fp-gradient-text {
+    background: linear-gradient(135deg, #1976D2, #42A5F5);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
   .fp-cap-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
   }
   .fp-cap-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 20px;
-    border-radius: 14px;
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    transition: border-color 0.2s, box-shadow 0.2s;
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 22px; border-radius: 16px;
+    background: var(--bg); border: 1px solid var(--border);
+    transition: all 0.25s; position: relative; overflow: hidden;
   }
+  .fp-cap-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(25,118,210,0.03) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .fp-cap-card:hover::before { opacity: 1; }
   .fp-cap-card:hover {
-    border-color: rgba(25,118,210,0.3);
-    box-shadow: 0 4px 20px rgba(25,118,210,0.06);
+    border-color: rgba(25,118,210,0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(25,118,210,0.08);
   }
-  .fp-cap-num {
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: rgba(25,118,210,0.08);
-    color: #1976D2;
-    font-size: 13px;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .fp-cap-check {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px;
+    background: rgba(25,118,210,0.08); color: #1976D2;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 1; transition: all 0.25s;
+  }
+  .fp-cap-card:hover .fp-cap-check {
+    background: linear-gradient(135deg, #1976D2, #42A5F5);
+    color: #fff; box-shadow: 0 4px 14px rgba(25,118,210,0.25);
   }
   .fp-cap-text {
-    font-size: 14px;
-    color: var(--text);
-    line-height: 1.6;
-    margin: 0;
-    font-weight: 500;
+    font-size: 15px; color: var(--text); line-height: 1.6;
+    margin: 5px 0 0; font-weight: 600; position: relative; z-index: 1;
   }
 
-  /* ── Bottom CTA ── */
+  /* ═══ MOCKUP ═══ */
+  .fp-visual-section {
+    padding: clamp(40px,6vh,72px) clamp(16px,4vw,24px);
+  }
+  .fp-visual-inner { max-width: 800px; margin: 0 auto; }
+  .fp-mockup {
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08), 0 1px 0 var(--border);
+    background: var(--bg2);
+  }
+  .fp-mockup-bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+  }
+  .fp-mockup-dots {
+    display: flex; gap: 6px;
+  }
+  .fp-mockup-dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border);
+  }
+  .fp-mockup-dots span:first-child { background: #ff5f57; }
+  .fp-mockup-dots span:nth-child(2) { background: #febc2e; }
+  .fp-mockup-dots span:nth-child(3) { background: #28c840; }
+  .fp-mockup-url {
+    flex: 1; text-align: center;
+    font-size: 12px; font-weight: 600; color: var(--text3);
+    background: var(--bg2); border-radius: 6px;
+    padding: 5px 12px;
+  }
+  .fp-mockup-body {
+    display: flex; min-height: 240px;
+  }
+  .fp-mockup-sidebar {
+    width: 160px; flex-shrink: 0;
+    padding: 16px 12px;
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .fp-mockup-nav-item {
+    height: 8px; border-radius: 4px;
+    background: rgba(25,118,210,0.15);
+  }
+  .fp-mockup-nav-item:first-child {
+    background: linear-gradient(90deg, #1976D2, #42A5F5);
+  }
+  .fp-mockup-content {
+    flex: 1; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .fp-mockup-topbar {
+    height: 10px; width: 40%; border-radius: 5px;
+    background: var(--border);
+  }
+  .fp-mockup-cards-row {
+    display: flex; gap: 10px;
+  }
+  .fp-mockup-card-placeholder {
+    flex: 1; padding: 12px;
+    border-radius: 10px; border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .fp-mockup-card-header {
+    height: 6px; width: 50%; border-radius: 3px;
+    background: rgba(25,118,210,0.2);
+  }
+  .fp-mockup-card-line {
+    height: 5px; border-radius: 3px;
+    background: var(--border);
+  }
+  .fp-mockup-table {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .fp-mockup-table-row {
+    height: 8px; border-radius: 4px;
+    background: var(--border);
+  }
+  .fp-mockup-label {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px; font-size: 11px; font-weight: 700; color: var(--text3);
+    border-top: 1px solid var(--border);
+    letter-spacing: 0.02em;
+  }
+
+  /* ═══ RELATED ═══ */
+  .fp-related {
+    padding: clamp(56px,8vh,96px) clamp(16px,4vw,24px);
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .fp-related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+  }
+  .fp-related-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px; border-radius: 14px;
+    background: var(--bg); border: 1px solid var(--border);
+    text-decoration: none; transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .fp-related-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(25,118,210,0.04) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .fp-related-card:hover::before { opacity: 1; }
+  .fp-related-card:hover {
+    border-color: rgba(25,118,210,0.25);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(25,118,210,0.08);
+  }
+  .fp-related-icon {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: rgba(25,118,210,0.08); color: #1976D2;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; position: relative; z-index: 1;
+    transition: all 0.25s;
+  }
+  .fp-related-card:hover .fp-related-icon {
+    background: linear-gradient(135deg, #1976D2, #42A5F5);
+    color: #fff; box-shadow: 0 4px 14px rgba(25,118,210,0.25);
+  }
+  .fp-related-info { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .fp-related-name {
+    display: block; font-size: 14px; font-weight: 800;
+    color: var(--text); margin-bottom: 2px;
+  }
+  .fp-related-desc {
+    display: block; font-size: 12.5px; color: var(--text3); line-height: 1.4;
+  }
+  .fp-related-arrow {
+    color: var(--text3); flex-shrink: 0;
+    opacity: 0; transition: all 0.25s; transform: translateX(-4px);
+    position: relative; z-index: 1;
+  }
+  .fp-related-card:hover .fp-related-arrow {
+    opacity: 1; color: #1976D2; transform: translateX(0);
+  }
+
+  /* ═══ BOTTOM CTA ═══ */
   .fp-bottom-cta {
-    padding: clamp(48px,8vh,80px) clamp(16px,4vw,24px);
-    text-align: center;
-    background: linear-gradient(180deg, transparent 0%, rgba(25,118,210,0.03) 100%);
+    position: relative;
+    padding: clamp(64px,10vh,100px) clamp(16px,4vw,24px);
+    text-align: center; overflow: hidden;
+  }
+  .fp-bottom-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, var(--bg) 0%, rgba(25,118,210,0.04) 50%, var(--bg) 100%);
     border-top: 1px solid var(--border);
   }
-  .fp-bottom-inner {
-    max-width: 540px;
-    margin: 0 auto;
+  .fp-bottom-orb-1 {
+    position: absolute; top: -40px; right: 15%;
+    width: 250px; height: 250px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(25,118,210,0.08) 0%, transparent 70%);
   }
+  .fp-bottom-orb-2 {
+    position: absolute; bottom: -40px; left: 10%;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(33,150,243,0.06) 0%, transparent 70%);
+  }
+  .fp-bottom-inner { position: relative; z-index: 1; max-width: 540px; margin: 0 auto; }
+  .fp-bottom-award { color: #1976D2; margin-bottom: 16px; }
   .fp-bottom-h {
-    font-size: clamp(22px,3vw,32px);
-    font-weight: 900;
-    color: var(--text);
-    margin: 0 0 10px;
-    letter-spacing: -0.02em;
+    font-size: clamp(24px,3.5vw,34px); font-weight: 900;
+    color: var(--text); margin: 0 0 12px;
+    letter-spacing: -0.03em; line-height: 1.15;
   }
   .fp-bottom-sub {
-    font-size: 15px;
-    color: var(--text2);
-    line-height: 1.6;
-    margin: 0 0 28px;
+    font-size: 15px; color: var(--text2);
+    line-height: 1.65; margin: 0 0 32px;
   }
 
-  /* ── Responsive ── */
+  /* ═══ RESPONSIVE ═══ */
+  @media (max-width: 768px) {
+    .fp-cap-grid { grid-template-columns: 1fr; }
+    .fp-mockup-sidebar { display: none; }
+    .fp-mockup-cards-row { flex-direction: column; }
+  }
   @media (max-width: 480px) {
-    .fp-cta-row {
-      flex-direction: column;
-      width: 100%;
+    .fp-cta-row { flex-direction: column; width: 100%; }
+    .fp-cta-primary, .fp-cta-secondary, .fp-cta-ghost {
+      width: 100%; justify-content: center;
     }
-    .fp-cta-primary,
-    .fp-cta-secondary,
-    .fp-cta-ghost {
-      width: 100%;
-      justify-content: center;
-    }
+    .fp-trust-row { flex-direction: column; gap: 8px; }
   }
 `;
