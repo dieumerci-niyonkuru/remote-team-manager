@@ -971,8 +971,8 @@ export default function Home() {
         .hero { position: relative; padding: clamp(60px,8vh,100px) clamp(16px,4vw,24px) clamp(60px,8vw,100px); display: flex; flex-direction: column; align-items: center; overflow: hidden; }
         .hero-photo-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
         .hero-photo-bg-img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-        .hero-photo-bg-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.88) 40%, rgba(255,255,255,0.95) 70%, var(--bg) 100%); }
-        [data-theme="dark"] .hero-photo-bg-overlay { background: linear-gradient(180deg, rgba(15,23,42,0.75) 0%, rgba(15,23,42,0.82) 40%, rgba(15,23,42,0.92) 70%, var(--bg) 100%); }
+        .hero-photo-bg-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0.75) 80%, var(--bg) 100%); }
+        [data-theme="dark"] .hero-photo-bg-overlay { background: linear-gradient(180deg, rgba(15,23,42,0.4) 0%, rgba(15,23,42,0.5) 50%, rgba(15,23,42,0.8) 80%, var(--bg) 100%); }
         .hero-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
         .hero-gradient { position: absolute; inset: 0; background: linear-gradient(160deg, rgba(25,118,210,0.14) 0%, rgba(33,150,243,0.07) 35%, transparent 65%, rgba(25,118,210,0.04) 100%); }
         .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(25,118,210,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(25,118,210,0.035) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, black, transparent); -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, black, transparent); }
