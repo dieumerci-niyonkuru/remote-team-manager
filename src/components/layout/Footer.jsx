@@ -93,7 +93,7 @@ const FOOTER_COLS = [
   {
     title: 'RESOURCES',
     links: [
-      { label: 'Help Center', to: '/about' },
+      { label: 'Help Center', to: '/help' },
       { label: 'What\'s New', to: '/changelog' },
       { label: 'Resources Library', to: '/wiki' },
       { label: 'Blog', to: '/about' },

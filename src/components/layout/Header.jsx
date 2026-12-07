@@ -132,9 +132,9 @@ const RESOURCES_MEGA = {
       title: 'SUPPORT',
       items: [
         { label: 'Changelog', to: '/changelog', desc: 'Latest updates & releases', icon: <BookOpen size={16} /> },
+        { label: 'Help Center', to: '/help', desc: 'Guides, policies & support', icon: <Shield size={16} /> },
         { label: 'Status Page', to: '/status', desc: 'System uptime & incidents', icon: <Shield size={16} /> },
         { label: 'Learning Paths', to: '/learning', desc: 'Courses & certifications', icon: <Target size={16} /> },
-        { label: 'Notifications', to: '/notifications', desc: 'Stay in the loop', icon: <Sparkles size={16} /> },
       ],
     },
   ],
@@ -278,6 +278,9 @@ export default function Header() {
             <Link to="/about" className={`nav-tab${pathname === '/about' ? ' nav-tab-active' : ''}`}>
               About
             </Link>
+            <Link to="/help" className={`nav-tab${pathname === '/help' ? ' nav-tab-active' : ''}`}>
+              Help
+            </Link>
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -328,6 +331,7 @@ export default function Header() {
               { label: 'Enterprise', to: '/workspaces' },
               { label: 'Resources', to: '/analytics' },
               { label: 'About', to: '/about' },
+              { label: 'Help', to: '/help' },
             ].map(item => (
               <Link key={item.label} to={item.to} onClick={() => setShowMenu(false)} className="mobile-nav-item">
                 <span>{item.label}</span>

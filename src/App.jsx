@@ -94,6 +94,9 @@ const WorkflowBuilder = React.lazy(() => import('./pages/WorkflowBuilder'))
 const SuperAdmin    = React.lazy(() => import('./pages/SuperAdmin'))
 const VideoLobby    = React.lazy(() => import('./pages/VideoLobby'))
 
+const FeaturePreview = React.lazy(() => import('./pages/FeaturePreview'))
+const Help            = React.lazy(() => import('./pages/Help'))
+
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
     <div className="spinner" style={{ width:40, height:40, border:'3px solid var(--border)', borderTop:'3px solid var(--brand)', borderRadius:'50%', animation:'spin 0.8s linear infinite' }} />
@@ -103,7 +106,7 @@ const PageLoader = () => (
 
 const Protected = ({ children }) => {
   const { isAuth } = useStore()
-  return isAuth ? children : <Navigate to="/login" replace />
+  return isAuth ? children : <FeaturePreview />
 }
 const Public = ({ children }) => {
   const { isAuth } = useStore()
@@ -129,6 +132,7 @@ function RouterContent() {
             <Route path="/register" element={<Public><Register /></Public>} />
             <Route path="/forgot-password" element={<Public><ForgotPassword /></Public>} />
             <Route path="/about" element={<About />} />
+            <Route path="/help" element={<Help />} />
             <Route path="/onboarding" element={<Protected><Onboarding /></Protected>} />
             <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
             <Route path="/workspaces" element={<Protected><Workspaces /></Protected>} />
