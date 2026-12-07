@@ -6,9 +6,6 @@ import {
   Target, Clock, Award, TrendingUp, Sparkles, Mail, Phone, ExternalLink
 } from 'lucide-react';
 
-const GithubIcon = ({ size = 15 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-);
 const LinkedinIcon = ({ size = 15 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
 );
@@ -46,7 +43,6 @@ const MILESTONES = [
 ];
 
 const SOCIAL_LINKS = [
-  { name: 'GitHub', desc: 'Explore our open-source projects and contribute', url: 'https://github.com/dieumerci-niyonkuru', color: '#181717', icon: 'github' },
   { name: 'LinkedIn', desc: 'Follow us for updates and opportunities', url: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', color: '#0A66C2', icon: 'linkedin' },
   { name: 'X (Twitter)', desc: 'Latest news, tips, and announcements', url: 'https://x.com/dieumercin21', color: '#000000', icon: 'x' },
   { name: 'Email', desc: 'Get in touch with our team directly', url: 'mailto:dieumercin21@gmail.com', color: '#EA4335', icon: 'email' },
@@ -130,7 +126,6 @@ export default function About() {
                 more productive. Created RemoTeam to solve the real challenges of distributed work.
               </p>
               <div className="team-social-links" style={{ justifyContent: 'center' }}>
-                <a href="https://github.com/dieumerci-niyonkuru" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#181717' }} title="GitHub"><GithubIcon /></a>
                 <a href="https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#0A66C2' }} title="LinkedIn"><LinkedinIcon /></a>
                 <a href="https://x.com/dieumercin21" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#000000' }} title="X"><XIcon /></a>
                 <a href="mailto:dieumercin21@gmail.com" className="team-social-link" style={{ '--sl-color': '#EA4335' }} title="Email"><Mail size={15} /></a>
@@ -335,7 +330,7 @@ export default function About() {
             >
               Get Started Free <ArrowRight size={16} />
             </Link>
-            <a href="https://github.com/dieumerci-niyonkuru/remote-team-manager" target="_blank" rel="noreferrer" style={{
+            <Link to="/login?demo=1" style={{
               background: 'var(--bg2)', color: 'var(--text)',
               padding: 'clamp(12px,2vw,14px) clamp(24px,3vw,32px)', borderRadius: 12,
               textDecoration: 'none', fontWeight: 700, fontSize: 'clamp(14px,1.5vw,15px)',
@@ -346,8 +341,8 @@ export default function About() {
               onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.borderColor = 'var(--brand)'; }}
               onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.borderColor = 'var(--border)'; }}
             >
-              <Code size={16} /> View on GitHub
-            </a>
+              <Code size={16} /> Try Demo
+            </Link>
           </div>
         </RevealSection>
       </div>
@@ -539,7 +534,6 @@ function SocialCard({ link, index }) {
   const [hovered, setHovered] = useState(false);
   const { visible, ref } = useReveal();
   const iconMap = {
-    github: <GithubIcon size={18} />,
     linkedin: <LinkedinIcon size={18} />,
     x: <XIcon size={18} />,
     email: <Mail size={18} />,
