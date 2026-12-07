@@ -296,7 +296,7 @@ export default function Header() {
               <div style={{ display: 'flex', gap: 8 }}>
                 <Button variant="secondary" size="sm" className="hdr-desktop font-black" onClick={() => navigate('/login')}>Login</Button>
                 <button onClick={() => navigate('/register')} className="hdr-signup-btn">
-                  Open RemoTeam
+                  Join RemoTeam
                 </button>
               </div>
             )}

@@ -61,15 +61,8 @@ export default function Register() {
       <div style={{ position: 'absolute', bottom: '15%', right: '10%', width: 120, height: 120, borderRadius: '50%', background: 'rgba(25,118,210,0.03)', pointerEvents: 'none' }} />
 
       <div style={{ width: '100%', maxWidth: 440 }}>
-        {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, textDecoration: 'none', marginBottom: 16 }}>
-            <img src="/remoteteam-logo.png" alt="RemoTeam" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', background: '#fff', padding: 2, border: '1.5px solid rgba(25,118,210,0.15)' }} />
-            <span style={{ fontSize: 20, fontWeight: 900, letterSpacing: '-0.03em', color: 'var(--text)' }}>
-              Remo<span style={{ color: '#1976D2' }}>Team</span>
-            </span>
-          </Link>
-          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'var(--text)', margin: '16px 0 6px', letterSpacing: '-0.02em' }}>
+          <h1 style={{ fontSize: 28, fontWeight: 800, color: 'var(--text)', margin: '0 0 6px', letterSpacing: '-0.02em' }}>
             Create your workspace
           </h1>
           <p style={{ color: 'var(--text3)', fontSize: 14, margin: 0, lineHeight: 1.5 }}>
@@ -168,7 +161,7 @@ export default function Register() {
               }}>
               {loading ? (
                 <><span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTop: '2px solid #fff', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.7s linear infinite' }} /> Creating workspace...</>
-              ) : (<>Open RemoTeam <ArrowRight size={15} /></>)}
+              ) : (<>Join RemoTeam <ArrowRight size={15} /></>)}
             </button>
           </form>
 
