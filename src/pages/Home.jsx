@@ -109,34 +109,6 @@ const PLATFORM_CAPABILITIES = [
   },
 ];
 
-const REPLACES_TOOLS = [
-  { name: 'ClickUp', category: 'Project Management' },
-  { name: 'Asana', category: 'Project Management' },
-  { name: 'Monday', category: 'Project Management' },
-  { name: 'Trello', category: 'Task Tracking' },
-  { name: 'Jira', category: 'Dev Tools' },
-  { name: 'Notion', category: 'Knowledge' },
-  { name: 'Slack', category: 'Chat' },
-  { name: 'Teams', category: 'Communication' },
-  { name: 'Zoom', category: 'Video' },
-  { name: 'Google Meet', category: 'Video' },
-  { name: 'Basecamp', category: 'Project Comms' },
-  { name: 'Wrike', category: 'Planning' },
-  { name: 'Smartsheet', category: 'Scheduling' },
-  { name: 'Zoho Projects', category: 'Projects' },
-  { name: 'Teamwork', category: 'Tracking' },
-  { name: 'Hive', category: 'Analytics' },
-  { name: 'ProofHub', category: 'Proofing' },
-  { name: 'Miro', category: 'Whiteboard' },
-  { name: 'Confluence', category: 'Wiki' },
-  { name: 'Google Workspace', category: 'Docs' },
-  { name: 'FigJam', category: 'Brainstorm' },
-  { name: 'Clockify', category: 'Time Tracking' },
-  { name: 'Toggl', category: 'Time Tracking' },
-  { name: 'Loom', category: 'Async Video' },
-  { name: 'Geekbot', category: 'Standups' },
-  { name: 'Donut', category: 'Team Building' },
-];
 
 const PLANS = [
   { name: 'Starter', price: '$0', period: '/mo', desc: 'For small teams getting started.', features: ['Up to 5 members', '3 Workspaces', 'Basic Chat & Tasks', 'Task Boards', '5 GB Storage'], cta: 'Get Started Free', popular: false },
@@ -877,31 +849,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ═══ REPLACE YOUR STACK ═══ */}
-      <section className="replace-section">
-        <div className="section-container" style={{ textAlign: 'center' }}>
-          <p className="section-eyebrow">One platform, zero app switching</p>
-          <h2 className="section-title">Replace your entire tool stack</h2>
-          <p className="section-subtitle">RemoTeam combines the best of 26+ popular tools into one unified workspace — so your team can stop juggling apps and start shipping.</p>
-          <div className="replace-grid">
-            {REPLACES_TOOLS.map(tool => (
-              <div key={tool.name} className="replace-chip" onClick={() => navigate('/register')}>
-                <span className="replace-chip-name">{tool.name}</span>
-                <span className="replace-chip-cat">{tool.category}</span>
-              </div>
-            ))}
-          </div>
-          <div className="replace-arrow-row">
-            <div className="replace-arrow-line" />
-            <div className="replace-arrow-badge">
-              <ArrowRight size={16} />
-              <span>All built into</span>
-              <strong>RemoTeam</strong>
-            </div>
-            <div className="replace-arrow-line" />
-          </div>
-        </div>
-      </section>
 
       {/* ═══ SHOWCASE SECTIONS ═══ */}
       {SHOWCASE_SECTIONS.map((section, i) => (
@@ -1017,13 +964,13 @@ export default function Home() {
         .home-page { background: var(--bg); color: var(--text); min-height: 100vh; font-family: inherit; overflow-x: hidden; }
 
         /* ── HERO ── */
-        .hero { position: relative; padding: clamp(40px,6vh,80px) clamp(16px,4vw,24px) clamp(60px,8vw,100px); display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+        .hero { position: relative; padding: clamp(60px,8vh,100px) clamp(16px,4vw,24px) clamp(60px,8vw,100px); display: flex; flex-direction: column; align-items: center; overflow: hidden; background: linear-gradient(180deg, var(--bg) 0%, rgba(25,118,210,0.03) 50%, var(--bg) 100%); }
         .hero-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-        .hero-gradient { position: absolute; inset: 0; background: linear-gradient(145deg, rgba(25,118,210,0.12) 0%, rgba(33,150,243,0.06) 40%, transparent 70%); }
-        .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(25,118,210,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(25,118,210,0.04) 1px, transparent 1px); background-size: 60px 60px; mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent); -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent); }
-        .hero-orb { position: absolute; border-radius: 50%; filter: blur(80px); }
-        .hero-orb-1 { width: 500px; height: 500px; top: -150px; left: -100px; background: rgba(25,118,210,0.12); }
-        .hero-orb-2 { width: 400px; height: 400px; top: 50%; right: -100px; background: rgba(33,150,243,0.08); }
+        .hero-gradient { position: absolute; inset: 0; background: linear-gradient(160deg, rgba(25,118,210,0.14) 0%, rgba(33,150,243,0.07) 35%, transparent 65%, rgba(25,118,210,0.04) 100%); }
+        .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(25,118,210,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(25,118,210,0.035) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, black, transparent); -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, black, transparent); }
+        .hero-orb { position: absolute; border-radius: 50%; filter: blur(100px); }
+        .hero-orb-1 { width: 600px; height: 600px; top: -200px; left: -150px; background: rgba(25,118,210,0.1); }
+        .hero-orb-2 { width: 500px; height: 500px; top: 40%; right: -150px; background: rgba(33,150,243,0.07); }
         .hero-content { position: relative; z-index: 1; max-width: 700px; text-align: center; margin-bottom: clamp(40px,6vw,64px); }
         .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(25,118,210,0.1); border: 1px solid rgba(25,118,210,0.2); border-radius: 24px; padding: 6px 18px; margin-bottom: clamp(20px,3vw,32px); animation: fadeUp 0.8s cubic-bezier(0.4,0,0.2,1) both; }
         .hero-badge span:last-child { font-size: 13px; font-weight: 700; color: #1976D2; }
@@ -1074,10 +1021,10 @@ export default function Home() {
         }
 
         /* ── HERO PREVIEW ── */
-        .hero-preview { position: relative; z-index: 1; max-width: 1000px; width: 100%; animation: fadeUp 1s 0.5s both; }
-        .hero-preview::before { content: ''; position: absolute; inset: -3px; border-radius: 23px; background: linear-gradient(135deg, rgba(25,118,210,0.4), rgba(33,150,243,0.2), rgba(34,211,238,0.3)); z-index: -1; filter: blur(1px); }
-        .hero-preview::after { content: ''; position: absolute; inset: -40px; border-radius: 40px; background: radial-gradient(ellipse at center, rgba(25,118,210,0.12) 0%, transparent 70%); z-index: -2; }
-        .hero-banner-img { width: 100%; border-radius: 20px; box-shadow: 0 40px 100px -20px rgba(25,118,210,0.3), 0 0 0 1px rgba(25,118,210,0.15), 0 0 80px -20px rgba(33,150,243,0.15); display: block; }
+        .hero-preview { position: relative; z-index: 1; max-width: 1060px; width: 100%; animation: fadeUp 1s 0.5s both; }
+        .hero-preview::before { content: ''; position: absolute; inset: -3px; border-radius: 23px; background: linear-gradient(135deg, rgba(25,118,210,0.5), rgba(33,150,243,0.25), rgba(25,118,210,0.4)); z-index: -1; filter: blur(2px); }
+        .hero-preview::after { content: ''; position: absolute; inset: -50px; border-radius: 50px; background: radial-gradient(ellipse at center, rgba(25,118,210,0.15) 0%, transparent 70%); z-index: -2; }
+        .hero-banner-img { width: 100%; border-radius: 20px; box-shadow: 0 40px 100px -20px rgba(25,118,210,0.35), 0 0 0 1px rgba(25,118,210,0.18), 0 0 80px -20px rgba(33,150,243,0.2); display: block; }
 
         /* ── MARQUEE ── */
         .marquee-section { overflow: hidden; padding: 20px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg2); }
@@ -1157,76 +1104,6 @@ export default function Home() {
           color: var(--text);
         }
 
-        /* ── REPLACE STACK ── */
-        .replace-section {
-          padding: clamp(60px,10vw,100px) clamp(16px,4vw,24px);
-          background: var(--bg2);
-        }
-        .replace-grid {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          justify-content: center;
-          margin: 0 auto 32px;
-          max-width: 900px;
-        }
-        .replace-chip {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 8px 16px;
-          border-radius: 10px;
-          background: var(--bg);
-          border: 1px solid var(--border);
-          transition: all 0.2s;
-          cursor: default;
-        }
-        .replace-chip:hover {
-          border-color: #1976D2;
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(25,118,210,0.1);
-        }
-        .replace-chip-name {
-          font-size: 13px;
-          font-weight: 700;
-          color: var(--text);
-        }
-        .replace-chip-cat {
-          font-size: 10px;
-          font-weight: 600;
-          color: var(--text3);
-          padding: 2px 6px;
-          border-radius: 4px;
-          background: var(--bg2);
-        }
-        .replace-arrow-row {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          max-width: 500px;
-          margin: 0 auto;
-        }
-        .replace-arrow-line {
-          flex: 1;
-          height: 1px;
-          background: var(--border);
-        }
-        .replace-arrow-badge {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 10px 20px;
-          border-radius: 12px;
-          background: linear-gradient(135deg, #1976D2, #2196F3);
-          color: #fff;
-          font-size: 13px;
-          font-weight: 600;
-          white-space: nowrap;
-          box-shadow: 0 4px 16px rgba(25,118,210,0.3);
-        }
-        .replace-arrow-badge strong {
-          font-weight: 800;
-        }
 
         /* ── SHOWCASE ── */
         .showcase-section { padding: clamp(80px,12vw,140px) clamp(16px,4vw,24px); overflow: hidden; position: relative; }
@@ -1459,7 +1336,6 @@ export default function Home() {
           .showcase { flex-direction: column !important; }
           .showcase-visual { max-width: 100%; }
           .capabilities-grid { grid-template-columns: 1fr; gap: 32px; }
-          .replace-grid { gap: 6px; }
           .hero-banner-img { border-radius: 12px; }
           .mockup-kanban { flex-direction: column; }
           .mockup-chat-sidebar { display: none; }
