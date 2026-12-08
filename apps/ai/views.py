@@ -1,9 +1,11 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import permissions, status
+from django.conf import settings
 from apps.projects.models import Task, Project
 from apps.workspaces.models import Workspace
 import logging
+import requests
 
 logger = logging.getLogger(__name__)
 
@@ -147,3 +149,48 @@ class AIWorkspaceInsightsView(APIView):
                 'Hold a weekly team sync to align on priorities.',
             ]
         }})
+
+
+class AIChatView(APIView):
+    """Real LLM-backed chat for the AI Assistant chatbot tab, via Gemini.
+
+    Frontend sends {message, context}: `context` is actually a full system
+    prompt string (see AIAssistant.jsx's sendChatMessage), not raw data.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        message = (request.data.get('message') or '').strip()
+        system_prompt = request.data.get('context') or ''
+        if not message:
+            return Response({'error': 'message is required'}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not settings.GEMINI_API_KEY:
+            return Response({'error': 'AI is not configured'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+        try:
+            reply = self._call_gemini(message, system_prompt)
+        except Exception:
+            logger.exception('Gemini chat request failed')
+            return Response({'error': 'AI request failed'}, status=status.HTTP_502_BAD_GATEWAY)
+
+        return Response({'data': {'message': reply}})
+
+    def _call_gemini(self, message, system_prompt):
+        url = f'https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent'
+        payload = {'contents': [{'parts': [{'text': message}]}]}
+        if system_prompt:
+            payload['systemInstruction'] = {'parts': [{'text': system_prompt}]}
+
+        resp = requests.post(url, params={'key': settings.GEMINI_API_KEY}, json=payload, timeout=20)
+        resp.raise_for_status()
+        data = resp.json()
+
+        candidates = data.get('candidates') or []
+        if not candidates:
+            raise ValueError(f'Gemini returned no candidates: {data}')
+        parts = candidates[0].get('content', {}).get('parts') or []
+        text = ''.join(p.get('text', '') for p in parts).strip()
+        if not text:
+            raise ValueError(f'Gemini returned empty text: {data}')
+        return text

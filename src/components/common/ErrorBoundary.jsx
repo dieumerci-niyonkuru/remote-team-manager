@@ -4,15 +4,16 @@ import { AlertTriangle, RotateCcw } from 'lucide-react';
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, error: null, errorInfo: null };
   }
 
   static getDerivedStateFromError(error) {
-    return { hasError: true };
+    return { hasError: true, error };
   }
 
   componentDidCatch(error, errorInfo) {
     console.error('Platform Error Caught:', error, errorInfo);
+    this.setState({ errorInfo });
   }
 
   render() {
@@ -36,13 +37,22 @@ class ErrorBoundary extends React.Component {
                 <RotateCcw size={22} />
                 REBOOT PLATFORM
               </button>
-              <button 
-                onClick={() => this.setState({ hasError: false })}
+              <button
+                onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}
                 className="w-full text-[10px] font-black text-gray-500 hover:text-white transition-colors uppercase tracking-widest"
               >
                 Attempt Recovery Without Reboot
               </button>
             </div>
+            {import.meta.env.DEV && this.state.error && (
+              <details className="mt-8 text-left" open>
+                <summary className="text-[11px] text-gray-500 cursor-pointer uppercase tracking-widest font-bold">Technical details (dev only)</summary>
+                <pre className="mt-3 p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-[11px] text-rose-300 overflow-auto whitespace-pre-wrap max-h-60">
+                  {this.state.error.toString()}
+                  {this.state.errorInfo?.componentStack}
+                </pre>
+              </details>
+            )}
           </div>
         </div>
       );

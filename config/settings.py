@@ -24,6 +24,10 @@ if SENTRY_DSN:
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# ── Gemini — powers the AI Assistant chatbot (apps.ai) ───────────────────────
+GEMINI_API_KEY = config('GEMINI_API_KEY', default='')
+GEMINI_MODEL = config('GEMINI_MODEL', default='gemini-2.0-flash')
+
 # =========================
 # CORE SETTINGS
 # =========================
