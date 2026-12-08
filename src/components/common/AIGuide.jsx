@@ -81,7 +81,7 @@ function escapeHtml(str) {
 }
 
 function renderBubbleHtml(text) {
-  return escapeHtml(text)
+  return escapeHtml(String(text ?? ''))
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/\[([^\]]+)\]\((\/[a-zA-Z0-9\-_/]*)\)/g, '<a href="$2" class="aig-link">$1</a>')
     .replace(/\n/g, '<br/>');
@@ -98,9 +98,7 @@ export default function AIGuide() {
   const inputRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
-
-  const authPages = ['/login', '/register', '/forgot-password'];
-  if (authPages.includes(location.pathname)) return null;
+  const hideOnThisPage = ['/login', '/register', '/forgot-password'].includes(location.pathname);
 
   useEffect(() => {
     if (endRef.current) endRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -144,6 +142,8 @@ export default function AIGuide() {
       setTyping(false);
     }
   };
+
+  if (hideOnThisPage) return null;
 
   return (
     <>
