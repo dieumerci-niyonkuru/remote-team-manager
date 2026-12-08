@@ -332,7 +332,7 @@ export default function AIGuide() {
               className="aig-input"
               value={input}
               onChange={e => setInput(e.target.value)}
-              placeholder="Ask a question..."
+              placeholder="Ask RemoTeam AI..."
               disabled={typing}
             />
             <button className="aig-send" type="submit" disabled={!input.trim() || typing}>

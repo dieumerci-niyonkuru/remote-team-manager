@@ -506,7 +506,7 @@ export default function AIAssistant() {
 
           <form onSubmit={e => { e.preventDefault(); sendChatMessage(); }} style={{ display: 'flex', gap: 8, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
             <input value={chatInput} onChange={e => setChatInput(e.target.value)}
-              placeholder="Ask me anything about your workspace..."
+              placeholder="Ask RemoTeam AI..."
               disabled={chatLoading}
               style={{ ...inputStyle, flex: 1, borderRadius: 12 }}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatMessage(); } }} />
