@@ -43,6 +43,11 @@ function saveProfiles(profiles) {
   try { localStorage.setItem('rtm-team-profiles', JSON.stringify(profiles)); } catch {}
 }
 
+// WorkspaceMember.role on the backend is one of owner/manager/developer/viewer;
+// the UI offers a richer, friendlier vocabulary. Keep both directions in sync.
+const UI_TO_BACKEND_ROLE = { owner: 'owner', admin: 'manager', member: 'developer', limited_member: 'viewer', guest: 'viewer' };
+const BACKEND_TO_UI_ROLE = { owner: 'owner', manager: 'admin', developer: 'member', viewer: 'guest' };
+
 const ROLE_TYPES = [
   { key: 'owner', label: 'Owner', desc: 'Full access. Can manage billing, delete workspace.', color: '#7c3aed', icon: Crown },
   { key: 'admin', label: 'Admin', desc: 'Can manage members, channels, and all settings.', color: '#f59e0b', icon: Shield },
@@ -51,7 +56,7 @@ const ROLE_TYPES = [
   { key: 'guest', label: 'Guest', desc: 'View-only access to shared items. Cannot edit.', color: '#9ca3af', icon: Mail },
 ];
 
-function MemberDetailModal({ member, tasks, onClose, onSave }) {
+function MemberDetailModal({ member, tasks, workspaceId, onClose, onSave, onRoleChanged }) {
   const u = member.user || {};
   const uid = member.id || u.id;
   const stored = getStoredProfiles();
@@ -63,8 +68,9 @@ function MemberDetailModal({ member, tasks, onClose, onSave }) {
   const [bio, setBio] = useState(profile.bio || '');
   const [addSkill, setAddSkill] = useState('');
   const [showSkillPicker, setShowSkillPicker] = useState(false);
-  const [memberRole, setMemberRole] = useState(member.role || 'member');
+  const [memberRole, setMemberRole] = useState(BACKEND_TO_UI_ROLE[member.role] || 'member');
   const [showRolePicker, setShowRolePicker] = useState(false);
+  const [changingRole, setChangingRole] = useState(false);
 
   const memberTasks = tasks.filter(t => (t.assigned_to || t.assignee) === uid);
   const completed = memberTasks.filter(t => t.status === 'done' || t.status === 'completed').length;
@@ -72,14 +78,25 @@ function MemberDetailModal({ member, tasks, onClose, onSave }) {
   const overdue = memberTasks.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'completed').length;
   const completionRate = memberTasks.length > 0 ? Math.round((completed / memberTasks.length) * 100) : 0;
 
-  const handleRoleChange = (newRole) => {
+  const handleRoleChange = async (newRole) => {
+    if (!u.id || !workspaceId || changingRole) return;
+    const previousRole = memberRole;
     setMemberRole(newRole);
     setShowRolePicker(false);
-    const profiles = getStoredProfiles();
-    profiles[uid] = { ...profiles[uid], role: newRole };
-    saveProfiles(profiles);
-    try { ws.updateMember(member.id, { role: newRole }); } catch {}
-    toast.success(`Role changed to ${ROLE_TYPES.find(r => r.key === newRole)?.label || newRole}`);
+    setChangingRole(true);
+    try {
+      await ws.updateMember(workspaceId, u.id, { role: UI_TO_BACKEND_ROLE[newRole] || 'viewer' });
+      const profiles = getStoredProfiles();
+      profiles[uid] = { ...profiles[uid], role: newRole };
+      saveProfiles(profiles);
+      onRoleChanged?.();
+      toast.success(`Role changed to ${ROLE_TYPES.find(r => r.key === newRole)?.label || newRole}`);
+    } catch (err) {
+      setMemberRole(previousRole);
+      toast.error(err.friendlyMessage || 'Could not change role');
+    } finally {
+      setChangingRole(false);
+    }
   };
 
   const handleSave = () => {
@@ -601,7 +618,8 @@ export default function Team() {
 
       <InviteMemberModal isOpen={showInvite} onClose={() => setShowInvite(false)} onInvited={load} />
       {selectedMember && (
-        <MemberDetailModal member={selectedMember} tasks={allTasks} onClose={() => setSelectedMember(null)} onSave={() => setProfileVer(v => v + 1)} />
+        <MemberDetailModal member={selectedMember} tasks={allTasks} workspaceId={activeWorkspace?.id}
+          onClose={() => setSelectedMember(null)} onSave={() => setProfileVer(v => v + 1)} onRoleChanged={load} />
       )}
     </div>
   );

@@ -93,6 +93,7 @@ export const ws = {
   members: id => api.get(`/workspaces/${id}/members/`),
   invite: (id, d) => api.post(`/workspaces/${id}/invite/`, d),
   removeMember: (id, uid) => api.delete(`/workspaces/${id}/members/${uid}/`),
+  updateMember: (id, uid, d) => api.patch(`/workspaces/${id}/members/${uid}/`, d),
   activity: id => api.get(`/workspaces/${id}/activity/`),
 };
 

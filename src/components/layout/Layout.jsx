@@ -13,7 +13,7 @@ import NotificationBadge from './NotificationBadge'
 import ErrorBoundary from '../ErrorBoundary'
 import ScrollToTopButton from '../common/ScrollToTopButton'
 import AIGuide from '../common/AIGuide'
-import { ws } from '../../services/api'
+import { ws, presence } from '../../services/api'
 import { a11yStyles } from '../../styles/a11y'
 import {
   ChevronDown, Plus, Check, Settings, LogOut, Bell, Globe,
@@ -205,6 +205,15 @@ export default function Layout({ showFooter = true }) {
         }
       }).catch(() => {})
     }
+  }, [isAuth])
+
+  // Keep this user's presence ("online") fresh while the app is open, so
+  // teammates' online/away/offline indicators (Chat, Team, Directory) are real.
+  React.useEffect(() => {
+    if (!isAuth) return;
+    presence.heartbeat().catch(() => {});
+    const interval = setInterval(() => { presence.heartbeat().catch(() => {}); }, 60000);
+    return () => clearInterval(interval);
   }, [isAuth])
 
   React.useEffect(() => {

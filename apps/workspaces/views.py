@@ -20,8 +20,8 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
             return [permissions.IsAuthenticated(), HasWorkspaceRole(['owner'])]
         if self.action in ['update', 'partial_update']:
             return [permissions.IsAuthenticated(), HasWorkspaceRole(['owner', 'manager'])]
-        if getattr(self, 'action', None) in ['members', 'add_member', 'invite', 'remove_member'] and self.request.method in ['POST', 'DELETE']:
-            # Only workspace owners may add, invite, or remove members.
+        if getattr(self, 'action', None) in ['members', 'add_member', 'invite', 'remove_member'] and self.request.method in ['POST', 'DELETE', 'PATCH']:
+            # Only workspace owners may add, invite, remove, or change the role of members.
             return [permissions.IsAuthenticated(), HasWorkspaceRole(['owner'])]
         return [permissions.IsAuthenticated()]
 
@@ -154,7 +154,7 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         except Invite.DoesNotExist:
             return Response({'error': 'Invalid or expired invite'}, status=status.HTTP_400_BAD_REQUEST)
 
-    @action(detail=True, methods=['delete'], url_path='members/(?P<user_id>[^/.]+)')
+    @action(detail=True, methods=['delete', 'patch'], url_path='members/(?P<user_id>[^/.]+)')
     def remove_member(self, request, pk=None, user_id=None):
         workspace = self.get_object()
         # Check that the requesting user is a workspace owner (by membership role, not global role)
@@ -164,14 +164,30 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
             return Response({'detail': 'Permission denied'}, status=status.HTTP_403_FORBIDDEN)
         if requester_membership.role not in ('owner', 'admin', 'super_admin', 'workspace_owner'):
             return Response({'detail': 'Permission denied'}, status=status.HTTP_403_FORBIDDEN)
+
         try:
             member = workspace.workspacemember_set.get(user_id=user_id)
-            if member.role == 'owner':
-                return Response({'error': 'Cannot remove owner.'}, status=status.HTTP_400_BAD_REQUEST)
-            member.delete()
-            return Response({'message': 'Member removed successfully.'}, status=status.HTTP_200_OK)
         except WorkspaceMember.DoesNotExist:
             return Response({'error': 'Member not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        if request.method == 'PATCH':
+            if member.role == 'owner':
+                return Response({'error': "Cannot change the owner's role."}, status=status.HTTP_400_BAD_REQUEST)
+            # Normalize UI-friendly role names to valid WorkspaceMember roles (same mapping as invite()).
+            role_map = {'member': 'developer', 'admin': 'manager', 'owner': 'owner',
+                        'manager': 'manager', 'developer': 'developer', 'viewer': 'viewer'}
+            member.role = role_map.get(request.data.get('role'), 'viewer')
+            member.save()
+            return Response({
+                'data': WorkspaceMemberSerializer(member).data,
+                'message': 'Member role updated successfully.'
+            })
+
+        # DELETE
+        if member.role == 'owner':
+            return Response({'error': 'Cannot remove owner.'}, status=status.HTTP_400_BAD_REQUEST)
+        member.delete()
+        return Response({'message': 'Member removed successfully.'}, status=status.HTTP_200_OK)
 
 
 # ─── Global Search ──────────────────────────────────────────────────────────
