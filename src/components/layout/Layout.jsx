@@ -12,6 +12,7 @@ import NotificationBadge from './NotificationBadge'
 
 import ErrorBoundary from '../ErrorBoundary'
 import ScrollToTopButton from '../common/ScrollToTopButton'
+import AIGuide from '../common/AIGuide'
 import { ws } from '../../services/api'
 import { a11yStyles } from '../../styles/a11y'
 import {
@@ -247,13 +248,14 @@ export default function Layout({ showFooter = true }) {
       ) : (
         <div className="flex flex-col min-h-screen relative">
           <Header />
-          <main className="flex-1" style={{ paddingTop: 72 }}>
+          <main className="flex-1" style={{ paddingTop: 64 }}>
             <ErrorBoundary>
               <Outlet />
             </ErrorBoundary>
           </main>
           {showFooter && <Footer />}
           <ScrollToTopButton />
+          <AIGuide />
         </div>
       )}
 
