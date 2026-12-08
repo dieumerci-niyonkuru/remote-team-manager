@@ -6,7 +6,7 @@ import {
   ChevronRight, ArrowRight, Play, BookOpen, Zap, Video,
   CheckSquare, FolderKanban, Sparkles, Calendar, Clock,
   Target, Heart, AlertTriangle, Search, Rocket, LifeBuoy,
-  Star, Layers, Award, Compass
+  Layers, Compass
 } from 'lucide-react';
 
 const QUICK_NAV = [
@@ -149,10 +149,10 @@ const POLICIES = [
 ];
 
 const CONTACT = [
-  { label: 'Email Support', desc: 'Get help from our team directly via email', value: 'dieumercin21@gmail.com', icon: Mail, href: 'mailto:dieumercin21@gmail.com', gradient: 'linear-gradient(135deg, #1976D2, #1565C0)' },
-  { label: 'Phone Support', desc: 'Call us for urgent inquiries and support', value: '+250 793 516 483', icon: Phone, href: 'tel:+250793516483', gradient: 'linear-gradient(135deg, #1565C0, #0D47A1)' },
-  { label: 'Live Chat', desc: 'Chat with us directly inside the platform', value: 'Available in workspace', icon: MessageSquare, href: '/login', gradient: 'linear-gradient(135deg, #2196F3, #1976D2)' },
-  { label: 'Service Desk', desc: 'Submit and track support tickets', value: 'Track your requests', icon: LifeBuoy, href: '/service-desk', gradient: 'linear-gradient(135deg, #42A5F5, #2196F3)' },
+  { label: 'Email Support', desc: 'Get help from our team directly via email', value: 'dieumercin21@gmail.com', icon: Mail, href: 'mailto:dieumercin21@gmail.com', color: '#1565C0' },
+  { label: 'Phone Support', desc: 'Call us for urgent inquiries and support', value: '+250 793 516 483', icon: Phone, href: 'tel:+250793516483', color: '#1565C0' },
+  { label: 'Live Chat', desc: 'Chat with us directly inside the platform', value: 'Available in workspace', icon: MessageSquare, href: '/login', color: '#1565C0' },
+  { label: 'Service Desk', desc: 'Submit and track support tickets', value: 'Track your requests', icon: LifeBuoy, href: '/service-desk', color: '#1565C0' },
 ];
 
 const FAQ_ITEMS = [
@@ -208,9 +208,6 @@ export default function Help() {
         </div>
 
         <div className="hp-hero-content">
-          <div className="hp-hero-badge">
-            <Star size={12} /> Help & Documentation
-          </div>
           <h1 className="hp-hero-title">
             How can we <span className="hp-gradient-text">help you?</span>
           </h1>
@@ -252,7 +249,7 @@ export default function Help() {
                     </div>
                     {i < GETTING_STARTED.length - 1 && <div className="hp-step-connector" />}
                   </div>
-                  <div className="hp-step-icon" style={{ background: `linear-gradient(135deg, ${step.color}, ${step.color}dd)` }}>
+                  <div className="hp-step-icon" style={{ background: step.color }}>
                     <Icon size={20} />
                   </div>
                   <h3 className="hp-step-title">{step.title}</h3>
@@ -378,7 +375,7 @@ export default function Help() {
               const props = isExternal ? { href: c.href } : { to: c.href };
               return (
                 <Tag key={i} {...props} className="hp-contact-card">
-                  <div className="hp-contact-icon" style={{ background: c.gradient }}>
+                  <div className="hp-contact-icon" style={{ background: c.color }}>
                     <Icon size={22} />
                   </div>
                   <h3 className="hp-contact-label">{c.label}</h3>
@@ -393,12 +390,7 @@ export default function Help() {
 
       {/* ═══ BOTTOM CTA ═══ */}
       <section className="hp-bottom-cta">
-        <div className="hp-bottom-bg" aria-hidden="true">
-          <div className="hp-bottom-orb-1" />
-          <div className="hp-bottom-orb-2" />
-        </div>
         <div className="hp-bottom-inner">
-          <Award size={36} className="hp-bottom-icon" />
           <h2>Ready to transform how your team works?</h2>
           <p>Join thousands of remote teams building something great with RemoTeam.</p>
           <div className="hp-cta-row">
@@ -406,7 +398,7 @@ export default function Help() {
               Open RemoTeam <ArrowRight size={16} />
             </Link>
             <Link to="/login?demo=1" className="hp-cta-secondary">
-              <Play size={14} fill="#1976D2" /> Try Demo — Free
+              <Play size={14} /> Try Demo — Free
             </Link>
           </div>
         </div>
@@ -445,23 +437,13 @@ const hpStyles = `
     position: relative; z-index: 1;
     width: 100%; margin: 0;
   }
-  .hp-hero-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 7px 16px; border-radius: 50px;
-    background: rgba(25,118,210,0.08);
-    border: 1px solid rgba(25,118,210,0.15);
-    color: #1976D2; font-size: 12px; font-weight: 700;
-    letter-spacing: 0.03em; margin-bottom: 20px;
-  }
   .hp-hero-title {
-    font-size: clamp(32px,5vw,52px);
-    font-weight: 900; letter-spacing: -0.04em;
-    color: var(--text); margin: 0 0 16px; line-height: 1.1;
+    font-size: clamp(28px,4.2vw,42px);
+    font-weight: 800; letter-spacing: -0.02em;
+    color: var(--text); margin: 0 0 16px; line-height: 1.15;
   }
   .hp-gradient-text {
-    background: linear-gradient(135deg, #1976D2, #42A5F5);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: #1565C0;
   }
   .hp-hero-sub {
     font-size: clamp(15px,1.5vw,17px);
@@ -474,17 +456,14 @@ const hpStyles = `
   }
   .hp-quick-pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 9px 18px; border-radius: 50px;
+    padding: 9px 18px; border-radius: 6px;
     background: var(--bg2); border: 1px solid var(--border);
     color: var(--text); font-size: 13px; font-weight: 700;
-    text-decoration: none; transition: all 0.2s;
-    backdrop-filter: blur(8px);
+    text-decoration: none; transition: all 0.15s;
   }
   .hp-quick-pill:hover {
-    border-color: #1976D2; color: #1976D2;
-    background: rgba(25,118,210,0.06);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 16px rgba(25,118,210,0.1);
+    border-color: #1565C0; color: #1565C0;
+    background: rgba(21,101,192,0.06);
   }
 
   /* ═══════════════ SECTIONS ═══════════════ */
@@ -548,15 +527,14 @@ const hpStyles = `
   .hp-step-connector {
     position: absolute; top: 50%; left: calc(50% + 24px); right: -50%;
     height: 2px;
-    background: linear-gradient(90deg, rgba(25,118,210,0.3), rgba(25,118,210,0.08));
+    background: var(--border);
     z-index: 1;
   }
   .hp-step-icon {
-    width: 48px; height: 48px; border-radius: 14px;
+    width: 44px; height: 44px; border-radius: 8px;
     color: #fff;
     display: flex; align-items: center; justify-content: center;
     margin: 0 auto 16px;
-    box-shadow: 0 6px 20px rgba(25,118,210,0.2);
   }
   .hp-step-title {
     font-size: 15px; font-weight: 800;
@@ -578,42 +556,29 @@ const hpStyles = `
   /* ═══════════════ FEATURES ═══════════════ */
   .hp-features-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
   }
   .hp-feature-card {
     display: flex; align-items: center; gap: 14px;
-    padding: 16px 18px; border-radius: 14px;
-    background: var(--bg); border: 1px solid var(--border);
-    text-decoration: none; transition: all 0.25s;
-    position: relative; overflow: hidden;
+    padding: 16px 18px;
+    background: var(--bg);
+    text-decoration: none; transition: background 0.15s;
   }
-  .hp-feature-card::before {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(25,118,210,0.04) 0%, transparent 60%);
-    opacity: 0; transition: opacity 0.25s;
-  }
-  .hp-feature-card:hover::before { opacity: 1; }
-  .hp-feature-card:hover {
-    border-color: rgba(25,118,210,0.25);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 20px rgba(25,118,210,0.08);
-  }
+  .hp-feature-card:hover { background: var(--bg2); }
   .hp-feature-icon {
-    width: 40px; height: 40px; border-radius: 11px;
-    background: rgba(25,118,210,0.08); color: #1976D2;
+    width: 38px; height: 38px; border-radius: 6px;
+    background: rgba(21,101,192,0.08); color: #1565C0;
     display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; position: relative; z-index: 1;
-    transition: all 0.25s;
+    flex-shrink: 0;
   }
-  .hp-feature-card:hover .hp-feature-icon {
-    background: linear-gradient(135deg, #1976D2, #42A5F5);
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(25,118,210,0.25);
-  }
-  .hp-feature-body { position: relative; z-index: 1; flex: 1; min-width: 0; }
+  .hp-feature-body { flex: 1; min-width: 0; }
   .hp-feature-name {
-    font-size: 14px; font-weight: 800; color: var(--text);
+    font-size: 14px; font-weight: 700; color: var(--text);
     margin-bottom: 2px;
   }
   .hp-feature-desc {
@@ -622,24 +587,22 @@ const hpStyles = `
   }
   .hp-feature-arrow {
     color: var(--text3); flex-shrink: 0;
-    opacity: 0; transition: all 0.25s; transform: translateX(-4px);
-    position: relative; z-index: 1;
+    opacity: 0; transition: opacity 0.15s;
   }
-  .hp-feature-card:hover .hp-feature-arrow { opacity: 1; color: #1976D2; transform: translateX(0); }
+  .hp-feature-card:hover .hp-feature-arrow { opacity: 1; }
 
   .hp-features-more {
     text-align: center; margin-top: 28px;
   }
   .hp-link-btn {
     display: inline-flex; align-items: center; gap: 6px;
-    font-size: 14px; font-weight: 700; color: #1976D2;
-    text-decoration: none; padding: 10px 20px; border-radius: 10px;
-    background: rgba(25,118,210,0.06); border: 1px solid rgba(25,118,210,0.15);
-    transition: all 0.2s;
+    font-size: 14px; font-weight: 700; color: #1565C0;
+    text-decoration: none; padding: 9px 18px; border-radius: 6px;
+    background: transparent; border: 1px solid var(--border);
+    transition: all 0.15s;
   }
   .hp-link-btn:hover {
-    background: rgba(25,118,210,0.1); border-color: rgba(25,118,210,0.3);
-    transform: translateY(-1px);
+    border-color: #1565C0;
   }
 
   /* ═══════════════ POLICIES ═══════════════ */
@@ -652,35 +615,33 @@ const hpStyles = `
   }
   .hp-policy-tab {
     display: flex; align-items: center; gap: 12px;
-    padding: 14px 16px; border-radius: 14px;
-    background: var(--bg2); border: 1.5px solid transparent;
+    padding: 14px 16px; border-radius: 8px;
+    background: var(--bg2); border: 1px solid transparent;
     color: var(--text2); cursor: pointer; font-family: inherit;
-    text-align: left; transition: all 0.2s;
+    text-align: left; transition: all 0.15s;
   }
   .hp-policy-tab:hover {
-    background: rgba(25,118,210,0.04); border-color: var(--border);
+    background: rgba(21,101,192,0.04); border-color: var(--border);
   }
   .hp-policy-tab-active {
-    background: rgba(25,118,210,0.06) !important;
-    border-color: rgba(25,118,210,0.25) !important;
-    box-shadow: 0 2px 12px rgba(25,118,210,0.08);
+    background: rgba(21,101,192,0.06) !important;
+    border-color: #1565C0 !important;
   }
   .hp-policy-tab-icon {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: rgba(25,118,210,0.08); color: #1976D2;
+    width: 34px; height: 34px; border-radius: 6px;
+    background: rgba(21,101,192,0.08); color: #1565C0;
     display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; transition: all 0.2s;
+    flex-shrink: 0;
   }
   .hp-policy-tab-active .hp-policy-tab-icon {
-    background: linear-gradient(135deg, #1976D2, #42A5F5); color: #fff;
-    box-shadow: 0 4px 12px rgba(25,118,210,0.2);
+    background: #1565C0; color: #fff;
   }
   .hp-policy-tab-info { flex: 1; min-width: 0; }
   .hp-policy-tab-name {
     display: block; font-size: 14px; font-weight: 700;
     color: var(--text); line-height: 1.3;
   }
-  .hp-policy-tab-active .hp-policy-tab-name { color: #1976D2; }
+  .hp-policy-tab-active .hp-policy-tab-name { color: #1565C0; }
   .hp-policy-tab-desc {
     display: none; font-size: 12px; color: var(--text3);
     line-height: 1.4; margin-top: 2px;
@@ -688,14 +649,14 @@ const hpStyles = `
   .hp-policy-tab-active .hp-policy-tab-desc { display: block; }
   .hp-policy-tab-arrow {
     color: var(--text3); flex-shrink: 0;
-    opacity: 0; transition: all 0.2s;
+    opacity: 0; transition: opacity 0.15s;
   }
-  .hp-policy-tab-active .hp-policy-tab-arrow { opacity: 1; color: #1976D2; }
+  .hp-policy-tab-active .hp-policy-tab-arrow { opacity: 1; color: #1565C0; }
 
   .hp-policy-content {
     flex: 1; min-width: 0;
     background: var(--bg2); border: 1px solid var(--border);
-    border-radius: 18px; padding: 28px;
+    border-radius: 10px; padding: 28px;
   }
   .hp-policy-header {
     display: flex; align-items: center; gap: 14px;
@@ -703,12 +664,11 @@ const hpStyles = `
     border-bottom: 1px solid var(--border);
   }
   .hp-policy-header-icon {
-    width: 44px; height: 44px; border-radius: 12px;
-    background: linear-gradient(135deg, #1976D2, #42A5F5);
+    width: 42px; height: 42px; border-radius: 8px;
+    background: #1565C0;
     color: #fff;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 4px 14px rgba(25,118,210,0.2);
   }
   .hp-policy-header-title {
     font-size: 20px; font-weight: 900;
@@ -724,13 +684,12 @@ const hpStyles = `
   }
   .hp-acc-item {
     border: 1px solid var(--border);
-    border-radius: 14px; overflow: hidden;
+    border-radius: 8px; overflow: hidden;
     background: var(--bg);
-    transition: all 0.25s;
+    transition: border-color 0.15s;
   }
   .hp-acc-open {
-    border-color: rgba(25,118,210,0.2);
-    box-shadow: 0 2px 12px rgba(25,118,210,0.06);
+    border-color: #1565C0;
   }
   .hp-acc-btn {
     width: 100%; display: flex;
@@ -784,34 +743,22 @@ const hpStyles = `
   }
   .hp-contact-card {
     display: flex; flex-direction: column; align-items: center;
-    text-align: center; padding: 32px 22px;
-    border-radius: 18px; background: var(--bg2);
+    text-align: center; padding: 28px 22px;
+    border-radius: 10px; background: var(--bg2);
     border: 1px solid var(--border);
-    text-decoration: none; transition: all 0.3s;
-    position: relative; overflow: hidden;
+    text-decoration: none; transition: border-color 0.15s;
   }
-  .hp-contact-card::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, #1976D2, #42A5F5);
-    opacity: 0; transition: opacity 0.3s;
-  }
-  .hp-contact-card:hover::before { opacity: 1; }
   .hp-contact-card:hover {
-    border-color: rgba(25,118,210,0.2);
-    box-shadow: 0 8px 32px rgba(25,118,210,0.08);
-    transform: translateY(-4px);
+    border-color: #1565C0;
   }
   .hp-contact-icon {
-    width: 56px; height: 56px; border-radius: 16px;
+    width: 48px; height: 48px; border-radius: 8px;
     color: #fff;
     display: flex; align-items: center; justify-content: center;
     margin-bottom: 16px;
-    box-shadow: 0 6px 20px rgba(25,118,210,0.2);
-    transition: transform 0.3s;
   }
-  .hp-contact-card:hover .hp-contact-icon { transform: scale(1.05); }
   .hp-contact-label {
-    font-size: 17px; font-weight: 800;
+    font-size: 16px; font-weight: 700;
     color: var(--text); margin: 0 0 6px;
   }
   .hp-contact-desc {
@@ -819,66 +766,55 @@ const hpStyles = `
     line-height: 1.55; margin: 0 0 12px;
   }
   .hp-contact-value {
-    font-size: 13px; font-weight: 700; color: #1976D2;
-    padding: 5px 12px; border-radius: 6px;
-    background: rgba(25,118,210,0.06);
+    font-size: 13px; font-weight: 700; color: #1565C0;
+    padding: 5px 12px; border-radius: 4px;
+    background: rgba(21,101,192,0.06);
   }
 
   /* ═══════════════ BOTTOM CTA ═══════════════ */
   .hp-bottom-cta {
-    position: relative;
     padding: clamp(40px,6vh,64px) clamp(16px,4vw,24px);
-    text-align: center; overflow: hidden;
+    text-align: left;
+    background: #1565C0;
   }
-  .hp-bottom-bg {
-    position: absolute; inset: 0; pointer-events: none;
-    border-top: 1px solid var(--border);
-  }
-  .hp-bottom-orb-1, .hp-bottom-orb-2 { display: none; }
   .hp-bottom-inner {
-    position: relative; z-index: 1;
-    max-width: 900px; margin: 0 auto;
-  }
-  .hp-bottom-icon {
-    color: #1976D2; margin-bottom: 16px;
+    max-width: 100%; margin: 0;
   }
   .hp-bottom-inner h2 {
-    font-size: clamp(24px,3.5vw,34px); font-weight: 900;
-    color: var(--text); margin: 0 0 12px; letter-spacing: -0.03em;
-    line-height: 1.15;
+    font-size: clamp(22px,3.2vw,30px); font-weight: 800;
+    color: #fff; margin: 0 0 10px; letter-spacing: -0.02em;
+    line-height: 1.2;
   }
   .hp-bottom-inner p {
-    font-size: 15px; color: var(--text2);
-    line-height: 1.65; margin: 0 0 32px;
+    font-size: 15px; color: rgba(255,255,255,0.85);
+    line-height: 1.6; margin: 0 0 28px;
   }
   .hp-cta-row {
-    display: flex; align-items: center; gap: 12px;
-    justify-content: center; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 10px;
+    justify-content: flex-start; flex-wrap: wrap;
   }
   .hp-cta-primary {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 15px 30px; border-radius: 14px;
-    background: linear-gradient(135deg, #1976D2, #2196F3);
-    color: #fff; font-size: 15px; font-weight: 800;
+    padding: 11px 22px; border-radius: 6px;
+    background: #fff;
+    color: #1565C0; font-size: 14px; font-weight: 700;
     text-decoration: none; font-family: inherit;
-    box-shadow: 0 8px 28px rgba(25,118,210,0.3);
-    transition: all 0.25s;
+    border: 1px solid #fff;
+    transition: background 0.15s;
   }
   .hp-cta-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 36px rgba(25,118,210,0.4);
+    background: rgba(255,255,255,0.9);
   }
   .hp-cta-secondary {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 14px 26px; border-radius: 14px;
-    background: var(--bg2); border: 1.5px solid var(--border);
-    color: #1976D2; font-size: 15px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 11px 22px; border-radius: 6px;
+    background: transparent; border: 1px solid rgba(255,255,255,0.4);
+    color: #fff; font-size: 14px; font-weight: 700;
     text-decoration: none; font-family: inherit;
-    transition: all 0.25s;
+    transition: all 0.15s;
   }
   .hp-cta-secondary:hover {
-    border-color: #1976D2; background: rgba(25,118,210,0.06);
-    transform: translateY(-2px); box-shadow: 0 4px 16px rgba(25,118,210,0.1);
+    border-color: #fff; background: rgba(255,255,255,0.1);
   }
 
   /* ═══════════════ RESPONSIVE ═══════════════ */

@@ -205,7 +205,6 @@ export default function Docs() {
       <section className="dc-hero">
         <div className="dc-hero-bg"><div className="dc-orb dc-orb-1" /><div className="dc-orb dc-orb-2" /><div className="dc-hero-grid" /></div>
         <div className="dc-hero-content">
-          <div className="dc-badge"><BookOpen size={12} /> Documentation</div>
           <h1 className="dc-hero-title">Platform <span className="dc-gradient-text">Documentation</span></h1>
           <p className="dc-hero-sub">Everything you need to know about RemoTeam — features, workflows, settings, and best practices.</p>
         </div>
@@ -268,9 +267,8 @@ const dcStyles = `
   .dc-hero-bg { display: none; }
 
   .dc-hero-content { position: relative; z-index: 1; width: 100%; margin: 0; text-align: left; }
-  .dc-badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 50px; background: rgba(25,118,210,0.08); border: 1px solid rgba(25,118,210,0.15); color: #1976D2; font-size: 12px; font-weight: 700; margin-bottom: 16px; }
-  .dc-hero-title { font-size: clamp(30px,4.5vw,46px); font-weight: 900; letter-spacing: -0.04em; color: var(--text); margin: 0 0 10px; line-height: 1.1; }
-  .dc-gradient-text { background: linear-gradient(135deg,#1976D2,#42A5F5); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .dc-hero-title { font-size: clamp(28px,4.2vw,42px); font-weight: 800; letter-spacing: -0.02em; color: var(--text); margin: 0 0 10px; line-height: 1.15; }
+  .dc-gradient-text { color: #1565C0; }
   .dc-hero-sub { font-size: clamp(14px,1.4vw,16px); color: var(--text2); line-height: 1.7; margin: 0; max-width: 700px; }
 
   .dc-nav-strip { padding: 0 clamp(16px,4vw,24px); border-bottom: 1px solid var(--border); background: var(--bg2); position: sticky; top: 0; z-index: 10; }
