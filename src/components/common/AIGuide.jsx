@@ -187,7 +187,7 @@ export default function AIGuide() {
 
         .aig-panel {
           position: fixed; bottom: 92px; right: 24px; z-index: 9999;
-          width: 380px; max-height: 520px;
+          width: 380px; max-height: min(520px, calc(100vh - 116px));
           background: var(--bg); border: 1px solid var(--border);
           border-radius: 16px; display: flex; flex-direction: column;
           box-shadow: 0 20px 60px rgba(0,0,0,0.15);
