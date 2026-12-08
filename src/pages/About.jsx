@@ -373,32 +373,29 @@ export default function About() {
           padding: clamp(20px,3vw,28px) clamp(16px,2.5vw,24px);
           background: var(--bg-card);
           border: 1px solid var(--border);
-          border-radius: 20px;
+          border-radius: 10px;
           display: flex;
           flex-direction: column;
           align-items: center;
           text-align: center;
-          transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+          transition: border-color 0.2s;
         }
         .about-team-hero-card:hover {
           border-color: var(--brand);
-          box-shadow: 0 16px 48px -8px rgba(25,118,210,0.18);
-          transform: translateY(-4px);
         }
         .about-team-hero-photo {
           width: clamp(120px,15vw,160px);
           height: clamp(120px,15vw,160px);
           border-radius: 50%;
           position: relative;
-          background: linear-gradient(135deg, #1976D2, #2196F3);
+          background: #1565C0;
           display: flex;
           align-items: center;
           justify-content: center;
           font-size: clamp(36px,5vw,56px);
           font-weight: 800;
           color: #fff;
-          box-shadow: 0 12px 36px rgba(25,118,210,0.3);
-          border: 4px solid rgba(25,118,210,0.2);
+          border: 3px solid var(--border);
           margin-bottom: 14px;
           overflow: hidden;
         }
@@ -416,24 +413,22 @@ export default function About() {
           margin-top: 12px;
         }
         .team-social-link {
-          width: 34px;
-          height: 34px;
-          border-radius: 10px;
-          background: color-mix(in srgb, var(--sl-color, #1976D2) 8%, transparent);
-          border: 1px solid color-mix(in srgb, var(--sl-color, #1976D2) 15%, transparent);
+          width: 32px;
+          height: 32px;
+          border-radius: 6px;
+          background: transparent;
+          border: 1px solid var(--border);
           display: flex;
           align-items: center;
           justify-content: center;
-          color: var(--sl-color, #1976D2);
+          color: var(--text2);
           text-decoration: none;
-          transition: all 0.25s;
+          transition: all 0.15s;
         }
         .team-social-link:hover {
-          background: var(--sl-color, #1976D2);
+          background: #1565C0;
           color: #fff;
-          border-color: var(--sl-color, #1976D2);
-          transform: translateY(-3px);
-          box-shadow: 0 6px 16px color-mix(in srgb, var(--sl-color, #1976D2) 35%, transparent);
+          border-color: #1565C0;
         }
         .about-whoweare-grid {
           display: grid;
@@ -469,18 +464,16 @@ function AboutValueCard({ value, index }) {
       onMouseLeave={() => setHovered(false)}
       style={{
         padding: 'clamp(20px,3vw,28px)', background: 'var(--bg-card)', border: `1px solid ${hovered ? value.color : 'var(--border)'}`,
-        borderRadius: 14,
-        transform: visible ? (hovered ? 'translateY(-6px)' : 'translateY(0)') : 'translateY(24px)',
+        borderRadius: 10,
+        transform: visible ? 'translateY(0)' : 'translateY(24px)',
         opacity: visible ? 1 : 0,
-        boxShadow: hovered ? '0 20px 48px -12px rgba(0,0,0,0.4)' : 'var(--shadow-sm)',
-        transition: `all 0.5s cubic-bezier(0.4,0,0.2,1) ${index * 0.08}s`,
+        transition: `opacity 0.5s ease ${index * 0.08}s, transform 0.5s ease ${index * 0.08}s, border-color 0.15s`,
       }}>
       <div style={{
-        width: 48, height: 48, borderRadius: 12,
-        background: `${value.color}15`, border: `1px solid ${value.color}25`,
+        width: 44, height: 44, borderRadius: 8,
+        background: `${value.color}12`,
         color: value.color,
         display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16,
-        transition: 'transform 0.3s', transform: hovered ? 'scale(1.1)' : 'scale(1)',
       }}>
         {value.icon}
       </div>
@@ -517,10 +510,8 @@ function MilestoneItem({ milestone: m, Icon, index }) {
       <div style={{
         flex: 1, padding: '14px 18px',
         background: 'var(--bg-card)', border: `1px solid ${hovered ? 'var(--brand)' : 'var(--border)'}`,
-        borderRadius: 12,
-        transition: 'border-color 0.3s, transform 0.3s, box-shadow 0.3s',
-        transform: hovered ? 'translateX(4px)' : 'translateX(0)',
-        boxShadow: hovered ? '0 8px 24px -8px rgba(0,0,0,0.2)' : 'none',
+        borderRadius: 8,
+        transition: 'border-color 0.15s',
       }}>
         <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--brand)', marginBottom: 4, display: 'block' }}>{m.year}</span>
         <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--text)', margin: '0 0 4px' }}>{m.title}</h3>
@@ -548,11 +539,10 @@ function SocialCard({ link, index }) {
         display: 'block', padding: '18px 20px', textDecoration: 'none',
         background: hovered ? `color-mix(in srgb, ${link.color} 6%, var(--bg-card))` : 'var(--bg-card)',
         border: `1px solid ${hovered ? link.color : 'var(--border)'}`,
-        borderRadius: 14,
+        borderRadius: 8,
         opacity: visible ? 1 : 0,
-        transform: visible ? (hovered ? 'translateY(-4px)' : 'translateY(0)') : 'translateY(20px)',
-        transition: `all 0.5s cubic-bezier(0.4,0,0.2,1) ${index * 0.06}s`,
-        boxShadow: hovered ? `0 12px 32px -8px color-mix(in srgb, ${link.color} 25%, transparent)` : 'none',
+        transform: visible ? 'translateY(0)' : 'translateY(20px)',
+        transition: `opacity 0.5s ease ${index * 0.06}s, transform 0.5s ease ${index * 0.06}s, border-color 0.15s, background 0.15s`,
       }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
         <div style={{
