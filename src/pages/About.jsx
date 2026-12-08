@@ -94,8 +94,8 @@ export default function About() {
       <div style={{
         position: 'relative',
         background: 'var(--bg2)',
-        padding: 'clamp(12px,2vh,24px) clamp(16px,4vw,24px) clamp(24px,3vw,36px)',
-        textAlign: 'center',
+        padding: '0 clamp(16px,4vw,24px) clamp(24px,3vw,36px)',
+        textAlign: 'left',
         borderBottom: '1px solid var(--border)',
         overflow: 'hidden',
       }}>
