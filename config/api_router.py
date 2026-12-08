@@ -20,6 +20,7 @@ urlpatterns = [
     path('', include('apps.okr.urls')),
     # Calendar events — /api/calendar-events/
     path('', include('apps.events.urls')),
+    path('', include('apps.meetings.urls')),
     # Presence
     path('', include('apps.presence.urls')),
     # Integrations

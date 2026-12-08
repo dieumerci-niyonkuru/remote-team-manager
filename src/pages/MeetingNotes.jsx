@@ -1,17 +1,26 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   FileText, Plus, Trash2, Users, Clock, Calendar, Search,
   ChevronDown, ChevronUp, Star, StarOff, Edit3, Check, X, Tag
 } from 'lucide-react';
+import { useStore } from '../store';
+import { meetingNotes, unwrapData } from '../services/api';
+import toast from 'react-hot-toast';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 
-const LS_KEY = 'rtm-meeting-notes';
-const SEED_NOTES = [
-  { id: 1, title: 'Sprint 12 Planning', type: 'planning', content: '## Sprint Goal\nShip user dashboard v2 and fix critical auth bugs.\n\n## Items to Discuss\n1. Dashboard redesign scope\n2. Auth token refresh bug\n3. Mobile responsive issues\n\n## Capacity\n- Sarah: 8 pts\n- James: 6 pts\n- Maria: 8 pts\n\n## Decisions\n- Prioritize auth fix over new features', attendees: 'Sarah, James, Maria', starred: true, date: new Date(Date.now()-2*86400000).toISOString().slice(0,10), created: Date.now()-2*86400000 },
-  { id: 2, title: 'Weekly Standup - Monday', type: 'standup', content: '## Yesterday\n- Deployed API v2.1\n- Fixed pagination bug\n\n## Today\n- Dashboard redesign kickoff\n- Code review backlog\n\n## Blockers\n- Waiting on design specs for mobile nav', attendees: 'Full team', starred: false, date: new Date(Date.now()-1*86400000).toISOString().slice(0,10), created: Date.now()-86400000 },
-  { id: 3, title: 'Sprint 11 Retro', type: 'retro', content: '## What Went Well\n- Shipped 2 days early\n- Zero production incidents\n\n## What Could Improve\n- PR review turnaround time\n- Better async standups\n\n## Action Items\n- [ ] Set up PR review SLA\n- [ ] Try async standup bot', attendees: 'Sarah, James, Maria, Alex', starred: false, date: new Date(Date.now()-7*86400000).toISOString().slice(0,10), created: Date.now()-7*86400000 },
-];
-const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_NOTES; } catch { return SEED_NOTES; } };
-const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
+function fromApi(n) {
+  return {
+    id: n.id,
+    title: n.title,
+    type: n.type,
+    date: n.date,
+    content: n.content || '',
+    attendees: Array.isArray(n.attendees) ? n.attendees : [],
+    actionItems: Array.isArray(n.action_items) ? n.action_items : [],
+    starred: !!n.starred,
+    created: n.created_at ? new Date(n.created_at).getTime() : Date.now(),
+  };
+}
 
 const TYPES = [
   { key: 'standup', label: 'Standup', color: '#3b82f6', emoji: '🌅' },
@@ -34,7 +43,9 @@ const TEMPLATES = {
 };
 
 export default function MeetingNotes() {
-  const [notes, setNotes] = useState(load);
+  const { activeWorkspace } = useStore();
+  const [notes, setNotes] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
   const [title, setTitle] = useState('');
   const [type, setType] = useState('standup');
@@ -46,42 +57,102 @@ export default function MeetingNotes() {
   const [searchQ, setSearchQ] = useState('');
   const [filterType, setFilterType] = useState('all');
 
-  const persist = (next) => { setNotes(next); save(next); };
+  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
 
-  const addNote = () => {
-    if (!title.trim()) return;
-    const note = {
-      id: Date.now(), title: title.trim(), type, date,
-      attendees: attendees.split(',').map(a => a.trim()).filter(Boolean),
-      content: TEMPLATES[type] || '', starred: false,
-      created: Date.now(), actionItems: [],
-    };
-    persist([note, ...notes]);
-    setTitle(''); setAttendees(''); setShowNew(false);
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await meetingNotes.list(activeWorkspace.id);
+      const list = unwrapData(res);
+      setNotes(Array.isArray(list) ? list.map(fromApi) : []);
+    } catch {
+      setNotes([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const deleteNote = (id) => persist(notes.filter(n => n.id !== id));
-  const toggleStar = (id) => persist(notes.map(n => n.id === id ? { ...n, starred: !n.starred } : n));
+  const addNote = async () => {
+    if (!title.trim() || !activeWorkspace) return;
+    try {
+      const res = await meetingNotes.create(activeWorkspace.id, {
+        title: title.trim(),
+        type,
+        date,
+        attendees: attendees.split(',').map(a => a.trim()).filter(Boolean),
+        content: TEMPLATES[type] || '',
+      });
+      const created = fromApi(unwrapData(res));
+      setNotes(prev => [created, ...prev]);
+      setTitle(''); setAttendees(''); setShowNew(false);
+      toast.success('Meeting created');
+    } catch (err) {
+      toast.error(err.friendlyMessage || 'Could not create meeting');
+    }
+  };
+
+  const deleteNote = async (id) => {
+    try {
+      await meetingNotes.delete(id);
+      setNotes(prev => prev.filter(n => n.id !== id));
+      if (expandedId === id) setExpandedId(null);
+      toast.success('Meeting deleted');
+    } catch (err) {
+      toast.error(err.friendlyMessage || 'Could not delete meeting');
+    }
+  };
+
+  const toggleStar = async (id) => {
+    const note = notes.find(n => n.id === id);
+    if (!note) return;
+    const next = !note.starred;
+    setNotes(prev => prev.map(n => n.id === id ? { ...n, starred: next } : n));
+    try {
+      await meetingNotes.update(id, { starred: next });
+    } catch (err) {
+      setNotes(prev => prev.map(n => n.id === id ? { ...n, starred: !next } : n));
+      toast.error(err.friendlyMessage || 'Could not update meeting');
+    }
+  };
 
   const startEdit = (note) => { setEditingId(note.id); setEditContent(note.content); };
-  const saveEdit = (id) => {
-    persist(notes.map(n => n.id === id ? { ...n, content: editContent } : n));
-    setEditingId(null);
+  const saveEdit = async (id) => {
+    try {
+      await meetingNotes.update(id, { content: editContent });
+      setNotes(prev => prev.map(n => n.id === id ? { ...n, content: editContent } : n));
+      setEditingId(null);
+    } catch (err) {
+      toast.error(err.friendlyMessage || 'Could not save notes');
+    }
   };
 
-  const addActionItem = (noteId, text) => {
+  const addActionItem = async (noteId, text) => {
     if (!text.trim()) return;
-    persist(notes.map(n => {
-      if (n.id !== noteId) return n;
-      return { ...n, actionItems: [...n.actionItems, { id: Date.now(), text: text.trim(), done: false }] };
-    }));
+    const note = notes.find(n => n.id === noteId);
+    if (!note) return;
+    const prevItems = note.actionItems;
+    const nextItems = [...prevItems, { id: Date.now(), text: text.trim(), done: false }];
+    setNotes(prev => prev.map(n => n.id === noteId ? { ...n, actionItems: nextItems } : n));
+    try {
+      await meetingNotes.update(noteId, { action_items: nextItems });
+    } catch (err) {
+      setNotes(prev => prev.map(n => n.id === noteId ? { ...n, actionItems: prevItems } : n));
+      toast.error(err.friendlyMessage || 'Could not add action item');
+    }
   };
 
-  const toggleAction = (noteId, actionId) => {
-    persist(notes.map(n => {
-      if (n.id !== noteId) return n;
-      return { ...n, actionItems: n.actionItems.map(a => a.id === actionId ? { ...a, done: !a.done } : a) };
-    }));
+  const toggleAction = async (noteId, actionId) => {
+    const note = notes.find(n => n.id === noteId);
+    if (!note) return;
+    const prevItems = note.actionItems;
+    const nextItems = prevItems.map(a => a.id === actionId ? { ...a, done: !a.done } : a);
+    setNotes(prev => prev.map(n => n.id === noteId ? { ...n, actionItems: nextItems } : n));
+    try {
+      await meetingNotes.update(noteId, { action_items: nextItems });
+    } catch (err) {
+      setNotes(prev => prev.map(n => n.id === noteId ? { ...n, actionItems: prevItems } : n));
+      toast.error(err.friendlyMessage || 'Could not update action item');
+    }
   };
 
   const filtered = useMemo(() => {
@@ -97,13 +168,6 @@ export default function MeetingNotes() {
   const starred = useMemo(() => notes.filter(n => n.starred), [notes]);
   const totalActions = useMemo(() => notes.reduce((s, n) => s + n.actionItems.length, 0), [notes]);
   const doneActions = useMemo(() => notes.reduce((s, n) => s + n.actionItems.filter(a => a.done).length, 0), [notes]);
-
-  const timeAgo = (ts) => {
-    const d = Date.now() - ts;
-    if (d < 3600000) return `${Math.floor(d / 60000)}m ago`;
-    if (d < 86400000) return `${Math.floor(d / 3600000)}h ago`;
-    return new Date(ts).toLocaleDateString();
-  };
 
   const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' };
   const pillStyle = (c) => ({ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: `${c}14`, color: c });
@@ -125,6 +189,10 @@ export default function MeetingNotes() {
         </button>
       </div>
 
+      {loading ? (
+        <div className="flex items-center justify-center py-20"><LoadingSpinner size={28} /></div>
+      ) : (
+      <>
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
         {TYPES.map(t => {
@@ -288,6 +356,8 @@ export default function MeetingNotes() {
           );
         })}
       </div>
+      </>
+      )}
     </div>
   );
 }

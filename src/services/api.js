@@ -249,6 +249,13 @@ export const calendarEvents = {
   delete: id => api.delete(`/calendar-events/${id}/`),
 };
 
+export const meetingNotes = {
+  list: wid => api.get('/meeting-notes/', { params: { workspace: wid } }),
+  create: (wid, d) => api.post('/meeting-notes/', { ...d, workspace: wid }),
+  update: (id, d) => api.patch(`/meeting-notes/${id}/`, d),
+  delete: id => api.delete(`/meeting-notes/${id}/`),
+};
+
 export const unwrapData = res => {
   if (!res) return [];
   const d = res.data;
