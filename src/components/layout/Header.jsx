@@ -138,10 +138,11 @@ const RESOURCES_MEGA = {
       ],
     },
   ],
-  featured: { title: 'Community', desc: 'Join teams worldwide sharing best practices and workflows', link: '/about', linkLabel: 'Join community' },
+  featured: { title: 'Community', desc: 'Join teams worldwide sharing best practices and workflows', link: '/community', linkLabel: 'Join community' },
   bottomLinks: [
-    { label: 'Watch Demo', to: '/login' },
-    { label: 'About RemoTeam', to: '/about' },
+    { label: 'Documentation', to: '/docs' },
+    { label: 'Pricing', to: '/pricing' },
+    { label: 'Blog', to: '/blog' },
   ],
 }
 
@@ -201,7 +202,7 @@ export default function Header() {
         {isActive && (
           <>
             <div className="mega-backdrop" onClick={() => setActiveDropdown(null)} />
-            <div className="mega-panel" style={{ top: scrolled ? 64 : 72 }}
+            <div className="mega-panel" style={{ top: 64 }}
               onMouseEnter={() => openDropdown(label)} onMouseLeave={closeDropdown}>
               <div className="mega-inner">
                 <div className="mega-cols">
@@ -255,17 +256,16 @@ export default function Header() {
     <>
       <header className="hdr-main" style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 1000,
-        background: scrolled ? 'rgba(var(--bg-rgb), 0.95)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(30px)' : 'none',
-        borderBottom: scrolled ? '1px solid var(--border)' : '1px solid transparent',
-        height: scrolled ? 64 : 72, transition: '0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+        background: '#1565C0',
+        borderBottom: '1px solid rgba(255,255,255,0.1)',
+        height: 64, transition: '0.3s ease'
       }}>
         <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: 1300, margin: '0 auto', padding: '0 clamp(12px,3vw,24px)' }}>
 
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
-            <img src="/remoteteam-logo.png" alt="RemoTeam" style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', background: '#fff', padding: 2, border: '1.5px solid rgba(25,118,210,0.15)' }} />
-            <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: '-0.03em', color: 'var(--text)' }}>
-              Remo<span style={{ color: 'var(--brand)' }}>Team</span>
+            <img src="/remoteteam-logo.png" alt="RemoTeam" style={{ width: 38, height: 38, borderRadius: '50%', objectFit: 'cover', background: '#fff', padding: 2 }} />
+            <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: '-0.03em', color: '#fff' }}>
+              Remo<span style={{ color: 'rgba(255,255,255,0.85)' }}>Team</span>
             </span>
           </Link>
 
@@ -284,6 +284,9 @@ export default function Header() {
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button className="hdr-desktop hdr-search-btn" onClick={() => navigate('/help')} aria-label="Search">
+              <Search size={18} />
+            </button>
             <div className="hdr-desktop">
               <RegionSwitcher />
             </div>
@@ -292,20 +295,20 @@ export default function Header() {
 
             {isAuth ? (
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <Button variant="secondary" onClick={() => navigate('/dashboard')} size="sm" className="font-black hdr-desktop" style={{ background: pathname.startsWith('/dashboard') ? 'rgba(25,118,210,0.15)' : undefined, color: pathname.startsWith('/dashboard') ? '#1976D2' : undefined }}>Dashboard</Button>
-                <Button variant="ghost" onClick={handleLogout} size="sm" className="font-black">{t('auth.logout', 'Sign Out')}</Button>
+                <button className="hdr-login-btn hdr-desktop" onClick={() => navigate('/dashboard')}>Dashboard</button>
+                <button className="hdr-login-btn" onClick={handleLogout}>{t('auth.logout', 'Sign Out')}</button>
               </div>
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
-                <Button variant="secondary" size="sm" className="hdr-desktop font-black" onClick={() => navigate('/login')}>Login</Button>
+                <button className="hdr-desktop hdr-login-btn" onClick={() => navigate('/login')}>Login</button>
                 <button onClick={() => navigate('/register')} className="hdr-signup-btn">
-                  Join RemoTeam
+                  GET STARTED
                 </button>
               </div>
             )}
 
             <button className="hdr-mobile" onClick={() => setShowMenu(!showMenu)}
-              style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 12, padding: '8px 12px', color: 'var(--text)', cursor: 'pointer', fontSize: 20, lineHeight: 1, display: 'none', alignItems: 'center', justifyContent: 'center' }}>
+              style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 8, padding: '8px 12px', color: '#fff', cursor: 'pointer', fontSize: 20, lineHeight: 1, display: 'none', alignItems: 'center', justifyContent: 'center' }}>
               {showMenu ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
@@ -315,7 +318,7 @@ export default function Header() {
       {/* Mobile Menu */}
       {showMenu && (
         <div className="hdr-mobile-menu" style={{
-          position: 'fixed', top: scrolled ? 64 : 72, left: 0, right: 0, bottom: 0,
+          position: 'fixed', top: 64, left: 0, right: 0, bottom: 0,
           background: 'var(--bg)', backdropFilter: 'blur(40px)', zIndex: 1001,
           padding: 'clamp(12px,3vw,24px)', overflowY: 'auto',
         }}>
@@ -366,45 +369,70 @@ export default function Header() {
 
         .hdr-signup-btn {
           padding: 9px 20px;
-          border-radius: 10px;
-          background: linear-gradient(135deg, #1976D2, #2196F3);
-          color: #fff;
-          font-size: 12px;
+          border-radius: 4px;
+          background: #fff;
+          color: #1565C0;
+          font-size: 13px;
           font-weight: 800;
-          letter-spacing: 0.04em;
-          border: none;
+          letter-spacing: 0.02em;
+          border: 1px solid #fff;
           cursor: pointer;
-          transition: all 0.2s;
+          transition: all 0.15s;
           font-family: inherit;
-          box-shadow: 0 4px 14px rgba(25,118,210,0.3);
           white-space: nowrap;
         }
         .hdr-signup-btn:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 8px 20px rgba(25,118,210,0.4);
+          background: rgba(255,255,255,0.9);
         }
+
+        .hdr-login-btn {
+          padding: 9px 20px;
+          border-radius: 4px;
+          background: transparent;
+          color: #fff;
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: 0.02em;
+          border: 1px solid rgba(255,255,255,0.5);
+          cursor: pointer;
+          transition: all 0.15s;
+          font-family: inherit;
+          white-space: nowrap;
+        }
+        .hdr-login-btn:hover {
+          border-color: #fff;
+          background: rgba(255,255,255,0.08);
+        }
+
+        .hdr-search-btn {
+          background: none; border: none; color: rgba(255,255,255,0.8);
+          cursor: pointer; padding: 6px; border-radius: 6px;
+          display: flex; align-items: center; justify-content: center;
+          transition: all 0.15s;
+        }
+        .hdr-search-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
 
         .nav-tab {
           position: relative;
           display: inline-flex; align-items: center; gap: 5px;
           padding: 9px 15px;
-          font-family: inherit; font-size: 14px; font-weight: 700;
-          letter-spacing: -0.01em; line-height: 1; white-space: nowrap;
-          color: var(--text2);
-          background: transparent; border: none; border-radius: 11px;
+          font-family: inherit; font-size: 14px; font-weight: 600;
+          letter-spacing: 0; line-height: 1; white-space: nowrap;
+          color: rgba(255,255,255,0.9);
+          background: transparent; border: none; border-radius: 8px;
           text-decoration: none; cursor: pointer;
-          transition: color .18s ease, background .18s ease;
+          transition: color .15s ease, background .15s ease;
         }
-        .nav-tab:hover { color: var(--brand); background: var(--brand-bg); }
-        .nav-tab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-        .nav-tab-open { color: var(--brand); background: var(--brand-bg); }
-        .nav-tab-active { color: var(--brand); background: var(--brand-bg); font-weight: 800; }
+        .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.12); }
+        .nav-tab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        .nav-tab-open { color: #fff; background: rgba(255,255,255,0.15); }
+        .nav-tab-active { color: #fff; background: rgba(255,255,255,0.15); font-weight: 700; }
         .nav-tab-active::after {
           content: ''; position: absolute; left: 50%; bottom: 3px;
           width: 16px; height: 2px; border-radius: 2px;
-          background: var(--brand); transform: translateX(-50%);
+          background: #fff; transform: translateX(-50%);
         }
-        .nav-chevron { opacity: .55; transition: transform .2s ease; }
+        .nav-chevron { opacity: .7; transition: transform .2s ease; }
         .nav-tab-open .nav-chevron { transform: rotate(180deg); opacity: 1; }
 
         /* ── Mega Menu Backdrop ── */
@@ -421,8 +449,8 @@ export default function Header() {
           left: 0;
           right: 0;
           background: var(--bg);
-          border-top: 1px solid var(--border);
-          box-shadow: 0 20px 60px rgba(0,0,0,0.10), 0 1px 0 var(--border);
+          border-top: 2px solid #1565C0;
+          box-shadow: 0 20px 60px rgba(0,0,0,0.12);
           z-index: 100;
           animation: mega-in 0.2s cubic-bezier(0.4,0,0.2,1);
         }
