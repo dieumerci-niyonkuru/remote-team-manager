@@ -1,9 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, User, ChevronDown, Sparkles } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ai } from '../../services/api';
 
-const GUIDE_SYSTEM_PROMPT = "You are RemoTeam's AI Guide, a friendly product assistant embedded on the RemoTeam website. RemoTeam is an all-in-one remote team management platform: projects, tasks, real-time chat, calendar, files, wiki, an AI assistant, HR, automations, analytics, integrations, and enterprise-grade security. Answer questions about RemoTeam clearly and concisely (2-4 sentences). If asked something unrelated to RemoTeam or team collaboration, politely steer the conversation back to how RemoTeam can help. Use **bold** sparingly for key terms.";
+const GUIDE_SYSTEM_PROMPT = `You are RemoTeam's AI Guide, a friendly product assistant embedded on the RemoTeam website. You can answer questions about anything in RemoTeam, a full remote-team management platform with these real in-app pages:
+- Dashboard (/dashboard), Workspaces (/workspaces), Projects (/projects), Tasks (/tasks), Team (/team), Team Directory (/directory), Org Chart (/org-chart), Invitations (/invitations)
+- Chat (/chat), Calendar (/calendar), Schedule (/schedule), Video Calls (/call), Meeting Notes (/meetings)
+- AI Assistant (/ai), Automations (/automations), Workflow Builder (/workflow-builder)
+- Wiki (/wiki), Knowledge Base (/knowledge), Knowledge Graph (/knowledge-graph), Code Snippets (/snippets), SOPs (/sops), Runbooks (/runbooks), Doc Templates (/doc-templates), Templates (/templates)
+- HR (/hr), Payroll (/payroll), Benefits (/benefits), Leave Tracker (/leaves), Interview Pipeline (/interviews), 360° Feedback (/feedback-360), Onboarding (/onboarding)
+- OKRs (/okr), Goals (/goals), Sprint Planning (/sprints), Roadmap (/roadmap), Daily Planner (/planner), Time Tracker (/time-tracker), Capacity Planner (/capacity)
+- Analytics (/analytics), Team Health (/team-health), Competitive Analysis (/competitors), Changelog (/changelog)
+- Files (/files), Whiteboard (/whiteboard), Mood Board (/mood-board), Brand Kit (/brand-kit), Asset Inventory (/assets)
+- Invoices (/invoices), Expenses (/expenses), Contracts (/contracts), Proposals (/proposals), Client Portal (/clients), Vendor Management (/vendors)
+- Service Desk (/service-desk), Incidents (/incidents), SLA Monitor (/sla), Status Page (/status), Room Booking (/room-booking)
+- Polls (/polls), Surveys (/surveys), Decision Log (/decisions), Risk Register (/risks), Bookmarks (/bookmarks), Learning Paths (/learning), Travel Planner (/travel)
+- Form Builder (/form-builder), API Playground (/api-playground), Data Export (/data-export), Integrations (/integrations), Settings (/settings), Notifications (/notifications)
+- Public pages: Pricing (/pricing), About (/about), Help Center (/help), Docs (/docs), Register (/register), Login (/login)
+
+Answer clearly and concisely (2-4 sentences). Always try to give a concrete, actionable suggestion for what the person should do next, specific to what they asked. When a specific page would help, link to it using markdown syntax, e.g. "Head to [Projects](/projects) to create one." Only ever link to a path from the list above — never invent one. If asked something unrelated to RemoTeam or team collaboration, politely steer the conversation back to how RemoTeam can help. Use **bold** sparingly for key terms.`;
 
 export const KNOWLEDGE = {
   greeting: "Hi! I'm RemoTeam's AI Guide. I can help you navigate the platform, answer questions about features, and get you started. What would you like to know?",
@@ -61,6 +76,17 @@ export function matchAnswer(input) {
   return "I can help with projects, tasks, team management, chat, calendar, files, wiki, AI assistant, HR, automations, analytics, integrations, pricing, and security. What would you like to know about?";
 }
 
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderBubbleHtml(text) {
+  return escapeHtml(text)
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((\/[a-zA-Z0-9\-_/]*)\)/g, '<a href="$2" class="aig-link">$1</a>')
+    .replace(/\n/g, '<br/>');
+}
+
 export default function AIGuide() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([
@@ -71,6 +97,7 @@ export default function AIGuide() {
   const endRef = useRef(null);
   const inputRef = useRef(null);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const authPages = ['/login', '/register', '/forgot-password'];
   if (authPages.includes(location.pathname)) return null;
@@ -92,6 +119,14 @@ export default function AIGuide() {
     return () => window.removeEventListener('rtm:ask-ai', handler);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleBubbleClick = (e) => {
+    const a = e.target.closest('a.aig-link');
+    if (!a) return;
+    e.preventDefault();
+    setOpen(false);
+    navigate(a.getAttribute('href'));
+  };
 
   const send = async (text) => {
     if (!text.trim()) return;
@@ -169,21 +204,22 @@ export default function AIGuide() {
           background: linear-gradient(135deg, #1565C0, #1976D2);
           color: #fff; flex-shrink: 0;
         }
-        .aig-header-left { display: flex; align-items: center; gap: 10px; }
+        .aig-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; }
         .aig-header-icon {
-          width: 36px; height: 36px; border-radius: 50%;
+          width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
           background: rgba(255,255,255,0.2); display: flex;
           align-items: center; justify-content: center;
         }
-        .aig-header h3 { margin: 0; font-size: 15px; font-weight: 700; }
-        .aig-header p { margin: 0; font-size: 11px; opacity: 0.85; }
+        .aig-header-left > div:last-child { min-width: 0; }
+        .aig-header h3 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .aig-header p { margin: 0; font-size: 11px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .aig-close {
-          background: rgba(255,255,255,0.15); border: none; color: #fff;
-          width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+          background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.35); color: #fff;
+          width: 32px; height: 32px; border-radius: 50%; cursor: pointer; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
           transition: background 0.15s;
         }
-        .aig-close:hover { background: rgba(255,255,255,0.25); }
+        .aig-close:hover { background: rgba(255,255,255,0.4); }
 
         .aig-body {
           flex: 1; overflow-y: auto; padding: 16px;
@@ -219,6 +255,8 @@ export default function AIGuide() {
           border-bottom-right-radius: 4px;
         }
         .aig-bubble strong { font-weight: 700; }
+        .aig-bubble a.aig-link { color: #1565C0; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+        .aig-msg.user .aig-bubble a.aig-link { color: #fff; }
 
         .aig-typing { display: flex; gap: 4px; padding: 10px 14px; }
         .aig-typing span {
@@ -299,11 +337,11 @@ export default function AIGuide() {
               </div>
             </div>
             <button className="aig-close" onClick={() => setOpen(false)} aria-label="Close">
-              <X size={16} />
+              <X size={18} />
             </button>
           </div>
 
-          <div className="aig-body">
+          <div className="aig-body" onClick={handleBubbleClick}>
             {messages.map((m, i) => (
               <div key={i} className={`aig-msg ${m.role === 'bot' ? 'bot' : 'user'}`}>
                 <div className="aig-avatar">
@@ -314,11 +352,7 @@ export default function AIGuide() {
                     </div>
                   ) : <User size={15} />}
                 </div>
-                <div className="aig-bubble" dangerouslySetInnerHTML={{
-                  __html: m.text
-                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                    .replace(/\n/g, '<br/>')
-                }} />
+                <div className="aig-bubble" dangerouslySetInnerHTML={{ __html: renderBubbleHtml(m.text) }} />
               </div>
             ))}
             {typing && (
