@@ -9,7 +9,7 @@ import {
   TrendingUp, Package, Plane, DollarSign, Terminal, Share2,
   Download, UserCheck, Building, LayoutList, FileSpreadsheet,
   Hammer, Headphones, Gift, DoorOpen, Workflow, Gauge, ArrowRight,
-  Play, ChevronRight, Globe, Lock, Cpu, Eye, Star, Award,
+  Play, ChevronRight, Lock, Cpu, Eye, Star, Award,
   Layers, Check
 } from 'lucide-react';
 
@@ -968,8 +968,7 @@ export default function FeaturePreview() {
           <div className="fp-trust-row">
             <div className="fp-trust-item"><Shield size={13} /> Enterprise Security</div>
             <div className="fp-trust-item"><Check size={13} /> Free Plan Available</div>
-            <div className="fp-trust-item"><Globe size={13} /> 20+ Languages</div>
-          </div>
+                      </div>
         </div>
       </section>
 
@@ -1110,8 +1109,7 @@ function DefaultPreview() {
           <div className="fp-trust-row">
             <div className="fp-trust-item"><Shield size={13} /> Enterprise Security</div>
             <div className="fp-trust-item"><Check size={13} /> Free Plan Available</div>
-            <div className="fp-trust-item"><Globe size={13} /> 20+ Languages</div>
-          </div>
+                      </div>
         </div>
       </section>
     </div>
@@ -1124,53 +1122,15 @@ const fpStyles = `
   /* ═══ HERO ═══ */
   .fp-hero {
     position: relative;
-    padding: clamp(110px,14vh,180px) clamp(16px,4vw,24px) clamp(60px,8vh,100px);
-    display: flex; justify-content: center; overflow: hidden;
+    padding: 0 clamp(16px,4vw,24px) 20px;
+    display: flex; justify-content: flex-start; overflow: hidden;
   }
-  .fp-hero-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  .fp-orb-1 {
-    position: absolute; top: -100px; right: 5%;
-    width: 500px; height: 500px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(25,118,210,0.12) 0%, transparent 65%);
-    animation: fp-float 20s ease-in-out infinite;
-  }
-  .fp-orb-2 {
-    position: absolute; bottom: -80px; left: 2%;
-    width: 400px; height: 400px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(33,150,243,0.09) 0%, transparent 65%);
-    animation: fp-float 25s ease-in-out infinite reverse;
-  }
-  .fp-orb-3 {
-    position: absolute; top: 30%; left: 45%;
-    width: 300px; height: 300px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(21,101,192,0.06) 0%, transparent 65%);
-    animation: fp-float 18s ease-in-out infinite 5s;
-  }
-  .fp-hero-grid {
-    position: absolute; inset: 0;
-    background-image:
-      linear-gradient(rgba(25,118,210,0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(25,118,210,0.035) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 55% 55% at 50% 40%, black 10%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 55% 55% at 50% 40%, black 10%, transparent 100%);
-  }
-  .fp-hero-glow {
-    position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%);
-    width: 600px; height: 300px;
-    background: radial-gradient(ellipse, rgba(25,118,210,0.07) 0%, transparent 70%);
-    filter: blur(50px);
-  }
-  @keyframes fp-float {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    33% { transform: translate(15px, -20px) scale(1.03); }
-    66% { transform: translate(-10px, 10px) scale(0.97); }
-  }
+  .fp-hero-bg { display: none; }
 
   .fp-hero-content {
     position: relative; z-index: 1;
-    max-width: 800px; width: 100%; text-align: center;
-    display: flex; flex-direction: column; align-items: center;
+    width: 100%; text-align: left;
+    display: flex; flex-direction: column; align-items: flex-start;
   }
 
   .fp-badge {
@@ -1179,7 +1139,7 @@ const fpStyles = `
     background: rgba(25,118,210,0.08);
     border: 1px solid rgba(25,118,210,0.15);
     color: #1976D2; font-size: 12px; font-weight: 700;
-    letter-spacing: 0.03em; margin-bottom: 24px;
+    letter-spacing: 0.03em; margin-bottom: 16px;
   }
 
   .fp-icon-wrap {
@@ -1188,7 +1148,7 @@ const fpStyles = `
     background: linear-gradient(135deg, #1976D2, #42A5F5);
     color: #fff;
     display: flex; align-items: center; justify-content: center;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
     box-shadow: 0 10px 40px rgba(25,118,210,0.3);
   }
   .fp-icon-ring {
@@ -1212,7 +1172,7 @@ const fpStyles = `
   }
   .fp-desc {
     font-size: clamp(14px,1.5vw,16.5px); color: var(--text2);
-    line-height: 1.75; margin: 0 0 32px; max-width: 680px;
+    line-height: 1.75; margin: 0 0 32px; max-width: 800px;
   }
 
   .fp-cta-row {
@@ -1263,13 +1223,13 @@ const fpStyles = `
 
   /* ═══ CAPABILITIES ═══ */
   .fp-capabilities {
-    padding: clamp(56px,8vh,96px) clamp(16px,4vw,24px);
+    padding: clamp(36px,5vh,56px) clamp(16px,4vw,24px);
     background: var(--bg2);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
   }
-  .fp-cap-inner, .fp-related-inner { max-width: 1200px; margin: 0 auto; }
-  .fp-cap-header { text-align: center; margin-bottom: 40px; }
+  .fp-cap-inner, .fp-related-inner { max-width: 100%; margin: 0 auto; }
+  .fp-cap-header { text-align: left; margin-bottom: 40px; }
   .fp-cap-label {
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 12px; font-weight: 800; color: #1976D2;
@@ -1324,9 +1284,9 @@ const fpStyles = `
 
   /* ═══ MOCKUP ═══ */
   .fp-visual-section {
-    padding: clamp(40px,6vh,72px) clamp(16px,4vw,24px);
+    padding: clamp(28px,4vh,48px) clamp(16px,4vw,24px);
   }
-  .fp-visual-inner { max-width: 1100px; margin: 0 auto; }
+  .fp-visual-inner { max-width: 100%; margin: 0 auto; }
   .fp-mockup {
     border-radius: 18px; overflow: hidden;
     border: 1px solid var(--border);
@@ -1410,7 +1370,7 @@ const fpStyles = `
 
   /* ═══ RELATED ═══ */
   .fp-related {
-    padding: clamp(56px,8vh,96px) clamp(16px,4vw,24px);
+    padding: clamp(36px,5vh,56px) clamp(16px,4vw,24px);
     background: var(--bg2);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
@@ -1469,25 +1429,15 @@ const fpStyles = `
   /* ═══ BOTTOM CTA ═══ */
   .fp-bottom-cta {
     position: relative;
-    padding: clamp(64px,10vh,100px) clamp(16px,4vw,24px);
+    padding: clamp(40px,6vh,64px) clamp(16px,4vw,24px);
     text-align: center; overflow: hidden;
   }
   .fp-bottom-bg {
     position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(180deg, var(--bg) 0%, rgba(25,118,210,0.04) 50%, var(--bg) 100%);
     border-top: 1px solid var(--border);
   }
-  .fp-bottom-orb-1 {
-    position: absolute; top: -40px; right: 15%;
-    width: 250px; height: 250px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(25,118,210,0.08) 0%, transparent 70%);
-  }
-  .fp-bottom-orb-2 {
-    position: absolute; bottom: -40px; left: 10%;
-    width: 200px; height: 200px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(33,150,243,0.06) 0%, transparent 70%);
-  }
-  .fp-bottom-inner { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+  .fp-bottom-orb-1, .fp-bottom-orb-2 { display: none; }
+  .fp-bottom-inner { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
   .fp-bottom-award { color: #1976D2; margin-bottom: 16px; }
   .fp-bottom-h {
     font-size: clamp(24px,3.5vw,34px); font-weight: 900;
