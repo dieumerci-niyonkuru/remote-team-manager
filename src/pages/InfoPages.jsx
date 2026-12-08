@@ -419,55 +419,53 @@ const ipStyles = `
 
   .ip-hero {
     position: relative; overflow: hidden;
-    padding: 0 clamp(16px,4vw,24px) 20px;
-    display: flex; justify-content: flex-start;
+    padding: 20px clamp(20px,4vw,40px) 0;
+    border-bottom: 1px solid var(--border);
   }
   .ip-hero-bg { display: none; }
 
-  .ip-hero-content { position: relative; z-index: 1; width: 100%; text-align: left; display: flex; flex-direction: column; align-items: flex-start; margin: 0; }
-  .ip-badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 50px; background: rgba(25,118,210,0.08); border: 1px solid rgba(25,118,210,0.15); color: #1976D2; font-size: 12px; font-weight: 700; margin-bottom: 16px; }
-  .ip-icon-wrap { width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg, #1976D2, #42A5F5); color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
-  .ip-title { font-size: clamp(30px,4.5vw,46px); font-weight: 900; letter-spacing: -0.04em; color: var(--text); margin: 0 0 8px; line-height: 1.1; }
-  .ip-tagline { font-size: clamp(16px,1.8vw,20px); font-weight: 700; color: #1976D2; margin: 0 0 10px; }
-  .ip-desc { font-size: clamp(14px,1.4vw,16px); color: var(--text2); line-height: 1.7; margin: 0; max-width: 800px; }
+  .ip-hero-content { width: 100%; text-align: left; }
+  .ip-title { font-size: clamp(32px,5vw,52px); font-weight: 900; letter-spacing: -0.04em; color: var(--text); margin: 0 0 8px; line-height: 1.08; }
+  .ip-tagline { font-size: clamp(15px,1.6vw,18px); font-weight: 500; color: var(--text2); margin: 0 0 20px; }
+  .ip-desc { font-size: 15px; color: var(--text3); line-height: 1.6; margin: 0 0 24px; max-width: 600px; }
 
-  .ip-section { padding: clamp(36px,5vh,56px) clamp(16px,4vw,24px); }
+  .ip-section { padding: clamp(32px,4vh,48px) clamp(20px,4vw,40px); }
   .ip-section-alt { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
   .ip-section-inner { max-width: 100%; margin: 0 auto; }
-  .ip-section-title { font-size: clamp(22px,3vw,30px); font-weight: 900; color: var(--text); text-align: left; margin: 0 0 28px; letter-spacing: -0.02em; }
+  .ip-section-title { font-size: clamp(20px,2.5vw,28px); font-weight: 800; color: var(--text); text-align: left; margin: 0 0 24px; letter-spacing: -0.02em; }
 
-  .ip-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-  .ip-card { padding: 24px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); transition: all 0.25s; }
+  .ip-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .ip-card { padding: 24px; background: var(--bg); transition: background 0.15s; }
   .ip-section-alt .ip-card { background: var(--bg2); }
-  .ip-card:hover { border-color: rgba(25,118,210,0.25); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
-  .ip-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .ip-card-tag { display: inline-block; padding: 4px 10px; border-radius: 6px; background: rgba(25,118,210,0.08); color: #1976D2; font-size: 11px; font-weight: 800; letter-spacing: 0.03em; }
-  .ip-card-date { font-size: 12px; color: var(--text3); font-weight: 600; }
-  .ip-card-title { font-size: 16px; font-weight: 800; color: var(--text); margin: 0 0 8px; line-height: 1.3; }
-  .ip-card-excerpt { font-size: 13.5px; color: var(--text2); line-height: 1.65; margin: 0; }
-  .ip-card-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 13px; font-weight: 700; color: #1976D2; text-decoration: none; transition: gap 0.2s; }
+  .ip-card:hover { background: var(--bg2); }
+  .ip-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .ip-card-tag { font-size: 12px; font-weight: 700; color: #1976D2; letter-spacing: 0.01em; }
+  .ip-card-date { font-size: 12px; color: var(--text3); }
+  .ip-card-title { font-size: 17px; font-weight: 800; color: var(--text); margin: 0 0 6px; line-height: 1.3; }
+  .ip-card-excerpt { font-size: 14px; color: var(--text2); line-height: 1.6; margin: 0; }
+  .ip-card-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 14px; font-weight: 700; color: #1976D2; text-decoration: none; transition: gap 0.15s; }
   .ip-card-link:hover { gap: 8px; }
 
   .ip-contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 8px; }
-  .ip-contact-card { padding: 24px; border-radius: 16px; background: var(--bg2); border: 1px solid var(--border); text-align: center; transition: border-color 0.2s; }
-  .ip-contact-card:hover { border-color: rgba(25,118,210,0.2); }
+  .ip-contact-card { padding: 24px; border-radius: 8px; background: var(--bg2); border: 1px solid var(--border); text-align: center; transition: border-color 0.15s; }
+  .ip-contact-card:hover { border-color: #1976D2; }
   .ip-contact-icon { color: #1976D2; margin-bottom: 8px; }
   .ip-contact-label { font-size: 11px; font-weight: 800; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
   .ip-contact-value { font-size: 14px; font-weight: 700; color: var(--text); text-decoration: none; display: block; }
   a.ip-contact-value:hover { color: #1976D2; }
 
-  .ip-bottom-cta { position: relative; padding: clamp(40px,6vh,64px) clamp(16px,4vw,24px); text-align: center; overflow: hidden; }
-  .ip-bottom-bg { position: absolute; inset: 0; pointer-events: none; border-top: 1px solid var(--border); }
+  .ip-bottom-cta { position: relative; padding: clamp(40px,6vh,64px) clamp(20px,4vw,40px); text-align: left; overflow: hidden; background: #1565C0; }
+  .ip-bottom-bg { display: none; }
   .ip-bottom-orb-1, .ip-bottom-orb-2 { display: none; }
-  .ip-bottom-inner { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
-  .ip-bottom-icon { color: #1976D2; margin-bottom: 14px; }
-  .ip-bottom-inner h2 { font-size: clamp(22px,3vw,30px); font-weight: 900; color: var(--text); margin: 0 0 8px; letter-spacing: -0.03em; }
-  .ip-bottom-inner p { font-size: 14px; color: var(--text2); line-height: 1.6; margin: 0 0 24px; }
-  .ip-cta-row { display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .ip-cta-primary { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: 14px; background: linear-gradient(135deg,#1976D2,#2196F3); color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; box-shadow: 0 8px 28px rgba(25,118,210,0.3); transition: all 0.25s; }
-  .ip-cta-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(25,118,210,0.4); }
-  .ip-cta-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 13px 24px; border-radius: 14px; background: var(--bg2); border: 1.5px solid var(--border); color: #1976D2; font-size: 14px; font-weight: 700; text-decoration: none; transition: all 0.25s; }
-  .ip-cta-secondary:hover { border-color: #1976D2; background: rgba(25,118,210,0.06); }
+  .ip-bottom-inner { position: relative; z-index: 1; }
+  .ip-bottom-icon { color: rgba(255,255,255,0.8); margin-bottom: 14px; }
+  .ip-bottom-inner h2 { font-size: clamp(24px,3.5vw,36px); font-weight: 900; color: #fff; margin: 0 0 8px; letter-spacing: -0.03em; }
+  .ip-bottom-inner p { font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.6; margin: 0 0 24px; }
+  .ip-cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ip-cta-primary { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 4px; background: #fff; color: #1565C0; font-size: 14px; font-weight: 800; text-decoration: none; transition: all 0.15s; border: none; }
+  .ip-cta-primary:hover { background: rgba(255,255,255,0.9); }
+  .ip-cta-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 4px; background: transparent; border: 1px solid rgba(255,255,255,0.5); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; transition: all 0.15s; }
+  .ip-cta-secondary:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
 
   @media (max-width: 600px) {
     .ip-cards-grid { grid-template-columns: 1fr; }
