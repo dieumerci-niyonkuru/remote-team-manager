@@ -324,13 +324,13 @@ export default function Register() {
         }
         .auth-submit {
           width: 100%;
-          padding: 13px;
-          border-radius: 10px;
+          padding: 12px;
+          border-radius: 6px;
           font-size: 15px;
           font-weight: 700;
-          background: linear-gradient(135deg, #1976D2, #2196F3);
+          background: #1565C0;
           color: #fff;
-          border: none;
+          border: 1px solid #1565C0;
           cursor: pointer;
           display: flex;
           align-items: center;
@@ -338,24 +338,22 @@ export default function Register() {
           gap: 8px;
           font-family: var(--font-body);
           margin-top: 4px;
-          transition: transform 0.2s, box-shadow 0.2s;
-          box-shadow: 0 6px 20px rgba(25,118,210,0.3);
+          transition: background 0.15s;
         }
         .auth-submit-green {
-          background: linear-gradient(135deg, #10b981, #059669);
-          box-shadow: 0 6px 20px rgba(16,185,129,0.3);
+          background: #0d47a1;
+          border-color: #0d47a1;
         }
         .auth-submit-green:hover:not(:disabled) {
-          box-shadow: 0 10px 28px rgba(16,185,129,0.45);
+          background: #0a3880;
         }
         .auth-submit:hover:not(:disabled) {
-          transform: translateY(-2px);
-          box-shadow: 0 10px 28px rgba(25,118,210,0.45);
+          background: #0d47a1;
         }
         .auth-submit:disabled {
           background: var(--bg3);
           color: var(--text3);
-          box-shadow: none;
+          border-color: var(--border);
           cursor: default;
         }
         .auth-spinner {
