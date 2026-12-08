@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send, Bot, User, ChevronDown } from 'lucide-react';
+import { MessageCircle, X, Send, Bot, User, ChevronDown, Sparkles } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 
-const KNOWLEDGE = {
+export const KNOWLEDGE = {
   greeting: "Hi! I'm RemoTeam's AI Guide. I can help you navigate the platform, answer questions about features, and get you started. What would you like to know?",
   suggestions: [
     "How do I create a project?",
@@ -31,7 +31,7 @@ const KNOWLEDGE = {
   }
 };
 
-function matchAnswer(input) {
+export function matchAnswer(input) {
   const q = input.toLowerCase();
   const map = [
     [['project', 'create project', 'new project', 'start project'], 'project'],
@@ -80,6 +80,16 @@ export default function AIGuide() {
     if (open && inputRef.current) inputRef.current.focus();
   }, [open]);
 
+  useEffect(() => {
+    const handler = (e) => {
+      setOpen(true);
+      if (e.detail?.question) send(e.detail.question);
+    };
+    window.addEventListener('rtm:ask-ai', handler);
+    return () => window.removeEventListener('rtm:ask-ai', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const send = (text) => {
     if (!text.trim()) return;
     const userMsg = text.trim();
@@ -114,6 +124,22 @@ export default function AIGuide() {
           0% { transform: scale(1); opacity: 1; }
           100% { transform: scale(1.4); opacity: 0; }
         }
+        .aig-logo-mark {
+          position: relative; width: 100%; height: 100%;
+          display: flex; align-items: center; justify-content: center;
+        }
+        .aig-logo-mark img {
+          width: 72%; height: 72%; border-radius: 50%; object-fit: cover;
+          background: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.9);
+        }
+        .aig-ai-badge {
+          position: absolute; bottom: -2px; right: -2px;
+          width: 20px; height: 20px; border-radius: 50%;
+          background: #0d47a1; border: 2px solid #fff;
+          display: flex; align-items: center; justify-content: center;
+          color: #fff;
+        }
+        .aig-header-icon .aig-ai-badge { width: 16px; height: 16px; bottom: -3px; right: -3px; border-width: 2px; }
 
         .aig-panel {
           position: fixed; bottom: 92px; right: 24px; z-index: 9999;
@@ -241,7 +267,10 @@ export default function AIGuide() {
       {!open && (
         <button className="aig-fab" onClick={() => setOpen(true)} aria-label="Open AI Guide">
           <div className="aig-fab-pulse" />
-          <Bot size={26} />
+          <div className="aig-logo-mark">
+            <img src="/remoteteam-logo.png" alt="" />
+            <span className="aig-ai-badge"><Sparkles size={11} /></span>
+          </div>
         </button>
       )}
 
@@ -249,7 +278,12 @@ export default function AIGuide() {
         <div className="aig-panel">
           <div className="aig-header">
             <div className="aig-header-left">
-              <div className="aig-header-icon"><Bot size={20} /></div>
+              <div className="aig-header-icon">
+                <div className="aig-logo-mark">
+                  <img src="/remoteteam-logo.png" alt="" />
+                  <span className="aig-ai-badge"><Sparkles size={8} /></span>
+                </div>
+              </div>
               <div>
                 <h3>AI Guide</h3>
                 <p>Ask me anything about RemoTeam</p>

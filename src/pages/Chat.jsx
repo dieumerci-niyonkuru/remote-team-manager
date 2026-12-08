@@ -786,7 +786,7 @@ export default function Chat() {
                 {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
               </button>
             )}
-            <button onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setEmojiAnchorRect({ top: r.top, bottom: r.bottom, left: r.left, right: r.right }); setShowEmojiPicker(showEmojiPicker === msg.id ? null : msg.id); }} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
+            <button onClick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); setEmojiAnchorRect({ top: r.top, bottom: r.bottom, left: r.left, right: r.right }); setShowEmojiPicker(showEmojiPicker === msg.id ? null : msg.id); }} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
               onMouseEnter={e => e.currentTarget.style.color = 'var(--brand)'}
               onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}
               title="Add reaction">
