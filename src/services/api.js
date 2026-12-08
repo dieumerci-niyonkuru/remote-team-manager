@@ -229,6 +229,18 @@ export const okr = {
   deleteKeyResult: id => api.delete(`/key-results/${id}/`),
 };
 
+export const taskComments = {
+  list: taskId => api.get('/comments/', { params: { task: taskId } }),
+  create: (taskId, content) => api.post('/comments/', { task: taskId, content }),
+  delete: id => api.delete(`/comments/${id}/`),
+};
+
+export const taskReactions = {
+  list: taskId => api.get('/reactions/', { params: { task: taskId } }),
+  create: (taskId, emoji) => api.post('/reactions/', { task: taskId, emoji }),
+  delete: id => api.delete(`/reactions/${id}/`),
+};
+
 export const calendarEvents = {
   list: wid => api.get('/calendar-events/', { params: { workspace: wid } }),
   create: (wid, d) => api.post('/calendar-events/', { ...d, workspace: wid }),

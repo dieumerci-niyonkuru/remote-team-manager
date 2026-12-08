@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -273,16 +274,28 @@ class SubtaskViewSet(viewsets.ModelViewSet):
         instance.task.refresh_from_db() 
         return Response({'data': serializer.data})
 
+def _task_for_request(request):
+    """Resolve & authorize the `task` id in the request body against the user's workspaces."""
+    task_id = request.data.get('task')
+    if not task_id:
+        return None
+    return get_object_or_404(Task, id=task_id, project__workspace__members=request.user)
+
 class CommentViewSet(viewsets.ModelViewSet):
     serializer_class = CommentSerializer
     permission_classes = [permissions.IsAuthenticated]
     queryset = Comment.objects.none()
 
     def get_queryset(self):
-        return Comment.objects.filter(task__project__workspace__members=self.request.user)
+        qs = Comment.objects.filter(task__project__workspace__members=self.request.user)
+        task_id = self.request.query_params.get('task')
+        if task_id:
+            qs = qs.filter(task_id=task_id)
+        return qs
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        task = _task_for_request(self.request)
+        serializer.save(user=self.request.user, task=task)
 
 class SuggestionViewSet(viewsets.ModelViewSet):
     serializer_class = SuggestionSerializer
@@ -290,10 +303,15 @@ class SuggestionViewSet(viewsets.ModelViewSet):
     queryset = Suggestion.objects.none()
 
     def get_queryset(self):
-        return Suggestion.objects.filter(task__project__workspace__members=self.request.user)
+        qs = Suggestion.objects.filter(task__project__workspace__members=self.request.user)
+        task_id = self.request.query_params.get('task')
+        if task_id:
+            qs = qs.filter(task_id=task_id)
+        return qs
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        task = _task_for_request(self.request)
+        serializer.save(user=self.request.user, task=task)
 
 class ReactionViewSet(viewsets.ModelViewSet):
     serializer_class = ReactionSerializer
@@ -301,7 +319,12 @@ class ReactionViewSet(viewsets.ModelViewSet):
     queryset = Reaction.objects.none()
 
     def get_queryset(self):
-        return Reaction.objects.filter(task__project__workspace__members=self.request.user)
+        qs = Reaction.objects.filter(task__project__workspace__members=self.request.user)
+        task_id = self.request.query_params.get('task')
+        if task_id:
+            qs = qs.filter(task_id=task_id)
+        return qs
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        task = _task_for_request(self.request)
+        serializer.save(user=self.request.user, task=task)

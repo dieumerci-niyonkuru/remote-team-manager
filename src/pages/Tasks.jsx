@@ -1,14 +1,14 @@
 import { useState, useEffect, useMemo } from 'react';
-import { task, proj, ws, unwrapData } from '../services/api';
+import { task, proj, ws, taskComments, taskReactions, unwrapData } from '../services/api';
 import { useStore } from '../store';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
-import { format, isPast, isToday, differenceInDays } from 'date-fns';
+import { format, isPast, isToday, differenceInDays, formatDistanceToNow } from 'date-fns';
 import {
   CheckSquare, Plus, Trash2, Flag, Pencil, Search, LayoutGrid, List,
   Calendar, Clock, AlertTriangle, Filter, ArrowUpDown, Target,
   CheckCircle2, Circle, Loader2, Eye, MoreHorizontal, Timer,
-  TrendingUp, Zap, Users, ChevronDown
+  TrendingUp, Zap, Users, ChevronDown, Send, MessageSquare
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
@@ -43,6 +43,13 @@ const SORT_OPTIONS = [
 ];
 
 const PRIORITY_ORDER = { urgent: 0, high: 1, medium: 2, low: 3 };
+
+const REACTION_EMOJIS = ['👍', '❤️', '🎉', '😄', '😢', '😮'];
+
+function displayName(u) {
+  if (!u) return 'Unknown';
+  return [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || u.email || 'Unknown';
+}
 
 export default function Tasks() {
   const { activeWorkspace, workspaces, setActiveWorkspace, user, lang = 'en' } = useStore();
@@ -467,9 +474,62 @@ function KanbanCard({ task: t, onCycleStatus, onEdit, onDelete, onDetail }) {
 }
 
 function TaskDetailModal({ task: t, onClose, onEdit, onCycleStatus }) {
+  const { user } = useStore();
   const cfg = STATUS_CONFIG[t.status] || STATUS_CONFIG.todo;
   const pCfg = PRIORITY_CONFIG[t.priority] || PRIORITY_CONFIG.medium;
   const isOverdue = t.due_date && isPast(new Date(t.due_date)) && t.status !== 'done';
+
+  const [comments, setComments] = useState(t.comments || []);
+  const [newComment, setNewComment] = useState('');
+  const [postingComment, setPostingComment] = useState(false);
+  const [reactions, setReactions] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    taskComments.list(t.id).then(r => { if (active) setComments(unwrapData(r)); }).catch(() => {});
+    taskReactions.list(t.id).then(r => { if (active) setReactions(unwrapData(r)); }).catch(() => {});
+    return () => { active = false; };
+  }, [t.id]);
+
+  const postComment = async (e) => {
+    e.preventDefault();
+    const content = newComment.trim();
+    if (!content) return;
+    setPostingComment(true);
+    try {
+      const r = await taskComments.create(t.id, content);
+      setComments(prev => [...prev, unwrapData(r)]);
+      setNewComment('');
+    } catch (err) {
+      toast.error(err.friendlyMessage || 'Could not post comment');
+    } finally {
+      setPostingComment(false);
+    }
+  };
+
+  const deleteComment = async (id) => {
+    try {
+      await taskComments.delete(id);
+      setComments(prev => prev.filter(c => c.id !== id));
+    } catch (err) {
+      toast.error(err.friendlyMessage || 'Could not delete comment');
+    }
+  };
+
+  const toggleReaction = async (emoji) => {
+    const mine = reactions.find(r => r.emoji === emoji && r.user?.id === user?.id);
+    try {
+      if (mine) {
+        await taskReactions.delete(mine.id);
+        setReactions(prev => prev.filter(r => r.id !== mine.id));
+      } else {
+        const r = await taskReactions.create(t.id, emoji);
+        setReactions(prev => [...prev, unwrapData(r)]);
+      }
+    } catch (err) {
+      toast.error(err.friendlyMessage || 'Could not react');
+    }
+  };
 
   return (
     <Modal isOpen onClose={onClose} title={t.title} size="lg"
@@ -512,6 +572,58 @@ function TaskDetailModal({ task: t, onClose, onEdit, onCycleStatus }) {
               <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginTop: 4, display: 'block' }}>{format(new Date(t.created_at), 'MMM d, yyyy')}</span>
             </div>
           )}
+        </div>
+
+        {/* Reactions */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {REACTION_EMOJIS.map(emoji => {
+            const forEmoji = reactions.filter(r => r.emoji === emoji);
+            const mine = forEmoji.some(r => r.user?.id === user?.id);
+            return (
+              <button key={emoji} type="button" onClick={() => toggleReaction(emoji)}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 5, padding: '4px 9px', borderRadius: 14,
+                  border: mine ? '1px solid var(--brand)' : '1px solid var(--border)',
+                  background: mine ? 'rgba(25,118,210,0.08)' : 'var(--bg3)',
+                  cursor: 'pointer', fontSize: 13, lineHeight: 1,
+                }}>
+                <span>{emoji}</span>
+                {forEmoji.length > 0 && <span style={{ fontSize: 11, fontWeight: 700, color: mine ? 'var(--brand)' : 'var(--text3)' }}>{forEmoji.length}</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Comments */}
+        <div>
+          <h4 style={{ fontSize: 12, fontWeight: 700, color: 'var(--text3)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
+            <MessageSquare size={12} /> Comments {comments.length > 0 && `(${comments.length})`}
+          </h4>
+          <div className="space-y-2" style={{ maxHeight: 220, overflowY: 'auto', marginBottom: 10 }}>
+            {comments.length === 0 ? (
+              <p style={{ fontSize: 12, color: 'var(--text3)' }}>No comments yet. Start the discussion below.</p>
+            ) : comments.map(c => (
+              <div key={c.id} style={{ padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, border: '1px solid var(--border)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{displayName(c.user)}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontSize: 10, color: 'var(--text3)' }}>{formatDistanceToNow(new Date(c.created_at), { addSuffix: true })}</span>
+                    {c.user?.id === user?.id && (
+                      <button onClick={() => deleteComment(c.id)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--text3)', display: 'flex' }}>
+                        <Trash2 size={11} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <p style={{ fontSize: 13, color: 'var(--text2)', margin: '4px 0 0', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{c.content}</p>
+              </div>
+            ))}
+          </div>
+          <form onSubmit={postComment} style={{ display: 'flex', gap: 8 }}>
+            <input value={newComment} onChange={e => setNewComment(e.target.value)} placeholder="Write a comment…"
+              style={{ flex: 1, background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit' }} />
+            <Button type="submit" variant="primary" disabled={postingComment || !newComment.trim()} leftIcon={<Send size={13} />}>Send</Button>
+          </form>
         </div>
       </div>
     </Modal>
