@@ -1,0 +1,312 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { MessageCircle, X, Send, Bot, User, ChevronDown } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+
+const KNOWLEDGE = {
+  greeting: "Hi! I'm RemoTeam's AI Guide. I can help you navigate the platform, answer questions about features, and get you started. What would you like to know?",
+  suggestions: [
+    "How do I create a project?",
+    "What features does RemoTeam offer?",
+    "How do I invite team members?",
+    "Tell me about pricing plans",
+  ],
+  answers: {
+    project: "To create a project, go to **Dashboard → Projects** and click the **+ New Project** button. You can set a name, description, add team members, and choose a template. Projects help you organize tasks, files, and conversations in one place.",
+    task: "Tasks can be created inside any project. Go to your project, click **+ Add Task**, set a title, assignee, due date, and priority. You can use Kanban boards, lists, or calendar views to manage tasks. Tasks support subtasks, attachments, and comments.",
+    team: "To invite team members, go to **Dashboard → Team** and click **Invite Members**. Enter their email addresses and assign roles (Admin, Manager, or Member). They'll receive an invitation email to join your workspace.",
+    chat: "RemoTeam has built-in real-time messaging. Go to **Chat** from the sidebar to start conversations. You can create channels for teams/topics, send direct messages, share files, and use threads for organized discussions.",
+    calendar: "The **Calendar** view shows all your tasks, meetings, and deadlines in one place. You can create events, set reminders, sync with external calendars, and view team availability for scheduling.",
+    files: "The **Files** section is your team's shared drive. Upload documents, images, and files. Organize them in folders, share with specific team members, and access version history. Files attached to tasks and chats are also accessible here.",
+    ai: "RemoTeam includes an **AI Assistant** that helps with task summaries, writing assistance, meeting notes, and smart suggestions. Access it from the sidebar or use it within any project for context-aware help.",
+    wiki: "The **Wiki** is your team's knowledge base. Create documentation, guides, SOPs, and reference materials. It supports rich text editing, nested pages, and full-text search so your team's knowledge is always accessible.",
+    hr: "The **HR module** helps manage employee records, time-off requests, onboarding checklists, and team directories. Track attendance, manage leave balances, and maintain a complete employee lifecycle.",
+    automation: "**Automations** let you create rules that trigger actions automatically. For example: auto-assign tasks when created, send notifications on status changes, or move tasks between columns. Set them up in **Dashboard → Automations**.",
+    security: "RemoTeam uses enterprise-grade security: end-to-end encryption, SSO/SAML support, two-factor authentication, role-based access control, and SOC 2 compliance. Your data is encrypted at rest and in transit.",
+    pricing: "RemoTeam offers three plans:\n• **Free** — Up to 5 members, basic features\n• **Pro** ($12/user/mo) — Unlimited members, advanced features, priority support\n• **Enterprise** — Custom pricing, SSO, dedicated support, SLA\n\nVisit the Pricing page for full details.",
+    workspace: "A **Workspace** is your team's home on RemoTeam. It contains all your projects, channels, files, and members. You can create multiple workspaces for different teams or organizations, and switch between them easily.",
+    analytics: "The **Analytics** dashboard gives you insights into team productivity, project progress, task completion rates, and time tracking. View charts, export reports, and identify bottlenecks.",
+    integrations: "RemoTeam integrates with popular tools: Slack, GitHub, Google Workspace, Jira, Figma, Zoom, and more. Set up integrations in **Settings → Integrations** to sync your workflow.",
+    getting_started: "Here's how to get started:\n1. **Create a workspace** for your team\n2. **Invite members** via email\n3. **Create your first project** and add tasks\n4. **Set up channels** for team communication\n5. **Explore features** like Calendar, Wiki, and AI Assistant\n\nNeed help with any of these steps?",
+    features: "RemoTeam is an all-in-one platform with:\n• **Projects & Tasks** — Kanban, lists, timelines\n• **Chat & Messaging** — Channels, DMs, threads\n• **Calendar** — Scheduling & availability\n• **Files** — Shared drive & documents\n• **Wiki** — Knowledge base\n• **AI Assistant** — Smart automation\n• **HR** — People management\n• **Analytics** — Productivity insights\n• **Automations** — Workflow rules",
+  }
+};
+
+function matchAnswer(input) {
+  const q = input.toLowerCase();
+  const map = [
+    [['project', 'create project', 'new project', 'start project'], 'project'],
+    [['task', 'create task', 'add task', 'todo', 'kanban'], 'task'],
+    [['team', 'invite', 'member', 'add people', 'add member', 'colleague'], 'team'],
+    [['chat', 'message', 'messaging', 'channel', 'dm', 'direct message'], 'chat'],
+    [['calendar', 'schedule', 'meeting', 'event', 'availability'], 'calendar'],
+    [['file', 'upload', 'document', 'drive', 'storage', 'attachment'], 'files'],
+    [['ai', 'assistant', 'artificial intelligence', 'smart', 'copilot'], 'ai'],
+    [['wiki', 'knowledge', 'documentation', 'docs', 'guide', 'sop'], 'wiki'],
+    [['hr', 'human resource', 'employee', 'leave', 'time off', 'onboard', 'attendance'], 'hr'],
+    [['automat', 'rule', 'trigger', 'workflow', 'auto-assign'], 'automation'],
+    [['security', 'encrypt', 'sso', 'saml', '2fa', 'two-factor', 'compliance', 'soc'], 'security'],
+    [['pricing', 'price', 'plan', 'cost', 'free', 'pro', 'enterprise', 'subscription', 'pay'], 'pricing'],
+    [['workspace', 'organization', 'company'], 'workspace'],
+    [['analytics', 'report', 'insight', 'productivity', 'metric', 'chart', 'dashboard'], 'analytics'],
+    [['integration', 'connect', 'slack', 'github', 'google', 'jira', 'figma', 'zoom', 'sync'], 'integrations'],
+    [['start', 'begin', 'getting started', 'how to start', 'setup', 'set up', 'onboard', 'first step'], 'getting_started'],
+    [['feature', 'what can', 'what does', 'offer', 'capability', 'overview', 'about remoteteam'], 'features'],
+  ];
+  for (const [keywords, key] of map) {
+    if (keywords.some(k => q.includes(k))) return KNOWLEDGE.answers[key];
+  }
+  return "I can help with projects, tasks, team management, chat, calendar, files, wiki, AI assistant, HR, automations, analytics, integrations, pricing, and security. What would you like to know about?";
+}
+
+export default function AIGuide() {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState([
+    { role: 'bot', text: KNOWLEDGE.greeting }
+  ]);
+  const [input, setInput] = useState('');
+  const [typing, setTyping] = useState(false);
+  const endRef = useRef(null);
+  const inputRef = useRef(null);
+  const location = useLocation();
+
+  const authPages = ['/login', '/register', '/forgot-password'];
+  if (authPages.includes(location.pathname)) return null;
+
+  useEffect(() => {
+    if (endRef.current) endRef.current.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, typing]);
+
+  useEffect(() => {
+    if (open && inputRef.current) inputRef.current.focus();
+  }, [open]);
+
+  const send = (text) => {
+    if (!text.trim()) return;
+    const userMsg = text.trim();
+    setMessages(prev => [...prev, { role: 'user', text: userMsg }]);
+    setInput('');
+    setTyping(true);
+    setTimeout(() => {
+      setMessages(prev => [...prev, { role: 'bot', text: matchAnswer(userMsg) }]);
+      setTyping(false);
+    }, 600 + Math.random() * 400);
+  };
+
+  return (
+    <>
+      <style>{`
+        .aig-fab {
+          position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+          width: 56px; height: 56px; border-radius: 50%;
+          background: linear-gradient(135deg, #1565C0, #1976D2);
+          color: #fff; border: none; cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          box-shadow: 0 4px 20px rgba(25,118,210,0.4);
+          transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .aig-fab:hover { transform: scale(1.08); box-shadow: 0 6px 28px rgba(25,118,210,0.5); }
+        .aig-fab-pulse {
+          position: absolute; inset: -4px; border-radius: 50%;
+          border: 2px solid rgba(25,118,210,0.4);
+          animation: aigPulse 2s infinite;
+        }
+        @keyframes aigPulse {
+          0% { transform: scale(1); opacity: 1; }
+          100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .aig-panel {
+          position: fixed; bottom: 92px; right: 24px; z-index: 9999;
+          width: 380px; max-height: 520px;
+          background: var(--bg); border: 1px solid var(--border);
+          border-radius: 16px; display: flex; flex-direction: column;
+          box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+          animation: aigSlideUp 0.25s ease-out;
+          overflow: hidden;
+        }
+        @keyframes aigSlideUp {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .aig-header {
+          padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+          background: linear-gradient(135deg, #1565C0, #1976D2);
+          color: #fff; flex-shrink: 0;
+        }
+        .aig-header-left { display: flex; align-items: center; gap: 10px; }
+        .aig-header-icon {
+          width: 36px; height: 36px; border-radius: 50%;
+          background: rgba(255,255,255,0.2); display: flex;
+          align-items: center; justify-content: center;
+        }
+        .aig-header h3 { margin: 0; font-size: 15px; font-weight: 700; }
+        .aig-header p { margin: 0; font-size: 11px; opacity: 0.85; }
+        .aig-close {
+          background: rgba(255,255,255,0.15); border: none; color: #fff;
+          width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+          transition: background 0.15s;
+        }
+        .aig-close:hover { background: rgba(255,255,255,0.25); }
+
+        .aig-body {
+          flex: 1; overflow-y: auto; padding: 16px;
+          display: flex; flex-direction: column; gap: 12px;
+          min-height: 0;
+        }
+        .aig-body::-webkit-scrollbar { width: 4px; }
+        .aig-body::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 4px; }
+
+        .aig-msg { display: flex; gap: 8px; max-width: 92%; }
+        .aig-msg.bot { align-self: flex-start; }
+        .aig-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+        .aig-avatar {
+          width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 13px;
+        }
+        .aig-msg.bot .aig-avatar { background: rgba(25,118,210,0.1); color: #1976D2; }
+        .aig-msg.user .aig-avatar { background: var(--bg3); color: var(--text2); }
+
+        .aig-bubble {
+          padding: 10px 14px; border-radius: 14px;
+          font-size: 13px; line-height: 1.6; color: var(--text);
+          white-space: pre-wrap;
+        }
+        .aig-msg.bot .aig-bubble {
+          background: var(--bg2); border: 1px solid var(--border);
+          border-bottom-left-radius: 4px;
+        }
+        .aig-msg.user .aig-bubble {
+          background: #1976D2; color: #fff; border: none;
+          border-bottom-right-radius: 4px;
+        }
+        .aig-bubble strong { font-weight: 700; }
+
+        .aig-typing { display: flex; gap: 4px; padding: 10px 14px; }
+        .aig-typing span {
+          width: 6px; height: 6px; border-radius: 50%; background: var(--text3);
+          animation: aigBounce 1.2s infinite;
+        }
+        .aig-typing span:nth-child(2) { animation-delay: 0.15s; }
+        .aig-typing span:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes aigBounce {
+          0%, 60%, 100% { transform: translateY(0); }
+          30% { transform: translateY(-6px); }
+        }
+
+        .aig-suggestions {
+          display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 8px;
+          flex-shrink: 0;
+        }
+        .aig-sug {
+          padding: 6px 12px; border-radius: 20px; font-size: 12px;
+          background: var(--bg2); border: 1px solid var(--border);
+          color: var(--text2); cursor: pointer; transition: all 0.15s;
+          font-family: inherit;
+        }
+        .aig-sug:hover { border-color: #1976D2; color: #1976D2; background: rgba(25,118,210,0.05); }
+
+        .aig-input-row {
+          display: flex; gap: 8px; padding: 12px 16px;
+          border-top: 1px solid var(--border); flex-shrink: 0;
+          align-items: center;
+        }
+        .aig-input {
+          flex: 1; padding: 10px 14px; border-radius: 24px;
+          border: 1px solid var(--border); background: var(--bg2);
+          color: var(--text); font-size: 13px; outline: none;
+          font-family: inherit; transition: border-color 0.15s;
+        }
+        .aig-input:focus { border-color: #1976D2; }
+        .aig-input::placeholder { color: var(--text3); }
+
+        .aig-send {
+          width: 36px; height: 36px; border-radius: 50%;
+          background: #1976D2; color: #fff; border: none;
+          cursor: pointer; display: flex; align-items: center;
+          justify-content: center; flex-shrink: 0; transition: background 0.15s;
+        }
+        .aig-send:hover { background: #1565C0; }
+        .aig-send:disabled { background: var(--bg3); color: var(--text3); cursor: default; }
+
+        @media (max-width: 480px) {
+          .aig-panel { right: 8px; left: 8px; width: auto; bottom: 80px; max-height: 70vh; }
+          .aig-fab { bottom: 16px; right: 16px; width: 50px; height: 50px; }
+        }
+      `}</style>
+
+      {!open && (
+        <button className="aig-fab" onClick={() => setOpen(true)} aria-label="Open AI Guide">
+          <div className="aig-fab-pulse" />
+          <Bot size={26} />
+        </button>
+      )}
+
+      {open && (
+        <div className="aig-panel">
+          <div className="aig-header">
+            <div className="aig-header-left">
+              <div className="aig-header-icon"><Bot size={20} /></div>
+              <div>
+                <h3>AI Guide</h3>
+                <p>Ask me anything about RemoTeam</p>
+              </div>
+            </div>
+            <button className="aig-close" onClick={() => setOpen(false)} aria-label="Close">
+              <X size={16} />
+            </button>
+          </div>
+
+          <div className="aig-body">
+            {messages.map((m, i) => (
+              <div key={i} className={`aig-msg ${m.role === 'bot' ? 'bot' : 'user'}`}>
+                <div className="aig-avatar">
+                  {m.role === 'bot' ? <Bot size={15} /> : <User size={15} />}
+                </div>
+                <div className="aig-bubble" dangerouslySetInnerHTML={{
+                  __html: m.text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\n/g, '<br/>')
+                }} />
+              </div>
+            ))}
+            {typing && (
+              <div className="aig-msg bot">
+                <div className="aig-avatar"><Bot size={15} /></div>
+                <div className="aig-bubble">
+                  <div className="aig-typing"><span /><span /><span /></div>
+                </div>
+              </div>
+            )}
+            <div ref={endRef} />
+          </div>
+
+          {messages.length <= 2 && (
+            <div className="aig-suggestions">
+              {KNOWLEDGE.suggestions.map((s, i) => (
+                <button key={i} className="aig-sug" onClick={() => send(s)}>{s}</button>
+              ))}
+            </div>
+          )}
+
+          <form className="aig-input-row" onSubmit={e => { e.preventDefault(); send(input); }}>
+            <input
+              ref={inputRef}
+              className="aig-input"
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              placeholder="Ask a question..."
+              disabled={typing}
+            />
+            <button className="aig-send" type="submit" disabled={!input.trim() || typing}>
+              <Send size={16} />
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
