@@ -35,7 +35,20 @@ function fromApi(e) {
     color: e.color,
     location: e.location || '',
     description: e.description || '',
+    createdBy: e.created_by,
   };
+}
+
+function memberName(u) {
+  if (!u) return 'Unknown';
+  return [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || u.email || 'Unknown';
+}
+function memberInitials(u) {
+  if (!u) return '?';
+  const f = (u.first_name || '').trim();
+  const l = (u.last_name || '').trim();
+  if (f || l) return `${f[0] || ''}${l[0] || ''}`.toUpperCase() || '?';
+  return (u.email || u.username || '?')[0].toUpperCase();
 }
 function toApi(form) {
   return {
@@ -72,6 +85,8 @@ export default function Calendar() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [viewMode, setViewMode] = useState('month');
   const [events, setEvents] = useState([]);
+  const [members, setMembers] = useState([]);
+  const [hiddenCreators, setHiddenCreators] = useState(new Set());
   const [showCreate, setShowCreate] = useState(false);
   const [showDetail, setShowDetail] = useState(null);
   const [form, setForm] = useState({ title: '', date: '', startTime: '09:00', endTime: '10:00', type: 'meeting', color: '#1976D2', description: '', location: '' });
@@ -101,13 +116,31 @@ export default function Calendar() {
     } catch {
       setEvents([]);
     }
+    try {
+      const mr = await ws.members(activeWorkspace.id);
+      const allM = unwrapData(mr);
+      setMembers(Array.isArray(allM) ? allM : []);
+    } catch {
+      setMembers([]);
+    }
     finally { setLoading(false); }
   };
+
+  const toggleCreator = (userId) => {
+    setHiddenCreators(prev => {
+      const next = new Set(prev);
+      if (next.has(userId)) next.delete(userId); else next.add(userId);
+      return next;
+    });
+  };
+
+  const creatorOf = (uid) => members.find(m => m.user?.id === uid)?.user;
 
   const statusColor = (s) => ({ todo: 'var(--text3)', in_progress: 'var(--brand)', review: '#f59e0b', done: '#10b981' }[s] || 'var(--text3)');
 
   const tasksForDay = (d) => tasks.filter(t => t.due_date && isSameDay(new Date(t.due_date), d));
-  const eventsForDay = (d) => events.filter(e => e.date && isSameDay(new Date(e.date), d));
+  const visibleEvents = events.filter(e => !hiddenCreators.has(e.createdBy));
+  const eventsForDay = (d) => visibleEvents.filter(e => e.date && isSameDay(new Date(e.date), d));
 
   const allItemsForDay = (d) => {
     const dayTasks = tasksForDay(d).map(t => ({ ...t, itemType: 'task' }));
@@ -222,6 +255,34 @@ export default function Calendar() {
         })}
       </div>
 
+      {/* Per-person calendar overlay toggles */}
+      {members.length > 1 && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)' }}>Show:</span>
+          {members.map(m => {
+            const u = m.user;
+            if (!u) return null;
+            const active = !hiddenCreators.has(u.id);
+            return (
+              <button key={m.id} onClick={() => toggleCreator(u.id)} title={memberName(u)}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 6, padding: '3px 10px 3px 3px', borderRadius: 20,
+                  border: active ? '1px solid rgba(25,118,210,0.3)' : '1px solid var(--border)',
+                  background: active ? 'rgba(25,118,210,0.08)' : 'var(--bg3)',
+                  color: active ? 'var(--brand)' : 'var(--text3)',
+                  cursor: 'pointer', fontSize: 11, fontWeight: 600, opacity: active ? 1 : 0.55, transition: '0.15s',
+                }}>
+                <span style={{
+                  width: 18, height: 18, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 9, fontWeight: 800, background: active ? 'var(--brand)' : 'var(--text3)', color: '#fff', flexShrink: 0,
+                }}>{memberInitials(u)}</span>
+                {memberName(u).split(' ')[0]}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {loading ? (
         <div className="flex items-center justify-center py-20"><LoadingSpinner size={28} /></div>
       ) : (
@@ -300,6 +361,12 @@ export default function Calendar() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           {item.itemType === 'event' ? <Video size={11} style={{ color: item.color || '#8b5cf6' }} /> : null}
                           <h4 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0, flex: 1 }}>{item.title}</h4>
+                          {item.itemType === 'event' && creatorOf(item.createdBy) && (
+                            <span title={memberName(creatorOf(item.createdBy))} style={{
+                              width: 16, height: 16, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                              fontSize: 8, fontWeight: 800, background: 'var(--brand)', color: '#fff', flexShrink: 0,
+                            }}>{memberInitials(creatorOf(item.createdBy))}</span>
+                          )}
                         </div>
                         <div className="flex items-center gap-3 mt-1" style={{ fontSize: 11, color: 'var(--text3)' }}>
                           {item.startTime && <span className="flex items-center gap-1"><Clock size={9} /> {item.startTime}{item.endTime ? ` - ${item.endTime}` : ''}</span>}
@@ -494,6 +561,7 @@ export default function Calendar() {
             {showDetail.date && <p style={{ fontSize: 13, color: 'var(--text)' }}><CalIcon size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />{format(new Date(showDetail.date), 'EEEE, MMMM d, yyyy')}</p>}
             {showDetail.startTime && <p style={{ fontSize: 13, color: 'var(--text)' }}><Clock size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />{showDetail.startTime}{showDetail.endTime ? ` - ${showDetail.endTime}` : ''}</p>}
             {showDetail.location && <p style={{ fontSize: 13, color: 'var(--text)' }}><MapPin size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />{showDetail.location}</p>}
+            {creatorOf(showDetail.createdBy) && <p style={{ fontSize: 13, color: 'var(--text)' }}><Users size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />Created by {memberName(creatorOf(showDetail.createdBy))}</p>}
             {showDetail.description && <p style={{ fontSize: 13, color: 'var(--text3)', lineHeight: 1.6, marginTop: 8 }}>{showDetail.description}</p>}
           </div>
         )}
