@@ -3,12 +3,12 @@ import { task, proj, ws, taskComments, taskReactions, unwrapData } from '../serv
 import { useStore } from '../store';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
-import { format, isPast, isToday, differenceInDays, formatDistanceToNow } from 'date-fns';
+import { format, isPast, isToday, differenceInDays, formatDistanceToNow, addDays, startOfDay, differenceInCalendarDays } from 'date-fns';
 import {
   CheckSquare, Plus, Trash2, Flag, Pencil, Search, LayoutGrid, List,
   Calendar, Clock, AlertTriangle, Filter, ArrowUpDown, Target,
   CheckCircle2, Circle, Loader2, Eye, MoreHorizontal, Timer,
-  TrendingUp, Zap, Users, ChevronDown, Send, MessageSquare
+  TrendingUp, Zap, Users, ChevronDown, Send, MessageSquare, GanttChart
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
@@ -250,7 +250,7 @@ export default function Tasks() {
           {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <div style={{ display: 'flex', gap: 2, background: 'var(--bg3)', borderRadius: 8, padding: 2, border: '1px solid var(--border)' }}>
-          {[{ mode: 'list', icon: List }, { mode: 'kanban', icon: LayoutGrid }].map(({ mode, icon: Icon }) => (
+          {[{ mode: 'list', icon: List }, { mode: 'kanban', icon: LayoutGrid }, { mode: 'timeline', icon: GanttChart }].map(({ mode, icon: Icon }) => (
             <button key={mode} onClick={() => setViewMode(mode)}
               style={{
                 padding: '5px 8px', borderRadius: 6, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center',
@@ -286,6 +286,8 @@ export default function Tasks() {
         <EmptyState icon={<CheckSquare size={24} />} title="No tasks yet" description="Create your first task to get started." actionLabel="Create Task" onAction={() => setShowCreate(true)} />
       ) : viewMode === 'kanban' ? (
         <KanbanBoard tasks={filtered} onCycleStatus={cycleStatus} onEdit={setEditTarget} onDelete={setDeleteTarget} onDetail={setShowDetail} />
+      ) : viewMode === 'timeline' ? (
+        <TimelineView tasks={filtered} onDetail={setShowDetail} />
       ) : (
         <>
           {filtered.length === 0 ? (
@@ -469,6 +471,102 @@ function KanbanCard({ task: t, onCycleStatus, onEdit, onDelete, onDetail }) {
           <ChevronDown size={11} />
         </button>
       </div>
+    </div>
+  );
+}
+
+const TIMELINE_DAY_WIDTH = 42;
+const TIMELINE_DAYS = 28;
+
+function TimelineView({ tasks, onDetail }) {
+  const rangeStart = useMemo(() => addDays(startOfDay(new Date()), -7), []);
+  const days = useMemo(() => Array.from({ length: TIMELINE_DAYS }, (_, i) => addDays(rangeStart, i)), [rangeStart]);
+  const gridWidth = TIMELINE_DAYS * TIMELINE_DAY_WIDTH;
+
+  const dated = tasks.filter(t => t.due_date);
+  const undated = tasks.filter(t => !t.due_date);
+
+  const barFor = (t) => {
+    const end = startOfDay(new Date(t.due_date));
+    const start = t.created_at ? startOfDay(new Date(t.created_at)) : end;
+    let startOffset = differenceInCalendarDays(start, rangeStart);
+    let endOffset = differenceInCalendarDays(end, rangeStart);
+    if (endOffset < startOffset) endOffset = startOffset;
+    startOffset = Math.max(0, Math.min(startOffset, TIMELINE_DAYS - 1));
+    endOffset = Math.max(startOffset, Math.min(endOffset, TIMELINE_DAYS - 1));
+    return { left: startOffset * TIMELINE_DAY_WIDTH, width: (endOffset - startOffset + 1) * TIMELINE_DAY_WIDTH - 6 };
+  };
+
+  if (dated.length === 0) {
+    return <EmptyState icon={<GanttChart size={24} />} title="No scheduled tasks" description="Give a task a due date to see it on the timeline." />;
+  }
+
+  return (
+    <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden' }}>
+      <div style={{ display: 'flex' }}>
+        {/* Fixed task list */}
+        <div style={{ minWidth: 180, maxWidth: 220, flexShrink: 0, borderRight: '1px solid var(--border)' }}>
+          <div style={{ height: 36, borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', padding: '0 12px', fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            Task
+          </div>
+          {dated.map(t => {
+            const pCfg = PRIORITY_CONFIG[t.priority] || PRIORITY_CONFIG.medium;
+            return (
+              <div key={t.id} onClick={() => onDetail(t)}
+                style={{ height: 44, display: 'flex', alignItems: 'center', padding: '0 12px', borderBottom: '1px solid var(--border)', cursor: 'pointer', gap: 6 }}>
+                <Flag size={9} style={{ color: pCfg.color, flexShrink: 0 }} />
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Scrollable day grid */}
+        <div style={{ overflowX: 'auto', flex: 1 }}>
+          <div style={{ width: gridWidth, display: 'flex', height: 36, borderBottom: '1px solid var(--border)' }}>
+            {days.map((d, i) => (
+              <div key={i} style={{
+                width: TIMELINE_DAY_WIDTH, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                fontSize: 9, fontWeight: 700, color: isToday(d) ? 'var(--brand)' : 'var(--text3)',
+                background: isToday(d) ? 'rgba(25,118,210,0.06)' : 'transparent',
+                borderRight: '1px solid var(--border)',
+              }}>
+                <span>{format(d, 'EEE')}</span>
+                <span>{format(d, 'd')}</span>
+              </div>
+            ))}
+          </div>
+          {dated.map(t => {
+            const cfg = STATUS_CONFIG[t.status] || STATUS_CONFIG.todo;
+            const bar = barFor(t);
+            const progress = t.progress || 0;
+            return (
+              <div key={t.id} style={{ position: 'relative', height: 44, borderBottom: '1px solid var(--border)', width: gridWidth }}>
+                {days.map((d, i) => (
+                  <div key={i} style={{ position: 'absolute', left: i * TIMELINE_DAY_WIDTH, top: 0, bottom: 0, width: TIMELINE_DAY_WIDTH, borderRight: '1px solid var(--border)', background: isToday(d) ? 'rgba(25,118,210,0.04)' : 'transparent' }} />
+                ))}
+                <div onClick={() => onDetail(t)} title={`${t.title} — ${progress}% complete`}
+                  style={{
+                    position: 'absolute', left: bar.left, width: Math.max(bar.width, 26), top: 10, height: 24,
+                    borderRadius: 6, background: `${cfg.color}18`, border: `1px solid ${cfg.color}50`,
+                    cursor: 'pointer', overflow: 'hidden', display: 'flex', alignItems: 'center',
+                  }}>
+                  <div style={{ position: 'absolute', inset: 0, right: 'auto', width: `${progress}%`, background: cfg.color, opacity: 0.5 }} />
+                  <span style={{ position: 'relative', fontSize: 10, fontWeight: 700, color: 'var(--text)', padding: '0 8px', whiteSpace: 'nowrap' }}>
+                    {progress}%
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {undated.length > 0 && (
+        <div style={{ padding: '8px 14px', borderTop: '1px solid var(--border)', fontSize: 11, color: 'var(--text3)' }}>
+          {undated.length} task{undated.length === 1 ? '' : 's'} without a due date (not shown on timeline)
+        </div>
+      )}
     </div>
   );
 }
