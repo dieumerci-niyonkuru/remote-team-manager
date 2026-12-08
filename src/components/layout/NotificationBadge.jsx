@@ -1,10 +1,36 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Bell } from 'lucide-react';
+import { Bell, PhoneCall, X } from 'lucide-react';
+import toast from 'react-hot-toast';
 import * as tokens from '../../styles/tokens';
 import api from '../../services/api';
 import { useStore } from '../../store';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useWebSocket from '../../hooks/useWebSocket';
+
+function IncomingCallToast({ t, callerName, roomId, onDismiss }) {
+  const navigate = useNavigate();
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', gap: 12, background: 'var(--bg2)', border: '1px solid var(--border)',
+      borderRadius: 10, padding: '12px 14px', minWidth: 300, opacity: t.visible ? 1 : 0, transition: 'opacity 0.15s',
+    }}>
+      <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'rgba(25,118,210,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <PhoneCall size={16} style={{ color: 'var(--brand)' }} />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{callerName || 'Someone'} started a SyncUp</div>
+        <div style={{ fontSize: 11, color: 'var(--text3)' }}>Incoming call</div>
+      </div>
+      <button onClick={() => { onDismiss(); navigate(`/call/${roomId}`); }}
+        style={{ background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
+        Join
+      </button>
+      <button onClick={onDismiss} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, display: 'flex' }}>
+        <X size={14} />
+      </button>
+    </div>
+  );
+}
 
 export default function NotificationBadge() {
   const { user } = useStore();
@@ -32,9 +58,16 @@ export default function NotificationBadge() {
   useWebSocket(wsUrl, {
     enabled: !!user,
     onMessage: (data) => {
-      if (data.type === 'notification_message' || data.type === 'send_notification') {
-        setUnreadCount(prev => prev + 1);
+      if (data.type !== 'notification_message' && data.type !== 'send_notification') return;
+      const notification = data.notification || data.data?.notification || {};
+      if (notification.type === 'incoming_call') {
+        toast.custom(t => (
+          <IncomingCallToast t={t} callerName={notification.caller_name} roomId={notification.room_id}
+            onDismiss={() => toast.dismiss(t.id)} />
+        ), { duration: 25000 });
+        return;
       }
+      setUnreadCount(prev => prev + 1);
     },
   });
 

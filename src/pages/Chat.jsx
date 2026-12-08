@@ -414,17 +414,20 @@ export default function Chat() {
   const handleStartCall = async () => {
     if (!activeChannel) return;
     const roomId = `channel-${activeChannel.id}-${Date.now()}`;
+    const navState = { invite: [], channelName: activeChannel.name };
     if (demoMode) {
-      navigate(`/call/${roomId}`);
+      navigate(`/call/${roomId}`, { state: navState });
       return;
     }
+    const userIds = members.map(m => m.id).filter(id => id !== user?.id);
+    navState.invite = userIds;
     try {
-      const userIds = members.map(m => m.id).filter(id => id !== user?.id);
       await calls.initiate(roomId, userIds);
-      navigate(`/call/${roomId}`);
     } catch {
-      navigate(`/call/${roomId}`);
+      // Room id is still usable even if the acknowledgement call fails —
+      // the real-time invite happens over the call's own socket below.
     }
+    navigate(`/call/${roomId}`, { state: navState });
   };
 
   const handleLeaveChannel = async () => {

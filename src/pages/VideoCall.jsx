@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
 import api, { calls, unwrapData } from '../services/api';
@@ -48,6 +48,9 @@ function VideoTile({ stream, name, isLocal, audioOff, videoOff, handRaised }) {
 export default function VideoCall() {
   const { roomId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const invitedUserIds = location.state?.invite || [];
+  const invitesSentRef = useRef(false);
   const { user, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
 
@@ -258,6 +261,10 @@ export default function VideoCall() {
           setParticipantNames({});
           participantNamesRef.current = {};
           sendWs({ type: 'join', user: user?.id });
+          if (!invitesSentRef.current && invitedUserIds.length > 0) {
+            invitesSentRef.current = true;
+            invitedUserIds.forEach(targetId => sendWs({ type: 'call_invite', target_user_id: targetId }));
+          }
           startCallTimer();
           if (heartbeatRef.current) clearInterval(heartbeatRef.current);
           heartbeatRef.current = setInterval(() => {
