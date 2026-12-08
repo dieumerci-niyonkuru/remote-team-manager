@@ -424,40 +424,11 @@ const hpStyles = `
   /* ═══════════════ HERO ═══════════════ */
   .hp-hero {
     position: relative;
-    padding: clamp(110px,14vh,180px) clamp(16px,4vw,24px) clamp(60px,8vh,100px);
-    text-align: center;
+    padding: 0 clamp(16px,4vw,24px) 20px;
+    text-align: left;
     overflow: hidden;
   }
-  .hp-hero-bg {
-    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
-  }
-  .hp-hero-orb-1 {
-    position: absolute; top: -120px; right: 5%;
-    width: 500px; height: 500px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(25,118,210,0.12) 0%, transparent 65%);
-    animation: hp-float 20s ease-in-out infinite;
-  }
-  .hp-hero-orb-2 {
-    position: absolute; bottom: -80px; left: 2%;
-    width: 400px; height: 400px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(33,150,243,0.09) 0%, transparent 65%);
-    animation: hp-float 25s ease-in-out infinite reverse;
-  }
-  .hp-hero-orb-3 {
-    position: absolute; top: 20%; left: 50%;
-    width: 300px; height: 300px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(21,101,192,0.06) 0%, transparent 65%);
-    animation: hp-float 18s ease-in-out infinite 5s;
-  }
-  .hp-hero-grid {
-    position: absolute; inset: 0;
-    background-image:
-      linear-gradient(rgba(25,118,210,0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(25,118,210,0.035) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, black 10%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 45%, black 10%, transparent 100%);
-  }
+  .hp-hero-bg { display: none; }
   .hp-hero-glow {
     position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%);
     width: 600px; height: 300px;
@@ -472,7 +443,7 @@ const hpStyles = `
 
   .hp-hero-content {
     position: relative; z-index: 1;
-    max-width: 800px; width: 100%; margin: 0 auto;
+    width: 100%; margin: 0;
   }
   .hp-hero-badge {
     display: inline-flex; align-items: center; gap: 6px;
@@ -495,7 +466,7 @@ const hpStyles = `
   .hp-hero-sub {
     font-size: clamp(15px,1.5vw,17px);
     color: var(--text2); line-height: 1.75; margin: 0 0 32px;
-    max-width: 700px; margin-left: auto; margin-right: auto;
+    max-width: 850px;
   }
 
   .hp-quick-nav {
@@ -518,7 +489,7 @@ const hpStyles = `
 
   /* ═══════════════ SECTIONS ═══════════════ */
   .hp-section {
-    padding: clamp(56px,8vh,96px) clamp(16px,4vw,24px);
+    padding: clamp(36px,5vh,56px) clamp(16px,4vw,24px);
   }
   .hp-section-alt {
     background: var(--bg2);
@@ -526,10 +497,10 @@ const hpStyles = `
     border-bottom: 1px solid var(--border);
   }
   .hp-section-inner {
-    max-width: 1200px; margin: 0 auto;
+    max-width: 100%; margin: 0 auto;
   }
   .hp-section-header {
-    text-align: center; margin-bottom: 44px;
+    text-align: left; margin-bottom: 44px;
   }
   .hp-section-label {
     display: inline-flex; align-items: center; gap: 6px;
@@ -545,7 +516,7 @@ const hpStyles = `
   .hp-section-sub {
     font-size: 15px; color: var(--text2);
     line-height: 1.65; margin: 0;
-    max-width: 600px; margin-left: auto; margin-right: auto;
+    max-width: 800px;
   }
 
   /* ═══════════════ STEPS ═══════════════ */
@@ -802,7 +773,7 @@ const hpStyles = `
 
   /* ═══════════════ FAQ ═══════════════ */
   .hp-faq-wrap {
-    max-width: 900px; margin: 0 auto;
+    max-width: 100%; margin: 0 auto;
   }
 
   /* ═══════════════ CONTACT ═══════════════ */
@@ -856,27 +827,17 @@ const hpStyles = `
   /* ═══════════════ BOTTOM CTA ═══════════════ */
   .hp-bottom-cta {
     position: relative;
-    padding: clamp(64px,10vh,100px) clamp(16px,4vw,24px);
+    padding: clamp(40px,6vh,64px) clamp(16px,4vw,24px);
     text-align: center; overflow: hidden;
   }
   .hp-bottom-bg {
     position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(180deg, var(--bg) 0%, rgba(25,118,210,0.04) 50%, var(--bg) 100%);
     border-top: 1px solid var(--border);
   }
-  .hp-bottom-orb-1 {
-    position: absolute; top: -40px; right: 15%;
-    width: 250px; height: 250px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(25,118,210,0.08) 0%, transparent 70%);
-  }
-  .hp-bottom-orb-2 {
-    position: absolute; bottom: -40px; left: 10%;
-    width: 200px; height: 200px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(33,150,243,0.06) 0%, transparent 70%);
-  }
+  .hp-bottom-orb-1, .hp-bottom-orb-2 { display: none; }
   .hp-bottom-inner {
     position: relative; z-index: 1;
-    max-width: 700px; margin: 0 auto;
+    max-width: 900px; margin: 0 auto;
   }
   .hp-bottom-icon {
     color: #1976D2; margin-bottom: 16px;
