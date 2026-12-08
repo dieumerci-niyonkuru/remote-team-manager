@@ -35,8 +35,26 @@ const PRODUCT_MEGA = {
         { label: 'File Sharing', to: '/files', desc: 'Store and share assets', icon: <FolderOpen size={16} /> },
       ],
     },
+    {
+      title: 'PRODUCTIVITY',
+      items: [
+        { label: 'Wiki & Docs', to: '/wiki', desc: 'Knowledge base with version control', icon: <BookOpen size={16} /> },
+        { label: 'Whiteboard', to: '/whiteboard', desc: 'Collaborative drawing & diagrams', icon: <FolderOpen size={16} /> },
+        { label: 'Form Builder', to: '/form-builder', desc: 'Custom forms & data collection', icon: <CheckSquare size={16} /> },
+        { label: 'Time Tracker', to: '/time-tracker', desc: 'Track hours & billable time', icon: <Calendar size={16} /> },
+      ],
+    },
+    {
+      title: 'AUTOMATION',
+      items: [
+        { label: 'Workflow Builder', to: '/workflow-builder', desc: 'No-code process automation', icon: <Zap size={16} /> },
+        { label: 'API Playground', to: '/api-playground', desc: 'Test & debug API endpoints', icon: <Blocks size={16} /> },
+        { label: 'Data Export', to: '/data-export', desc: 'Export data in any format', icon: <BarChart3 size={16} /> },
+        { label: 'Automations', to: '/automations', desc: 'Rules & triggers', icon: <Sparkles size={16} /> },
+      ],
+    },
   ],
-  featured: { title: "What's New", desc: 'AI Assistant, OKR tracking, and 20+ language support', link: '/ai', linkLabel: 'Explore AI' },
+  featured: { title: "What's New", desc: 'AI Assistant, OKR tracking, and 20+ language support', link: '/ai', linkLabel: 'Explore AI', image: '/dashboard-preview.png' },
   bottomLinks: [
     { label: 'Watch Demo', to: '/login' },
     { label: 'Start Free', to: '/register' },
@@ -66,7 +84,7 @@ const SOLUTIONS_MEGA = {
       ],
     },
   ],
-  featured: { title: 'Template Gallery', desc: 'Start faster with ready-made project templates', link: '/projects', linkLabel: 'Browse templates' },
+  featured: { title: 'Template Gallery', desc: 'Start faster with ready-made project templates', link: '/projects', linkLabel: 'Browse templates', image: '/dashboard-full.png' },
 }
 
 const ENTERPRISE_MEGA = {
@@ -90,31 +108,7 @@ const ENTERPRISE_MEGA = {
       ],
     },
   ],
-  featured: { title: 'Enterprise Security', desc: 'SOC 2 Type II, SSO, and fine-grained permissions for your team', link: '/settings', linkLabel: 'Learn more' },
-}
-
-const TOOLS_MEGA = {
-  columns: [
-    {
-      title: 'PRODUCTIVITY',
-      items: [
-        { label: 'Wiki & Docs', to: '/wiki', desc: 'Knowledge base with version control', icon: <BookOpen size={16} /> },
-        { label: 'Whiteboard', to: '/whiteboard', desc: 'Collaborative drawing & diagrams', icon: <FolderOpen size={16} /> },
-        { label: 'Form Builder', to: '/form-builder', desc: 'Custom forms & data collection', icon: <CheckSquare size={16} /> },
-        { label: 'Time Tracker', to: '/time-tracker', desc: 'Track hours & billable time', icon: <Calendar size={16} /> },
-      ],
-    },
-    {
-      title: 'AUTOMATION',
-      items: [
-        { label: 'Workflow Builder', to: '/workflow-builder', desc: 'No-code process automation', icon: <Zap size={16} /> },
-        { label: 'API Playground', to: '/api-playground', desc: 'Test & debug API endpoints', icon: <Blocks size={16} /> },
-        { label: 'Data Export', to: '/data-export', desc: 'Export data in any format', icon: <BarChart3 size={16} /> },
-        { label: 'Automations', to: '/automations', desc: 'Rules & triggers', icon: <Sparkles size={16} /> },
-      ],
-    },
-  ],
-  featured: { title: 'Workflow Builder', desc: 'Automate repetitive tasks with no-code workflows and triggers', link: '/workflow-builder', linkLabel: 'Build a workflow' },
+  featured: { title: 'Enterprise Security', desc: 'SOC 2 Type II, SSO, and fine-grained permissions for your team', link: '/settings', linkLabel: 'Learn more', image: '/dashboard-preview.png' },
 }
 
 const RESOURCES_MEGA = {
@@ -138,7 +132,7 @@ const RESOURCES_MEGA = {
       ],
     },
   ],
-  featured: { title: 'Community', desc: 'Join teams worldwide sharing best practices and workflows', link: '/community', linkLabel: 'Join community' },
+  featured: { title: 'Community', desc: 'Join teams worldwide sharing best practices and workflows', link: '/community', linkLabel: 'Join community', image: '/dashboard-full.png' },
   bottomLinks: [
     { label: 'Documentation', to: '/docs' },
     { label: 'Pricing', to: '/pricing' },
@@ -224,7 +218,7 @@ export default function Header() {
                 {mega.featured && (
                   <div className="mega-featured">
                     <div className="mega-featured-visual">
-                      <Sparkles size={28} />
+                      <img src={mega.featured.image} alt="" loading="lazy" />
                     </div>
                     <h4 className="mega-featured-title">{mega.featured.title}</h4>
                     <p className="mega-featured-desc">{mega.featured.desc}</p>
@@ -272,14 +266,13 @@ export default function Header() {
           <nav ref={navRef} className="hdr-desktop" style={{ display: 'flex', alignItems: 'center', gap: 2, height: '100%' }}>
             <MegaMenu label={t('nav.product', 'Product')} mega={PRODUCT_MEGA} />
             <MegaMenu label={t('nav.solutions', 'Solutions')} mega={SOLUTIONS_MEGA} />
-            <MegaMenu label="Tools" mega={TOOLS_MEGA} />
             <MegaMenu label="Enterprise" mega={ENTERPRISE_MEGA} />
             <MegaMenu label="Resources" mega={RESOURCES_MEGA} />
+            <Link to="/pricing" className={`nav-tab${pathname === '/pricing' ? ' nav-tab-active' : ''}`}>
+              Pricing
+            </Link>
             <Link to="/about" className={`nav-tab${pathname === '/about' ? ' nav-tab-active' : ''}`}>
               About
-            </Link>
-            <Link to="/help" className={`nav-tab${pathname === '/help' ? ' nav-tab-active' : ''}`}>
-              Help
             </Link>
           </nav>
 
@@ -330,9 +323,9 @@ export default function Header() {
             {[
               { label: 'Product', to: '/dashboard' },
               { label: 'Solutions', to: '/projects' },
-              { label: 'Tools', to: '/wiki' },
               { label: 'Enterprise', to: '/workspaces' },
               { label: 'Resources', to: '/analytics' },
+              { label: 'Pricing', to: '/pricing' },
               { label: 'About', to: '/about' },
               { label: 'Help', to: '/help' },
             ].map(item => (
@@ -530,31 +523,18 @@ export default function Header() {
         .mega-featured-visual {
           width: 100%;
           height: 120px;
-          border-radius: 14px;
+          border-radius: 8px;
           margin-bottom: 14px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: rgba(255,255,255,0.7);
-          background: linear-gradient(135deg, #1565C0, #1976D2 40%, #42A5F5);
-          position: relative;
+          border: 1px solid var(--border);
           overflow: hidden;
+          background: var(--bg2);
         }
-        .mega-featured-visual::before {
-          content: '';
-          position: absolute;
-          top: -20px; right: -20px;
-          width: 80px; height: 80px;
-          border-radius: 50%;
-          background: rgba(255,255,255,0.08);
-        }
-        .mega-featured-visual::after {
-          content: '';
-          position: absolute;
-          bottom: -15px; left: -15px;
-          width: 60px; height: 60px;
-          border-radius: 50%;
-          background: rgba(255,255,255,0.06);
+        .mega-featured-visual img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: top center;
+          display: block;
         }
         .mega-featured-title {
           font-size: 15px;
