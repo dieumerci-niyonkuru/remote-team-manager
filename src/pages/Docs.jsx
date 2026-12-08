@@ -7,6 +7,7 @@ import {
   Target, PenTool, Award, Star, ChevronDown, ChevronRight,
   BookMarked, Layers, Globe, Heart, Code, ExternalLink
 } from 'lucide-react';
+import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 
 const DOC_SECTIONS = [
   {
@@ -200,11 +201,12 @@ export default function Docs() {
 
   return (
     <div className="dc-root">
-      <style>{dcStyles}</style>
+      <style>{MARKETING_SHARED_STYLES + dcStyles}</style>
 
       <section className="dc-hero">
         <div className="dc-hero-bg"><div className="dc-orb dc-orb-1" /><div className="dc-orb dc-orb-2" /><div className="dc-hero-grid" /></div>
         <div className="dc-hero-content">
+          <div className="fp-eyebrow"><BookOpen size={15} /> Documentation</div>
           <h1 className="dc-hero-title">Platform <span className="dc-gradient-text">Documentation</span></h1>
           <p className="dc-hero-sub">Everything you need to know about RemoTeam — features, workflows, settings, and best practices.</p>
         </div>

@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight, Users, Zap, Shield, Globe, Code, Heart, Rocket, Star,
   GitBranch, MessageSquare, CheckSquare, BarChart3, Calendar, Brain,
-  Target, Clock, Award, TrendingUp, Sparkles, Mail, Phone, ExternalLink
+  Target, Clock, Award, TrendingUp, Sparkles, Mail, Phone, ExternalLink,
+  Play, Check, Compass, History, Share2,
 } from 'lucide-react';
+import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 
 const LinkedinIcon = ({ size = 15 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
@@ -101,11 +103,12 @@ export default function About() {
       }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 30%, rgba(25,118,210,0.07), transparent)', pointerEvents: 'none' }} />
         <div style={{ maxWidth: 1200, margin: '0 auto', position: 'relative', zIndex: 1 }}>
+          <div className="fp-eyebrow"><Users size={15} /> About RemoTeam</div>
           <h1 style={{
             fontSize: 'clamp(28px,5vw,48px)', fontWeight: 800, color: 'var(--text)',
             marginBottom: 6, lineHeight: 1.1, letterSpacing: '-0.03em', marginTop: 0,
           }}>
-            Our <span style={{ background: 'linear-gradient(90deg, var(--brand), var(--accent))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Leadership</span> team
+            Our <span style={{ color: '#1565C0' }}>Leadership</span> team
           </h1>
           <p style={{ fontSize: 'clamp(15px,1.8vw,17px)', color: 'var(--text2)', lineHeight: 1.7, maxWidth: 560, margin: '0 auto 16px' }}>
             A small, focused team building for the future of remote work from Rwanda.
@@ -158,7 +161,8 @@ export default function About() {
 
         {/* Who We Are */}
         <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 24, letterSpacing: '-0.02em', textAlign: 'center' }}>Who we are</h2>
+          <div className="fp-cap-label"><Compass size={14} /> Who We Are</div>
+          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 24, letterSpacing: '-0.02em' }}>Built for distributed teams, from Rwanda</h2>
           <div style={{
             background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 16,
             padding: 'clamp(24px,4vw,40px)', marginBottom: 32,
@@ -250,7 +254,8 @@ export default function About() {
 
         {/* Story */}
         <RevealSection style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 16, letterSpacing: '-0.02em' }}>Our Story</h2>
+          <div className="fp-cap-label"><Rocket size={14} /> Our Story</div>
+          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 16, letterSpacing: '-0.02em' }}>From one frustration to one workspace</h2>
           <div style={{ fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', lineHeight: 1.85, display: 'flex', flexDirection: 'column', gap: 16 }}>
             <p style={{ margin: 0 }}>
               RemoTeam Manager started from a simple frustration: managing a distributed team
@@ -272,8 +277,11 @@ export default function About() {
 
         {/* Values */}
         <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 'clamp(20px,3vw,32px)', letterSpacing: '-0.02em' }}>What We Stand For</h2>
-          <div className="about-values-grid">
+          <div className="fp-cap-header">
+            <div className="fp-cap-label"><Heart size={14} /> Values</div>
+            <h2 className="fp-cap-heading">What We Stand For</h2>
+          </div>
+          <div className="fp-cap-grid fp-cap-grid-3">
             {VALUES.map((v, i) => (
               <AboutValueCard key={i} value={v} index={i} />
             ))}
@@ -282,6 +290,7 @@ export default function About() {
 
         {/* Milestones Timeline */}
         <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
+          <div className="fp-cap-label"><History size={14} /> Timeline</div>
           <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 'clamp(20px,3vw,32px)', letterSpacing: '-0.02em' }}>Our Journey</h2>
           <div style={{ position: 'relative', paddingLeft: 32 }}>
             <div style={{ position: 'absolute', left: 11, top: 0, bottom: 0, width: 2, background: 'linear-gradient(to bottom, var(--brand), var(--accent))', borderRadius: 2 }} />
@@ -294,74 +303,39 @@ export default function About() {
 
         {/* Connect With Us */}
         <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 8, letterSpacing: '-0.02em' }}>Connect With Us</h2>
-          <p style={{ fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', marginBottom: 24 }}>
-            Follow us and stay connected across all platforms
-          </p>
-          <div className="about-tech-grid">
+          <div className="fp-cap-header">
+            <div className="fp-cap-label"><Share2 size={14} /> Connect</div>
+            <h2 className="fp-cap-heading">Connect With Us</h2>
+          </div>
+          <div className="fp-cap-grid fp-cap-grid-3">
             {SOCIAL_LINKS.map((link, i) => (
               <SocialCard key={i} link={link} index={i} />
             ))}
           </div>
         </RevealSection>
-
-        {/* CTA */}
-        <RevealSection delay={0.2} style={{
-          textAlign: 'center', padding: 'clamp(32px,6vw,56px) 0',
-          borderTop: '1px solid var(--border)',
-        }}>
-          <h2 style={{ fontSize: 'clamp(22px,3.5vw,32px)', fontWeight: 800, marginBottom: 12, letterSpacing: '-0.02em' }}>
-            Ready to transform your remote team?
-          </h2>
-          <p style={{ fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>
-            Join thousands of teams already using RemoTeam Manager to collaborate better.
-          </p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/register" style={{
-              background: 'linear-gradient(135deg, var(--brand), var(--accent))',
-              color: '#fff', padding: 'clamp(12px,2vw,14px) clamp(24px,3vw,32px)', borderRadius: 12,
-              textDecoration: 'none', fontWeight: 700, fontSize: 'clamp(14px,1.5vw,15px)',
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              boxShadow: '0 8px 24px rgba(25,118,210,0.3)',
-              transition: 'transform 0.2s, box-shadow 0.2s',
-            }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 14px 36px rgba(25,118,210,0.45)'; }}
-              onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '0 8px 24px rgba(25,118,210,0.3)'; }}
-            >
-              Get Started Free <ArrowRight size={16} />
-            </Link>
-            <Link to="/login?demo=1" style={{
-              background: 'var(--bg2)', color: 'var(--text)',
-              padding: 'clamp(12px,2vw,14px) clamp(24px,3vw,32px)', borderRadius: 12,
-              textDecoration: 'none', fontWeight: 700, fontSize: 'clamp(14px,1.5vw,15px)',
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              border: '1px solid var(--border)',
-              transition: 'transform 0.2s, border-color 0.2s',
-            }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.borderColor = 'var(--brand)'; }}
-              onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.borderColor = 'var(--border)'; }}
-            >
-              <Code size={16} /> Try Demo
-            </Link>
-          </div>
-        </RevealSection>
       </div>
 
-      <style>{`
-        .about-values-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 16px;
-        }
+      {/* ═══ CTA ═══ */}
+      <section className="fp-bottom-cta">
+        <div className="fp-bottom-inner">
+          <h2 className="fp-bottom-h">Ready to transform your remote team?</h2>
+          <p className="fp-bottom-sub">Join thousands of teams already using RemoTeam to collaborate better.</p>
+          <div className="fp-cta-row">
+            <Link to="/register" className="fp-cta-primary">
+              Get Started Free <ArrowRight size={16} />
+            </Link>
+            <Link to="/login?demo=1" className="fp-cta-ghost">
+              <Play size={13} /> Try Demo
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <style>{MARKETING_SHARED_STYLES + `
         .about-stats-grid {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
           gap: 16px;
-        }
-        .about-tech-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 12px;
         }
         .about-team-hero-grid {
           display: grid;
@@ -439,15 +413,11 @@ export default function About() {
           .about-team-hero-grid { grid-template-columns: 1fr; max-width: 480px; margin-left: auto; margin-right: auto; }
         }
         @media (max-width: 768px) {
-          .about-values-grid { grid-template-columns: repeat(2, 1fr); }
           .about-stats-grid { grid-template-columns: repeat(2, 1fr); }
-          .about-tech-grid { grid-template-columns: repeat(2, 1fr); }
           .about-whoweare-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 480px) {
-          .about-values-grid { grid-template-columns: 1fr; }
           .about-stats-grid { grid-template-columns: repeat(2, 1fr); }
-          .about-tech-grid { grid-template-columns: 1fr; }
         }
       `}</style>
     </div>
@@ -455,30 +425,21 @@ export default function About() {
 }
 
 function AboutValueCard({ value, index }) {
-  const [hovered, setHovered] = useState(false);
   const { visible, ref } = useReveal();
   return (
     <div
       ref={ref}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      className="fp-cap-card"
       style={{
-        padding: 'clamp(20px,3vw,28px)', background: 'var(--bg-card)', border: `1px solid ${hovered ? value.color : 'var(--border)'}`,
-        borderRadius: 10,
-        transform: visible ? 'translateY(0)' : 'translateY(24px)',
         opacity: visible ? 1 : 0,
-        transition: `opacity 0.5s ease ${index * 0.08}s, transform 0.5s ease ${index * 0.08}s, border-color 0.15s`,
+        transform: visible ? 'translateY(0)' : 'translateY(16px)',
+        transition: `opacity 0.5s ease ${index * 0.06}s, transform 0.5s ease ${index * 0.06}s`,
       }}>
-      <div style={{
-        width: 44, height: 44, borderRadius: 8,
-        background: `${value.color}12`,
-        color: value.color,
-        display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16,
-      }}>
-        {value.icon}
+      <div className="fp-cap-check">{React.cloneElement(value.icon, { size: 16 })}</div>
+      <div>
+        <p className="fp-cap-text">{value.title}</p>
+        <p className="fp-cap-sub">{value.desc}</p>
       </div>
-      <h3 style={{ fontSize: 'clamp(15px,1.5vw,16px)', fontWeight: 800, marginBottom: 8, color: 'var(--text)' }}>{value.title}</h3>
-      <p style={{ fontSize: 'clamp(13px,1.4vw,14px)', color: 'var(--text2)', lineHeight: 1.7, margin: 0 }}>{value.desc}</p>
     </div>
   );
 }
@@ -522,42 +483,28 @@ function MilestoneItem({ milestone: m, Icon, index }) {
 }
 
 function SocialCard({ link, index }) {
-  const [hovered, setHovered] = useState(false);
   const { visible, ref } = useReveal();
   const iconMap = {
-    linkedin: <LinkedinIcon size={18} />,
-    x: <XIcon size={18} />,
-    email: <Mail size={18} />,
-    phone: <Phone size={18} />,
-    globe: <Globe size={18} />,
+    linkedin: <LinkedinIcon size={16} />,
+    x: <XIcon size={16} />,
+    email: <Mail size={16} />,
+    phone: <Phone size={16} />,
+    globe: <Globe size={16} />,
   };
   return (
     <a ref={ref} href={link.url} target={link.url.startsWith('/') ? undefined : '_blank'} rel="noreferrer"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      className="fp-cap-card"
       style={{
-        display: 'block', padding: '18px 20px', textDecoration: 'none',
-        background: hovered ? `color-mix(in srgb, ${link.color} 6%, var(--bg-card))` : 'var(--bg-card)',
-        border: `1px solid ${hovered ? link.color : 'var(--border)'}`,
-        borderRadius: 8,
+        textDecoration: 'none',
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0)' : 'translateY(20px)',
-        transition: `opacity 0.5s ease ${index * 0.06}s, transform 0.5s ease ${index * 0.06}s, border-color 0.15s, background 0.15s`,
+        transform: visible ? 'translateY(0)' : 'translateY(16px)',
+        transition: `opacity 0.5s ease ${index * 0.05}s, transform 0.5s ease ${index * 0.05}s`,
       }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        <div style={{
-          width: 36, height: 36, borderRadius: 10,
-          background: `color-mix(in srgb, ${link.color} 10%, transparent)`,
-          border: `1px solid color-mix(in srgb, ${link.color} 18%, transparent)`,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: link.color, transition: 'all 0.25s',
-          ...(hovered ? { background: link.color, color: '#fff' } : {}),
-        }}>
-          {iconMap[link.icon]}
-        </div>
-        <h4 style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', margin: 0 }}>{link.name}</h4>
+      <div className="fp-cap-check">{iconMap[link.icon]}</div>
+      <div>
+        <p className="fp-cap-text">{link.name}</p>
+        <p className="fp-cap-sub">{link.desc}</p>
       </div>
-      <p style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.5, margin: 0 }}>{link.desc}</p>
     </a>
   );
 }

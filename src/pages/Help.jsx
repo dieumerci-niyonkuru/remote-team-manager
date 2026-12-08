@@ -8,6 +8,7 @@ import {
   Target, Heart, AlertTriangle, Search, Rocket, LifeBuoy,
   Layers, Compass
 } from 'lucide-react';
+import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 
 const QUICK_NAV = [
   { label: 'Getting Started', href: '#getting-started', icon: Rocket },
@@ -195,7 +196,7 @@ export default function Help() {
 
   return (
     <div className="hp-root">
-      <style>{hpStyles}</style>
+      <style>{MARKETING_SHARED_STYLES + hpStyles}</style>
 
       {/* ═══ HERO ═══ */}
       <section className="hp-hero">
@@ -208,6 +209,7 @@ export default function Help() {
         </div>
 
         <div className="hp-hero-content">
+          <div className="fp-eyebrow"><LifeBuoy size={15} /> Help Center</div>
           <h1 className="hp-hero-title">
             How can we <span className="hp-gradient-text">help you?</span>
           </h1>

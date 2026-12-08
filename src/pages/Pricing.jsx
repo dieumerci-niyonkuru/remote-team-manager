@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Check, ArrowRight, Play, Shield, Users, Zap, Globe, Sparkles, Award, HelpCircle } from 'lucide-react';
+import { Check, ArrowRight, Play, Shield, Users, Zap, Globe, Sparkles, Award, HelpCircle, Tag } from 'lucide-react';
+import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 
 const PLANS = [
   {
@@ -101,7 +102,7 @@ const FAQ = [
 export default function Pricing() {
   return (
     <div className="pr-root">
-      <style>{prStyles}</style>
+      <style>{MARKETING_SHARED_STYLES + prStyles}</style>
 
       <section className="pr-hero">
         <div className="pr-hero-bg" aria-hidden="true">
@@ -110,6 +111,7 @@ export default function Pricing() {
           <div className="pr-hero-grid" />
         </div>
         <div className="pr-hero-content">
+          <div className="fp-eyebrow"><Tag size={15} /> Pricing</div>
           <h1 className="pr-hero-title">Plans that grow <span className="pr-gradient-text">with your team</span></h1>
           <p className="pr-hero-sub">Start free, scale when you're ready. No hidden fees, no surprises. Every plan includes unlimited projects and tasks.</p>
         </div>
@@ -246,7 +248,7 @@ const prStyles = `
 
   .pr-comparison { padding: clamp(36px,5vh,56px) clamp(16px,4vw,24px); background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
   .pr-comp-inner { max-width: 100%; margin: 0 auto; }
-  .pr-section-title { font-size: clamp(22px,3vw,32px); font-weight: 900; color: var(--text); text-align: center; margin: 0 0 36px; letter-spacing: -0.02em; }
+  .pr-section-title { font-size: clamp(22px,3vw,32px); font-weight: 900; color: var(--text); text-align: left; margin: 0 0 36px; letter-spacing: -0.02em; }
   .pr-table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); }
   .pr-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .pr-table th { padding: 16px 20px; text-align: center; font-weight: 800; font-size: 15px; color: var(--text); background: var(--bg); border-bottom: 2px solid var(--border); }
