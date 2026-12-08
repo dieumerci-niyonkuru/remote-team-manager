@@ -82,6 +82,7 @@ INSTALLED_APPS = [
     'apps.integrations',
     'apps.timetracking',
     'apps.feedback',
+    'apps.events',
 ]
 
 # =========================

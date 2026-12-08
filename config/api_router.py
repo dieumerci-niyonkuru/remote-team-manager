@@ -18,6 +18,8 @@ urlpatterns = [
     path('automation-', include('apps.automation.urls')),
     # OKR (objectives, key results)
     path('', include('apps.okr.urls')),
+    # Calendar events — /api/calendar-events/
+    path('', include('apps.events.urls')),
     # Presence
     path('', include('apps.presence.urls')),
     # Integrations

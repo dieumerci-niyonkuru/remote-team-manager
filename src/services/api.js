@@ -229,6 +229,13 @@ export const okr = {
   deleteKeyResult: id => api.delete(`/key-results/${id}/`),
 };
 
+export const calendarEvents = {
+  list: wid => api.get('/calendar-events/', { params: { workspace: wid } }),
+  create: (wid, d) => api.post('/calendar-events/', { ...d, workspace: wid }),
+  update: (id, d) => api.patch(`/calendar-events/${id}/`, d),
+  delete: id => api.delete(`/calendar-events/${id}/`),
+};
+
 export const unwrapData = res => {
   if (!res) return [];
   const d = res.data;

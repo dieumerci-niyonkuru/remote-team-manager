@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
-import { task, ws, unwrapData } from '../services/api';
+import { task, ws, calendarEvents, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths, getDay, isToday, startOfWeek, endOfWeek, addDays, addWeeks, subWeeks, isBefore, isAfter, parseISO } from 'date-fns';
@@ -22,13 +22,32 @@ const labelStyle = { fontSize: 12, fontWeight: 700, color: 'var(--text2)', margi
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const HOURS = Array.from({ length: 14 }, (_, i) => i + 7);
-const EVENT_KEY = 'rtm-calendar-events';
 
-function loadEvents() {
-  try { return JSON.parse(localStorage.getItem(EVENT_KEY)) || []; } catch { return []; }
+// Backend CalendarEvent <-> local event-shape mappers (snake_case <-> camelCase)
+function fromApi(e) {
+  return {
+    id: e.id,
+    title: e.title,
+    date: e.date,
+    startTime: e.start_time ? e.start_time.slice(0, 5) : '',
+    endTime: e.end_time ? e.end_time.slice(0, 5) : '',
+    type: e.type,
+    color: e.color,
+    location: e.location || '',
+    description: e.description || '',
+  };
 }
-function saveEvents(events) {
-  localStorage.setItem(EVENT_KEY, JSON.stringify(events));
+function toApi(form) {
+  return {
+    title: form.title,
+    date: form.date,
+    start_time: form.startTime || null,
+    end_time: form.endTime || null,
+    type: form.type,
+    color: form.color,
+    location: form.location,
+    description: form.description,
+  };
 }
 
 const EVENT_COLORS = ['#1976D2', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#6366f1'];
@@ -57,7 +76,6 @@ export default function Calendar() {
   const [showDetail, setShowDetail] = useState(null);
   const [form, setForm] = useState({ title: '', date: '', startTime: '09:00', endTime: '10:00', type: 'meeting', color: '#1976D2', description: '', location: '' });
 
-  useEffect(() => { setEvents(loadEvents()); }, []);
   useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
 
   const load = async () => {
@@ -75,6 +93,13 @@ export default function Calendar() {
         { id: 5, title: 'Code review', status: 'done', priority: 'medium', due_date: new Date(Date.now() - 1*86400000).toISOString() },
         { id: 6, title: 'Team standup', status: 'in_progress', priority: 'low', due_date: new Date().toISOString() },
       ]);
+    }
+    try {
+      const er = await calendarEvents.list(activeWorkspace.id);
+      const allE = unwrapData(er);
+      setEvents(Array.isArray(allE) ? allE.map(fromApi) : []);
+    } catch {
+      setEvents([]);
     }
     finally { setLoading(false); }
   };
@@ -113,23 +138,29 @@ export default function Calendar() {
     setShowCreate(true);
   };
 
-  const handleCreate = (e) => {
+  const handleCreate = async (e) => {
     e.preventDefault();
     if (!form.title.trim() || !form.date) return;
-    const newEvent = { ...form, id: Date.now().toString() };
-    const updated = [...events, newEvent];
-    setEvents(updated);
-    saveEvents(updated);
-    setShowCreate(false);
-    toast.success('Event created');
+    try {
+      const r = await calendarEvents.create(activeWorkspace.id, toApi(form));
+      const created = fromApi(unwrapData(r));
+      setEvents(prev => [...prev, created]);
+      setShowCreate(false);
+      toast.success('Event created');
+    } catch (err) {
+      toast.error(err.friendlyMessage || 'Could not create event');
+    }
   };
 
-  const deleteEvent = (id) => {
-    const updated = events.filter(e => e.id !== id);
-    setEvents(updated);
-    saveEvents(updated);
-    setShowDetail(null);
-    toast.success('Event deleted');
+  const deleteEvent = async (id) => {
+    try {
+      await calendarEvents.delete(id);
+      setEvents(prev => prev.filter(e => e.id !== id));
+      setShowDetail(null);
+      toast.success('Event deleted');
+    } catch (err) {
+      toast.error(err.friendlyMessage || 'Could not delete event');
+    }
   };
 
   const EVENT_TYPES = [
