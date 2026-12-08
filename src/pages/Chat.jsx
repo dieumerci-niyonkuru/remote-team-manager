@@ -55,6 +55,8 @@ export default function Chat() {
   const messagesEndRef = useRef(null);
 
   const [threadMsg, setThreadMsg] = useState(null);
+  const threadMsgRef = useRef(null);
+  useEffect(() => { threadMsgRef.current = threadMsg; }, [threadMsg]);
   const [threadReplies, setThreadReplies] = useState([]);
   const [loadingThread, setLoadingThread] = useState(false);
   const [threadReply, setThreadReply] = useState('');
@@ -226,10 +228,13 @@ export default function Chat() {
       const msgs = unwrapData(res);
       setMessages(msgs);
       const initialReactions = {};
+      const initialReplyCounts = {};
       msgs.forEach(m => {
         if (m.reactions?.length) initialReactions[m.id] = m.reactions.map(normalizeReaction);
+        if (m.reply_count) initialReplyCounts[m.id] = m.reply_count;
       });
       setMessageReactions(prev => ({ ...prev, ...initialReactions }));
+      setReplyCounts(prev => ({ ...prev, ...initialReplyCounts }));
     } catch {
       if (demoMode) {
         setMessages(getDemoMessages(activeChannel.id));
@@ -251,12 +256,18 @@ export default function Chat() {
         const data = JSON.parse(event.data);
         if (data.type === 'message' && data.message) {
           const msg = data.message;
-          if (msg.parent) {
-            setThreadReplies(prev => {
-              if (prev.find(r => r.id === msg.id)) return prev;
-              return [...prev, msg];
-            });
-            setReplyCounts(prev => ({ ...prev, [msg.parent]: (prev[msg.parent] || 0) + 1 }));
+          if (msg.reply_to) {
+            const parentId = msg.reply_to.id;
+            // Only splice into the thread panel if that's the thread currently
+            // open — threadMsg itself would be stale here since this socket
+            // callback is only recreated when activeChannel changes.
+            if (threadMsgRef.current?.id === parentId) {
+              setThreadReplies(prev => {
+                if (prev.find(r => r.id === msg.id)) return prev;
+                return [...prev, msg];
+              });
+            }
+            setReplyCounts(prev => ({ ...prev, [parentId]: (prev[parentId] || 0) + 1 }));
           } else {
             setMessages(prev => {
               if (prev.find(m => m.id === msg.id)) return prev;
@@ -388,7 +399,7 @@ export default function Chat() {
       return;
     }
     try {
-      await chat.sendMessage({ channel: activeChannel.id, content: text, parent: threadMsg.id });
+      await chat.sendMessage({ channel: activeChannel.id, content: text, reply_to_id: threadMsg.id });
       setThreadReply('');
       const res = await chat.thread(threadMsg.id);
       setThreadReplies(unwrapData(res));

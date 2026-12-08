@@ -187,6 +187,21 @@ class MessageViewSet(viewsets.ModelViewSet):
             qs = qs.filter(room_id=channel_id)
         return qs.order_by('-created_at')
 
+    def list(self, request, *args, **kwargs):
+        # Thread replies live in the same table as top-level messages, but
+        # should only show up inside their own thread panel (via the `thread`
+        # action), not as separate entries in the main channel feed — the
+        # parent's reply_count already summarizes them there. get_queryset()
+        # itself can't exclude replies, since react/pin/edit/delete/thread all
+        # look up a single message (including replies) through that same method.
+        queryset = self.filter_queryset(self.get_queryset()).filter(reply_to__isnull=True)
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
     def create(self, request, *args, **kwargs):
         room_id = request.data.get('room') or request.data.get('channel')
         content = request.data.get('content', '').strip()
@@ -218,25 +233,21 @@ class MessageViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(message, context={'request': request})
         msg_data = serializer.data
 
-        # Broadcast the new thread reply to the WS room so all open Chat windows
-        # can increment the parent's reply_count without a page refresh
-        if reply_to is not None:
-            try:
-                from channels.layers import get_channel_layer
-                from asgiref.sync import async_to_sync
-                channel_layer = get_channel_layer()
-                new_reply_count = reply_to.replies.filter(is_deleted=False).count()
-                async_to_sync(channel_layer.group_send)(
-                    f'chat_{room_id}',
-                    {
-                        'type': 'reply_count_updated',
-                        'parent_id': reply_to.id,
-                        'reply_count': new_reply_count,
-                        'reply': dict(msg_data),
-                    }
-                )
-            except Exception:
-                pass  # channel layer unavailable (e.g. in-memory, or WS not connected)
+        # Messages are created over this REST endpoint (the frontend never sends
+        # chat messages over the websocket itself), so this is the only place a
+        # live push to other open Chat windows in the room can come from. Without
+        # it, a plain top-level message only reaches other participants the next
+        # time something else happens to reload the message list.
+        try:
+            from channels.layers import get_channel_layer
+            from asgiref.sync import async_to_sync
+            channel_layer = get_channel_layer()
+            async_to_sync(channel_layer.group_send)(
+                f'chat_{room_id}',
+                {'type': 'chat_message', 'message': dict(msg_data)},
+            )
+        except Exception:
+            pass  # channel layer unavailable (e.g. in-memory, or WS not connected)
 
         return Response({'data': msg_data}, status=status.HTTP_201_CREATED)
 
