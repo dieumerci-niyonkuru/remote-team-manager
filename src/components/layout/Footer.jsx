@@ -2,32 +2,50 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 const TwitterIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 );
 const LinkedInIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
   </svg>
 );
-
+const InstagramIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect width="20" height="20" x="2" y="2" rx="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><path d="M17.5 6.5h.01" />
+  </svg>
+);
+const YoutubeIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" opacity=".001" />
+    <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
+    <path fill="currentColor" stroke="none" d="M9.75 15.02 15.5 11.75 9.75 8.48v6.54z" />
+  </svg>
+);
 const MailIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
   </svg>
 );
 const PhoneIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+  </svg>
+);
+const DownloadIcon = () => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 5v12M6 12l6 6 6-6" />
   </svg>
 );
 
 const SOCIALS = [
-  { icon: <LinkedInIcon />, href: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', label: 'LinkedIn', color: '#1976D2' },
-  { icon: <TwitterIcon />, href: 'https://x.com/dieumercin21', label: 'X', color: '#1565C0' },
-  { icon: <MailIcon />, href: 'mailto:dieumercin21@gmail.com', label: 'Email', color: '#2196F3' },
-  { icon: <PhoneIcon />, href: 'tel:+250793516483', label: 'Phone', color: '#42A5F5' },
+  { icon: <LinkedInIcon />, href: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', label: 'LinkedIn' },
+  { icon: <InstagramIcon />, href: 'https://instagram.com', label: 'Instagram' },
+  { icon: <TwitterIcon />, href: 'https://x.com/dieumercin21', label: 'X' },
+  { icon: <YoutubeIcon />, href: 'https://youtube.com', label: 'YouTube' },
+  { icon: <MailIcon />, href: 'mailto:dieumercin21@gmail.com', label: 'Email' },
+  { icon: <PhoneIcon />, href: 'tel:+250793516483', label: 'Phone' },
 ];
 
 const YEAR = new Date().getFullYear();
@@ -156,8 +174,6 @@ const FT_REGIONS = [
   ]},
 ];
 
-const FT_ALL = FT_REGIONS.flatMap(r => r.items);
-
 function FooterLangPicker() {
   const [open, setOpen] = useState(false);
   const [currentCC, setCurrentCC] = useState(() => {
@@ -188,7 +204,8 @@ function FooterLangPicker() {
     <div className="notranslate">
       <button onClick={() => setOpen(v => !v)} className="ft-lang-btn">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
-        Select Region
+        Change Region
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       {open && (
         <>
@@ -221,77 +238,53 @@ function FooterLangPicker() {
   );
 }
 
-function ScrollToTop() {
-  return (
-    <button
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className="ft-scroll-top"
-      aria-label="Scroll to top"
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 19V5M5 12l7-7 7 7" />
-      </svg>
-    </button>
-  );
-}
-
 export default function Footer() {
   return (
     <footer className="ft-root">
       <style>{`
         .ft-root {
           font-family: var(--font-body);
+          background: var(--bg);
+        }
+
+        /* ── Top utility bar ── */
+        .ft-top-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          max-width: 1280px;
+          margin: 0 auto;
+          padding: 16px clamp(16px, 4vw, 32px);
+          border-bottom: 1px solid var(--border);
+        }
+        .ft-top-socials {
+          display: flex;
+          gap: 6px;
         }
 
         /* ── Main footer links ── */
         .ft-main {
-          background: var(--bg);
-          border-top: 1px solid var(--border);
-          padding: clamp(40px, 6vw, 72px) clamp(16px, 4vw, 32px) clamp(32px, 4vw, 48px);
+          padding: clamp(32px, 5vw, 56px) clamp(16px, 4vw, 32px) clamp(28px, 4vw, 40px);
         }
         .ft-main-inner {
           max-width: 1280px;
           margin: 0 auto;
           display: flex;
+          align-items: flex-start;
           gap: clamp(24px, 4vw, 48px);
         }
 
-        /* Left column (brand + why) */
-        .ft-left-col {
-          flex: 0 0 200px;
-          display: flex;
-          flex-direction: column;
-          gap: 32px;
+        .ft-logo-col {
+          flex: 0 0 auto;
+          padding-top: 2px;
         }
-        .ft-why-col {
-          display: flex;
-          flex-direction: column;
-        }
-        .ft-brand-col {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-        }
-        .ft-brand-name {
-          font-family: var(--font-display);
-          font-size: 22px;
-          font-weight: 900;
-          letter-spacing: -0.03em;
-          color: var(--text);
-          line-height: 1;
-        }
-        .ft-brand-name span {
-          color: #1976D2;
-        }
-        .ft-brand-desc {
-          font-size: 13px;
-          color: var(--text3);
-          line-height: 1.6;
-        }
-        .ft-brand-socials {
-          display: flex;
-          gap: 8px;
-          margin-top: 8px;
+        .ft-logo-col img {
+          width: 34px;
+          height: 34px;
+          border-radius: 8px;
+          object-fit: cover;
+          display: block;
         }
 
         /* Link columns */
@@ -304,21 +297,22 @@ export default function Footer() {
         .ft-col-title {
           font-size: 11px;
           font-weight: 800;
-          letter-spacing: 0.1em;
+          letter-spacing: 0.08em;
           text-transform: uppercase;
-          margin: 0 0 16px;
-          color: var(--text);
+          margin: 0 0 14px;
+          color: var(--text3);
         }
+        .ft-why-block { margin-top: 26px; }
         .ft-col-list {
           list-style: none;
           margin: 0;
           padding: 0;
           display: flex;
           flex-direction: column;
-          gap: 10px;
+          gap: 9px;
         }
         .ft-col-link {
-          color: var(--text3);
+          color: var(--text2);
           text-decoration: none;
           font-size: 13px;
           font-weight: 500;
@@ -326,146 +320,120 @@ export default function Footer() {
           display: inline-block;
         }
         .ft-col-link:hover {
-          color: #1976D2;
+          color: #1565C0;
         }
 
         /* ── Bottom bar ── */
         .ft-bottom {
-          background: var(--bg2);
           border-top: 1px solid var(--border);
         }
         .ft-bottom-inner {
-          max-width: 1200px;
+          max-width: 1280px;
           margin: 0 auto;
-          padding: 16px clamp(16px, 4vw, 32px);
+          padding: 18px clamp(16px, 4vw, 32px);
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 16px;
           flex-wrap: wrap;
         }
+        .ft-bottom-left {
+          display: flex;
+          align-items: center;
+          gap: 20px;
+          flex-wrap: wrap;
+        }
+        .ft-download-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          background: #1565C0;
+          color: #fff;
+          padding: 8px 14px;
+          border-radius: 6px;
+          font-size: 13px;
+          font-weight: 700;
+          text-decoration: none;
+          transition: background 0.15s;
+        }
+        .ft-download-btn:hover { background: #0d47a1; }
         .ft-copyright {
           font-size: 12px;
           color: var(--text3);
+          text-align: right;
         }
         .ft-bottom-links {
           display: flex;
-          gap: 20px;
+          gap: 18px;
           flex-wrap: wrap;
         }
         .ft-bottom-link {
           color: var(--text3);
           text-decoration: none;
-          font-size: 12px;
+          font-size: 12.5px;
           font-weight: 500;
           transition: color 0.15s;
         }
         .ft-bottom-link:hover {
-          color: #1976D2;
-        }
-        .ft-bottom-right {
-          display: flex;
-          align-items: center;
-          gap: 8px;
+          color: #1565C0;
         }
 
         .ft-social {
-          width: 34px;
-          height: 34px;
-          border-radius: 8px;
-          background: color-mix(in srgb, var(--ft-sc, #1976D2) 8%, var(--bg3));
-          border: 1px solid color-mix(in srgb, var(--ft-sc, #1976D2) 15%, var(--border));
-          color: var(--ft-sc, #1976D2);
+          width: 30px;
+          height: 30px;
+          border-radius: 6px;
+          background: transparent;
+          color: var(--text2);
           display: flex;
           align-items: center;
           justify-content: center;
           text-decoration: none;
-          transition: all 0.25s;
+          transition: all 0.15s;
         }
         .ft-social:hover {
-          background: var(--ft-sc, #1976D2);
-          color: #fff;
-          border-color: var(--ft-sc, #1976D2);
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px color-mix(in srgb, var(--ft-sc, #1976D2) 35%, transparent);
+          background: var(--bg2);
+          color: #1565C0;
         }
         .ft-lang-btn {
           display: flex;
           align-items: center;
-          gap: 6px;
-          background: var(--bg3);
-          border: 1px solid var(--border);
-          border-radius: 8px;
-          padding: 7px 14px;
-          font-size: 12px;
+          gap: 7px;
+          background: none;
+          border: none;
+          padding: 4px 0;
+          font-size: 13px;
           font-weight: 600;
-          color: var(--text3);
+          color: var(--text);
           cursor: pointer;
           font-family: inherit;
-          transition: all 0.2s;
+          transition: color 0.15s;
           white-space: nowrap;
         }
         .ft-lang-btn:hover {
-          border-color: #1976D2;
-          color: #1976D2;
+          color: #1565C0;
         }
         /* Footer uses shared .gt-region-* classes from index.html */
-
-        .ft-scroll-top {
-          width: 34px;
-          height: 34px;
-          border-radius: 8px;
-          background: var(--bg3);
-          border: 1px solid var(--border);
-          color: var(--text3);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.2s;
-        }
-        .ft-scroll-top:hover {
-          background: #1976D2;
-          color: #fff;
-          border-color: #1976D2;
-          transform: translateY(-2px);
-        }
 
         /* ── Responsive ── */
         @media (max-width: 1024px) {
           .ft-main-inner {
             flex-direction: column;
           }
-          .ft-left-col {
-            flex: none;
-            flex-direction: row;
-            align-items: flex-start;
-            gap: 40px;
-          }
-          .ft-brand-desc { display: none; }
           .ft-cols {
             grid-template-columns: repeat(3, 1fr);
           }
         }
         @media (max-width: 640px) {
-          .ft-left-col {
-            flex-direction: column;
-            gap: 24px;
-          }
+          .ft-top-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
           .ft-cols {
             grid-template-columns: repeat(2, 1fr);
             gap: 24px 16px;
           }
           .ft-bottom-inner {
             flex-direction: column;
-            text-align: center;
+            align-items: flex-start;
           }
-          .ft-bottom-links {
-            justify-content: center;
-          }
-          .ft-bottom-right {
-            justify-content: center;
-          }
+          .ft-copyright { text-align: left; }
         }
         @media (max-width: 400px) {
           .ft-cols {
@@ -474,42 +442,27 @@ export default function Footer() {
         }
       `}</style>
 
+      {/* ── Top utility bar ── */}
+      <div className="ft-top-bar">
+        <FooterLangPicker />
+        <div className="ft-top-socials">
+          {SOCIALS.map(s => (
+            <a key={s.label} href={s.href} target={s.href.startsWith('mailto:') || s.href.startsWith('tel:') ? undefined : '_blank'} rel="noopener noreferrer" aria-label={s.label} className="ft-social">
+              {s.icon}
+            </a>
+          ))}
+        </div>
+      </div>
+
       {/* ── Main Footer ── */}
       <div className="ft-main">
         <div className="ft-main-inner">
-          <div className="ft-left-col">
-            <div className="ft-brand-col">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                <img src="/remoteteam-logo.png" alt="RemoTeam" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }} />
-                <div className="ft-brand-name">
-                  Remo<span>Team</span>
-                </div>
-              </div>
-              <p className="ft-brand-desc">
-                The all-in-one workspace for remote teams. Projects, chat, video, wiki, and AI — unified.
-              </p>
-              <div className="ft-brand-socials">
-                {SOCIALS.map(s => (
-                  <a key={s.label} href={s.href} target={s.href.startsWith('mailto:') || s.href.startsWith('tel:') ? undefined : '_blank'} rel="noopener noreferrer" aria-label={s.label} className="ft-social" style={{ '--ft-sc': s.color }}>
-                    {s.icon}
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="ft-why-col">
-              <h4 className="ft-col-title">WHY REMOTEAM?</h4>
-              <ul className="ft-col-list">
-                {WHY_LINKS.map(l => (
-                  <li key={l.label}>
-                    <Link to={l.to} className="ft-col-link">{l.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="ft-logo-col">
+            <img src="/remoteteam-logo.png" alt="RemoTeam" />
           </div>
 
           <div className="ft-cols">
-            {FOOTER_COLS.map(col => (
+            {FOOTER_COLS.map((col, i) => (
               <div key={col.title}>
                 <h4 className="ft-col-title">{col.title}</h4>
                 <ul className="ft-col-list">
@@ -523,6 +476,18 @@ export default function Footer() {
                     </li>
                   ))}
                 </ul>
+                {i === 0 && (
+                  <div className="ft-why-block">
+                    <h4 className="ft-col-title">WHY REMOTEAM?</h4>
+                    <ul className="ft-col-list">
+                      {WHY_LINKS.map(l => (
+                        <li key={l.label}>
+                          <Link to={l.to} className="ft-col-link">{l.label}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -532,17 +497,16 @@ export default function Footer() {
       {/* ── Bottom Bar ── */}
       <div className="ft-bottom">
         <div className="ft-bottom-inner">
+          <div className="ft-bottom-left">
+            <Link to="/register" className="ft-download-btn"><DownloadIcon /> Get RemoTeam</Link>
+            <div className="ft-bottom-links">
+              <Link to="/about" className="ft-bottom-link">Privacy</Link>
+              <Link to="/about" className="ft-bottom-link">Terms</Link>
+              <Link to="/about" className="ft-bottom-link">Cookie Preferences</Link>
+              <Link to="/service-desk" className="ft-bottom-link">Report an Issue</Link>
+            </div>
+          </div>
           <span className="ft-copyright">&copy; {YEAR} RemoTeam. All rights reserved.</span>
-          <div className="ft-bottom-links">
-            <Link to="/about" className="ft-bottom-link">Privacy Policy</Link>
-            <Link to="/about" className="ft-bottom-link">Terms of Service</Link>
-            <Link to="/about" className="ft-bottom-link">Cookie Settings</Link>
-            <Link to="/service-desk" className="ft-bottom-link">Report an Issue</Link>
-          </div>
-          <div className="ft-bottom-right">
-            <FooterLangPicker />
-            <ScrollToTop />
-          </div>
         </div>
       </div>
     </footer>

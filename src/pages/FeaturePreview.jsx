@@ -9,7 +9,7 @@ import {
   TrendingUp, Package, Plane, DollarSign, Terminal, Share2,
   Download, UserCheck, Building, LayoutList, FileSpreadsheet,
   Hammer, Headphones, Gift, DoorOpen, Workflow, Gauge, ArrowRight,
-  Play, ChevronRight, Lock, Cpu, Eye, Star, Award,
+  Play, ChevronRight, Lock, Cpu, Eye,
   Layers, Check
 } from 'lucide-react';
 
@@ -943,14 +943,7 @@ export default function FeaturePreview() {
         </div>
 
         <div className="fp-hero-content">
-          <div className="fp-badge">
-            <Star size={12} /> RemoTeam Feature
-          </div>
-
-          <div className="fp-icon-wrap">
-            <Icon size={34} />
-            <div className="fp-icon-ring" />
-          </div>
+          <div className="fp-eyebrow"><Icon size={15} /> Feature</div>
 
           <h1 className="fp-title">{feature.name}</h1>
           <p className="fp-tagline">{feature.tagline}</p>
@@ -961,14 +954,14 @@ export default function FeaturePreview() {
               Open RemoTeam <ArrowRight size={16} />
             </Link>
             <Link to="/login?demo=1" className="fp-cta-secondary">
-              <Play size={14} fill="#1976D2" /> Try Demo — Free
+              <Play size={13} /> Try Demo — Free
             </Link>
           </div>
 
           <div className="fp-trust-row">
             <div className="fp-trust-item"><Shield size={13} /> Enterprise Security</div>
             <div className="fp-trust-item"><Check size={13} /> Free Plan Available</div>
-                      </div>
+          </div>
         </div>
       </section>
 
@@ -1060,12 +1053,7 @@ export default function FeaturePreview() {
 
       {/* ═══ BOTTOM CTA ═══ */}
       <section className="fp-bottom-cta">
-        <div className="fp-bottom-bg" aria-hidden="true">
-          <div className="fp-bottom-orb-1" />
-          <div className="fp-bottom-orb-2" />
-        </div>
         <div className="fp-bottom-inner">
-          <Award size={36} className="fp-bottom-award" />
           <h2 className="fp-bottom-h">Start using {feature.name} today</h2>
           <p className="fp-bottom-sub">Join thousands of remote teams already using RemoTeam to work better together.</p>
           <div className="fp-cta-row">
@@ -1094,8 +1082,7 @@ function DefaultPreview() {
           <div className="fp-hero-glow" />
         </div>
         <div className="fp-hero-content">
-          <div className="fp-badge"><Star size={12} /> RemoTeam</div>
-          <div className="fp-icon-wrap"><Lock size={34} /><div className="fp-icon-ring" /></div>
+          <div className="fp-eyebrow"><Lock size={15} /> Feature</div>
           <h1 className="fp-title">Sign in to continue</h1>
           <p className="fp-tagline">This feature is part of your RemoTeam workspace</p>
           <p className="fp-desc">
@@ -1104,12 +1091,12 @@ function DefaultPreview() {
           </p>
           <div className="fp-cta-row">
             <Link to="/register" className="fp-cta-primary">Open RemoTeam <ArrowRight size={16} /></Link>
-            <Link to="/login?demo=1" className="fp-cta-secondary"><Play size={14} fill="#1976D2" /> Try Demo — Free</Link>
+            <Link to="/login?demo=1" className="fp-cta-secondary"><Play size={13} /> Try Demo — Free</Link>
           </div>
           <div className="fp-trust-row">
             <div className="fp-trust-item"><Shield size={13} /> Enterprise Security</div>
             <div className="fp-trust-item"><Check size={13} /> Free Plan Available</div>
-                      </div>
+          </div>
         </div>
       </section>
     </div>
@@ -1133,92 +1120,65 @@ const fpStyles = `
     display: flex; flex-direction: column; align-items: flex-start;
   }
 
-  .fp-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 7px 16px; border-radius: 50px;
-    background: rgba(25,118,210,0.08);
-    border: 1px solid rgba(25,118,210,0.15);
-    color: #1976D2; font-size: 12px; font-weight: 700;
-    letter-spacing: 0.03em; margin-bottom: 16px;
-  }
-
-  .fp-icon-wrap {
-    position: relative;
-    width: 80px; height: 80px; border-radius: 22px;
-    background: linear-gradient(135deg, #1976D2, #42A5F5);
-    color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    margin-bottom: 16px;
-    box-shadow: 0 10px 40px rgba(25,118,210,0.3);
-  }
-  .fp-icon-ring {
-    position: absolute; inset: -6px; border-radius: 26px;
-    border: 2px solid rgba(25,118,210,0.15);
-    animation: fp-pulse 3s ease-in-out infinite;
-  }
-  @keyframes fp-pulse {
-    0%, 100% { opacity: 0.4; transform: scale(1); }
-    50% { opacity: 0.8; transform: scale(1.04); }
+  .fp-eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    color: #1565C0; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.02em; margin-bottom: 14px;
   }
 
   .fp-title {
-    font-size: clamp(32px,5vw,50px); font-weight: 900;
-    letter-spacing: -0.04em; color: var(--text);
-    margin: 0 0 10px; line-height: 1.1;
+    font-size: clamp(28px,4.2vw,42px); font-weight: 800;
+    letter-spacing: -0.02em; color: var(--text);
+    margin: 0 0 10px; line-height: 1.15;
   }
   .fp-tagline {
-    font-size: clamp(16px,2vw,20px); font-weight: 600;
-    color: #1976D2; margin: 0 0 16px; line-height: 1.4;
+    font-size: clamp(15px,1.8vw,18px); font-weight: 600;
+    color: #1565C0; margin: 0 0 14px; line-height: 1.4;
   }
   .fp-desc {
-    font-size: clamp(14px,1.5vw,16.5px); color: var(--text2);
-    line-height: 1.75; margin: 0 0 32px; max-width: 800px;
+    font-size: clamp(14px,1.5vw,16px); color: var(--text2);
+    line-height: 1.7; margin: 0 0 28px; max-width: 760px;
   }
 
   .fp-cta-row {
-    display: flex; align-items: center; gap: 12px;
-    flex-wrap: wrap; justify-content: center;
+    display: flex; align-items: center; gap: 10px;
+    flex-wrap: wrap; justify-content: flex-start;
   }
   .fp-cta-primary {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 15px 30px; border-radius: 14px;
-    background: linear-gradient(135deg, #1976D2, #2196F3);
-    color: #fff; font-size: 15px; font-weight: 800;
+    padding: 11px 22px; border-radius: 6px;
+    background: #1565C0; border: 1px solid #1565C0;
+    color: #fff; font-size: 14px; font-weight: 700;
     text-decoration: none; font-family: inherit;
-    box-shadow: 0 8px 28px rgba(25,118,210,0.3);
-    transition: all 0.25s;
+    transition: background 0.15s;
   }
-  .fp-cta-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 36px rgba(25,118,210,0.4);
-  }
+  .fp-cta-primary:hover { background: #0d47a1; }
   .fp-cta-secondary {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 14px 26px; border-radius: 14px;
-    background: var(--bg2); border: 1.5px solid var(--border);
-    color: #1976D2; font-size: 15px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 11px 22px; border-radius: 6px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text); font-size: 14px; font-weight: 700;
     text-decoration: none; font-family: inherit;
-    transition: all 0.25s;
+    transition: all 0.15s;
   }
   .fp-cta-secondary:hover {
-    border-color: #1976D2; background: rgba(25,118,210,0.06);
-    transform: translateY(-2px); box-shadow: 0 4px 16px rgba(25,118,210,0.1);
+    border-color: #1565C0; color: #1565C0;
   }
   .fp-cta-ghost {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 14px 26px; border-radius: 14px;
-    color: var(--text2); font-size: 15px; font-weight: 700;
-    text-decoration: none; font-family: inherit; transition: all 0.2s;
+    padding: 11px 22px; border-radius: 6px;
+    color: var(--text2); font-size: 14px; font-weight: 700;
+    text-decoration: none; font-family: inherit; transition: color 0.15s;
   }
-  .fp-cta-ghost:hover { color: #1976D2; }
+  .fp-cta-ghost:hover { color: #1565C0; }
 
   .fp-trust-row {
-    display: flex; flex-wrap: wrap; gap: 16px;
-    justify-content: center; margin-top: 28px;
+    display: flex; flex-wrap: wrap; gap: 18px;
+    justify-content: flex-start; margin-top: 24px;
   }
   .fp-trust-item {
     display: flex; align-items: center; gap: 5px;
-    font-size: 12px; font-weight: 600; color: var(--text3);
+    font-size: 12.5px; font-weight: 600; color: var(--text3);
   }
 
   /* ═══ CAPABILITIES ═══ */
@@ -1232,54 +1192,38 @@ const fpStyles = `
   .fp-cap-header { text-align: left; margin-bottom: 40px; }
   .fp-cap-label {
     display: inline-flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 800; color: #1976D2;
-    text-transform: uppercase; letter-spacing: 0.08em;
+    font-size: 12px; font-weight: 700; color: #1565C0;
+    text-transform: uppercase; letter-spacing: 0.06em;
     margin-bottom: 10px;
   }
   .fp-cap-heading {
-    font-size: clamp(22px,3vw,32px); font-weight: 900;
-    color: var(--text); margin: 0; letter-spacing: -0.03em;
+    font-size: clamp(20px,2.8vw,28px); font-weight: 800;
+    color: var(--text); margin: 0; letter-spacing: -0.02em;
   }
-  .fp-gradient-text {
-    background: linear-gradient(135deg, #1976D2, #42A5F5);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
+  .fp-gradient-text { color: #1565C0; }
   .fp-cap-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
   }
   .fp-cap-card {
     display: flex; align-items: flex-start; gap: 14px;
-    padding: 22px; border-radius: 16px;
-    background: var(--bg); border: 1px solid var(--border);
-    transition: all 0.25s; position: relative; overflow: hidden;
+    padding: 20px; background: var(--bg);
+    transition: background 0.15s;
   }
-  .fp-cap-card::before {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(25,118,210,0.03) 0%, transparent 60%);
-    opacity: 0; transition: opacity 0.25s;
-  }
-  .fp-cap-card:hover::before { opacity: 1; }
-  .fp-cap-card:hover {
-    border-color: rgba(25,118,210,0.25);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 24px rgba(25,118,210,0.08);
-  }
+  .fp-cap-card:hover { background: var(--bg2); }
   .fp-cap-check {
-    flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px;
-    background: rgba(25,118,210,0.08); color: #1976D2;
+    flex-shrink: 0; width: 30px; height: 30px; border-radius: 6px;
+    background: rgba(21,101,192,0.08); color: #1565C0;
     display: flex; align-items: center; justify-content: center;
-    position: relative; z-index: 1; transition: all 0.25s;
-  }
-  .fp-cap-card:hover .fp-cap-check {
-    background: linear-gradient(135deg, #1976D2, #42A5F5);
-    color: #fff; box-shadow: 0 4px 14px rgba(25,118,210,0.25);
   }
   .fp-cap-text {
-    font-size: 15px; color: var(--text); line-height: 1.6;
-    margin: 5px 0 0; font-weight: 600; position: relative; z-index: 1;
+    font-size: 14.5px; color: var(--text); line-height: 1.6;
+    margin: 4px 0 0; font-weight: 600;
   }
 
   /* ═══ MOCKUP ═══ */
@@ -1288,9 +1232,8 @@ const fpStyles = `
   }
   .fp-visual-inner { max-width: 100%; margin: 0 auto; }
   .fp-mockup {
-    border-radius: 18px; overflow: hidden;
+    border-radius: 10px; overflow: hidden;
     border: 1px solid var(--border);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.08), 0 1px 0 var(--border);
     background: var(--bg2);
   }
   .fp-mockup-bar {
@@ -1377,41 +1320,29 @@ const fpStyles = `
   }
   .fp-related-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
   }
   .fp-related-card {
     display: flex; align-items: center; gap: 14px;
-    padding: 16px 18px; border-radius: 14px;
-    background: var(--bg); border: 1px solid var(--border);
-    text-decoration: none; transition: all 0.25s;
-    position: relative; overflow: hidden;
+    padding: 16px 18px;
+    background: var(--bg);
+    text-decoration: none; transition: background 0.15s;
   }
-  .fp-related-card::before {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(135deg, rgba(25,118,210,0.04) 0%, transparent 60%);
-    opacity: 0; transition: opacity 0.25s;
-  }
-  .fp-related-card:hover::before { opacity: 1; }
-  .fp-related-card:hover {
-    border-color: rgba(25,118,210,0.25);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 20px rgba(25,118,210,0.08);
-  }
+  .fp-related-card:hover { background: var(--bg2); }
   .fp-related-icon {
-    width: 40px; height: 40px; border-radius: 11px;
-    background: rgba(25,118,210,0.08); color: #1976D2;
+    width: 36px; height: 36px; border-radius: 6px;
+    background: rgba(21,101,192,0.08); color: #1565C0;
     display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; position: relative; z-index: 1;
-    transition: all 0.25s;
+    flex-shrink: 0;
   }
-  .fp-related-card:hover .fp-related-icon {
-    background: linear-gradient(135deg, #1976D2, #42A5F5);
-    color: #fff; box-shadow: 0 4px 14px rgba(25,118,210,0.25);
-  }
-  .fp-related-info { flex: 1; min-width: 0; position: relative; z-index: 1; }
+  .fp-related-info { flex: 1; min-width: 0; }
   .fp-related-name {
-    display: block; font-size: 14px; font-weight: 800;
+    display: block; font-size: 14px; font-weight: 700;
     color: var(--text); margin-bottom: 2px;
   }
   .fp-related-desc {
@@ -1419,35 +1350,36 @@ const fpStyles = `
   }
   .fp-related-arrow {
     color: var(--text3); flex-shrink: 0;
-    opacity: 0; transition: all 0.25s; transform: translateX(-4px);
-    position: relative; z-index: 1;
+    opacity: 0; transition: opacity 0.15s;
   }
-  .fp-related-card:hover .fp-related-arrow {
-    opacity: 1; color: #1976D2; transform: translateX(0);
-  }
+  .fp-related-card:hover .fp-related-arrow { opacity: 1; }
 
   /* ═══ BOTTOM CTA ═══ */
   .fp-bottom-cta {
     position: relative;
     padding: clamp(40px,6vh,64px) clamp(16px,4vw,24px);
-    text-align: center; overflow: hidden;
+    text-align: left; overflow: hidden;
+    background: #1565C0;
   }
-  .fp-bottom-bg {
-    position: absolute; inset: 0; pointer-events: none;
-    border-top: 1px solid var(--border);
-  }
+  .fp-bottom-bg { display: none; }
   .fp-bottom-orb-1, .fp-bottom-orb-2 { display: none; }
-  .fp-bottom-inner { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
-  .fp-bottom-award { color: #1976D2; margin-bottom: 16px; }
+  .fp-bottom-inner { position: relative; z-index: 1; max-width: 100%; margin: 0; }
+  .fp-bottom-award { display: none; }
   .fp-bottom-h {
-    font-size: clamp(24px,3.5vw,34px); font-weight: 900;
-    color: var(--text); margin: 0 0 12px;
-    letter-spacing: -0.03em; line-height: 1.15;
+    font-size: clamp(22px,3.2vw,30px); font-weight: 800;
+    color: #fff; margin: 0 0 10px;
+    letter-spacing: -0.02em; line-height: 1.2;
   }
   .fp-bottom-sub {
-    font-size: 15px; color: var(--text2);
-    line-height: 1.65; margin: 0 0 32px;
+    font-size: 15px; color: rgba(255,255,255,0.85);
+    line-height: 1.6; margin: 0 0 28px;
   }
+  .fp-bottom-cta .fp-cta-primary {
+    background: #fff; border-color: #fff; color: #1565C0;
+  }
+  .fp-bottom-cta .fp-cta-primary:hover { background: rgba(255,255,255,0.9); }
+  .fp-bottom-cta .fp-cta-ghost { color: #fff; }
+  .fp-bottom-cta .fp-cta-ghost:hover { color: rgba(255,255,255,0.8); }
 
   /* ═══ RESPONSIVE ═══ */
   @media (max-width: 768px) {
