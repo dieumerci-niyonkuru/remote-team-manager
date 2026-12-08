@@ -96,6 +96,9 @@ const VideoLobby    = React.lazy(() => import('./pages/VideoLobby'))
 
 const FeaturePreview = React.lazy(() => import('./pages/FeaturePreview'))
 const Help            = React.lazy(() => import('./pages/Help'))
+const Pricing         = React.lazy(() => import('./pages/Pricing'))
+const Docs            = React.lazy(() => import('./pages/Docs'))
+const InfoPages       = React.lazy(() => import('./pages/InfoPages'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -133,6 +136,22 @@ function RouterContent() {
             <Route path="/forgot-password" element={<Public><ForgotPassword /></Public>} />
             <Route path="/about" element={<About />} />
             <Route path="/help" element={<Help />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/docs" element={<Docs />} />
+            <Route path="/blog" element={<InfoPages />} />
+            <Route path="/engineering-blog" element={<InfoPages />} />
+            <Route path="/design-blog" element={<InfoPages />} />
+            <Route path="/community" element={<InfoPages />} />
+            <Route path="/customer-stories" element={<InfoPages />} />
+            <Route path="/partner-program" element={<InfoPages />} />
+            <Route path="/news" element={<InfoPages />} />
+            <Route path="/media-kit" element={<InfoPages />} />
+            <Route path="/brand" element={<InfoPages />} />
+            <Route path="/careers" element={<InfoPages />} />
+            <Route path="/contact" element={<InfoPages />} />
+            <Route path="/security-info" element={<InfoPages />} />
+            <Route path="/accessibility-info" element={<InfoPages />} />
+            <Route path="/solutions" element={<InfoPages />} />
             <Route path="/onboarding" element={<Protected><Onboarding /></Protected>} />
             <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
             <Route path="/workspaces" element={<Protected><Workspaces /></Protected>} />
