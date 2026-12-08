@@ -9,6 +9,27 @@ import requests
 
 logger = logging.getLogger(__name__)
 
+
+def call_gemini(message, system_prompt):
+    url = f'https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent'
+    payload = {'contents': [{'parts': [{'text': message}]}]}
+    if system_prompt:
+        payload['systemInstruction'] = {'parts': [{'text': system_prompt}]}
+
+    resp = requests.post(url, params={'key': settings.GEMINI_API_KEY}, json=payload, timeout=20)
+    resp.raise_for_status()
+    data = resp.json()
+
+    candidates = data.get('candidates') or []
+    if not candidates:
+        raise ValueError(f'Gemini returned no candidates: {data}')
+    parts = candidates[0].get('content', {}).get('parts') or []
+    text = ''.join(p.get('text', '') for p in parts).strip()
+    if not text:
+        raise ValueError(f'Gemini returned empty text: {data}')
+    return text
+
+
 class AISuggestTasksView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -169,28 +190,36 @@ class AIChatView(APIView):
             return Response({'error': 'AI is not configured'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
         try:
-            reply = self._call_gemini(message, system_prompt)
+            reply = call_gemini(message, system_prompt)
         except Exception:
             logger.exception('Gemini chat request failed')
             return Response({'error': 'AI request failed'}, status=status.HTTP_502_BAD_GATEWAY)
 
         return Response({'data': {'message': reply}})
 
-    def _call_gemini(self, message, system_prompt):
-        url = f'https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent'
-        payload = {'contents': [{'parts': [{'text': message}]}]}
-        if system_prompt:
-            payload['systemInstruction'] = {'parts': [{'text': system_prompt}]}
 
-        resp = requests.post(url, params={'key': settings.GEMINI_API_KEY}, json=payload, timeout=20)
-        resp.raise_for_status()
-        data = resp.json()
+class AIGuideChatView(APIView):
+    """Real LLM-backed chat for the floating AI Guide widget.
 
-        candidates = data.get('candidates') or []
-        if not candidates:
-            raise ValueError(f'Gemini returned no candidates: {data}')
-        parts = candidates[0].get('content', {}).get('parts') or []
-        text = ''.join(p.get('text', '') for p in parts).strip()
-        if not text:
-            raise ValueError(f'Gemini returned empty text: {data}')
-        return text
+    Unlike AIChatView, this is public — the AI Guide widget also appears on
+    logged-out marketing pages (About, Pricing, Help, ...), so it can't
+    require authentication. Frontend sends {message, context} the same way.
+    """
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        message = (request.data.get('message') or '').strip()
+        system_prompt = request.data.get('context') or ''
+        if not message:
+            return Response({'error': 'message is required'}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not settings.GEMINI_API_KEY:
+            return Response({'error': 'AI is not configured'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+        try:
+            reply = call_gemini(message, system_prompt)
+        except Exception:
+            logger.exception('Gemini guide-chat request failed')
+            return Response({'error': 'AI request failed'}, status=status.HTTP_502_BAD_GATEWAY)
+
+        return Response({'data': {'message': reply}})

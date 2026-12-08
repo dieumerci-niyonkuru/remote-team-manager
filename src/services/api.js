@@ -161,6 +161,7 @@ export const ai = {
   write: d => api.post('/ai-suggestions/write/', d),
   insights: () => api.get('/ai-suggestions/insights/'),
   chat: d => api.post('/ai-suggestions/chat/', d),
+  guideChat: d => api.post('/ai-suggestions/guide-chat/', d),
 };
 
 export const automation = {

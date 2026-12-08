@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send, Bot, User, ChevronDown, Sparkles } from 'lucide-react';
+import { MessageCircle, X, Send, User, ChevronDown, Sparkles } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { ai } from '../../services/api';
+
+const GUIDE_SYSTEM_PROMPT = "You are RemoTeam's AI Guide, a friendly product assistant embedded on the RemoTeam website. RemoTeam is an all-in-one remote team management platform: projects, tasks, real-time chat, calendar, files, wiki, an AI assistant, HR, automations, analytics, integrations, and enterprise-grade security. Answer questions about RemoTeam clearly and concisely (2-4 sentences). If asked something unrelated to RemoTeam or team collaboration, politely steer the conversation back to how RemoTeam can help. Use **bold** sparingly for key terms.";
 
 export const KNOWLEDGE = {
   greeting: "Hi! I'm RemoTeam's AI Guide. I can help you navigate the platform, answer questions about features, and get you started. What would you like to know?",
@@ -90,16 +93,21 @@ export default function AIGuide() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const send = (text) => {
+  const send = async (text) => {
     if (!text.trim()) return;
     const userMsg = text.trim();
     setMessages(prev => [...prev, { role: 'user', text: userMsg }]);
     setInput('');
     setTyping(true);
-    setTimeout(() => {
+    try {
+      const res = await ai.guideChat({ message: userMsg, context: GUIDE_SYSTEM_PROMPT });
+      const reply = res.data?.message;
+      setMessages(prev => [...prev, { role: 'bot', text: reply || matchAnswer(userMsg) }]);
+    } catch {
       setMessages(prev => [...prev, { role: 'bot', text: matchAnswer(userMsg) }]);
+    } finally {
       setTyping(false);
-    }, 600 + Math.random() * 400);
+    }
   };
 
   return (
@@ -140,6 +148,7 @@ export default function AIGuide() {
           color: #fff;
         }
         .aig-header-icon .aig-ai-badge { width: 16px; height: 16px; bottom: -3px; right: -3px; border-width: 2px; }
+        .aig-avatar .aig-ai-badge { width: 12px; height: 12px; bottom: -2px; right: -2px; border-width: 1.5px; }
 
         .aig-panel {
           position: fixed; bottom: 92px; right: 24px; z-index: 9999;
@@ -298,7 +307,12 @@ export default function AIGuide() {
             {messages.map((m, i) => (
               <div key={i} className={`aig-msg ${m.role === 'bot' ? 'bot' : 'user'}`}>
                 <div className="aig-avatar">
-                  {m.role === 'bot' ? <Bot size={15} /> : <User size={15} />}
+                  {m.role === 'bot' ? (
+                    <div className="aig-logo-mark">
+                      <img src="/remoteteam-logo.png" alt="" />
+                      <span className="aig-ai-badge"><Sparkles size={6} /></span>
+                    </div>
+                  ) : <User size={15} />}
                 </div>
                 <div className="aig-bubble" dangerouslySetInnerHTML={{
                   __html: m.text
@@ -309,7 +323,12 @@ export default function AIGuide() {
             ))}
             {typing && (
               <div className="aig-msg bot">
-                <div className="aig-avatar"><Bot size={15} /></div>
+                <div className="aig-avatar">
+                  <div className="aig-logo-mark">
+                    <img src="/remoteteam-logo.png" alt="" />
+                    <span className="aig-ai-badge"><Sparkles size={6} /></span>
+                  </div>
+                </div>
                 <div className="aig-bubble">
                   <div className="aig-typing"><span /><span /><span /></div>
                 </div>
