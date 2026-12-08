@@ -114,43 +114,51 @@ export default function About() {
             A small, focused team building for the future of remote work from Rwanda.
           </p>
 
-          {/* Team Cards — Big Photos */}
-          <div className="about-team-hero-grid">
+          {/* Team Cards — Professional Photo Grid */}
+          <div className="about-team-grid-v2">
             {/* Dieu Merci */}
-            <div className="about-team-hero-card">
-              <div className="about-team-hero-photo">
-                <span>DN</span>
+            <div className="about-team-card-v2">
+              <div className="about-team-photo-v2">
+                <span className="about-team-photo-fallback">DN</span>
                 <img src="/founder.jpg" alt="Dieu Merci Niyonkuru" onError={e => { e.currentTarget.style.display = 'none'; }} />
               </div>
-              <h3 style={{ fontSize: 'clamp(18px,2.5vw,22px)', fontWeight: 800, color: 'var(--text)', margin: '0 0 4px' }}>Dieu Merci Niyonkuru</h3>
-              <p style={{ fontSize: 14, color: '#1976D2', fontWeight: 700, margin: '0 0 10px' }}>Founder & CEO of RemoTeam</p>
-              <p style={{ fontSize: 'clamp(13px,1.4vw,14px)', color: 'var(--text2)', lineHeight: 1.7, margin: '0 0 14px', maxWidth: 400 }}>
-                Software engineer and entrepreneur passionate about building tools that make remote teams
-                more productive. Created RemoTeam to solve the real challenges of distributed work.
-              </p>
-              <div className="team-social-links" style={{ justifyContent: 'center' }}>
-                <a href="https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#1976D2' }} title="LinkedIn"><LinkedinIcon /></a>
-                <a href="https://x.com/dieumercin21" target="_blank" rel="noreferrer" className="team-social-link" style={{ '--sl-color': '#1565C0' }} title="X"><XIcon /></a>
-                <a href="mailto:dieumercin21@gmail.com" className="team-social-link" style={{ '--sl-color': '#2196F3' }} title="Email"><Mail size={15} /></a>
-                <a href="tel:+250793516483" className="team-social-link" style={{ '--sl-color': '#42A5F5' }} title="Phone"><Phone size={15} /></a>
+              <div className="about-team-info-v2">
+                <div className="about-team-name-row">
+                  <h3>Dieu Merci Niyonkuru</h3>
+                  <div className="about-team-socials-inline">
+                    <a href="https://x.com/dieumercin21" target="_blank" rel="noreferrer" title="X"><XIcon size={14} /></a>
+                    <a href="https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/" target="_blank" rel="noreferrer" title="LinkedIn"><LinkedinIcon size={14} /></a>
+                    <a href="mailto:dieumercin21@gmail.com" title="Email"><Mail size={14} /></a>
+                    <a href="tel:+250793516483" title="Phone"><Phone size={14} /></a>
+                  </div>
+                </div>
+                <p className="about-team-role-v2">Founder & CEO of RemoTeam</p>
+                <p className="about-team-bio-v2">
+                  Software engineer and entrepreneur passionate about building tools that make remote teams
+                  more productive. Created RemoTeam to solve the real challenges of distributed work.
+                </p>
               </div>
             </div>
 
             {/* Kellia */}
-            <div className="about-team-hero-card">
-              <div className="about-team-hero-photo">
-                <span>BK</span>
+            <div className="about-team-card-v2">
+              <div className="about-team-photo-v2">
+                <span className="about-team-photo-fallback">BK</span>
                 <img src="/kellia.png" alt="BERWA KAYITARE Kellia" onError={e => { e.currentTarget.style.display = 'none'; }} />
               </div>
-              <h3 style={{ fontSize: 'clamp(18px,2.5vw,22px)', fontWeight: 800, color: 'var(--text)', margin: '0 0 4px' }}>BERWA KAYITARE Kellia</h3>
-              <p style={{ fontSize: 14, color: '#1976D2', fontWeight: 700, margin: '0 0 10px' }}>Co-Founder & Product Designer</p>
-              <p style={{ fontSize: 'clamp(13px,1.4vw,14px)', color: 'var(--text2)', lineHeight: 1.7, margin: '0 0 14px', maxWidth: 400 }}>
-                Creative product designer with a keen eye for detail and a passion for user-centered design.
-                Drives the design vision that makes RemoTeam beautiful and delightful for teams worldwide.
-              </p>
-              <div className="team-social-links" style={{ justifyContent: 'center' }}>
-                <a href="mailto:berwakellia22@gmail.com" className="team-social-link" style={{ '--sl-color': '#2196F3' }} title="Email"><Mail size={15} /></a>
-                <a href="tel:+250791888161" className="team-social-link" style={{ '--sl-color': '#42A5F5' }} title="Phone"><Phone size={15} /></a>
+              <div className="about-team-info-v2">
+                <div className="about-team-name-row">
+                  <h3>BERWA KAYITARE Kellia</h3>
+                  <div className="about-team-socials-inline">
+                    <a href="mailto:berwakellia22@gmail.com" title="Email"><Mail size={14} /></a>
+                    <a href="tel:+250791888161" title="Phone"><Phone size={14} /></a>
+                  </div>
+                </div>
+                <p className="about-team-role-v2">Co-Founder & Product Designer</p>
+                <p className="about-team-bio-v2">
+                  Creative product designer with a keen eye for detail and a passion for user-centered design.
+                  Drives the design vision that makes RemoTeam beautiful and delightful for teams worldwide.
+                </p>
               </div>
             </div>
           </div>
@@ -337,72 +345,81 @@ export default function About() {
           grid-template-columns: repeat(4, 1fr);
           gap: 16px;
         }
-        .about-team-hero-grid {
+        .about-team-grid-v2 {
           display: grid;
           grid-template-columns: repeat(2, 1fr);
-          gap: clamp(20px,3vw,32px);
+          gap: clamp(28px,4vw,48px);
           margin-top: 8px;
+          text-align: left;
         }
-        .about-team-hero-card {
-          padding: clamp(20px,3vw,28px) clamp(16px,2.5vw,24px);
-          background: var(--bg-card);
-          border: 1px solid var(--border);
-          border-radius: 10px;
+        .about-team-card-v2 {
           display: flex;
           flex-direction: column;
-          align-items: center;
-          text-align: center;
-          transition: border-color 0.2s;
         }
-        .about-team-hero-card:hover {
-          border-color: var(--brand);
-        }
-        .about-team-hero-photo {
-          width: clamp(120px,15vw,160px);
-          height: clamp(120px,15vw,160px);
-          border-radius: 50%;
+        .about-team-photo-v2 {
           position: relative;
-          background: #1565C0;
+          width: 100%;
+          aspect-ratio: 1 / 1;
+          border-radius: 20px;
+          overflow: hidden;
+          background: linear-gradient(135deg, #1976D2, #1565C0);
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: clamp(36px,5vw,56px);
+          margin-bottom: 18px;
+        }
+        .about-team-photo-fallback {
+          font-size: clamp(40px,6vw,64px);
           font-weight: 800;
           color: #fff;
-          border: 3px solid var(--border);
-          margin-bottom: 14px;
-          overflow: hidden;
         }
-        .about-team-hero-photo img {
+        .about-team-photo-v2 img {
           position: absolute;
           inset: 0;
           width: 100%;
           height: 100%;
           object-fit: cover;
-          border-radius: 50%;
         }
-        .team-social-links {
-          display: flex;
-          gap: 6px;
-          margin-top: 12px;
+        .about-team-info-v2 {
+          padding: 0 2px;
         }
-        .team-social-link {
-          width: 32px;
-          height: 32px;
-          border-radius: 6px;
-          background: transparent;
-          border: 1px solid var(--border);
+        .about-team-name-row {
           display: flex;
           align-items: center;
-          justify-content: center;
-          color: var(--text2);
-          text-decoration: none;
-          transition: all 0.15s;
+          justify-content: space-between;
+          gap: 12px;
+          flex-wrap: wrap;
         }
-        .team-social-link:hover {
-          background: #1565C0;
-          color: #fff;
-          border-color: #1565C0;
+        .about-team-name-row h3 {
+          font-size: clamp(17px,2.2vw,20px);
+          font-weight: 800;
+          color: var(--text);
+          margin: 0;
+        }
+        .about-team-socials-inline {
+          display: flex;
+          gap: 10px;
+          flex-shrink: 0;
+        }
+        .about-team-socials-inline a {
+          color: var(--text3);
+          display: flex;
+          transition: color 0.15s;
+        }
+        .about-team-socials-inline a:hover {
+          color: #1565C0;
+        }
+        .about-team-role-v2 {
+          font-size: 13.5px;
+          color: #1565C0;
+          font-weight: 700;
+          margin: 4px 0 10px;
+        }
+        .about-team-bio-v2 {
+          font-size: clamp(13px,1.4vw,14.5px);
+          color: var(--text2);
+          line-height: 1.75;
+          margin: 0;
         }
         .about-whoweare-grid {
           display: grid;
@@ -410,7 +427,7 @@ export default function About() {
           gap: 20px;
         }
         @media (max-width: 900px) {
-          .about-team-hero-grid { grid-template-columns: 1fr; max-width: 480px; margin-left: auto; margin-right: auto; }
+          .about-team-grid-v2 { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; }
         }
         @media (max-width: 768px) {
           .about-stats-grid { grid-template-columns: repeat(2, 1fr); }
