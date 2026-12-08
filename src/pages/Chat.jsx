@@ -23,6 +23,14 @@ function useIsMobile(breakpoint = 768) {
 
 const inputStyle = { width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
 
+// The API returns each reaction's `user` as a full user object ({id, username, ...}),
+// but local optimistic updates key reactions by raw user id. Normalize to the same
+// shape on every load so "did I react" checks and toggling stay consistent instead
+// of drifting out of sync with the server after a reload.
+function normalizeReaction(r) {
+  return { emoji: r.emoji, user: (r.user && typeof r.user === 'object') ? r.user.id : r.user };
+}
+
 export default function Chat() {
   const { activeWorkspace, user, lang = 'en' } = useStore();
   const navigate = useNavigate();
@@ -68,6 +76,7 @@ export default function Chat() {
   const [typingUsers, setTypingUsers] = useState([]);
   const [savedMessages, setSavedMessages] = useState(() => { try { return JSON.parse(localStorage.getItem('rtm-saved-msgs') || '[]'); } catch { return []; } });
   const [showSaved, setShowSaved] = useState(false);
+  const [showPinned, setShowPinned] = useState(false);
   const [unreadCounts, setUnreadCounts] = useState({});
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -218,7 +227,7 @@ export default function Chat() {
       setMessages(msgs);
       const initialReactions = {};
       msgs.forEach(m => {
-        if (m.reactions?.length) initialReactions[m.id] = m.reactions;
+        if (m.reactions?.length) initialReactions[m.id] = m.reactions.map(normalizeReaction);
       });
       setMessageReactions(prev => ({ ...prev, ...initialReactions }));
     } catch {
@@ -255,7 +264,7 @@ export default function Chat() {
             });
           }
           if (msg.reactions) {
-            setMessageReactions(prev => ({ ...prev, [msg.id]: msg.reactions }));
+            setMessageReactions(prev => ({ ...prev, [msg.id]: msg.reactions.map(normalizeReaction) }));
           }
         }
         if (data.type === 'typing' && data.user) {
@@ -357,6 +366,11 @@ export default function Chat() {
       const replies = unwrapData(res);
       setThreadReplies(replies);
       setReplyCounts(prev => ({ ...prev, [msg.id]: replies.length }));
+      const initialReactions = {};
+      replies.forEach(m => {
+        if (m.reactions?.length) initialReactions[m.id] = m.reactions.map(normalizeReaction);
+      });
+      setMessageReactions(prev => ({ ...prev, ...initialReactions }));
     } catch { setThreadReplies([]); } finally { setLoadingThread(false); }
   };
 
@@ -479,13 +493,21 @@ export default function Chat() {
 
   const handlePinMessage = async (msgId) => {
     if (demoMode) {
-      setMessages(prev => prev.map(m => m.id === msgId ? { ...m, pinned: !m.pinned } : m));
-      toast.success('Message pinned');
+      let nowPinned = false;
+      setMessages(prev => prev.map(m => {
+        if (m.id !== msgId) return m;
+        nowPinned = !m.is_pinned;
+        return { ...m, is_pinned: nowPinned };
+      }));
+      toast.success(nowPinned ? 'Message pinned' : 'Message unpinned');
       return;
     }
     try {
-      await chat.pinMessage(msgId);
-      toast.success('Message pinned');
+      const res = await chat.pinMessage(msgId);
+      const nowPinned = !!unwrapData(res).is_pinned;
+      setMessages(prev => prev.map(m => m.id === msgId ? { ...m, is_pinned: nowPinned } : m));
+      setThreadReplies(prev => prev.map(m => m.id === msgId ? { ...m, is_pinned: nowPinned } : m));
+      toast.success(nowPinned ? 'Message pinned' : 'Message unpinned');
     } catch {
       toast.error('Failed to pin message');
     }
@@ -776,10 +798,10 @@ export default function Chat() {
               </button>
             )}
             {!isThread && (
-              <button onClick={() => handlePinMessage(msg.id)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
+              <button onClick={() => handlePinMessage(msg.id)} style={{ background: msg.is_pinned ? 'rgba(25,118,210,0.1)' : 'none', borderRadius: 4, border: 'none', color: msg.is_pinned ? 'var(--brand)' : 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
                 onMouseEnter={e => e.currentTarget.style.color = 'var(--brand)'}
-                onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}
-                title="Pin message">
+                onMouseLeave={e => e.currentTarget.style.color = msg.is_pinned ? 'var(--brand)' : 'var(--text3)'}
+                title={msg.is_pinned ? 'Unpin message' : 'Pin message'}>
                 <Pin size={12} />
               </button>
             )}
@@ -909,6 +931,12 @@ export default function Chat() {
                 <button onClick={() => setShowSaved(!showSaved)} title={`Saved messages (${savedMessages.length})`} style={{ width: 32, height: 32, borderRadius: 8, background: showSaved ? '#f59e0b' : 'var(--bg3)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: showSaved ? '#fff' : 'var(--text3)', flexShrink: 0, position: 'relative' }}>
                   <Bookmark size={15} />
                   {savedMessages.length > 0 && <span style={{ position: 'absolute', top: -2, right: -2, width: 14, height: 14, borderRadius: '50%', background: '#f59e0b', color: '#fff', fontSize: 8, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{savedMessages.length}</span>}
+                </button>
+              )}
+              {!threadMsg && activeChannel && (
+                <button onClick={() => setShowPinned(!showPinned)} title={`Pinned messages (${messages.filter(m => m.is_pinned).length})`} style={{ width: 32, height: 32, borderRadius: 8, background: showPinned ? 'var(--brand)' : 'var(--bg3)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: showPinned ? '#fff' : 'var(--text3)', flexShrink: 0, position: 'relative' }}>
+                  <Pin size={15} />
+                  {messages.filter(m => m.is_pinned).length > 0 && <span style={{ position: 'absolute', top: -2, right: -2, width: 14, height: 14, borderRadius: '50%', background: 'var(--brand)', color: '#fff', fontSize: 8, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{messages.filter(m => m.is_pinned).length}</span>}
                 </button>
               )}
               {!threadMsg && activeChannel && !activeChannel.is_dm && (
@@ -1046,6 +1074,42 @@ export default function Chat() {
                 </div>
               )}
 
+              {/* Pinned messages panel */}
+              {showPinned && !threadMsg && (
+                <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: isMobile ? 280 : 300, background: 'var(--bg2)', borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column', zIndex: 15, boxShadow: '-4px 0 16px rgba(0,0,0,0.3)' }}>
+                  <div style={{ padding: '10px 14px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 6 }}><Pin size={14} style={{ color: 'var(--brand)' }} /> Pinned ({messages.filter(m => m.is_pinned).length})</span>
+                    <button onClick={() => setShowPinned(false)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 2, display: 'flex' }}><X size={14} /></button>
+                  </div>
+                  <div style={{ flex: 1, overflowY: 'auto', padding: '8px 10px' }}>
+                    {messages.filter(m => m.is_pinned).length === 0 ? (
+                      <div style={{ textAlign: 'center', padding: 20 }}>
+                        <Pin size={20} style={{ color: 'var(--text3)', margin: '0 auto 8px', display: 'block', opacity: 0.5 }} />
+                        <p style={{ fontSize: 12, color: 'var(--text3)', margin: 0 }}>No pinned messages yet</p>
+                        <p style={{ fontSize: 10, color: 'var(--text3)', margin: '4px 0 0' }}>Click the pin icon on any message to pin it here</p>
+                      </div>
+                    ) : (
+                      [...messages].filter(m => m.is_pinned).reverse().map((msg, i) => {
+                        const sender = msg.sender || msg.user || {};
+                        return (
+                          <div key={msg.id || i} onClick={() => { setShowPinned(false); scrollToMessage(msg.id); }}
+                            style={{ padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, marginBottom: 6, border: '1px solid var(--border)', borderLeft: '3px solid var(--brand)', cursor: 'pointer' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+                              <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>{sender.first_name || sender.username || 'Unknown'}</span>
+                              <button onClick={e => { e.stopPropagation(); handlePinMessage(msg.id); }} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: 2, fontSize: 10 }}>
+                                <X size={10} />
+                              </button>
+                            </div>
+                            <p style={{ fontSize: 12, color: 'var(--text2)', margin: 0, lineHeight: 1.4 }}>{msg.content}</p>
+                            <span style={{ fontSize: 9, color: 'var(--text3)', marginTop: 3, display: 'block' }}>{msg.created_at ? new Date(msg.created_at).toLocaleDateString() : ''}</span>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Channel Info / Rules Panel */}
               {showChannelInfo && !threadMsg && activeChannel && !activeChannel.is_dm && (
                 <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: isMobile ? 300 : 320, background: 'var(--bg2)', borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column', zIndex: 15, boxShadow: '-4px 0 16px rgba(0,0,0,0.1)' }}>
@@ -1105,7 +1169,7 @@ export default function Chat() {
                               { icon: Users, label: 'Followers', count: members.length, action: () => { setShowChannelInfo(false); setShowMembers(true); } },
                               { icon: Search, label: 'Find in Channel', action: () => { setShowChannelInfo(false); setShowSearch(true); } },
                               { icon: Reply, label: 'Replies', count: Object.values(replyCounts).reduce((a, b) => a + b, 0), action: () => toast('Thread replies panel') },
-                              { icon: Pin, label: 'Pinned Messages', count: messages.filter(m => m.pinned).length, action: () => toast('Pinned messages') },
+                              { icon: Pin, label: 'Pinned Messages', count: messages.filter(m => m.is_pinned).length, action: () => { setShowChannelInfo(false); setShowPinned(true); } },
                               { icon: CheckSquare, label: 'Assigned', action: () => navigate('/tasks') },
                               { icon: Shield, label: 'Settings', action: () => setEditingRules(true) },
                             ].map(item => (
