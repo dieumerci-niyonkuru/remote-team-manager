@@ -357,10 +357,10 @@ export default function About() {
         }
         .about-team-photo-v2 {
           position: relative;
-          width: 86px;
-          height: 86px;
+          width: 116px;
+          height: 116px;
           flex-shrink: 0;
-          border-radius: 10px;
+          border-radius: 12px;
           overflow: hidden;
           background: linear-gradient(135deg, #1976D2, #1565C0);
           display: flex;
@@ -368,7 +368,7 @@ export default function About() {
           justify-content: center;
         }
         .about-team-photo-fallback {
-          font-size: 26px;
+          font-size: 32px;
           font-weight: 800;
           color: #fff;
         }
