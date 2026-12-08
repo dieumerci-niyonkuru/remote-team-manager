@@ -2,6 +2,7 @@ import uuid
 from rest_framework import generics, viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from .models import ChatRoom, Message, MessageReaction, ReadReceipt
 from .serializers import ChatRoomSerializer, MessageSerializer
@@ -15,12 +16,16 @@ class ChannelViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         workspace_id = self.request.query_params.get('workspace')
-        qs = ChatRoom.objects.filter(
-            room_type__in=['group', 'workspace'],
-            participants=user,
-        )
+        show_all = str(self.request.query_params.get('all', '')).lower() in ('1', 'true')
+        qs = ChatRoom.objects.filter(room_type__in=['group', 'workspace'])
         if workspace_id:
             qs = qs.filter(workspace_id=workspace_id)
+        if show_all:
+            # Browsing channels to find one to join — scope to workspaces the user
+            # belongs to (not just ones they've already joined), never beyond that.
+            qs = qs.filter(workspace__members=user)
+        else:
+            qs = qs.filter(participants=user)
         return qs.distinct()
 
     def create(self, request, *args, **kwargs):
@@ -86,9 +91,17 @@ class ChannelViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def join(self, request, pk=None):
-        room = self.get_object()
+        # Deliberately not self.get_object(): the default queryset only returns
+        # rooms the user has already joined, so a not-yet-joined channel would
+        # always 404 here. Joining only requires being a member of the room's
+        # workspace, never prior participation.
+        room = get_object_or_404(
+            ChatRoom.objects.filter(room_type__in=['group', 'workspace'], workspace__members=request.user),
+            pk=pk,
+        )
         room.participants.add(request.user)
-        return Response({'message': 'Joined channel.'})
+        data = ChatRoomSerializer(room, context={'request': request}).data
+        return Response({'message': 'Joined channel.', 'data': data})
 
     @action(detail=True, methods=['post'])
     def leave(self, request, pk=None):
