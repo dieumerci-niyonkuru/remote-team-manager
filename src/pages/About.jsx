@@ -378,7 +378,7 @@ export default function About() {
           inset: 0;
           width: 100%;
           height: 100%;
-          object-fit: cover;
+          object-fit: contain;
         }
         .about-team-info-v2 {
           padding: 0 2px;
