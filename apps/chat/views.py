@@ -47,7 +47,9 @@ class ChannelViewSet(viewsets.ModelViewSet):
         if workspace_id:
             from apps.workspaces.models import Workspace
             try:
-                workspace = Workspace.objects.get(id=workspace_id)
+                # members=request.user: creating a channel requires actually
+                # belonging to its workspace, not just knowing its id.
+                workspace = Workspace.objects.get(id=workspace_id, members=request.user)
             except (Workspace.DoesNotExist, ValueError, TypeError):
                 return Response(
                     {'detail': 'Workspace not found.'},
