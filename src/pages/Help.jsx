@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   HelpCircle, Shield, FileText, Users, Lock, Eye, Bell,
@@ -242,6 +242,13 @@ function ContactForm() {
 export default function Help() {
   const [activePolicy, setActivePolicy] = useState('privacy');
   const currentPolicy = POLICIES.find(p => p.id === activePolicy);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const el = document.getElementById(location.hash.slice(1));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [location.hash]);
 
   return (
     <div className="hp-root">

@@ -137,7 +137,7 @@ const FOOTER_COLS = [
       { label: 'Careers', to: '/careers' },
       { label: 'Engineering Blog', to: '/engineering-blog' },
       { label: 'Design Blog', to: '/design-blog' },
-      { label: 'Contact Us', to: '/contact' },
+      { label: 'Contact Us', to: '/help#contact' },
     ],
   },
 ];
@@ -253,6 +253,47 @@ export default function Footer() {
         .ft-root {
           font-family: var(--font-body);
           background: var(--bg);
+        }
+
+        /* ── CTA band ── */
+        .ft-cta-band {
+          position: relative;
+          background: linear-gradient(135deg, #1976D2, #0d47a1);
+          padding: clamp(40px, 6vw, 64px) clamp(16px, 4vw, 32px) clamp(56px, 7vw, 76px);
+        }
+        .ft-cta-content {
+          position: relative;
+          z-index: 1;
+          max-width: 1280px;
+          margin: 0 auto;
+          text-align: center;
+        }
+        .ft-cta-content h2 {
+          font-size: clamp(22px, 3.2vw, 32px);
+          font-weight: 800;
+          color: #fff;
+          margin: 0 0 24px;
+          letter-spacing: -0.02em;
+        }
+        .ft-cta-btn {
+          display: inline-block;
+          padding: 13px 32px;
+          border-radius: 6px;
+          background: #fff;
+          color: #0d47a1;
+          font-size: 14px;
+          font-weight: 800;
+          letter-spacing: 0.02em;
+          text-transform: uppercase;
+          text-decoration: none;
+          transition: background 0.15s;
+        }
+        .ft-cta-btn:hover { background: rgba(255,255,255,0.9); }
+        .ft-cta-wave {
+          position: absolute;
+          left: 0; right: 0; bottom: -1px;
+          width: 100%; height: 40px;
+          display: block;
         }
 
         /* ── Top utility bar ── */
@@ -487,6 +528,17 @@ export default function Footer() {
           .ft-copyright { text-align: left; }
         }
       `}</style>
+
+      {/* ── CTA band ── */}
+      <div className="ft-cta-band">
+        <div className="ft-cta-content">
+          <h2>Try RemoTeam with your team for free</h2>
+          <Link to="/register" className="ft-cta-btn">Get Started</Link>
+        </div>
+        <svg className="ft-cta-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 L0,16 Q720,70 1440,8 L1440,0 Z" fill="var(--bg)" />
+        </svg>
+      </div>
 
       {/* ── Top utility bar ── */}
       <div className="ft-top-bar">

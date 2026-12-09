@@ -156,8 +156,11 @@ function TopBar() {
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) return; // let the target page scroll to its own anchor instead
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
   return null;
 }
 
