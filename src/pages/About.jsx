@@ -364,7 +364,7 @@ export default function About() {
         }
         .about-team-grid-v3 {
           display: grid;
-          grid-template-columns: repeat(2, 1fr);
+          grid-template-columns: repeat(2, minmax(0, 300px));
           gap: clamp(20px,3vw,32px);
           text-align: left;
         }

@@ -17,7 +17,7 @@ export default function ScrollToTopButton() {
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Scroll to top"
       style={{
-        position: 'fixed', bottom: 32, right: 32, zIndex: 500,
+        position: 'fixed', bottom: 92, right: 30, zIndex: 500,
         width: 44, height: 44, borderRadius: '50%',
         background: 'linear-gradient(135deg, var(--brand), var(--accent))',
         color: '#fff', border: 'none', cursor: 'pointer',
