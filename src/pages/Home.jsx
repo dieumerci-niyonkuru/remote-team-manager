@@ -845,7 +845,7 @@ export default function Home() {
       {/* ═══ PLATFORM CAPABILITIES ═══ */}
       <section className="capabilities-section">
         <div className="section-container">
-          <h2 className="capabilities-heading">PLATFORM CAPABILITIES</h2>
+          <h2 className="values-heading"><span className="values-dash" />Platform Capabilities<span className="values-dash" /></h2>
           <div className="capabilities-grid">
             {PLATFORM_CAPABILITIES.map(col => (
               <div key={col.heading} className="capabilities-col">
@@ -921,18 +921,6 @@ export default function Home() {
                 <h3 className="hiw-title">{item.title}</h3>
                 <p className="hiw-desc">{item.desc}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ LOGOS / TRUST BAR ═══ */}
-      <section className="trust-section">
-        <div className="section-container" style={{ textAlign: 'center' }}>
-          <p className="trust-label">Trusted by teams at</p>
-          <div className="trust-logos">
-            {['Acme Corp', 'GlobalTech', 'Quantum', 'NovaTech', 'Synapse', 'DataFlow'].map(name => (
-              <div key={name} className="trust-logo">{name}</div>
             ))}
           </div>
         </div>
@@ -1034,34 +1022,31 @@ export default function Home() {
           padding: clamp(60px,10vw,100px) clamp(16px,4vw,24px);
           background: var(--bg);
         }
-        .capabilities-heading {
-          font-size: clamp(22px,3.5vw,32px);
-          font-weight: 300;
-          letter-spacing: 0.08em;
-          color: var(--text);
-          margin: 0 0 clamp(32px,5vw,48px);
-          font-family: var(--font-display);
-        }
         .capabilities-grid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
           gap: clamp(24px,4vw,48px);
+          margin-top: clamp(28px,4vw,40px);
         }
+        .capabilities-col { text-align: center; }
         .capabilities-col-title {
           font-size: 13px;
-          font-weight: 600;
-          color: var(--text3);
+          font-weight: 700;
+          color: #1976D2;
+          text-transform: uppercase;
           margin: 0 0 24px;
-          letter-spacing: 0.02em;
+          letter-spacing: 0.08em;
         }
         .capabilities-items {
           display: flex;
           flex-direction: column;
+          align-items: center;
           gap: 20px;
         }
         .capabilities-item {
           display: flex;
           align-items: center;
+          justify-content: center;
           gap: 14px;
           cursor: default;
           transition: transform 0.2s;
@@ -1316,11 +1301,6 @@ export default function Home() {
         .hiw-title { font-size: 18px; font-weight: 800; color: var(--text); margin: 0 0 8px; font-family: var(--font-display); }
         .hiw-desc { font-size: 13px; color: var(--text3); line-height: 1.65; margin: 0; }
 
-        /* ── TRUST BAR ── */
-        .trust-section { padding: clamp(32px,5vw,48px) clamp(16px,4vw,24px); background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-        .trust-label { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.12em; margin: 0 0 20px; }
-        .trust-logos { display: flex; align-items: center; justify-content: center; gap: clamp(24px,4vw,48px); flex-wrap: wrap; }
-        .trust-logo { font-size: 15px; font-weight: 800; color: var(--text3); opacity: 0.5; letter-spacing: 0.02em; font-family: var(--font-display); }
 
         /* ── ANIMATIONS ── */
         @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
