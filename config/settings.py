@@ -88,6 +88,7 @@ INSTALLED_APPS = [
     'apps.feedback',
     'apps.events',
     'apps.meetings',
+    'apps.contact',
 ]
 
 # =========================
@@ -430,3 +431,4 @@ CELERY_BEAT_SCHEDULE = {
 
 # Email
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@remoteteam.app')
+CONTACT_RECIPIENT_EMAIL = config('CONTACT_RECIPIENT_EMAIL', default='dieumercin21@gmail.com')

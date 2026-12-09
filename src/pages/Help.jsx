@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import {
   HelpCircle, Shield, FileText, Users, Lock, Eye, Bell,
   CreditCard, Globe, Mail, Phone, MessageSquare, ChevronDown,
@@ -9,6 +10,7 @@ import {
   Layers, Compass
 } from 'lucide-react';
 import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
+import { contact } from '../services/api';
 
 const QUICK_NAV = [
   { label: 'Getting Started', href: '#getting-started', icon: Rocket },
@@ -186,6 +188,54 @@ function Accordion({ items }) {
         </div>
       ))}
     </div>
+  );
+}
+
+function ContactForm() {
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [loading, setLoading] = useState(false);
+  const set = (field) => (e) => setForm(prev => ({ ...prev, [field]: e.target.value }));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await contact.send(form);
+      toast.success("Message sent — we'll get back to you soon!");
+      setForm({ name: '', email: '', subject: '', message: '' });
+    } catch {
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="hp-cf-card">
+      <div className="hp-cf-name-row">
+        <div className="hp-cf-field">
+          <label>Name <span className="hp-cf-req">*</span></label>
+          <input type="text" required value={form.name} onChange={set('name')} placeholder="Your name" />
+        </div>
+        <div className="hp-cf-field">
+          <label>Email <span className="hp-cf-req">*</span></label>
+          <input type="email" required value={form.email} onChange={set('email')} placeholder="name@company.com" />
+        </div>
+      </div>
+      <div className="hp-cf-field">
+        <label>Subject <span className="hp-cf-req">*</span></label>
+        <input type="text" required value={form.subject} onChange={set('subject')} placeholder="What's this about?" />
+      </div>
+      <div className="hp-cf-field">
+        <label>Message <span className="hp-cf-req">*</span></label>
+        <textarea required rows={5} value={form.message} onChange={set('message')} placeholder="How can we help?" />
+      </div>
+      <button type="submit" disabled={loading} className="hp-cf-submit">
+        {loading ? (
+          <><span className="hp-cf-spinner" /> Sending...</>
+        ) : (<>Send Message <ArrowRight size={15} /></>)}
+      </button>
+    </form>
   );
 }
 
@@ -387,6 +437,11 @@ export default function Help() {
                 </Tag>
               );
             })}
+          </div>
+
+          <div className="hp-cf-wrap">
+            <h3 className="hp-cf-heading">Or send us a message directly</h3>
+            <ContactForm />
           </div>
         </div>
       </section>
@@ -770,6 +825,56 @@ const hpStyles = `
     font-size: 13px; font-weight: 700; color: #1565C0;
     padding: 5px 12px; border-radius: 4px;
     background: rgba(21,101,192,0.06);
+  }
+
+  /* ═══════════════ CONTACT FORM ═══════════════ */
+  .hp-cf-wrap {
+    max-width: 560px; margin: 36px auto 0;
+  }
+  .hp-cf-heading {
+    font-size: 16px; font-weight: 800; color: var(--text);
+    text-align: center; margin: 0 0 16px;
+  }
+  .hp-cf-card {
+    display: flex; flex-direction: column; gap: 16px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+  }
+  .hp-cf-name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hp-cf-field label {
+    display: block; font-size: 14px; font-weight: 600; color: var(--text);
+    margin-bottom: 6px;
+  }
+  .hp-cf-req { color: #dc2626; }
+  .hp-cf-field input, .hp-cf-field textarea {
+    width: 100%; padding: 11px 14px; border-radius: 10px; font-size: 14px;
+    background: var(--bg); border: 1.5px solid var(--border);
+    color: var(--text); outline: none; box-sizing: border-box;
+    font-family: inherit; resize: vertical; transition: border-color 0.15s;
+  }
+  .hp-cf-field input:focus, .hp-cf-field textarea:focus {
+    border-color: var(--text);
+  }
+  .hp-cf-field input::placeholder, .hp-cf-field textarea::placeholder {
+    color: var(--text3);
+  }
+  .hp-cf-submit {
+    width: 100%; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700;
+    background: #1565C0; color: #fff; border: none;
+    cursor: pointer; font-family: inherit; transition: opacity 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .hp-cf-submit:hover { opacity: 0.85; }
+  .hp-cf-submit:disabled { opacity: 0.5; cursor: default; }
+  .hp-cf-spinner {
+    width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.3);
+    border-top: 2px solid #fff; border-radius: 50%;
+    display: inline-block; animation: hp-cf-spin 0.7s linear infinite;
+  }
+  @keyframes hp-cf-spin { to { transform: rotate(360deg); } }
+  @media (max-width: 480px) {
+    .hp-cf-card { padding: 20px; }
+    .hp-cf-name-row { grid-template-columns: 1fr; }
   }
 
   /* ═══════════════ BOTTOM CTA ═══════════════ */

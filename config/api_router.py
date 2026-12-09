@@ -29,4 +29,6 @@ urlpatterns = [
     path('', include('apps.feedback.urls')),
     # File attachments & friend requests
     path('', include('apps.communications.urls')),
+    # Public contact form — /api/contact-messages/
+    path('contact-', include('apps.contact.urls')),
 ]

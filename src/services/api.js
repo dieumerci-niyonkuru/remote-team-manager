@@ -155,6 +155,10 @@ export const files = {
   delete: id => api.delete(`/file-attachments/${id}/`),
 };
 
+export const contact = {
+  send: d => api.post('/contact-messages/', d),
+};
+
 export const ai = {
   suggestTasks: prompt => api.post('/ai-suggestions/', { prompt }),
   summary: () => api.get('/ai-suggestions/summary/'),
