@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="RemoTeam — Collaborate without borders" />
     <title>RemoTeam | Enterprise Mission Control</title>
-    <link rel="icon" type="image/png" href="/remoteteam-logo.png">
-    <link rel="apple-touch-icon" href="/remoteteam-logo.png">
+    <link rel="icon" type="image/png" href="/remoteteam-logo.png?v=3">
+    <link rel="apple-touch-icon" href="/remoteteam-logo.png?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="manifest" href="/manifest.json" />
@@ -74,13 +74,13 @@
       /* Custom translate trigger */
       .gt-trigger {
         display: flex; align-items: center; gap: 6px;
-        background: none; border: 1.5px solid var(--border2, #e2e8f0);
-        border-radius: 10px; padding: 6px 12px;
-        font-size: 13px; font-weight: 600; color: var(--text, #334155);
-        cursor: pointer; font-family: inherit; transition: all 0.2s;
+        background: none; border: 1.5px solid rgba(255,255,255,0.4);
+        border-radius: 8px; padding: 6px 12px;
+        font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9);
+        cursor: pointer; font-family: inherit; transition: all 0.15s;
         position: relative; white-space: nowrap;
       }
-      .gt-trigger:hover { border-color: #1976D2; color: #1976D2; }
+      .gt-trigger:hover { border-color: #fff; color: #fff; }
       /* Region backdrop overlay */
       .gt-region-backdrop {
         position: fixed; inset: 0; z-index: 9998;
@@ -95,9 +95,9 @@
       .gt-region-panel {
         position: fixed; top: 50%; left: 50%;
         transform: translate(-50%, -50%);
-        background: #1a1d21; border: 1px solid #2d3136;
+        background: #0d47a1; border: 1px solid rgba(255,255,255,0.15);
         border-radius: 20px; padding: 28px 32px;
-        box-shadow: 0 30px 80px rgba(0,0,0,0.6); z-index: 9999;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.5); z-index: 9999;
         width: calc(100vw - 32px); max-width: 720px;
         max-height: calc(100vh - 64px); overflow-y: auto;
         animation: gt-panel-in 0.25s ease;
@@ -113,57 +113,57 @@
         font-size: 22px; cursor: pointer; padding: 4px 8px;
         border-radius: 8px; transition: all 0.15s; line-height: 1;
       }
-      .gt-region-close:hover { color: #fff; background: rgba(255,255,255,0.08); }
+      .gt-region-close:hover { color: #fff; background: rgba(255,255,255,0.15); }
       .gt-region-header { margin-bottom: 24px; }
       .gt-region-header h3 {
         font-size: 20px; font-weight: 900; color: #fff;
         margin: 0 0 6px; letter-spacing: -0.02em;
       }
       .gt-region-header p {
-        font-size: 13px; color: #8b949e; margin: 0; line-height: 1.5;
+        font-size: 13px; color: rgba(255,255,255,0.6); margin: 0; line-height: 1.5;
       }
       .gt-region-grid {
         display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 32px;
       }
       .gt-region-title {
-        font-size: 10px; font-weight: 900; color: #8b949e;
+        font-size: 10px; font-weight: 900; color: rgba(255,255,255,0.6);
         text-transform: uppercase; letter-spacing: 0.12em;
         margin-bottom: 12px; padding-bottom: 6px;
-        border-bottom: 1px solid #2d3136;
+        border-bottom: 1px solid rgba(255,255,255,0.15);
       }
       .gt-region-item {
         display: flex; align-items: center; gap: 10px; width: 100%;
         padding: 7px 8px; border-radius: 8px; background: none;
         border: 1.5px solid transparent; font-size: 12.5px; font-weight: 500;
-        color: #c9d1d9; cursor: pointer; font-family: inherit;
+        color: rgba(255,255,255,0.85); cursor: pointer; font-family: inherit;
         transition: all 0.15s; text-align: left; white-space: normal;
         word-break: break-word;
       }
-      .gt-region-item:hover { background: rgba(255,255,255,0.06); color: #42A5F5; }
+      .gt-region-item:hover { background: rgba(255,255,255,0.12); color: #fff; }
       .gt-cc {
         display: inline-block; min-width: 22px; font-size: 11.5px;
-        font-weight: 800; color: #8b949e; letter-spacing: 0.04em;
+        font-weight: 800; color: rgba(255,255,255,0.5); letter-spacing: 0.04em;
         flex-shrink: 0;
       }
-      .gt-region-item:hover .gt-cc { color: #42A5F5; }
+      .gt-region-item:hover .gt-cc { color: #fff; }
       .gt-region-item.gt-region-active {
-        background: rgba(66,165,245,0.1); color: #42A5F5; font-weight: 700;
-        border: 1.5px dashed #42A5F5;
+        background: rgba(255,255,255,0.15); color: #fff; font-weight: 700;
+        border: 1.5px dashed rgba(255,255,255,0.5);
       }
-      .gt-region-item.gt-region-active .gt-cc { color: #42A5F5; }
+      .gt-region-item.gt-region-active .gt-cc { color: #fff; }
       @media (max-width: 600px) {
         .gt-region-panel { padding: 20px 16px; width: calc(100vw - 24px); max-height: calc(100vh - 32px); }
         .gt-region-grid { grid-template-columns: 1fr; gap: 16px; }
         .gt-region-header h3 { font-size: 17px; }
       }
     </style>
-    <script type="module" crossorigin src="/assets/index-BAdqDXK3.js"></script>
+    <script type="module" crossorigin src="/assets/index-g6AklO6v.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-S-ySWqyJ.js">
     <link rel="modulepreload" crossorigin href="/assets/query-m9JdUh-I.js">
-    <link rel="modulepreload" crossorigin href="/assets/ui-Dg1mwtja.js">
+    <link rel="modulepreload" crossorigin href="/assets/ui-CDS7Ospe.js">
     <link rel="modulepreload" crossorigin href="/assets/vendor-L7h7WrQm.js">
     <link rel="modulepreload" crossorigin href="/assets/tokens-B9XFyjvT.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CJt_B3De.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-C-T0ZBHT.css">
   </head>
   <body>
     <div id="google_translate_element"></div>
