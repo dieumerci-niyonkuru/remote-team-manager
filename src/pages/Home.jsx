@@ -736,29 +736,6 @@ function ProductTour() {
   );
 }
 
-function PricingCard({ plan }) {
-  const navigate = useNavigate();
-  return (
-    <div className={`pricing-card ${plan.popular ? 'popular' : ''}`}>
-      {plan.popular && <div className="pricing-badge">Most Popular</div>}
-      <h3 className="pricing-name">{plan.name}</h3>
-      <div className="pricing-price">
-        <span className="pricing-amount">{plan.price}</span>
-        {plan.period && <span className="pricing-period">{plan.period}</span>}
-      </div>
-      <p className="pricing-desc">{plan.desc}</p>
-      <ul className="pricing-features">
-        {plan.features.map(f => (
-          <li key={f}><Check size={14} className="pricing-check" /> {f}</li>
-        ))}
-      </ul>
-      <button onClick={() => navigate(plan.name === 'Enterprise' ? '/about' : '/register')} className={`pricing-cta ${plan.popular ? 'primary' : ''}`}>
-        {plan.cta}
-      </button>
-    </div>
-  );
-}
-
 function FAQItem({ item, index }) {
   const [open, setOpen] = useState(false);
   return (
@@ -965,9 +942,19 @@ export default function Home() {
       <section className="pricing-section">
         <div className="section-container">
           <h2 className="values-heading"><span className="values-dash" />Start free, scale as you grow<span className="values-dash" /></h2>
-          <div className="pricing-grid">
-            {PLANS.map(p => <PricingCard key={p.name} plan={p} />)}
+          <p className="section-subtitle">Simple, transparent pricing — from free for small teams to custom plans at scale.</p>
+          <div className="pricing-teaser-row">
+            {PLANS.map(p => (
+              <div key={p.name} className={`pricing-teaser-chip ${p.popular ? 'popular' : ''}`}>
+                {p.popular && <div className="pricing-badge">Most Popular</div>}
+                <span className="pricing-teaser-name">{p.name}</span>
+                <span className="pricing-teaser-price">{p.price}{p.period && <small>{p.period}</small>}</span>
+              </div>
+            ))}
           </div>
+          <Link to="/pricing" className="pricing-teaser-link">
+            See full pricing & features <ArrowRight size={14} />
+          </Link>
         </div>
       </section>
 
@@ -1288,23 +1275,15 @@ export default function Home() {
 
         /* ── PRICING ── */
         .pricing-section { padding: clamp(60px,10vw,100px) clamp(16px,4vw,24px); background: var(--bg); }
-        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; align-items: stretch; }
-        .pricing-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: clamp(24px,3vw,32px); display: flex; flex-direction: column; position: relative; transition: border-color 0.2s; }
-        .pricing-card:hover { border-color: #90caf9; }
-        .pricing-card.popular { border-color: #1565C0; border-width: 2px; }
+        .pricing-teaser-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: clamp(24px,3vw,36px) 0 28px; }
+        .pricing-teaser-chip { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 20px 28px; min-width: 140px; transition: border-color 0.2s; }
+        .pricing-teaser-chip.popular { border-color: #1565C0; border-width: 2px; }
         .pricing-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #1565C0; color: #fff; font-size: 10px; font-weight: 800; padding: 5px 16px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
-        .pricing-name { font-size: 18px; font-weight: 800; color: var(--text); margin: 0 0 8px; font-family: var(--font-display); }
-        .pricing-price { margin-bottom: 6px; }
-        .pricing-amount { font-size: clamp(32px,4vw,40px); font-weight: 800; color: var(--text); letter-spacing: -0.03em; font-family: var(--font-display); }
-        .pricing-period { font-size: 14px; color: var(--text3); font-weight: 600; }
-        .pricing-desc { font-size: 13px; color: var(--text3); margin: 0 0 20px; }
-        .pricing-features { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-        .pricing-features li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); font-weight: 500; }
-        .pricing-check { color: #1976D2; flex-shrink: 0; }
-        .pricing-cta { width: 100%; padding: 11px; border-radius: 6px; background: var(--bg3); border: 1px solid var(--border); color: #1565C0; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit; }
-        .pricing-cta:hover { border-color: #1565C0; }
-        .pricing-cta.primary { background: #1565C0; border-color: #1565C0; color: #fff; }
-        .pricing-cta.primary:hover { background: #0d47a1; }
+        .pricing-teaser-name { font-size: 13px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+        .pricing-teaser-price { font-size: clamp(22px,3vw,28px); font-weight: 800; color: var(--text); letter-spacing: -0.02em; font-family: var(--font-display); }
+        .pricing-teaser-price small { font-size: 13px; font-weight: 600; color: var(--text3); margin-left: 2px; }
+        .pricing-teaser-link { display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; margin: 0 auto; color: #1565C0; font-size: 14px; font-weight: 700; text-decoration: none; }
+        .pricing-teaser-link:hover { text-decoration: underline; }
 
         /* ── FAQ ── */
         .faq-section { padding: clamp(60px,10vw,100px) clamp(16px,4vw,24px); background: var(--bg2); }

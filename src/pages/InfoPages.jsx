@@ -430,10 +430,10 @@ const ipStyles = `
   }
   .ip-hero-bg { display: none; }
 
-  .ip-hero-content { width: 100%; text-align: left; }
+  .ip-hero-content { width: 100%; max-width: 760px; margin: 0 auto; text-align: center; }
   .ip-title { font-size: clamp(32px,5vw,52px); font-weight: 900; letter-spacing: -0.04em; color: var(--text); margin: 0 0 8px; line-height: 1.08; }
   .ip-tagline { font-size: clamp(15px,1.6vw,18px); font-weight: 500; color: var(--text2); margin: 0 0 20px; }
-  .ip-desc { font-size: 15px; color: var(--text3); line-height: 1.6; margin: 0 0 24px; max-width: 600px; }
+  .ip-desc { font-size: 15px; color: var(--text3); line-height: 1.6; margin: 0 auto 24px; max-width: 600px; }
 
   .ip-section { padding: clamp(32px,4vh,48px) clamp(20px,4vw,40px); }
   .ip-section-alt { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -459,14 +459,14 @@ const ipStyles = `
   .ip-contact-value { font-size: 14px; font-weight: 700; color: var(--text); text-decoration: none; display: block; }
   a.ip-contact-value:hover { color: #1976D2; }
 
-  .ip-bottom-cta { position: relative; padding: clamp(40px,6vh,64px) clamp(20px,4vw,40px); text-align: left; overflow: hidden; background: #1565C0; }
+  .ip-bottom-cta { position: relative; padding: clamp(40px,6vh,64px) clamp(20px,4vw,40px); text-align: center; overflow: hidden; background: #1565C0; }
   .ip-bottom-bg { display: none; }
   .ip-bottom-orb-1, .ip-bottom-orb-2 { display: none; }
-  .ip-bottom-inner { position: relative; z-index: 1; }
+  .ip-bottom-inner { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
   .ip-bottom-icon { color: rgba(255,255,255,0.8); margin-bottom: 14px; }
   .ip-bottom-inner h2 { font-size: clamp(24px,3.5vw,36px); font-weight: 900; color: #fff; margin: 0 0 8px; letter-spacing: -0.03em; }
   .ip-bottom-inner p { font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.6; margin: 0 0 24px; }
-  .ip-cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ip-cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
   .ip-cta-primary { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 4px; background: #fff; color: #1565C0; font-size: 14px; font-weight: 800; text-decoration: none; transition: all 0.15s; border: none; }
   .ip-cta-primary:hover { background: rgba(255,255,255,0.9); }
   .ip-cta-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 4px; background: transparent; border: 1px solid rgba(255,255,255,0.5); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; transition: all 0.15s; }

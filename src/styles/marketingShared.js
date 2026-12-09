@@ -10,7 +10,7 @@ export const MARKETING_SHARED_STYLES = `
 
   .fp-cta-row {
     display: flex; align-items: center; gap: 10px;
-    flex-wrap: wrap; justify-content: flex-start;
+    flex-wrap: wrap; justify-content: center;
   }
   .fp-cta-primary {
     display: inline-flex; align-items: center; gap: 8px;
@@ -86,10 +86,10 @@ export const MARKETING_SHARED_STYLES = `
   .fp-bottom-cta {
     position: relative;
     padding: clamp(40px,6vh,64px) clamp(16px,4vw,24px);
-    text-align: left; overflow: hidden;
+    text-align: center; overflow: hidden;
     background: #1565C0;
   }
-  .fp-bottom-inner { position: relative; z-index: 1; max-width: 100%; margin: 0; }
+  .fp-bottom-inner { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
   .fp-bottom-h {
     font-size: clamp(22px,3.2vw,30px); font-weight: 800;
     color: #fff; margin: 0 0 10px;

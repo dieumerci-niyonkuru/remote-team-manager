@@ -120,8 +120,9 @@ export default function About() {
             </p>
           </div>
 
-          <h2 className="about-leadership-heading">Leadership</h2>
-          <div className="about-leadership-underline" />
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Leadership<span className="dash-line" /></h2>
+          </div>
 
           {/* Team Cards — Photo-forward */}
           <div className="about-team-grid-v3">
@@ -350,25 +351,12 @@ export default function About() {
           grid-template-columns: repeat(4, 1fr);
           gap: 16px;
         }
-        .about-leadership-heading {
-          font-size: clamp(22px,3vw,26px);
-          font-weight: 800;
-          color: var(--text);
-          margin: 0 0 12px;
-          letter-spacing: -0.02em;
-        }
-        .about-leadership-underline {
-          width: 48px;
-          height: 3px;
-          border-radius: 2px;
-          background: linear-gradient(90deg, #1565C0, #1976D2);
-          margin-bottom: 20px;
-        }
         .about-team-grid-v3 {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 300px));
           gap: clamp(20px,3vw,32px);
           text-align: left;
+          justify-content: center;
         }
         .about-team-photo-v3 {
           position: relative;

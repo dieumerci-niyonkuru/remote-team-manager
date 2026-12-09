@@ -191,6 +191,11 @@ function Accordion({ items }) {
   );
 }
 
+const SUBJECT_OPTIONS = [
+  'General Inquiry', 'Technical Support', 'Billing & Pricing',
+  'Feature Request', 'Bug Report', 'Partnership', 'Press & Media', 'Other',
+];
+
 function ContactForm() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [loading, setLoading] = useState(false);
@@ -224,7 +229,10 @@ function ContactForm() {
       </div>
       <div className="hp-cf-field">
         <label>Subject <span className="hp-cf-req">*</span></label>
-        <input type="text" required value={form.subject} onChange={set('subject')} placeholder="What's this about?" />
+        <select required value={form.subject} onChange={set('subject')}>
+          <option value="" disabled>Select a topic...</option>
+          {SUBJECT_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
+        </select>
       </div>
       <div className="hp-cf-field">
         <label>Message <span className="hp-cf-req">*</span></label>
@@ -474,7 +482,7 @@ const hpStyles = `
   .hp-hero {
     position: relative;
     padding: 0 clamp(16px,4vw,24px) 20px;
-    text-align: left;
+    text-align: center;
     overflow: hidden;
   }
   .hp-hero-bg { display: none; }
@@ -492,7 +500,7 @@ const hpStyles = `
 
   .hp-hero-content {
     position: relative; z-index: 1;
-    width: 100%; margin: 0;
+    width: 100%; max-width: 820px; margin: 0 auto;
   }
   .hp-hero-title {
     font-size: clamp(28px,4.2vw,42px);
@@ -829,13 +837,15 @@ const hpStyles = `
     margin-bottom: 6px;
   }
   .hp-cf-req { color: #dc2626; }
-  .hp-cf-field input, .hp-cf-field textarea {
+  .hp-cf-field input, .hp-cf-field textarea, .hp-cf-field select {
     width: 100%; padding: 11px 14px; border-radius: 10px; font-size: 14px;
     background: var(--bg); border: 1.5px solid var(--border);
     color: var(--text); outline: none; box-sizing: border-box;
     font-family: inherit; resize: vertical; transition: border-color 0.15s;
   }
-  .hp-cf-field input:focus, .hp-cf-field textarea:focus {
+  .hp-cf-field select { cursor: pointer; }
+  .hp-cf-field select:invalid { color: var(--text2); }
+  .hp-cf-field input:focus, .hp-cf-field textarea:focus, .hp-cf-field select:focus {
     border-color: var(--text);
   }
   .hp-cf-field input::placeholder, .hp-cf-field textarea::placeholder {
@@ -863,11 +873,11 @@ const hpStyles = `
   /* ═══════════════ BOTTOM CTA ═══════════════ */
   .hp-bottom-cta {
     padding: clamp(40px,6vh,64px) clamp(16px,4vw,24px);
-    text-align: left;
+    text-align: center;
     background: #1565C0;
   }
   .hp-bottom-inner {
-    max-width: 100%; margin: 0;
+    max-width: 640px; margin: 0 auto;
   }
   .hp-bottom-inner h2 {
     font-size: clamp(22px,3.2vw,30px); font-weight: 800;
@@ -880,7 +890,7 @@ const hpStyles = `
   }
   .hp-cta-row {
     display: flex; align-items: center; gap: 10px;
-    justify-content: flex-start; flex-wrap: wrap;
+    justify-content: center; flex-wrap: wrap;
   }
   .hp-cta-primary {
     display: inline-flex; align-items: center; gap: 8px;

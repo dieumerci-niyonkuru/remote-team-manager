@@ -264,14 +264,14 @@ const dcStyles = `
   .dc-hero {
     position: relative; overflow: hidden;
     padding: 0 clamp(16px,4vw,24px) 20px;
-    text-align: left;
+    text-align: center;
   }
   .dc-hero-bg { display: none; }
 
-  .dc-hero-content { position: relative; z-index: 1; width: 100%; margin: 0; text-align: left; }
+  .dc-hero-content { position: relative; z-index: 1; width: 100%; max-width: 760px; margin: 0 auto; text-align: center; }
   .dc-hero-title { font-size: clamp(28px,4.2vw,42px); font-weight: 800; letter-spacing: -0.02em; color: var(--text); margin: 0 0 10px; line-height: 1.15; }
   .dc-gradient-text { color: #1565C0; }
-  .dc-hero-sub { font-size: clamp(14px,1.4vw,16px); color: var(--text2); line-height: 1.7; margin: 0; max-width: 700px; }
+  .dc-hero-sub { font-size: clamp(14px,1.4vw,16px); color: var(--text2); line-height: 1.7; margin: 0 auto; max-width: 700px; }
 
   .dc-nav-strip { padding: 0 clamp(16px,4vw,24px); border-bottom: 1px solid var(--border); background: var(--bg2); position: sticky; top: 0; z-index: 10; }
   .dc-nav-inner { max-width: 100%; margin: 0 auto; display: flex; gap: 4px; overflow-x: auto; padding: 10px 0; scrollbar-width: none; }
@@ -303,9 +303,9 @@ const dcStyles = `
   .dc-item-title { font-size: 14px; font-weight: 800; color: var(--text); margin: 0 0 4px; }
   .dc-item-desc { font-size: 13px; color: var(--text2); line-height: 1.65; margin: 0; }
 
-  .dc-bottom-cta { position: relative; padding: clamp(40px,6vh,64px) clamp(20px,4vw,40px); text-align: left; overflow: hidden; background: #1565C0; }
+  .dc-bottom-cta { position: relative; padding: clamp(40px,6vh,64px) clamp(20px,4vw,40px); text-align: center; overflow: hidden; background: #1565C0; }
   .dc-bottom-bg { position: absolute; inset: 0; pointer-events: none; border-top: 1px solid var(--border); }
-  .dc-bottom-inner { position: relative; z-index: 1; }
+  .dc-bottom-inner { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
   .dc-bottom-icon { color: #1976D2; margin-bottom: 14px; }
   .dc-bottom-inner h2 { font-size: clamp(24px,3.5vw,36px); font-weight: 900; color: #fff; margin: 0 0 8px; letter-spacing: -0.03em; }
   .dc-bottom-inner p { font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.6; margin: 0 0 24px; }

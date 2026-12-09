@@ -1105,14 +1105,14 @@ const fpStyles = `
   .fp-hero {
     position: relative;
     padding: 0 clamp(16px,4vw,24px) 20px;
-    display: flex; justify-content: flex-start; overflow: hidden;
+    display: flex; justify-content: center; overflow: hidden;
   }
   .fp-hero-bg { display: none; }
 
   .fp-hero-content {
     position: relative; z-index: 1;
-    width: 100%; text-align: left;
-    display: flex; flex-direction: column; align-items: flex-start;
+    width: 100%; max-width: 760px; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
   }
 
   .fp-title {
@@ -1131,7 +1131,7 @@ const fpStyles = `
 
   .fp-cta-row {
     display: flex; align-items: center; gap: 10px;
-    flex-wrap: wrap; justify-content: flex-start;
+    flex-wrap: wrap; justify-content: center;
   }
   .fp-cta-primary {
     display: inline-flex; align-items: center; gap: 8px;
@@ -1163,7 +1163,7 @@ const fpStyles = `
 
   .fp-trust-row {
     display: flex; flex-wrap: wrap; gap: 18px;
-    justify-content: flex-start; margin-top: 24px;
+    justify-content: center; margin-top: 24px;
   }
   .fp-trust-item {
     display: flex; align-items: center; gap: 5px;
@@ -1331,33 +1331,6 @@ const fpStyles = `
     opacity: 0; transition: opacity 0.15s;
   }
   .fp-related-card:hover .fp-related-arrow { opacity: 1; }
-
-  /* ═══ BOTTOM CTA ═══ */
-  .fp-bottom-cta {
-    position: relative;
-    padding: clamp(40px,6vh,64px) clamp(16px,4vw,24px);
-    text-align: left; overflow: hidden;
-    background: #1565C0;
-  }
-  .fp-bottom-bg { display: none; }
-  .fp-bottom-orb-1, .fp-bottom-orb-2 { display: none; }
-  .fp-bottom-inner { position: relative; z-index: 1; max-width: 100%; margin: 0; }
-  .fp-bottom-award { display: none; }
-  .fp-bottom-h {
-    font-size: clamp(22px,3.2vw,30px); font-weight: 800;
-    color: #fff; margin: 0 0 10px;
-    letter-spacing: -0.02em; line-height: 1.2;
-  }
-  .fp-bottom-sub {
-    font-size: 15px; color: rgba(255,255,255,0.85);
-    line-height: 1.6; margin: 0 0 28px;
-  }
-  .fp-bottom-cta .fp-cta-primary {
-    background: #fff; border-color: #fff; color: #1565C0;
-  }
-  .fp-bottom-cta .fp-cta-primary:hover { background: rgba(255,255,255,0.9); }
-  .fp-bottom-cta .fp-cta-ghost { color: #fff; }
-  .fp-bottom-cta .fp-cta-ghost:hover { color: rgba(255,255,255,0.8); }
 
   /* ═══ RESPONSIVE ═══ */
   @media (max-width: 768px) {
