@@ -111,9 +111,9 @@ export default function Pricing() {
           <div className="pr-hero-grid" />
         </div>
         <div className="pr-hero-content">
-          <div className="fp-eyebrow"><Tag size={15} /> Pricing</div>
-          <h1 className="pr-hero-title">Plans that grow <span className="pr-gradient-text">with your team</span></h1>
-          <p className="pr-hero-sub">Start free, scale when you're ready. No hidden fees, no surprises. Every plan includes unlimited projects and tasks.</p>
+          <div className="fp-eyebrow" style={{ justifyContent: 'center' }}><Tag size={15} /> The Right Plan for Every Team</div>
+          <h1 className="pr-hero-title">Flexible plans. <span className="pr-gradient-text">Powerful collaboration.</span></h1>
+          <p className="pr-hero-sub">Whether you're just getting started or managing a growing organization, RemoteTeam gives you the tools to collaborate, manage projects, and achieve more — with pricing that works for you.</p>
         </div>
       </section>
 
@@ -220,10 +220,10 @@ const prStyles = `
   }
   .pr-hero-bg { display: none; }
 
-  .pr-hero-content { position: relative; z-index: 1; width: 100%; margin: 0; text-align: left; }
+  .pr-hero-content { position: relative; z-index: 1; width: 100%; max-width: 700px; margin: 0 auto; text-align: center; }
   .pr-hero-title { font-size: clamp(28px,4.2vw,42px); font-weight: 800; letter-spacing: -0.02em; color: var(--text); margin: 0 0 14px; line-height: 1.15; }
   .pr-gradient-text { color: #1565C0; }
-  .pr-hero-sub { font-size: clamp(15px,1.5vw,17px); color: var(--text2); line-height: 1.7; margin: 0; max-width: 700px; }
+  .pr-hero-sub { font-size: clamp(15px,1.5vw,17px); color: var(--text2); line-height: 1.7; margin: 0; }
 
   .pr-plans { padding: clamp(40px,6vh,72px) clamp(16px,4vw,24px); }
   .pr-plans-inner { max-width: 100%; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
