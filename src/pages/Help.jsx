@@ -293,10 +293,9 @@ export default function Help() {
       {/* ═══ GETTING STARTED ═══ */}
       <section className="hp-section" id="getting-started">
         <div className="hp-section-inner">
-          <div className="hp-section-header">
-            <div className="hp-section-label"><Rocket size={14} /> Getting Started</div>
-            <h2 className="hp-section-title">Set up in 4 simple steps</h2>
-            <p className="hp-section-sub">From sign-up to your first project — be productive in minutes, not days.</p>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Set up in 4 simple steps<span className="dash-line" /></h2>
+            <p className="dash-heading-sub">From sign-up to your first project — be productive in minutes, not days.</p>
           </div>
           <div className="hp-steps-grid">
             {GETTING_STARTED.map((step, i) => {
@@ -327,10 +326,9 @@ export default function Help() {
       {/* ═══ FEATURES ═══ */}
       <section className="hp-section hp-section-alt" id="features">
         <div className="hp-section-inner">
-          <div className="hp-section-header">
-            <div className="hp-section-label"><Layers size={14} /> Platform Features</div>
-            <h2 className="hp-section-title">Everything your team needs</h2>
-            <p className="hp-section-sub">16+ powerful tools — all included, all integrated, all in one workspace.</p>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Everything your team needs<span className="dash-line" /></h2>
+            <p className="dash-heading-sub">16+ powerful tools — all included, all integrated, all in one workspace.</p>
           </div>
           <div className="hp-features-grid">
             {FEATURES_OVERVIEW.map((f, i) => {
@@ -358,10 +356,9 @@ export default function Help() {
       {/* ═══ POLICIES ═══ */}
       <section className="hp-section" id="policies">
         <div className="hp-section-inner">
-          <div className="hp-section-header">
-            <div className="hp-section-label"><Shield size={14} /> Policies & Legal</div>
-            <h2 className="hp-section-title">Transparent by default</h2>
-            <p className="hp-section-sub">Clear policies that protect you, your data, and your team.</p>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Transparent by default<span className="dash-line" /></h2>
+            <p className="dash-heading-sub">Clear policies that protect you, your data, and your team.</p>
           </div>
 
           <div className="hp-policy-layout">
@@ -408,10 +405,9 @@ export default function Help() {
       {/* ═══ FAQ ═══ */}
       <section className="hp-section hp-section-alt" id="faq">
         <div className="hp-section-inner">
-          <div className="hp-section-header">
-            <div className="hp-section-label"><HelpCircle size={14} /> FAQ</div>
-            <h2 className="hp-section-title">Frequently asked questions</h2>
-            <p className="hp-section-sub">Quick answers to common questions about RemoTeam.</p>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Frequently asked questions<span className="dash-line" /></h2>
+            <p className="dash-heading-sub">Quick answers to common questions about RemoTeam.</p>
           </div>
           <div className="hp-faq-wrap">
             <Accordion items={FAQ_ITEMS} />
@@ -422,10 +418,9 @@ export default function Help() {
       {/* ═══ CONTACT ═══ */}
       <section className="hp-section" id="contact">
         <div className="hp-section-inner">
-          <div className="hp-section-header">
-            <div className="hp-section-label"><LifeBuoy size={14} /> Support</div>
-            <h2 className="hp-section-title">Get in touch</h2>
-            <p className="hp-section-sub">Our team is here to help. Reach out through any channel.</p>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Get in touch<span className="dash-line" /></h2>
+            <p className="dash-heading-sub">Our team is here to help. Reach out through any channel.</p>
           </div>
           <div className="hp-contact-grid">
             {CONTACT.map((c, i) => {
@@ -540,25 +535,6 @@ const hpStyles = `
   }
   .hp-section-inner {
     max-width: 100%; margin: 0 auto;
-  }
-  .hp-section-header {
-    text-align: left; margin-bottom: 44px;
-  }
-  .hp-section-label {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 800; color: #1976D2;
-    text-transform: uppercase; letter-spacing: 0.08em;
-    margin-bottom: 10px;
-  }
-  .hp-section-title {
-    font-size: clamp(24px,3.5vw,36px);
-    font-weight: 900; letter-spacing: -0.03em;
-    color: var(--text); margin: 0 0 10px; line-height: 1.15;
-  }
-  .hp-section-sub {
-    font-size: 15px; color: var(--text2);
-    line-height: 1.65; margin: 0;
-    max-width: 800px;
   }
 
   /* ═══════════════ STEPS ═══════════════ */

@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 import {
   LayoutDashboard, FolderKanban, CheckSquare, Users, UserPlus,
   Activity, MessageSquare, Calendar, Briefcase, FolderOpen,
@@ -10,7 +11,7 @@ import {
   Download, UserCheck, Building, LayoutList, FileSpreadsheet,
   Hammer, Headphones, Gift, DoorOpen, Workflow, Gauge, ArrowRight,
   ChevronRight, Cpu, Eye,
-  Layers, Check
+  Check
 } from 'lucide-react';
 
 const RELATED_FEATURES = [
@@ -930,7 +931,7 @@ export default function FeaturePreview() {
 
   return (
     <div className="fp-root">
-      <style>{fpStyles}</style>
+      <style>{MARKETING_SHARED_STYLES + fpStyles}</style>
 
       {/* ═══ HERO ═══ */}
       <section className="fp-hero">
@@ -965,9 +966,8 @@ export default function FeaturePreview() {
       {/* ═══ CAPABILITIES ═══ */}
       <section className="fp-capabilities">
         <div className="fp-cap-inner">
-          <div className="fp-cap-header">
-            <div className="fp-cap-label"><Layers size={14} /> Capabilities</div>
-            <h2 className="fp-cap-heading">What you can do with <span className="fp-gradient-text">{feature.name}</span></h2>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />What you can do with <span className="fp-gradient-text">{feature.name}</span><span className="dash-line" /></h2>
           </div>
           <div className="fp-cap-grid">
             {feature.capabilities.map((cap, i) => (
@@ -1026,9 +1026,8 @@ export default function FeaturePreview() {
       {/* ═══ RELATED FEATURES ═══ */}
       <section className="fp-related">
         <div className="fp-related-inner">
-          <div className="fp-cap-header">
-            <div className="fp-cap-label"><Sparkles size={14} /> More Features</div>
-            <h2 className="fp-cap-heading">Explore more of RemoTeam</h2>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Explore more of RemoTeam<span className="dash-line" /></h2>
           </div>
           <div className="fp-related-grid">
             {related.map((f, i) => {
@@ -1070,7 +1069,7 @@ export default function FeaturePreview() {
 function DefaultPreview() {
   return (
     <div className="fp-root">
-      <style>{fpStyles}</style>
+      <style>{MARKETING_SHARED_STYLES + fpStyles}</style>
       <section className="fp-hero">
         <div className="fp-hero-bg" aria-hidden="true">
           <div className="fp-hero-orb fp-orb-1" />
@@ -1114,12 +1113,6 @@ const fpStyles = `
     position: relative; z-index: 1;
     width: 100%; text-align: left;
     display: flex; flex-direction: column; align-items: flex-start;
-  }
-
-  .fp-eyebrow {
-    display: inline-flex; align-items: center; gap: 7px;
-    color: #1565C0; font-size: 17px; font-weight: 800;
-    letter-spacing: 0.01em; margin-bottom: 16px;
   }
 
   .fp-title {
@@ -1185,17 +1178,6 @@ const fpStyles = `
     border-bottom: 1px solid var(--border);
   }
   .fp-cap-inner, .fp-related-inner { max-width: 100%; margin: 0 auto; }
-  .fp-cap-header { text-align: left; margin-bottom: 40px; }
-  .fp-cap-label {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 700; color: #1565C0;
-    text-transform: uppercase; letter-spacing: 0.06em;
-    margin-bottom: 10px;
-  }
-  .fp-cap-heading {
-    font-size: clamp(20px,2.8vw,28px); font-weight: 800;
-    color: var(--text); margin: 0; letter-spacing: -0.02em;
-  }
   .fp-gradient-text { color: #1565C0; }
   .fp-cap-grid {
     display: grid;

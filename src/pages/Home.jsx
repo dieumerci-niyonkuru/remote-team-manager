@@ -900,8 +900,7 @@ export default function Home() {
       {/* ═══ TESTIMONIALS ═══ */}
       <section className="testimonials-section">
         <div className="section-container">
-          <p className="section-eyebrow">Testimonials</p>
-          <h2 className="section-title">Loved by teams worldwide</h2>
+          <h2 className="values-heading"><span className="values-dash" />Loved by teams worldwide<span className="values-dash" /></h2>
           <div className="testimonials-grid">
             {TESTIMONIALS.map(t => (
               <div key={t.name} className="testimonial-card">
@@ -923,8 +922,7 @@ export default function Home() {
       {/* ═══ INTERACTIVE PRODUCT TOUR ═══ */}
       <section className="video-section">
         <div className="section-container" style={{ textAlign: 'center' }}>
-          <p className="section-eyebrow">See it in action</p>
-          <h2 className="section-title">Watch how teams use RemoTeam</h2>
+          <h2 className="values-heading"><span className="values-dash" />Watch how teams use RemoTeam<span className="values-dash" /></h2>
           <p className="section-subtitle">An interactive tour of the platform that replaces your entire tool stack.</p>
           <ProductTour />
         </div>
@@ -933,8 +931,7 @@ export default function Home() {
       {/* ═══ HOW IT WORKS ═══ */}
       <section className="hiw-section">
         <div className="section-container">
-          <p className="section-eyebrow">How it works</p>
-          <h2 className="section-title">Get started in 3 steps</h2>
+          <h2 className="values-heading"><span className="values-dash" />Get started in 3 steps<span className="values-dash" /></h2>
           <div className="hiw-grid">
             {[
               { step: '01', title: 'Create Your Workspace', desc: 'Sign up free in 30 seconds. Invite your team via email or shareable link. No credit card required.', icon: Rocket },
@@ -967,8 +964,7 @@ export default function Home() {
       {/* ═══ PRICING ═══ */}
       <section className="pricing-section">
         <div className="section-container">
-          <p className="section-eyebrow">Simple pricing</p>
-          <h2 className="section-title">Start free, scale as you grow</h2>
+          <h2 className="values-heading"><span className="values-dash" />Start free, scale as you grow<span className="values-dash" /></h2>
           <div className="pricing-grid">
             {PLANS.map(p => <PricingCard key={p.name} plan={p} />)}
           </div>
@@ -978,8 +974,7 @@ export default function Home() {
       {/* ═══ FAQ ═══ */}
       <section className="faq-section">
         <div className="section-container narrow">
-          <p className="section-eyebrow">FAQ</p>
-          <h2 className="section-title">Common questions</h2>
+          <h2 className="values-heading"><span className="values-dash" />Common questions<span className="values-dash" /></h2>
           <div className="faq-list">
             {FAQ.map((item, i) => <FAQItem key={i} item={item} index={i} />)}
           </div>
@@ -1174,8 +1169,6 @@ export default function Home() {
         .testimonials-section { padding: clamp(60px,10vw,100px) clamp(16px,4vw,24px); background: var(--bg); }
         .section-container { max-width: 1100px; margin: 0 auto; }
         .section-container.narrow { max-width: 700px; }
-        .section-eyebrow { font-size: 12px; font-weight: 800; color: #1976D2; text-transform: uppercase; letter-spacing: 0.12em; margin: 0 0 10px; text-align: center; }
-        .section-title { font-size: clamp(24px,4vw,40px); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 12px; color: var(--text); font-family: var(--font-display); text-align: center; line-height: 1.15; }
         .section-subtitle { font-size: clamp(14px,1.5vw,16px); color: var(--text3); text-align: center; margin: 0 auto 36px; max-width: 500px; line-height: 1.6; }
 
         /* ── MISSION & VISION ── */

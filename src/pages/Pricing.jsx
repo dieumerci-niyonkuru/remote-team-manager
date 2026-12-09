@@ -152,7 +152,9 @@ export default function Pricing() {
 
       <section className="pr-comparison">
         <div className="pr-comp-inner">
-          <h2 className="pr-section-title">Detailed plan comparison</h2>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Detailed plan comparison<span className="dash-line" /></h2>
+          </div>
           <div className="pr-table-wrap">
             <table className="pr-table">
               <thead>
@@ -184,7 +186,9 @@ export default function Pricing() {
 
       <section className="pr-faq">
         <div className="pr-faq-inner">
-          <h2 className="pr-section-title">Pricing FAQ</h2>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Pricing FAQ<span className="dash-line" /></h2>
+          </div>
           <div className="pr-faq-grid">
             {FAQ.map((item, i) => (
               <div key={i} className="pr-faq-card">
@@ -247,7 +251,6 @@ const prStyles = `
 
   .pr-comparison { padding: clamp(36px,5vh,56px) clamp(16px,4vw,24px); background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
   .pr-comp-inner { max-width: 100%; margin: 0 auto; }
-  .pr-section-title { font-size: clamp(22px,3vw,32px); font-weight: 900; color: var(--text); text-align: left; margin: 0 0 36px; letter-spacing: -0.02em; }
   .pr-table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); }
   .pr-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .pr-table th { padding: 16px 20px; text-align: center; font-weight: 800; font-size: 15px; color: var(--text); background: var(--bg); border-bottom: 2px solid var(--border); }

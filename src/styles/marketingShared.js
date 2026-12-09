@@ -47,7 +47,7 @@ export const MARKETING_SHARED_STYLES = `
     font-size: 12.5px; font-weight: 600; color: var(--text3);
   }
 
-  .dash-heading-wrap { text-align: center; margin-bottom: 32px; }
+  .dash-heading-wrap { text-align: center; margin-bottom: 32px; max-width: 640px; margin-left: auto; margin-right: auto; }
   .dash-heading {
     font-size: clamp(22px,3.2vw,30px); font-weight: 800; color: var(--text);
     margin: 0 0 10px; display: flex; align-items: center; justify-content: center;
@@ -56,17 +56,6 @@ export const MARKETING_SHARED_STYLES = `
   .dash-line { width: 36px; height: 2px; background: #1976D2; border-radius: 2px; flex-shrink: 0; }
   .dash-heading-sub { font-size: 15px; color: var(--text2); line-height: 1.6; margin: 0; text-align: center; }
 
-  .fp-cap-header { text-align: left; margin-bottom: 32px; }
-  .fp-cap-label {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 700; color: #1565C0;
-    text-transform: uppercase; letter-spacing: 0.06em;
-    margin-bottom: 10px;
-  }
-  .fp-cap-heading {
-    font-size: clamp(20px,2.8vw,28px); font-weight: 800;
-    color: var(--text); margin: 0; letter-spacing: -0.02em;
-  }
   .fp-cap-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
