@@ -96,14 +96,18 @@ export default function Dashboard() {
 
   const handleToggleFocus = useCallback(async () => {
     if (!activeWorkspace) return;
+    // timer.start/pause track time against a specific task, not a workspace —
+    // use the user's current in-progress task, if any; otherwise fall through
+    // to the local-only timer below (nothing to attribute the time to yet).
+    const currentTask = tasks.find(t => t.status === 'in_progress') || tasks[0];
     try {
       if (focusActive) {
-        await timer.pause(activeWorkspace.id);
+        if (currentTask) await timer.pause(currentTask.id);
         setFocusActive(false);
         clearTimerInterval();
         setTasks(unwrapData(await task.list(activeWorkspace.id)));
       } else {
-        await timer.start(activeWorkspace.id);
+        if (currentTask) await timer.start(currentTask.id);
         setFocusActive(true);
         setTimerSeconds(0);
         startInterval();
@@ -547,8 +551,8 @@ export default function Dashboard() {
                 <Lightbulb size={16} style={{ color: '#f59e0b' }} />
                 <h3 className="dash-card-title">AI Insights</h3>
               </div>
-              {insights?.score != null && (
-                <span className="dash-insight-score">Score: {insights.score}</span>
+              {insights?.productivity_score != null && (
+                <span className="dash-insight-score">Score: {insights.productivity_score}</span>
               )}
             </div>
             {insights?.recommendations?.length > 0 ? (

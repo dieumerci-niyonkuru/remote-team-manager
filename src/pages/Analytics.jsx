@@ -115,7 +115,9 @@ export default function Analytics() {
   const memberWorkloads = useMemo(() => {
     return members.map(m => {
       const u = m.user || {};
-      const uid = m.id || u.id;
+      // Tasks are assigned to a User id (t.assignee), not the WorkspaceMember row's own id —
+      // match on the user's id, falling back to the membership id only if that's missing.
+      const uid = u.id ?? m.id;
       const name = u.first_name ? `${u.first_name} ${u.last_name || ''}`.trim() : u.username || 'Unknown';
       const mt = taskList.filter(t => (t.assigned_to || t.assignee) === uid);
       const done = mt.filter(t => t.status === 'done' || t.status === 'completed').length;

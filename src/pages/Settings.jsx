@@ -128,10 +128,10 @@ export default function Settings() {
     if (newPassword.length < 8) { toast.error('Password must be at least 8 characters'); return; }
     setChangingPw(true);
     try {
-      await auth.changePassword({ current_password: currentPassword, new_password: newPassword });
+      await auth.changePassword({ old_password: currentPassword, new_password: newPassword });
       toast.success('Password changed');
       setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
-    } catch (err) { toast.error(err.response?.data?.detail || 'Failed to change password'); }
+    } catch (err) { toast.error(err.response?.data?.detail || err.response?.data?.error || 'Failed to change password'); }
     finally { setChangingPw(false); }
   };
 

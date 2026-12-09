@@ -23,28 +23,36 @@ export default function JoinWorkspace() {
   const [joined, setJoined] = useState(false);
 
   useEffect(() => {
-    if (!token) { setError('No invitation token found. Please check your invite link.'); setLoading(false); return; }
-    verifyToken();
+    // join_by_token (the only backend endpoint for a token) is mutating — it
+    // immediately creates the WorkspaceMember and marks the invite accepted.
+    // Calling it here, on mount, would silently join the user the instant the
+    // link is opened (before they click anything), and then burn the token so
+    // the actual "Join Workspace" button below always fails with "invalid or
+    // already-used token". So this effect only validates the token is present;
+    // handleJoin() below is the sole, explicit place that calls joinByToken.
+    if (!token) { setError('No invitation token found. Please check your invite link.'); }
+    setLoading(false);
   }, [token]);
-
-  const verifyToken = async () => {
-    setLoading(true);
-    try {
-      const r = await invites.joinByToken(token);
-      const data = unwrapData(r);
-      setWorkspace(data.workspace || data);
-    } catch (e) { setError(e.response?.data?.detail || 'This invitation link is invalid or has expired.'); } finally { setLoading(false); }
-  };
 
   const handleJoin = async () => {
     setJoining(true);
     try {
       const r = await invites.joinByToken(token);
       const data = unwrapData(r);
-      if (data.workspace) setActiveWorkspace(data.workspace);
+      // The response is flat (workspace_id/workspace_name), never a nested
+      // `workspace` object — data.workspace was always undefined here.
+      if (data.workspace_id) {
+        const ws = { id: data.workspace_id, name: data.workspace_name };
+        setActiveWorkspace(ws);
+        setWorkspace(ws);
+      }
       setJoined(true);
       toast.success('Welcome to the team!');
-    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to join workspace'); } finally { setJoining(false); }
+    } catch (e) {
+      // Backend errors here use {'error': '...'} (e.g. expired/already-used
+      // token), not 'detail' — e.response?.data?.detail was always undefined.
+      toast.error(e.friendlyMessage || 'Failed to join workspace');
+    } finally { setJoining(false); }
   };
 
   return (
@@ -74,7 +82,6 @@ export default function JoinWorkspace() {
               <p style={{ fontSize: 13, color: 'var(--text3)', marginBottom: 24, lineHeight: 1.6 }}>{error}</p>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
                 <Button variant="secondary" onClick={() => navigate('/login')}>Go to Login</Button>
-                <Button variant="ghost" onClick={verifyToken}>Try Again</Button>
               </div>
             </div>
           ) : joined ? (
@@ -103,31 +110,18 @@ export default function JoinWorkspace() {
                 ))}
               </div>
             </div>
-          ) : workspace ? (
+          ) : token ? (
             <div style={{ textAlign: 'center', padding: '16px 0' }}>
               <div style={{ width: 64, height: 64, borderRadius: 18, background: 'linear-gradient(135deg, var(--brand), #1565C0)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: '#fff', fontWeight: 800, fontSize: 24, boxShadow: '0 4px 16px rgba(25,118,210,0.25)' }}>
-                {workspace.name?.charAt(0)?.toUpperCase() || 'W'}
+                <Briefcase size={26} />
               </div>
               <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', margin: '0 0 4px' }}>You're Invited!</h2>
-              <p style={{ fontSize: 13, color: 'var(--text3)', marginBottom: 20 }}>You've been invited to join a workspace</p>
-
-              <div style={{ padding: '16px 20px', background: 'var(--bg3)', borderRadius: 12, marginBottom: 20, textAlign: 'left', border: '1px solid var(--border)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 16, flexShrink: 0 }}>
-                    {workspace.name?.charAt(0)?.toUpperCase() || 'W'}
-                  </div>
-                  <div>
-                    <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{workspace.name}</p>
-                    {workspace.description && <p style={{ fontSize: 12, color: 'var(--text3)', margin: '3px 0 0', lineHeight: 1.4 }}>{workspace.description}</p>}
-                  </div>
-                </div>
-                {(workspace.member_count || workspace.project_count) && (
-                  <div style={{ display: 'flex', gap: 16, marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)', fontSize: 11, color: 'var(--text3)' }}>
-                    {workspace.member_count != null && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Users size={11} /> {workspace.member_count} members</span>}
-                    {workspace.project_count != null && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><FolderKanban size={11} /> {workspace.project_count} projects</span>}
-                  </div>
-                )}
-              </div>
+              <p style={{ fontSize: 13, color: 'var(--text3)', marginBottom: 20 }}>
+                {/* Workspace name/description aren't shown here because previewing
+                    them would require calling the same endpoint that accepts the
+                    invite — there's no separate read-only lookup by token. */}
+                You've been invited to join a workspace. Click below to accept.
+              </p>
 
               {user && (
                 <p style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>

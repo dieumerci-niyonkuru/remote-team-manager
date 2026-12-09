@@ -169,19 +169,23 @@ export default function Projects() {
   };
 
   const cycleTaskStatus = async (t) => {
+    // TaskSerializer uses fields = '__all__' with no override, so DRF emits
+    // `project` as a flat PK integer, not a nested {id, ...} object — `t.project`
+    // IS the id. (t.project?.id would silently write the optimistic update to a
+    // bogus projectTasks[undefined] entry instead of the real project's list.)
     const idx = TASK_STATUS_CYCLE.indexOf(t.status);
     const next = TASK_STATUS_CYCLE[(idx + 1) % TASK_STATUS_CYCLE.length];
     setProjectTasks(prev => {
       const updated = { ...prev };
-      updated[t.project?.id] = (updated[t.project?.id] || []).map(item => item.id === t.id ? { ...item, status: next } : item);
+      updated[t.project] = (updated[t.project] || []).map(item => item.id === t.id ? { ...item, status: next } : item);
       return updated;
     });
-    try { await task.update(activeWorkspace.id, t.project?.id, t.id, { status: next }); }
+    try { await task.update(activeWorkspace.id, t.project, t.id, { status: next }); }
     catch {
       toast.error('Failed to update status');
       setProjectTasks(prev => {
         const updated = { ...prev };
-        updated[t.project?.id] = (updated[t.project?.id] || []).map(item => item.id === t.id ? { ...item, status: t.status } : item);
+        updated[t.project] = (updated[t.project] || []).map(item => item.id === t.id ? { ...item, status: t.status } : item);
         return updated;
       });
     }

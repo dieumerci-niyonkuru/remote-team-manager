@@ -110,7 +110,7 @@ class CallSignalingConsumer(AsyncWebsocketConsumer):
                 'name': self.user.get_full_name() or self.user.username,
             }
             # Pass through SDP data, candidate data, chat content, etc.
-            for key in ('sdp', 'candidate', 'sdpMid', 'sdpMLineIndex', 'target_user_id', 'content'):
+            for key in ('sdp', 'offer', 'answer', 'candidate', 'sdpMid', 'sdpMLineIndex', 'target_user_id', 'content'):
                 if key in data:
                     payload[key] = data[key]
 

@@ -82,12 +82,24 @@ export default function Invitations() {
   const generateLink = async () => {
     setGeneratingLink(true);
     try {
-      const res = await invites.generateLink(activeWorkspace?.id);
+      // api.js's generateLink posts its argument as the full request body —
+      // it must be { workspace: id }, not the bare id (a raw id posts as a
+      // literal JSON number, which the backend can't .get('workspace') from).
+      const res = await invites.generateLink({ workspace: activeWorkspace?.id });
       const data = unwrapData(res);
-      const link = data?.link || data?.url || data?.invite_link || '';
+      // The backend returns join_url (see apps/notifications/views.py's
+      // generate_link and apps/workspaces/views.py's invite) — link/url/
+      // invite_link don't exist on the response and matched nothing.
+      const link = data?.join_url || data?.link || data?.url || data?.invite_link || '';
       setInviteLink(link);
       toast.success('Invite link generated');
-    } catch { toast.error('Failed to generate link'); }
+    } catch (err) {
+      // The backend now requires the requester to already be a workspace
+      // owner/manager (and only an owner may mint an owner-role link) — surface
+      // its specific reason instead of a generic message so a member who isn't
+      // allowed to generate a link understands why, not just that it failed.
+      toast.error(err.friendlyMessage || 'Failed to generate link');
+    }
     finally { setGeneratingLink(false); }
   };
 

@@ -33,6 +33,13 @@ const miniCard = {
 const ROLE_VARIANT = { owner: 'primary', admin: 'warning', member: 'secondary' };
 const ROLE_COLORS = { owner: '#1976D2', admin: '#f59e0b', member: '#8b5cf6' };
 
+// WorkspaceMember.role on the backend is one of owner/manager/developer/viewer;
+// this page's badges/stats/filters use the friendlier owner/admin/member/guest
+// vocabulary (same mapping as Team.jsx's BACKEND_TO_UI_ROLE) — translate before
+// comparing, or every non-owner workspace silently falls through to defaults.
+const BACKEND_TO_UI_ROLE = { owner: 'owner', manager: 'admin', developer: 'member', viewer: 'guest' };
+const roleLabel = (role) => BACKEND_TO_UI_ROLE[role] || role;
+
 const SORT_OPTIONS = [
   { key: 'name', label: 'Name' },
   { key: 'members', label: 'Members' },
@@ -90,9 +97,9 @@ export default function Workspaces() {
   };
 
   const stats = useMemo(() => {
-    const owned = workspaces.filter(w => w.role === 'owner').length;
-    const admin = workspaces.filter(w => w.role === 'admin').length;
-    const member = workspaces.filter(w => w.role === 'member').length;
+    const owned = workspaces.filter(w => roleLabel(w.role) === 'owner').length;
+    const admin = workspaces.filter(w => roleLabel(w.role) === 'admin').length;
+    const member = workspaces.filter(w => roleLabel(w.role) === 'member').length;
     const totalProjects = workspaces.reduce((s, w) => s + (w.project_count ?? 0), 0);
     const totalTasks = workspaces.reduce((s, w) => s + (w.task_count ?? 0), 0);
     const totalMembers = workspaces.reduce((s, w) => s + (w.member_count ?? 0), 0);
@@ -105,7 +112,7 @@ export default function Workspaces() {
       const q = search.toLowerCase();
       list = list.filter(w => w.name.toLowerCase().includes(q) || (w.description || '').toLowerCase().includes(q));
     }
-    if (roleFilter !== 'all') list = list.filter(w => w.role === roleFilter);
+    if (roleFilter !== 'all') list = list.filter(w => roleLabel(w.role) === roleFilter);
 
     const starSet = new Set(starred);
     list.sort((a, b) => {
@@ -160,18 +167,18 @@ export default function Workspaces() {
       <div
         style={{
           ...cardBase, cursor: 'pointer', position: 'relative', transition: 'all 0.2s',
-          borderLeft: `3px solid ${ROLE_COLORS[w.role] || 'var(--border)'}`,
+          borderLeft: `3px solid ${ROLE_COLORS[roleLabel(w.role)] || 'var(--border)'}`,
           ...(isActive ? { boxShadow: '0 0 0 1px var(--brand)', borderColor: 'var(--brand)' } : {}),
         }}
         onMouseEnter={e => { if (!isActive) { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.06)'; } }}
-        onMouseLeave={e => { if (!isActive) { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.borderLeftColor = ROLE_COLORS[w.role] || 'var(--border)'; e.currentTarget.style.boxShadow = 'none'; } }}
+        onMouseLeave={e => { if (!isActive) { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.borderLeftColor = ROLE_COLORS[roleLabel(w.role)] || 'var(--border)'; e.currentTarget.style.boxShadow = 'none'; } }}
         onClick={() => handleSelect(w)}
       >
         {isActive && <div style={{ position: 'absolute', top: 10, right: 10, width: 7, height: 7, borderRadius: '50%', background: '#10b981', boxShadow: '0 0 6px #10b981' }} />}
 
         <div style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: `linear-gradient(135deg, ${ROLE_COLORS[w.role] || 'var(--brand)'}, ${ROLE_COLORS[w.role] || 'var(--brand)'}dd)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 15, flexShrink: 0 }}>
+            <div style={{ width: 40, height: 40, borderRadius: 10, background: `linear-gradient(135deg, ${ROLE_COLORS[roleLabel(w.role)] || 'var(--brand)'}, ${ROLE_COLORS[roleLabel(w.role)] || 'var(--brand)'}dd)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 15, flexShrink: 0 }}>
               {w.name.charAt(0).toUpperCase()}
             </div>
             <div>
@@ -220,10 +227,10 @@ export default function Workspaces() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Badge variant={ROLE_VARIANT[w.role] || 'secondary'} size="xs">
-            {w.role === 'owner' && <Crown size={9} style={{ marginRight: 3 }} />}
-            {w.role === 'admin' && <Shield size={9} style={{ marginRight: 3 }} />}
-            {w.role}
+          <Badge variant={ROLE_VARIANT[roleLabel(w.role)] || 'secondary'} size="xs">
+            {roleLabel(w.role) === 'owner' && <Crown size={9} style={{ marginRight: 3 }} />}
+            {roleLabel(w.role) === 'admin' && <Shield size={9} style={{ marginRight: 3 }} />}
+            {roleLabel(w.role)}
           </Badge>
           <ChevronRight size={14} style={{ color: 'var(--text3)' }} />
         </div>
@@ -238,21 +245,21 @@ export default function Workspaces() {
       <div
         style={{
           ...cardBase, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14, transition: 'all 0.15s',
-          borderLeft: `3px solid ${ROLE_COLORS[w.role] || 'var(--border)'}`,
+          borderLeft: `3px solid ${ROLE_COLORS[roleLabel(w.role)] || 'var(--border)'}`,
           ...(isActive ? { boxShadow: '0 0 0 1px var(--brand)' } : {}),
         }}
         onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg3)'; }}
         onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg2)'; }}
         onClick={() => handleSelect(w)}
       >
-        <div style={{ width: 36, height: 36, borderRadius: 9, background: `linear-gradient(135deg, ${ROLE_COLORS[w.role] || 'var(--brand)'}, ${ROLE_COLORS[w.role] || 'var(--brand)'}dd)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 14, flexShrink: 0 }}>
+        <div style={{ width: 36, height: 36, borderRadius: 9, background: `linear-gradient(135deg, ${ROLE_COLORS[roleLabel(w.role)] || 'var(--brand)'}, ${ROLE_COLORS[roleLabel(w.role)] || 'var(--brand)'}dd)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 14, flexShrink: 0 }}>
           {w.name.charAt(0).toUpperCase()}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{w.name}</span>
             {isActive && <span style={{ fontSize: 9, background: 'rgba(16,185,129,0.1)', color: '#10b981', padding: '2px 6px', borderRadius: 4, fontWeight: 600 }}>Active</span>}
-            <Badge variant={ROLE_VARIANT[w.role] || 'secondary'} size="xs">{w.role}</Badge>
+            <Badge variant={ROLE_VARIANT[roleLabel(w.role)] || 'secondary'} size="xs">{roleLabel(w.role)}</Badge>
           </div>
           {w.description && <p style={{ fontSize: 11, color: 'var(--text3)', margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{w.description}</p>}
         </div>

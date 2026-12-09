@@ -139,7 +139,18 @@ export default function VideoCall() {
           if (sender) sender.replaceTrack(screenTrack);
         });
         screenTrack.onended = () => {
-          toggleScreenShare();
+          // Fires when the user stops sharing via the browser's native control, not our
+          // button — call toggleScreenShare() here would close over a stale screenSharing
+          // value and re-request getDisplayMedia instead of cleaning up, so inline the stop.
+          screenStreamRef.current = null;
+          if (localStreamRef.current) {
+            Object.values(pcRef.current).forEach(pc => {
+              const sender = pc.getSenders().find(s => s.track?.kind === 'video');
+              const videoTrack = localStreamRef.current.getVideoTracks()[0];
+              if (sender && videoTrack) sender.replaceTrack(videoTrack);
+            });
+          }
+          setScreenSharing(false);
         };
         setScreenSharing(true);
       } catch {

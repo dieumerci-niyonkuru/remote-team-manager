@@ -104,7 +104,12 @@ export default function WorkspaceDetail() {
     </div>
   );
 
-  const role = workspace.role || 'member';
+  // workspace.role is the raw backend value (owner/manager/developer/viewer);
+  // translate to the friendlier label this page displays (same mapping as
+  // Workspaces.jsx / Team.jsx's BACKEND_TO_UI_ROLE) before comparing, or a
+  // manager — who the backend already lets edit/invite — never matches 'admin'.
+  const BACKEND_TO_UI_ROLE = { owner: 'owner', manager: 'admin', developer: 'member', viewer: 'guest' };
+  const role = BACKEND_TO_UI_ROLE[workspace.role] || workspace.role || 'member';
   const isAdmin = role === 'admin' || role === 'owner';
   const created = workspace.created_at ? new Date(workspace.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null;
 

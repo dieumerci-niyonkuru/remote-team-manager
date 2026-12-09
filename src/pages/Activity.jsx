@@ -33,6 +33,18 @@ function getActivityConfig(type) {
   return ACT_CONFIG[type] || { icon: <Zap size={14} />, color: 'var(--text3)', label: 'Activity' };
 }
 
+// Backend ActivityFeed rows carry action/object_type/object_name/actor_name/timestamp,
+// not the type/description/user/created_at shape the rest of this page renders.
+function fromApi(a) {
+  return {
+    id: a.id,
+    type: `${a.object_type}_${a.action}`,
+    description: `${a.action} ${a.object_type} "${a.object_name}"`,
+    user: { first_name: a.actor_name },
+    created_at: a.timestamp,
+  };
+}
+
 function groupByDate(activities) {
   const groups = {};
   activities.forEach(a => {
@@ -68,7 +80,8 @@ export default function Activity() {
     setLoading(true);
     try {
       const r = await ws.activity(activeWorkspace.id);
-      setActivities(Array.isArray(unwrapData(r)) ? unwrapData(r) : []);
+      const list = unwrapData(r);
+      setActivities(Array.isArray(list) ? list.map(fromApi) : []);
     } catch {
       setActivities([
         { id: 1, type: 'task_completed', description: 'Sarah completed "Setup CI/CD pipeline"', user: { first_name: 'Sarah', last_name: 'Chen' }, created_at: new Date(Date.now() - 1800000).toISOString() },
@@ -136,7 +149,7 @@ export default function Activity() {
           {[
             { label: 'Total Events', value: activities.length, icon: <ActIcon size={12} />, color: 'var(--brand)' },
             { label: 'Today', value: activities.filter(a => a.created_at && isToday(new Date(a.created_at))).length, icon: <Clock size={12} />, color: '#10b981' },
-            { label: 'Task Events', value: typeCounts['task_created'] || 0 + (typeCounts['task_completed'] || 0), icon: <CheckSquare size={12} />, color: '#f59e0b' },
+            { label: 'Task Events', value: (typeCounts['task_created'] || 0) + (typeCounts['task_completed'] || 0), icon: <CheckSquare size={12} />, color: '#f59e0b' },
             { label: 'Team Events', value: (typeCounts['member_joined'] || 0) + (typeCounts['member_invited'] || 0), icon: <Users size={12} />, color: '#8b5cf6' },
           ].map((s, i) => (
             <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>

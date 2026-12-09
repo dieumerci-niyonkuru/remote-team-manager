@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
-import { task, unwrapData } from '../services/api';
+import { task, proj, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
 import { format, isAfter, startOfDay, isPast, isToday, differenceInDays, addDays } from 'date-fns';
@@ -33,6 +33,7 @@ export default function Schedule() {
   const { activeWorkspace, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
   const [tasks, setTasks] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState('upcoming');
   const [search, setSearch] = useState('');
@@ -42,7 +43,11 @@ export default function Schedule() {
 
   const load = async () => {
     setLoading(true);
-    try { const res = await task.list(activeWorkspace.id); setTasks(unwrapData(res)); }
+    try {
+      const res = await task.list(activeWorkspace.id);
+      setTasks(unwrapData(res));
+      try { setProjects(unwrapData(await proj.list(activeWorkspace.id))); } catch { setProjects([]); }
+    }
     catch {
       setTasks([
         { id: 1, title: 'Sprint planning', status: 'done', priority: 'high', due_date: new Date(Date.now() - 2*86400000).toISOString(), project: { id: 'p1', name: 'Platform' } },
@@ -63,6 +68,12 @@ export default function Schedule() {
     setTasks(prev => prev.map(item => item.id === t.id ? { ...item, status: next } : item));
     try { await task.update(activeWorkspace.id, t.project?.id, t.id, { status: next }); }
     catch {}
+  };
+
+  // Real tasks carry `project` as a plain id; only the demo fallback shapes it as {id, name}.
+  const projectName = (t) => {
+    if (t.project && typeof t.project === 'object') return t.project.name;
+    return projects.find(p => p.id === t.project)?.name;
   };
 
   const now = startOfDay(new Date());
@@ -95,11 +106,11 @@ export default function Schedule() {
     let list = source;
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter(t => t.title.toLowerCase().includes(q) || (t.project?.name || '').toLowerCase().includes(q));
+      list = list.filter(t => t.title.toLowerCase().includes(q) || (projectName(t) || '').toLowerCase().includes(q));
     }
     if (priorityFilter !== 'all') list = list.filter(t => t.priority === priorityFilter);
     return list;
-  }, [source, search, priorityFilter]);
+  }, [source, search, priorityFilter, projects]);
 
   const grouped = useMemo(() => {
     const g = {};
@@ -258,7 +269,7 @@ export default function Schedule() {
                                 <Flag size={8} style={{ marginRight: 2 }} /> {tk.priority}
                               </Badge>
                             )}
-                            {tk.project?.name && <span style={{ fontSize: 11, color: 'var(--text3)', padding: '1px 6px', background: 'var(--bg3)', borderRadius: 4 }}>{tk.project.name}</span>}
+                            {projectName(tk) && <span style={{ fontSize: 11, color: 'var(--text3)', padding: '1px 6px', background: 'var(--bg3)', borderRadius: 4 }}>{projectName(tk)}</span>}
                           </div>
                         </div>
 

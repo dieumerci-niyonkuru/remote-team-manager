@@ -441,7 +441,9 @@ export default function Team() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filtered.map((m, i) => {
             const u = m.user || {};
-            const role = m.role || 'member';
+            // m.role is the raw backend value (owner/manager/developer/viewer);
+            // translate to the friendlier label ROLE_VARIANT/badges below expect.
+            const role = BACKEND_TO_UI_ROLE[m.role] || m.role || 'member';
             const p = m.profile || {};
             return (
               <div key={m.id || i}
@@ -505,7 +507,7 @@ export default function Team() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {filtered.map((m, i) => {
             const u = m.user || {};
-            const role = m.role || 'member';
+            const role = BACKEND_TO_UI_ROLE[m.role] || m.role || 'member';
             const p = m.profile || {};
             return (
               <div key={m.id || i}

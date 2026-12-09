@@ -91,7 +91,14 @@ class InviteViewSet(viewsets.ModelViewSet):
         """Create a shareable invite link for a workspace. Returns join URL with token."""
         workspace_id = request.data.get('workspace')
         email = request.data.get('email', '')
-        role = request.data.get('role', 'viewer')
+        # Normalize role — same UI-friendly-to-WorkspaceMember-role map as
+        # WorkspaceViewSet.invite, so a caller sending 'member'/'admin' (as
+        # Onboarding.tsx does) doesn't end up with a role string that matches
+        # none of the app's HasWorkspaceRole/IsWorkspaceAdmin checks.
+        raw_role = request.data.get('role', 'viewer')
+        role_map = {'member': 'developer', 'admin': 'manager', 'owner': 'owner',
+                    'manager': 'manager', 'developer': 'developer', 'viewer': 'viewer'}
+        role = role_map.get(raw_role, 'viewer')
         expires_days = max(1, min(int(request.data.get('expires_days', 7)), 30))
 
         if not workspace_id:

@@ -854,7 +854,11 @@ function EditTaskModal({ isOpen, onClose, task: editTask, onUpdated }) {
     <Modal isOpen={isOpen} onClose={onClose} title="Edit Task" size="lg"
       footer={<div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" onClick={handleSubmit} loading={loading}>Save Changes</Button></div>}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div><label style={labelStyle}>Project</label><input value={editTask?.project?.name || ''} readOnly style={{ ...inputStyle, opacity: 0.6, cursor: 'not-allowed' }} /></div>
+        {/* TaskSerializer returns `project` as a flat id for real tasks (only the
+            hardcoded demo fallback uses a nested {id, name} object) — fall back
+            to the id like the other project displays in this file already do,
+            instead of always rendering blank. */}
+        <div><label style={labelStyle}>Project</label><input value={editTask?.project?.name || editTask?.project || ''} readOnly style={{ ...inputStyle, opacity: 0.6, cursor: 'not-allowed' }} /></div>
         <div><label style={labelStyle}>Title *</label><input value={title} onChange={e => setTitle(e.target.value)} placeholder="Task title" required style={inputStyle} /></div>
         <div><label style={labelStyle}>Description</label><textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="Task description" style={{ ...inputStyle, resize: 'vertical' }} /></div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
