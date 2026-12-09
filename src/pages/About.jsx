@@ -4,7 +4,7 @@ import {
   ArrowRight, Users, Zap, Shield, Globe, Code, Heart, Rocket, Star,
   GitBranch, MessageSquare, CheckSquare, BarChart3, Calendar, Brain,
   Target, Clock, Award, TrendingUp, Sparkles, Mail, Phone, ExternalLink,
-  Check, Compass, History, Share2,
+  Check,
 } from 'lucide-react';
 import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 
@@ -173,9 +173,9 @@ export default function About() {
 
         {/* Who We Are */}
         <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <div style={{ textAlign: 'center' }}>
-            <div className="fp-cap-label" style={{ justifyContent: 'center' }}><Compass size={14} /> Who We Are</div>
-            <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 24, letterSpacing: '-0.02em' }}>Built for distributed teams, from Rwanda</h2>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Who We Are<span className="dash-line" /></h2>
+            <p className="dash-heading-sub">Built for distributed teams, from Rwanda</p>
           </div>
           <div style={{
             background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 16,
@@ -268,8 +268,10 @@ export default function About() {
 
         {/* Story */}
         <RevealSection style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <div className="fp-cap-label"><Rocket size={14} /> Our Story</div>
-          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 16, letterSpacing: '-0.02em' }}>From one frustration to one workspace</h2>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Our Story<span className="dash-line" /></h2>
+            <p className="dash-heading-sub">From one frustration to one workspace</p>
+          </div>
           <div style={{ fontSize: 'clamp(14px,1.5vw,15px)', color: 'var(--text2)', lineHeight: 1.85, display: 'flex', flexDirection: 'column', gap: 16 }}>
             <p style={{ margin: 0 }}>
               RemoTeam Manager started from a simple frustration: managing a distributed team
@@ -291,9 +293,9 @@ export default function About() {
 
         {/* Values */}
         <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <div className="fp-cap-header">
-            <div className="fp-cap-label"><Heart size={14} /> Values</div>
-            <h2 className="fp-cap-heading">What We Stand For</h2>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Our Values<span className="dash-line" /></h2>
+            <p className="dash-heading-sub">What We Stand For</p>
           </div>
           <div className="fp-cap-grid fp-cap-grid-3">
             {VALUES.map((v, i) => (
@@ -304,8 +306,9 @@ export default function About() {
 
         {/* Milestones Timeline */}
         <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <div className="fp-cap-label"><History size={14} /> Timeline</div>
-          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 'clamp(20px,3vw,32px)', letterSpacing: '-0.02em' }}>Our Journey</h2>
+          <div className="dash-heading-wrap" style={{ marginBottom: 'clamp(20px,3vw,32px)' }}>
+            <h2 className="dash-heading" style={{ marginBottom: 0 }}><span className="dash-line" />Our Journey<span className="dash-line" /></h2>
+          </div>
           <div style={{ position: 'relative', paddingLeft: 32 }}>
             <div style={{ position: 'absolute', left: 11, top: 0, bottom: 0, width: 2, background: 'linear-gradient(to bottom, var(--brand), var(--accent))', borderRadius: 2 }} />
             {MILESTONES.map((m, i) => {
@@ -317,9 +320,8 @@ export default function About() {
 
         {/* Connect With Us */}
         <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <div className="fp-cap-header">
-            <div className="fp-cap-label"><Share2 size={14} /> Connect</div>
-            <h2 className="fp-cap-heading">Connect With Us</h2>
+          <div className="dash-heading-wrap">
+            <h2 className="dash-heading"><span className="dash-line" />Connect With Us<span className="dash-line" /></h2>
           </div>
           <div className="fp-cap-grid fp-cap-grid-3">
             {SOCIAL_LINKS.map((link, i) => (
