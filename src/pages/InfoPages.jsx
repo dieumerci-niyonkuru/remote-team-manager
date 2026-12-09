@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 import {
   ArrowRight, Newspaper, Users, Briefcase, Mail, Phone,
   MapPin, Image, Palette, PenTool, Code, Heart, Shield, Globe,
@@ -299,7 +300,7 @@ export default function InfoPages() {
   if (!page) {
     return (
       <div className="ip-root">
-        <style>{ipStyles}</style>
+        <style>{MARKETING_SHARED_STYLES + ipStyles}</style>
         <section className="ip-hero">
           <div className="ip-hero-bg"><div className="ip-orb ip-orb-1" /><div className="ip-orb ip-orb-2" /><div className="ip-hero-grid" /></div>
           <div className="ip-hero-content">
@@ -318,7 +319,7 @@ export default function InfoPages() {
 
   return (
     <div className="ip-root">
-      <style>{ipStyles}</style>
+      <style>{MARKETING_SHARED_STYLES + ipStyles}</style>
 
       <section className="ip-hero">
         <div className="ip-hero-bg"><div className="ip-orb ip-orb-1" /><div className="ip-orb ip-orb-2" /><div className="ip-hero-grid" /></div>
@@ -333,7 +334,9 @@ export default function InfoPages() {
         <>
           <section className="ip-section">
             <div className="ip-section-inner">
-              <h2 className="ip-section-title">Get in Touch</h2>
+              <div className="dash-heading-wrap">
+                <h2 className="dash-heading"><span className="dash-line" />Get in Touch<span className="dash-line" /></h2>
+              </div>
               <div className="ip-contact-grid">
                 {CONTACT_INFO.map((c, i) => (
                   <div key={i} className="ip-contact-card">
@@ -351,7 +354,9 @@ export default function InfoPages() {
           </section>
           <section className="ip-section ip-section-alt">
             <div className="ip-section-inner">
-              <h2 className="ip-section-title">How Can We Help?</h2>
+              <div className="dash-heading-wrap">
+                <h2 className="dash-heading"><span className="dash-line" />How Can We Help?<span className="dash-line" /></h2>
+              </div>
               <div className="ip-cards-grid">
                 {CONTACT_CHANNELS.map((ch, i) => (
                   <div key={i} className="ip-card">
@@ -373,7 +378,9 @@ export default function InfoPages() {
       {page.sections && page.sections.map((section, si) => (
         <section key={si} className={`ip-section${si % 2 === 1 ? ' ip-section-alt' : ''}`}>
           <div className="ip-section-inner">
-            <h2 className="ip-section-title">{section.heading}</h2>
+            <div className="dash-heading-wrap">
+              <h2 className="dash-heading"><span className="dash-line" />{section.heading}<span className="dash-line" /></h2>
+            </div>
             <div className="ip-cards-grid">
               {section.cards.map((card, ci) => (
                 <div key={ci} className="ip-card">
@@ -431,7 +438,6 @@ const ipStyles = `
   .ip-section { padding: clamp(32px,4vh,48px) clamp(20px,4vw,40px); }
   .ip-section-alt { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
   .ip-section-inner { max-width: 100%; margin: 0 auto; }
-  .ip-section-title { font-size: clamp(20px,2.5vw,28px); font-weight: 800; color: var(--text); text-align: left; margin: 0 0 24px; letter-spacing: -0.02em; }
 
   .ip-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .ip-card { padding: 24px; background: var(--bg); transition: background 0.15s; }
