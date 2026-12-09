@@ -22,6 +22,8 @@ class FriendRequestViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def accept(self, request, pk=None):
         friend_request = self.get_object()
+        if friend_request.to_user_id != request.user.id:
+            return Response({'error': 'Only the recipient can accept this request.'}, status=status.HTTP_403_FORBIDDEN)
         friend_request.status = 'accepted'
         friend_request.save()
         return Response({'status': 'accepted'})
