@@ -489,6 +489,7 @@ export default function Chat() {
     formData.append('file', file);
     formData.append('workspace', activeWorkspace.id);
     formData.append('content_type', 'chat_message');
+    formData.append('object_id', activeChannel.id);
     try {
       const res = await chat.uploadFile(formData);
       const uploaded = unwrapData(res);

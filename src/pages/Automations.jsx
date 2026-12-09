@@ -75,7 +75,18 @@ export default function Automations() {
 
   const load = async () => {
     setLoading(true);
-    try { const r = await automation.list(); setItems(Array.isArray(unwrapData(r)) ? unwrapData(r) : []); }
+    try {
+      const r = await automation.list();
+      const list = Array.isArray(unwrapData(r)) ? unwrapData(r) : [];
+      // Backend stores only trigger/action/is_active; name & description live in action_data.
+      setItems(list.map(a => ({
+        ...a,
+        trigger_type: a.trigger,
+        action_type: a.action,
+        name: a.action_data?.name,
+        description: a.action_data?.description,
+      })));
+    }
     catch {
       setDemoMode(true);
       setItems([
@@ -89,7 +100,7 @@ export default function Automations() {
 
   const toggle = async (id, enabled) => {
     if (demoMode) { setItems(prev => prev.map(a => a.id === id ? { ...a, enabled: !enabled, is_active: !enabled } : a)); toast.success(enabled ? 'Automation paused' : 'Automation enabled'); return; }
-    try { await automation.update(id, { enabled: !enabled }); load(); toast.success(enabled ? 'Automation paused' : 'Automation enabled'); }
+    try { await automation.update(id, { is_active: !enabled }); load(); toast.success(enabled ? 'Automation paused' : 'Automation enabled'); }
     catch { toast.error('Failed to update'); }
   };
 
@@ -121,7 +132,13 @@ export default function Automations() {
       return;
     }
     try {
-      await automation.create({ name: form.name, trigger_type: form.trigger_type, action_type: form.action_type, is_active: form.is_active, description: form.description });
+      await automation.create({
+        workspace: activeWorkspace.id,
+        trigger: form.trigger_type,
+        action: form.action_type,
+        is_active: form.is_active,
+        action_data: { name: form.name, description: form.description },
+      });
       toast.success('Automation created!');
       setShowCreate(false);
       load();

@@ -1,12 +1,18 @@
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from .models import EmployeeProfile, JobPosting, PayrollRecord
 from apps.accounts.serializers import UserSerializer
 
+User = get_user_model()
+
 class EmployeeProfileSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
+    # Creating a profile links an existing account (e.g. a workspace member);
+    # it does not create a new user. Writes go through user_id, reads through user.
+    user_id = serializers.PrimaryKeyRelatedField(queryset=User.objects.all(), source='user', write_only=True)
     class Meta:
         model = EmployeeProfile
-        fields = ('id', 'user', 'workspace', 'employee_id', 'department', 'position', 'salary', 'hire_date', 'phone', 'address')
+        fields = ('id', 'user', 'user_id', 'workspace', 'employee_id', 'department', 'position', 'salary', 'hire_date', 'phone', 'address')
 
 class JobPostingSerializer(serializers.ModelSerializer):
     class Meta:

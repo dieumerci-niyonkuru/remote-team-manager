@@ -58,8 +58,9 @@ export default function HR() {
   const [activeTab, setActiveTab] = useState('directory');
   const [search, setSearch] = useState('');
 
+  const [members, setMembers] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [addForm, setAddForm] = useState({ first_name: '', last_name: '', email: '', job_title: '', department: '' });
+  const [addForm, setAddForm] = useState({ user_id: '', employee_id: '', position: '', department: '', hire_date: '', salary: '', phone: '' });
   const [addLoading, setAddLoading] = useState(false);
 
   const [showJobModal, setShowJobModal] = useState(false);
@@ -77,6 +78,10 @@ export default function HR() {
     try {
       const res = await hr.employees();
       setEmployees(Array.isArray(unwrapData(res)) ? unwrapData(res) : []);
+      if (activeWorkspace) {
+        const mRes = await ws.members(activeWorkspace.id);
+        setMembers(Array.isArray(unwrapData(mRes)) ? unwrapData(mRes) : []);
+      }
     } catch {
       setEmployees([
         { id: 'e1', first_name: 'Sarah', last_name: 'Chen', email: 'sarah@example.com', job_title: 'Lead Engineer', department: 'Engineering', status: 'active', joined: new Date(Date.now() - 365*86400000).toISOString() },
@@ -91,12 +96,21 @@ export default function HR() {
 
   const handleAddEmployee = async (e) => {
     e.preventDefault();
-    if (!addForm.first_name.trim() || !addForm.email.trim()) return;
+    if (!addForm.user_id || !addForm.employee_id.trim() || !addForm.position.trim() || !addForm.hire_date) return;
     setAddLoading(true);
     try {
-      await hr.createEmployee({ user: { first_name: addForm.first_name, last_name: addForm.last_name, email: addForm.email }, job_title: addForm.job_title, department: addForm.department });
+      await hr.createEmployee({
+        user_id: addForm.user_id,
+        workspace: activeWorkspace.id,
+        employee_id: addForm.employee_id,
+        position: addForm.position,
+        department: addForm.department,
+        hire_date: addForm.hire_date,
+        salary: addForm.salary || null,
+        phone: addForm.phone,
+      });
       toast.success('Employee added!');
-      setAddForm({ first_name: '', last_name: '', email: '', job_title: '', department: '' });
+      setAddForm({ user_id: '', employee_id: '', position: '', department: '', hire_date: '', salary: '', phone: '' });
       setShowAddModal(false);
       load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed to add employee'); }
@@ -142,7 +156,7 @@ export default function HR() {
   const filtered = employees.filter(e => {
     const u = e.user || {};
     const q = search.toLowerCase();
-    return !q || (u.first_name || '').toLowerCase().includes(q) || (u.last_name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (e.department || '').toLowerCase().includes(q) || (e.job_title || '').toLowerCase().includes(q);
+    return !q || (u.first_name || '').toLowerCase().includes(q) || (u.last_name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (e.department || '').toLowerCase().includes(q) || (e.position || e.job_title || '').toLowerCase().includes(q);
   });
 
   const deptCount = new Set(employees.map(e => e.department).filter(Boolean)).size;
@@ -262,7 +276,7 @@ export default function HR() {
                                   </div>
                                 </div>
                               </td>
-                              <td style={{ padding: '10px 12px' }}><Badge variant="secondary">{emp.job_title || emp.role || '—'}</Badge></td>
+                              <td style={{ padding: '10px 12px' }}><Badge variant="secondary">{emp.position || emp.job_title || emp.role || '—'}</Badge></td>
                               <td style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text3)' }}>{emp.department || '—'}</td>
                               <td style={{ padding: '10px 12px' }}>
                                 <div className="flex items-center gap-1">
@@ -409,7 +423,7 @@ export default function HR() {
                               <Avatar user={u} size={28} />
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{name}</div>
-                                <div style={{ fontSize: 10, color: 'var(--text3)' }}>{emp.job_title || emp.role || '—'}</div>
+                                <div style={{ fontSize: 10, color: 'var(--text3)' }}>{emp.position || emp.job_title || emp.role || '—'}</div>
                               </div>
                               <div style={{ width: 6, height: 6, borderRadius: '50%', background: emp.is_online ? '#10b981' : 'var(--text3)', flexShrink: 0 }} />
                             </div>
@@ -497,16 +511,27 @@ export default function HR() {
       <Modal isOpen={showAddModal} onClose={() => setShowAddModal(false)} title="Add Employee"
         footer={<div className="flex gap-2 justify-end"><Button variant="ghost" onClick={() => setShowAddModal(false)}>Cancel</Button><Button variant="primary" onClick={handleAddEmployee} loading={addLoading}>Add Employee</Button></div>}>
         <form onSubmit={handleAddEmployee} className="space-y-4">
-          <div><label style={labelStyle}>First Name *</label><input value={addForm.first_name} onChange={e => setAddForm({...addForm, first_name: e.target.value})} placeholder="First name" required style={inputStyle} /></div>
-          <div><label style={labelStyle}>Last Name</label><input value={addForm.last_name} onChange={e => setAddForm({...addForm, last_name: e.target.value})} placeholder="Last name" style={inputStyle} /></div>
-          <div><label style={labelStyle}>Email *</label><input type="email" value={addForm.email} onChange={e => setAddForm({...addForm, email: e.target.value})} placeholder="employee@example.com" required style={inputStyle} /></div>
-          <div><label style={labelStyle}>Job Title</label><input value={addForm.job_title} onChange={e => setAddForm({...addForm, job_title: e.target.value})} placeholder="e.g. Software Engineer" style={inputStyle} /></div>
+          <div><label style={labelStyle}>Workspace Member *</label>
+            <select value={addForm.user_id} onChange={e => setAddForm({...addForm, user_id: e.target.value})} required style={inputStyle}>
+              <option value="">Select a member...</option>
+              {members.map(m => (
+                <option key={m.user.id} value={m.user.id}>
+                  {m.user.first_name ? `${m.user.first_name} ${m.user.last_name || ''}`.trim() : m.user.username} ({m.user.email})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div><label style={labelStyle}>Employee ID *</label><input value={addForm.employee_id} onChange={e => setAddForm({...addForm, employee_id: e.target.value})} placeholder="e.g. EMP-1042" required style={inputStyle} /></div>
+          <div><label style={labelStyle}>Position *</label><input value={addForm.position} onChange={e => setAddForm({...addForm, position: e.target.value})} placeholder="e.g. Software Engineer" required style={inputStyle} /></div>
           <div><label style={labelStyle}>Department</label>
             <select value={addForm.department} onChange={e => setAddForm({...addForm, department: e.target.value})} style={inputStyle}>
               <option value="">Select department...</option>
               {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
             </select>
           </div>
+          <div><label style={labelStyle}>Hire Date *</label><input type="date" value={addForm.hire_date} onChange={e => setAddForm({...addForm, hire_date: e.target.value})} required style={inputStyle} /></div>
+          <div><label style={labelStyle}>Salary</label><input type="number" value={addForm.salary} onChange={e => setAddForm({...addForm, salary: e.target.value})} placeholder="e.g. 85000" style={inputStyle} /></div>
+          <div><label style={labelStyle}>Phone</label><input value={addForm.phone} onChange={e => setAddForm({...addForm, phone: e.target.value})} placeholder="Optional" style={inputStyle} /></div>
         </form>
       </Modal>
 

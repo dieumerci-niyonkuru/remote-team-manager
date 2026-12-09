@@ -279,7 +279,7 @@ export default function AIAssistant() {
     if (!writeContent.trim() || writeLoading) return;
     setWriteLoading(true); setWriteResult(''); setWriteError('');
     try {
-      const res = await ai.write({ content: writeContent, action: 'improve' });
+      const res = await ai.write({ text: writeContent, action: 'improve' });
       const data = unwrapData(res);
       let result = typeof data === 'string' ? data : data?.result || data?.content || data?.text || data?.improved || '';
       if (result) setWriteResult(result);
