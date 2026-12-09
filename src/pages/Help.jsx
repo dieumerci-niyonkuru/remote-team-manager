@@ -209,7 +209,7 @@ export default function Help() {
         </div>
 
         <div className="hp-hero-content">
-          <div className="fp-eyebrow"><LifeBuoy size={15} /> Help Center</div>
+          <div className="fp-eyebrow">Help Center</div>
           <h1 className="hp-hero-title">
             How can we <span className="hp-gradient-text">help you?</span>
           </h1>
@@ -455,6 +455,7 @@ const hpStyles = `
 
   .hp-quick-nav {
     display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    width: fit-content; max-width: 100%; margin: 0 auto;
   }
   .hp-quick-pill {
     display: inline-flex; align-items: center; gap: 6px;
