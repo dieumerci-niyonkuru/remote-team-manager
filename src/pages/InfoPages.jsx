@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import {
-  ArrowRight, Play, Newspaper, Users, Briefcase, Mail, Phone,
+  ArrowRight, Newspaper, Users, Briefcase, Mail, Phone,
   MapPin, Image, Palette, PenTool, Code, Heart, Shield, Globe,
   Star, Award, Building, BookOpen, Zap, ExternalLink, MessageSquare,
   Sparkles, Eye, Lock, Server, CheckCircle, Cpu, Accessibility,
@@ -406,7 +406,6 @@ export default function InfoPages() {
           <p>Free for small teams, powerful for everyone.</p>
           <div className="ip-cta-row">
             <Link to="/register" className="ip-cta-primary">Open RemoTeam — Free <ArrowRight size={15} /></Link>
-            <Link to="/login?demo=1" className="ip-cta-secondary"><Play size={14} fill="#1976D2" /> Try Demo</Link>
           </div>
         </div>
       </section>

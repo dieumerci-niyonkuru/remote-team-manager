@@ -176,14 +176,6 @@ export default function Layout({ showFooter = true }) {
   React.useEffect(() => {
     const token = localStorage.getItem('rtm_access');
     if (token && !user) {
-      if (token === 'demo-token') {
-        setUser({
-          id: 1, email: 'demo@remoteteam.io', first_name: 'Dieu Merci', last_name: 'Niyonkuru',
-          role: 'owner', avatar: null, is_active: true,
-        });
-        setAuthChecked(true);
-        return;
-      }
       auth.me().then(res => {
         const data = res.data?.data || res.data;
         if (data) setUser(data);

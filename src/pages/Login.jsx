@@ -1,43 +1,21 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, EyeOff, ArrowRight, Play } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { auth } from '../services/api';
 import { useStore } from '../store';
 import toast from 'react-hot-toast';
 
 export default function Login() {
-  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-
-  useEffect(() => {
-    if (searchParams.get('demo') === '1') {
-      setEmail('demo@remoteteam.io');
-      setPassword('demo123');
-    }
-  }, [searchParams]);
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const { setUser } = useStore();
   const navigate = useNavigate();
 
-  const DEMO_USER = {
-    id: 1, email: 'demo@remoteteam.io', first_name: 'Dieu Merci', last_name: 'Niyonkuru',
-    role: 'owner', avatar: null, is_active: true,
-  };
-
   const handleSubmit = async e => {
     e.preventDefault();
     setLoading(true);
-    if (email === 'demo@remoteteam.io' && password === 'demo123') {
-      localStorage.setItem('rtm_access', 'demo-token');
-      localStorage.setItem('rtm_refresh', 'demo-refresh');
-      setUser(DEMO_USER);
-      toast.success('Welcome back!');
-      navigate('/dashboard');
-      setLoading(false);
-      return;
-    }
     try {
       const { data } = await auth.login({ email, password });
       localStorage.setItem('rtm_access', data.access);
@@ -89,10 +67,6 @@ export default function Login() {
               ) : (<>Sign in <ArrowRight size={15} /></>)}
             </button>
           </form>
-
-          <button type="button" className="auth-demo" onClick={() => { setEmail('demo@remoteteam.io'); setPassword('demo123'); }}>
-            <Play size={13} /> Try Demo — No Signup Required
-          </button>
 
           <div className="auth-divider">
             <span>Or continue with</span>
@@ -195,15 +169,6 @@ const authStyles = `
     border-top: 2px solid #fff; border-radius: 50%;
     display: inline-block; animation: spin 0.7s linear infinite;
   }
-
-  .auth-demo {
-    width: 100%; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 600;
-    background: transparent; border: 1.5px dashed var(--border);
-    color: var(--text2); cursor: pointer; font-family: inherit; margin-top: 10px;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    transition: border-color 0.15s, color 0.15s;
-  }
-  .auth-demo:hover { border-color: var(--text3); color: var(--text); }
 
   .auth-divider {
     display: flex; align-items: center; gap: 14px; margin: 20px 0;

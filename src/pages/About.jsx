@@ -4,7 +4,7 @@ import {
   ArrowRight, Users, Zap, Shield, Globe, Code, Heart, Rocket, Star,
   GitBranch, MessageSquare, CheckSquare, BarChart3, Calendar, Brain,
   Target, Clock, Award, TrendingUp, Sparkles, Mail, Phone, ExternalLink,
-  Play, Check, Compass, History, Share2,
+  Check, Compass, History, Share2,
 } from 'lucide-react';
 import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 
@@ -103,16 +103,20 @@ export default function About() {
       }}>
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 30%, rgba(25,118,210,0.07), transparent)', pointerEvents: 'none' }} />
         <div style={{ maxWidth: 1200, margin: '0 auto', position: 'relative', zIndex: 1 }}>
-          <div className="fp-eyebrow"><Users size={15} /> About RemoTeam</div>
-          <h1 style={{
-            fontSize: 'clamp(28px,5vw,48px)', fontWeight: 800, color: 'var(--text)',
-            marginBottom: 6, lineHeight: 1.1, letterSpacing: '-0.03em', marginTop: 0,
-          }}>
-            Our <span style={{ color: '#1565C0' }}>Leadership</span> team
-          </h1>
-          <p style={{ fontSize: 'clamp(15px,1.8vw,17px)', color: 'var(--text2)', lineHeight: 1.7, maxWidth: 560, margin: '0 auto 16px' }}>
-            A small, focused team building for the future of remote work from Rwanda.
-          </p>
+          <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto' }}>
+            <div className="fp-eyebrow" style={{ justifyContent: 'center' }}><Users size={15} /> Meet the people behind RemoTeam</div>
+            <h1 style={{
+              fontSize: 'clamp(28px,5vw,48px)', fontWeight: 800, color: 'var(--text)',
+              marginBottom: 10, lineHeight: 1.1, letterSpacing: '-0.03em', marginTop: 0,
+            }}>
+              The team building a <span style={{ color: '#1565C0' }}>better way</span> to work
+            </h1>
+            <p style={{ fontSize: 'clamp(15px,1.8vw,17px)', color: 'var(--text2)', lineHeight: 1.7, margin: '0 0 28px' }}>
+              A small team combining engineering and design to build a better way for remote teams to work.
+            </p>
+          </div>
+
+          <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: '0 0 16px' }}>Leadership</h2>
 
           {/* Team Cards — Compact Horizontal */}
           <div className="about-team-grid-v2">
@@ -120,12 +124,11 @@ export default function About() {
             <div className="about-team-card-v2">
               <div className="about-team-photo-v2">
                 <span className="about-team-photo-fallback">DN</span>
-                <img src="/remoteteam-logo.png" alt="" className="about-team-photo-logobg" />
                 <img src="/founder.jpg" alt="Dieu Merci Niyonkuru" onError={e => { e.currentTarget.style.display = 'none'; }} />
               </div>
               <div className="about-team-info-v2">
                 <h3>Dieu Merci Niyonkuru</h3>
-                <span className="about-team-role-pill">Founder & CEO of RemoTeam</span>
+                <span className="about-team-role-text">Founder & CEO of RemoTeam</span>
                 <p className="about-team-bio-v2">
                   Software engineer and entrepreneur passionate about building tools that make remote teams more productive.
                 </p>
@@ -142,12 +145,11 @@ export default function About() {
             <div className="about-team-card-v2">
               <div className="about-team-photo-v2">
                 <span className="about-team-photo-fallback">BK</span>
-                <img src="/remoteteam-logo.png" alt="" className="about-team-photo-logobg" />
                 <img src="/kellia.png" alt="BERWA KAYITARE Kellia" onError={e => { e.currentTarget.style.display = 'none'; }} />
               </div>
               <div className="about-team-info-v2">
                 <h3>BERWA KAYITARE Kellia</h3>
-                <span className="about-team-role-pill">Co-Founder & Product Designer</span>
+                <span className="about-team-role-text">Co-Founder & Product Designer</span>
                 <p className="about-team-bio-v2">
                   Creative product designer with a keen eye for detail and a passion for user-centered design.
                 </p>
@@ -330,9 +332,6 @@ export default function About() {
             <Link to="/register" className="fp-cta-primary">
               Get Started Free <ArrowRight size={16} />
             </Link>
-            <Link to="/login?demo=1" className="fp-cta-ghost">
-              <Play size={13} /> Try Demo
-            </Link>
           </div>
         </div>
       </section>
@@ -376,22 +375,12 @@ export default function About() {
           font-weight: 800;
           color: #fff;
         }
-        .about-team-photo-logobg {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          width: 62%;
-          height: 62%;
-          object-fit: contain;
-          opacity: 0.3;
-        }
-        .about-team-photo-v2 img:not(.about-team-photo-logobg) {
+        .about-team-photo-v2 img {
           position: absolute;
           inset: 0;
           width: 100%;
           height: 100%;
-          object-fit: contain;
+          object-fit: cover;
         }
         .about-team-info-v2 {
           flex: 1;
@@ -407,16 +396,12 @@ export default function About() {
           color: var(--text);
           margin: 0;
         }
-        .about-team-role-pill {
-          display: inline-block;
-          align-self: flex-start;
-          background: rgba(25,118,210,0.12);
+        .about-team-role-text {
+          display: block;
           color: #1565C0;
-          font-size: 11px;
+          font-size: 13px;
           font-weight: 700;
-          padding: 2px 10px;
-          border-radius: 20px;
-          margin: 2px 0 4px;
+          margin: 2px 0 6px;
         }
         .about-team-bio-v2 {
           font-size: 12.5px;

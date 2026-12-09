@@ -38,6 +38,11 @@ const DownloadIcon = () => (
     <path d="M12 5v12M6 12l6 6 6-6" />
   </svg>
 );
+const ChevronIcon = () => (
+  <svg className="ft-col-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
 
 const SOCIALS = [
   { icon: <LinkedInIcon />, href: 'https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/', label: 'LinkedIn' },
@@ -301,6 +306,24 @@ export default function Footer() {
           text-transform: uppercase;
           margin: 0 0 14px;
           color: var(--text3);
+          list-style: none;
+          cursor: default;
+        }
+        .ft-col-title::-webkit-details-marker { display: none; }
+        .ft-col-title::marker { content: ''; }
+        .ft-col-chevron {
+          display: none;
+          color: var(--text3);
+          flex-shrink: 0;
+          transition: transform 0.2s;
+        }
+        .ft-why-title {
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          margin: 0 0 14px;
+          color: var(--text3);
         }
         .ft-why-block { margin-top: 26px; }
         .ft-col-list {
@@ -426,19 +449,35 @@ export default function Footer() {
         @media (max-width: 640px) {
           .ft-top-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
           .ft-cols {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 24px 16px;
+            grid-template-columns: 1fr;
+            gap: 0;
+          }
+          .ft-col {
+            border-bottom: 1px solid var(--border);
+            padding: 14px 0;
+          }
+          .ft-col-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+          }
+          .ft-col-chevron { display: inline-block; }
+          .ft-col[open] .ft-col-chevron { transform: rotate(180deg); }
+          .ft-col .ft-col-list {
+            margin-top: 14px;
+          }
+          .ft-col:not([open]) .ft-col-list,
+          .ft-col:not([open]) .ft-why-block {
+            display: none;
           }
           .ft-bottom-inner {
             flex-direction: column;
             align-items: flex-start;
           }
           .ft-copyright { text-align: left; }
-        }
-        @media (max-width: 400px) {
-          .ft-cols {
-            grid-template-columns: 1fr;
-          }
         }
       `}</style>
 
@@ -463,8 +502,11 @@ export default function Footer() {
 
           <div className="ft-cols">
             {FOOTER_COLS.map((col, i) => (
-              <div key={col.title}>
-                <h4 className="ft-col-title">{col.title}</h4>
+              <details className="ft-col" key={col.title}>
+                <summary className="ft-col-title">
+                  {col.title}
+                  <ChevronIcon />
+                </summary>
                 <ul className="ft-col-list">
                   {col.links.map(l => (
                     <li key={l.label}>
@@ -478,7 +520,7 @@ export default function Footer() {
                 </ul>
                 {i === 0 && (
                   <div className="ft-why-block">
-                    <h4 className="ft-col-title">WHY REMOTEAM?</h4>
+                    <h4 className="ft-why-title">WHY REMOTEAM?</h4>
                     <ul className="ft-col-list">
                       {WHY_LINKS.map(l => (
                         <li key={l.label}>
@@ -488,7 +530,7 @@ export default function Footer() {
                     </ul>
                   </div>
                 )}
-              </div>
+              </details>
             ))}
           </div>
         </div>

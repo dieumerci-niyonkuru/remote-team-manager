@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Check, ArrowRight, Play, Shield, Users, Zap, Globe, Sparkles, Award, HelpCircle, Tag } from 'lucide-react';
+import { Check, ArrowRight, Shield, Users, Zap, Globe, Sparkles, Award, HelpCircle, Tag } from 'lucide-react';
 import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 
 const PLANS = [
@@ -203,7 +203,6 @@ export default function Pricing() {
           <p>Free forever for small teams. No credit card required.</p>
           <div className="pr-cta-row">
             <Link to="/register" className="pr-cta-primary">Open RemoTeam — It's Free <ArrowRight size={16} /></Link>
-            <Link to="/login?demo=1" className="pr-cta-secondary"><Play size={14} fill="#1976D2" /> Try Demo</Link>
           </div>
         </div>
       </section>

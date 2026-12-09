@@ -808,9 +808,6 @@ export default function Home() {
             <button onClick={() => navigate('/register')} className="hero-cta-primary">
               Start Free <ArrowRight size={16} />
             </button>
-            <button onClick={() => navigate('/login?demo=1')} className="hero-cta-secondary">
-              <Play size={14} /> Try Demo
-            </button>
           </div>
           <p className="hero-footnote">Free forever for teams up to 5. No credit card.</p>
         </div>
@@ -1022,15 +1019,12 @@ export default function Home() {
         .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.8s 0.3s both; }
         .hero-cta-primary { padding: 12px 28px; border-radius: 6px; background: #1565C0; color: #fff; font-weight: 700; font-size: 15px; border: 1px solid #1565C0; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background 0.15s; font-family: inherit; }
         .hero-cta-primary:hover { background: #0d47a1; }
-        .hero-cta-secondary { padding: 12px 28px; border-radius: 6px; background: #fff; border: 1px solid var(--border); color: #0D47A1; font-weight: 700; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s; font-family: inherit; }
-        .hero-cta-secondary:hover { border-color: #1565C0; color: #1565C0; }
         .hero-footnote { font-size: 12px; color: #3a5a7c; margin-top: 16px; animation: fadeUp 0.8s 0.4s both; text-shadow: 0 1px 4px rgba(255,255,255,0.5); }
         [data-theme="dark"] .hero-h1 { color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
         [data-theme="dark"] .hero-sub { color: rgba(255,255,255,0.85); text-shadow: 0 1px 8px rgba(0,0,0,0.4); }
         [data-theme="dark"] .hero-footnote { color: rgba(255,255,255,0.6); text-shadow: none; }
         [data-theme="dark"] .hero-badge { background: rgba(15,23,42,0.75); border-color: rgba(255,255,255,0.15); }
         [data-theme="dark"] .hero-badge span:last-child { color: #42A5F5; }
-        [data-theme="dark"] .hero-cta-secondary { background: rgba(15,23,42,0.7); border-color: rgba(255,255,255,0.2); color: #fff; }
 
         /* ── HERO CANVAS ── */
         .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }

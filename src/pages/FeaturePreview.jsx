@@ -9,7 +9,7 @@ import {
   TrendingUp, Package, Plane, DollarSign, Terminal, Share2,
   Download, UserCheck, Building, LayoutList, FileSpreadsheet,
   Hammer, Headphones, Gift, DoorOpen, Workflow, Gauge, ArrowRight,
-  Play, ChevronRight, Lock, Cpu, Eye,
+  ChevronRight, Lock, Cpu, Eye,
   Layers, Check
 } from 'lucide-react';
 
@@ -953,9 +953,6 @@ export default function FeaturePreview() {
             <Link to="/register" className="fp-cta-primary">
               Open RemoTeam <ArrowRight size={16} />
             </Link>
-            <Link to="/login?demo=1" className="fp-cta-secondary">
-              <Play size={13} /> Try Demo — Free
-            </Link>
           </div>
 
           <div className="fp-trust-row">
@@ -1091,7 +1088,6 @@ function DefaultPreview() {
           </p>
           <div className="fp-cta-row">
             <Link to="/register" className="fp-cta-primary">Open RemoTeam <ArrowRight size={16} /></Link>
-            <Link to="/login?demo=1" className="fp-cta-secondary"><Play size={13} /> Try Demo — Free</Link>
           </div>
           <div className="fp-trust-row">
             <div className="fp-trust-item"><Shield size={13} /> Enterprise Security</div>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import {
-  BookOpen, ArrowRight, Play, LayoutDashboard, FolderKanban, CheckSquare,
+  BookOpen, ArrowRight, LayoutDashboard, FolderKanban, CheckSquare,
   Users, MessageSquare, Video, Calendar, Briefcase, Sparkles, Zap, Clock,
   BarChart3, Shield, Settings, Blocks, FileText, Search, Bell,
   Target, PenTool, Award, Star, ChevronDown, ChevronRight,
@@ -247,10 +247,10 @@ export default function Docs() {
         <div className="dc-bottom-inner">
           <Award size={32} className="dc-bottom-icon" />
           <h2>Need more help?</h2>
-          <p>Visit our Help Center or try the platform with a free demo.</p>
+          <p>Visit our Help Center for guides, FAQs, and support.</p>
           <div className="dc-cta-row">
             <Link to="/help" className="dc-cta-primary">Help Center <ArrowRight size={15} /></Link>
-            <Link to="/login?demo=1" className="dc-cta-secondary"><Play size={14} fill="#1976D2" /> Try Demo</Link>
+            <Link to="/register" className="dc-cta-secondary">Get Started Free</Link>
           </div>
         </div>
       </section>

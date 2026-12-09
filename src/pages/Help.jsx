@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   HelpCircle, Shield, FileText, Users, Lock, Eye, Bell,
   CreditCard, Globe, Mail, Phone, MessageSquare, ChevronDown,
-  ChevronRight, ArrowRight, Play, BookOpen, Zap, Video,
+  ChevronRight, ArrowRight, BookOpen, Zap, Video,
   CheckSquare, FolderKanban, Sparkles, Calendar, Clock,
   Target, Heart, AlertTriangle, Search, Rocket, LifeBuoy,
   Layers, Compass
@@ -39,16 +39,16 @@ const GETTING_STARTED = [
     title: 'Set Up Your First Project',
     desc: 'Create a project board, add tasks, and assign work to your team. Use Kanban, list, or calendar views to track progress.',
     icon: CheckSquare,
-    link: '/login?demo=1',
-    linkLabel: 'Try Demo',
+    link: '/register',
+    linkLabel: 'Get Started',
     color: '#2196F3',
   },
   {
     title: 'Start Communicating',
     desc: 'Open the chat, create channels, and start messaging your team. Use threads for focused conversations and @mentions for quick pings.',
     icon: MessageSquare,
-    link: '/login?demo=1',
-    linkLabel: 'Try Demo',
+    link: '/register',
+    linkLabel: 'Get Started',
     color: '#42A5F5',
   },
 ];
@@ -164,7 +164,6 @@ const FAQ_ITEMS = [
   { q: 'Can I integrate with tools I already use?', a: 'Absolutely. RemoTeam integrates with 50+ popular tools including Google Workspace, Microsoft 365, Slack, GitHub, Figma, Jira, and more. You can also build custom integrations via our API.' },
   { q: 'How do I get help if I\'m stuck?', a: 'You can reach us via email, phone, or the in-app Service Desk. Our team typically responds within a few hours during business hours.' },
   { q: 'Is my data backed up?', a: 'Yes. We perform automated daily backups with point-in-time recovery. Backups are encrypted and stored across multiple geographic regions for disaster recovery.' },
-  { q: 'Can I try the platform before signing up?', a: 'Yes! Click "Try Demo" anywhere on the site to access a fully functional demo workspace. No signup or credit card required — explore all features instantly.' },
 ];
 
 function Accordion({ items }) {
@@ -218,6 +217,7 @@ export default function Help() {
             policies, frequently asked questions, and direct support channels.
           </p>
 
+          <div className="hp-quick-nav-wrap">
           <div className="hp-quick-nav">
             {QUICK_NAV.map(n => {
               const Icon = n.icon;
@@ -228,6 +228,7 @@ export default function Help() {
                 </a>
               );
             })}
+          </div>
           </div>
         </div>
       </section>
@@ -399,9 +400,6 @@ export default function Help() {
             <Link to="/register" className="hp-cta-primary">
               Open RemoTeam <ArrowRight size={16} />
             </Link>
-            <Link to="/login?demo=1" className="hp-cta-secondary">
-              <Play size={14} /> Try Demo — Free
-            </Link>
           </div>
         </div>
       </section>
@@ -453,9 +451,9 @@ const hpStyles = `
     max-width: 850px;
   }
 
+  .hp-quick-nav-wrap { text-align: center; }
   .hp-quick-nav {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-    width: fit-content; max-width: 100%; margin: 0 auto;
+    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px;
   }
   .hp-quick-pill {
     display: inline-flex; align-items: center; gap: 6px;
