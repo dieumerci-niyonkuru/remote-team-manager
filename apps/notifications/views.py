@@ -97,11 +97,23 @@ class InviteViewSet(viewsets.ModelViewSet):
         if not workspace_id:
             return Response({'error': 'workspace is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        from apps.workspaces.models import Workspace
+        from apps.workspaces.models import Workspace, WorkspaceMember
         try:
             workspace = Workspace.objects.get(id=workspace_id)
         except Workspace.DoesNotExist:
             return Response({'error': 'Workspace not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        # Only an existing owner/manager of this workspace may mint invite links for it.
+        try:
+            requester_membership = workspace.workspacemember_set.get(user=request.user)
+            if requester_membership.role not in ('owner', 'manager'):
+                return Response({'error': 'Only workspace owners or managers can create invite links.'}, status=status.HTTP_403_FORBIDDEN)
+        except WorkspaceMember.DoesNotExist:
+            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
+
+        # Only an owner may mint an invite that grants the owner role itself.
+        if role == 'owner' and requester_membership.role != 'owner':
+            return Response({'error': 'Only a workspace owner can create an owner-level invite.'}, status=status.HTTP_403_FORBIDDEN)
 
         token = secrets.token_urlsafe(32)
         invite = Invite.objects.create(

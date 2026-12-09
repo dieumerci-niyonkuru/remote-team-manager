@@ -115,6 +115,11 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
                     'manager': 'manager', 'developer': 'developer', 'viewer': 'viewer'}
         role = role_map.get(raw_role, 'viewer')
 
+        # Only an owner may mint an invite that grants the owner role itself —
+        # otherwise a manager could hand out owner-level access.
+        if role == 'owner' and requester_membership.role != 'owner':
+            return Response({'error': 'Only a workspace owner can invite someone as owner.'}, status=status.HTTP_403_FORBIDDEN)
+
         token = uuid.uuid4().hex
         expire_days = 7
         expires_at = now() + timedelta(days=expire_days)
