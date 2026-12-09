@@ -14,6 +14,9 @@ const LinkedinIcon = ({ size = 15 }) => (
 const XIcon = ({ size = 15 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
 );
+const GithubIcon = ({ size = 15 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+);
 
 const VALUES = [
   { icon: <Users size={22} />, title: 'Team First', desc: 'Remote teams deserve world-class tools. Everything we build starts with the question: does this make teamwork better?', color: '#1976D2' },
@@ -117,46 +120,48 @@ export default function About() {
             </p>
           </div>
 
-          <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: '0 0 16px' }}>Leadership</h2>
+          <h2 className="about-leadership-heading">Leadership</h2>
+          <div className="about-leadership-underline" />
 
-          {/* Team Cards — Compact Horizontal */}
-          <div className="about-team-grid-v2">
+          {/* Team Cards — Photo-forward */}
+          <div className="about-team-grid-v3">
             {/* Dieu Merci */}
-            <div className="about-team-card-v2">
-              <div className="about-team-photo-v2">
+            <div className="about-team-card-v3">
+              <div className="about-team-photo-v3">
                 <span className="about-team-photo-fallback">DN</span>
                 <img src="/founder.jpg" alt="Dieu Merci Niyonkuru" onError={e => { e.currentTarget.style.display = 'none'; }} />
               </div>
-              <div className="about-team-info-v2">
+              <div className="about-team-info-v3">
                 <h3>Dieu Merci Niyonkuru</h3>
                 <span className="about-team-role-text">Founder & CEO of RemoTeam</span>
-                <p className="about-team-bio-v2">
+                <p className="about-team-bio-v3">
                   Software engineer and entrepreneur passionate about building tools that make remote teams more productive.
                 </p>
                 <div className="about-team-socials-inline">
-                  <a href="https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/" target="_blank" rel="noreferrer" title="LinkedIn"><LinkedinIcon size={14} /></a>
-                  <a href="https://x.com/dieumercin21" target="_blank" rel="noreferrer" title="X"><XIcon size={14} /></a>
-                  <a href="mailto:dieumercin21@gmail.com" title="Email"><Mail size={14} /></a>
-                  <a href="tel:+250793516483" title="Phone"><Phone size={14} /></a>
+                  <a href="https://www.linkedin.com/in/dieu-merci-niyonkuru-7725b1363/" target="_blank" rel="noreferrer" title="LinkedIn"><LinkedinIcon size={15} /></a>
+                  <a href="https://x.com/dieumercin21" target="_blank" rel="noreferrer" title="X"><XIcon size={15} /></a>
+                  <a href="https://github.com/dieumerci-niyonkuru" target="_blank" rel="noreferrer" title="GitHub"><GithubIcon size={15} /></a>
+                  <a href="mailto:dieumercin21@gmail.com" title="Email"><Mail size={15} /></a>
+                  <a href="tel:+250793516483" title="Phone"><Phone size={15} /></a>
                 </div>
               </div>
             </div>
 
             {/* Kellia */}
-            <div className="about-team-card-v2">
-              <div className="about-team-photo-v2">
+            <div className="about-team-card-v3">
+              <div className="about-team-photo-v3">
                 <span className="about-team-photo-fallback">BK</span>
                 <img src="/kellia.png" alt="BERWA KAYITARE Kellia" onError={e => { e.currentTarget.style.display = 'none'; }} />
               </div>
-              <div className="about-team-info-v2">
+              <div className="about-team-info-v3">
                 <h3>BERWA KAYITARE Kellia</h3>
                 <span className="about-team-role-text">Co-Founder & Product Designer</span>
-                <p className="about-team-bio-v2">
+                <p className="about-team-bio-v3">
                   Creative product designer with a keen eye for detail and a passion for user-centered design.
                 </p>
                 <div className="about-team-socials-inline">
-                  <a href="mailto:berwakellia22@gmail.com" title="Email"><Mail size={14} /></a>
-                  <a href="tel:+250791888161" title="Phone"><Phone size={14} /></a>
+                  <a href="mailto:berwakellia22@gmail.com" title="Email"><Mail size={15} /></a>
+                  <a href="tel:+250791888161" title="Phone"><Phone size={15} /></a>
                 </div>
               </div>
             </div>
@@ -343,80 +348,72 @@ export default function About() {
           grid-template-columns: repeat(4, 1fr);
           gap: 16px;
         }
-        .about-team-grid-v2 {
+        .about-leadership-heading {
+          font-size: clamp(22px,3vw,26px);
+          font-weight: 800;
+          color: var(--text);
+          margin: 0 0 12px;
+          letter-spacing: -0.02em;
+        }
+        .about-leadership-underline {
+          width: 48px;
+          height: 3px;
+          border-radius: 2px;
+          background: linear-gradient(90deg, #1565C0, #1976D2);
+          margin-bottom: 20px;
+        }
+        .about-team-grid-v3 {
           display: grid;
           grid-template-columns: repeat(2, 1fr);
-          gap: clamp(14px,2vw,20px);
-          margin-top: 8px;
+          gap: clamp(20px,3vw,32px);
           text-align: left;
         }
-        .about-team-card-v2 {
-          display: flex;
-          align-items: stretch;
-          gap: 14px;
-          padding: 14px;
-          background: rgba(25,118,210,0.06);
-          border: 1px solid var(--border);
-          border-radius: 14px;
-        }
-        .about-team-photo-v2 {
+        .about-team-photo-v3 {
           position: relative;
-          width: 116px;
-          height: 116px;
-          flex-shrink: 0;
-          border-radius: 12px;
+          width: 100%;
+          aspect-ratio: 1;
+          border-radius: 14px;
           overflow: hidden;
           background: linear-gradient(135deg, #1976D2, #1565C0);
           display: flex;
           align-items: center;
           justify-content: center;
+          margin-bottom: 16px;
         }
         .about-team-photo-fallback {
-          font-size: 32px;
+          font-size: 48px;
           font-weight: 800;
           color: #fff;
         }
-        .about-team-photo-v2 img {
+        .about-team-photo-v3 img {
           position: absolute;
           inset: 0;
           width: 100%;
           height: 100%;
           object-fit: cover;
         }
-        .about-team-info-v2 {
-          flex: 1;
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          gap: 3px;
-        }
-        .about-team-info-v2 h3 {
-          font-size: 15.5px;
+        .about-team-info-v3 h3 {
+          font-size: 18px;
           font-weight: 800;
           color: var(--text);
-          margin: 0;
+          margin: 0 0 2px;
         }
         .about-team-role-text {
           display: block;
           color: #1565C0;
-          font-size: 13px;
+          font-size: 13.5px;
           font-weight: 700;
-          margin: 2px 0 6px;
+          margin: 0 0 8px;
         }
-        .about-team-bio-v2 {
-          font-size: 12.5px;
+        .about-team-bio-v3 {
+          font-size: 13.5px;
           color: var(--text2);
-          line-height: 1.5;
-          margin: 0 0 6px;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
+          line-height: 1.6;
+          margin: 0 0 12px;
         }
         .about-team-socials-inline {
           display: flex;
-          gap: 10px;
+          gap: 12px;
         }
         .about-team-socials-inline a {
           color: var(--text3);
@@ -431,8 +428,8 @@ export default function About() {
           grid-template-columns: repeat(2, 1fr);
           gap: 20px;
         }
-        @media (max-width: 900px) {
-          .about-team-grid-v2 { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; }
+        @media (max-width: 640px) {
+          .about-team-grid-v3 { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; }
         }
         @media (max-width: 768px) {
           .about-stats-grid { grid-template-columns: repeat(2, 1fr); }
