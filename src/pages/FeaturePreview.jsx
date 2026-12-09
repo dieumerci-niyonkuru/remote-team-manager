@@ -9,7 +9,7 @@ import {
   TrendingUp, Package, Plane, DollarSign, Terminal, Share2,
   Download, UserCheck, Building, LayoutList, FileSpreadsheet,
   Hammer, Headphones, Gift, DoorOpen, Workflow, Gauge, ArrowRight,
-  ChevronRight, Lock, Cpu, Eye,
+  ChevronRight, Cpu, Eye,
   Layers, Check
 } from 'lucide-react';
 
@@ -943,7 +943,7 @@ export default function FeaturePreview() {
         </div>
 
         <div className="fp-hero-content">
-          <div className="fp-eyebrow"><Icon size={15} /> Feature</div>
+          <div className="fp-eyebrow">Feature</div>
 
           <h1 className="fp-title">{feature.name}</h1>
           <p className="fp-tagline">{feature.tagline}</p>
@@ -1079,7 +1079,7 @@ function DefaultPreview() {
           <div className="fp-hero-glow" />
         </div>
         <div className="fp-hero-content">
-          <div className="fp-eyebrow"><Lock size={15} /> Feature</div>
+          <div className="fp-eyebrow">Feature</div>
           <h1 className="fp-title">Sign in to continue</h1>
           <p className="fp-tagline">This feature is part of your RemoTeam workspace</p>
           <p className="fp-desc">
@@ -1118,8 +1118,8 @@ const fpStyles = `
 
   .fp-eyebrow {
     display: inline-flex; align-items: center; gap: 7px;
-    color: #1565C0; font-size: 13px; font-weight: 700;
-    letter-spacing: 0.02em; margin-bottom: 14px;
+    color: #1565C0; font-size: 17px; font-weight: 800;
+    letter-spacing: 0.01em; margin-bottom: 16px;
   }
 
   .fp-title {

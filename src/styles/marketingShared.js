@@ -4,8 +4,8 @@
 export const MARKETING_SHARED_STYLES = `
   .fp-eyebrow {
     display: inline-flex; align-items: center; gap: 7px;
-    color: #1565C0; font-size: 13px; font-weight: 700;
-    letter-spacing: 0.02em; margin-bottom: 14px;
+    color: #1565C0; font-size: 17px; font-weight: 800;
+    letter-spacing: 0.01em; margin-bottom: 16px;
   }
 
   .fp-cta-row {

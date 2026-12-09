@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Check, ArrowRight, Shield, Users, Zap, Globe, Sparkles, Award, HelpCircle, Tag } from 'lucide-react';
+import { Check, ArrowRight, Shield, Users, Zap, Globe, Sparkles, Award, HelpCircle } from 'lucide-react';
 import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 
 const PLANS = [
@@ -111,7 +111,7 @@ export default function Pricing() {
           <div className="pr-hero-grid" />
         </div>
         <div className="pr-hero-content">
-          <div className="fp-eyebrow" style={{ justifyContent: 'center' }}><Tag size={15} /> The Right Plan for Every Team</div>
+          <div className="fp-eyebrow" style={{ justifyContent: 'center' }}>The Right Plan for Every Team</div>
           <h1 className="pr-hero-title">Flexible plans. <span className="pr-gradient-text">Powerful collaboration.</span></h1>
           <p className="pr-hero-sub">Whether you're just getting started or managing a growing organization, RemoteTeam gives you the tools to collaborate, manage projects, and achieve more — with pricing that works for you.</p>
         </div>
