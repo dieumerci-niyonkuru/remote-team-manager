@@ -14,6 +14,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ('id', 'username', 'email', 'first_name', 'last_name', 'role', 'avatar', 'avatar_url', 'bio', 'phone')
         extra_kwargs = {
             'avatar': {'write_only': True},
+            'role': {'read_only': True},
         }
 
     def get_avatar_url(self, obj: User) -> Optional[str]:
@@ -42,7 +43,9 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ('password', 'password2', 'email', 'first_name', 'last_name', 'role', 'avatar')
+        # 'role' is deliberately excluded — it must always default to 'guest'
+        # at registration, never be settable by the registering client.
+        fields = ('password', 'password2', 'email', 'first_name', 'last_name', 'avatar')
 
     def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
         if attrs['password'] != attrs['password2']:
