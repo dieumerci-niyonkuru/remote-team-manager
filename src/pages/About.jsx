@@ -165,8 +165,10 @@ export default function About() {
 
         {/* Who We Are */}
         <RevealSection delay={0.1} style={{ marginBottom: 'clamp(40px,6vw,64px)' }}>
-          <div className="fp-cap-label"><Compass size={14} /> Who We Are</div>
-          <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 24, letterSpacing: '-0.02em' }}>Built for distributed teams, from Rwanda</h2>
+          <div style={{ textAlign: 'center' }}>
+            <div className="fp-cap-label" style={{ justifyContent: 'center' }}><Compass size={14} /> Who We Are</div>
+            <h2 style={{ fontSize: 'clamp(22px,3.5vw,30px)', fontWeight: 800, marginBottom: 24, letterSpacing: '-0.02em' }}>Built for distributed teams, from Rwanda</h2>
+          </div>
           <div style={{
             background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 16,
             padding: 'clamp(24px,4vw,40px)', marginBottom: 32,
