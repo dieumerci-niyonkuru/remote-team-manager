@@ -50,7 +50,10 @@ export default function Register() {
       <style>{authStyles}</style>
       <div className="auth-container">
         <div className="auth-header">
-          <Link to="/" className="auth-logo">RemoTeam</Link>
+          <Link to="/" className="auth-logo">
+            <img src="/remoteteam-logo.png" alt="RemoTeam" className="auth-logo-img" />
+            RemoTeam
+          </Link>
           <h1>Create your workspace</h1>
           <p className="auth-subtitle">Get started free — no credit card required</p>
         </div>
@@ -155,9 +158,11 @@ const authStyles = `
 
   .auth-header { text-align: center; margin-bottom: 28px; }
   .auth-logo {
-    display: inline-block; font-size: 20px; font-weight: 900; color: var(--text);
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 20px; font-weight: 900; color: var(--text);
     text-decoration: none; letter-spacing: -0.03em; margin-bottom: 16px;
   }
+  .auth-logo-img { width: 32px; height: 32px; border-radius: 8px; }
   .auth-header h1 {
     font-size: 22px; font-weight: 800; color: var(--text);
     margin: 0; letter-spacing: -0.02em;
