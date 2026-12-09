@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, permissions
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -5,6 +6,7 @@ from rest_framework import status
 from .models import WikiArticle, WikiRevision
 from .serializers import WikiArticleSerializer, WikiRevisionSerializer
 from .permissions import IsEditorOrOwner
+from apps.workspaces.models import Workspace
 
 
 class WikiArticleViewSet(viewsets.ModelViewSet):
@@ -19,6 +21,10 @@ class WikiArticleViewSet(viewsets.ModelViewSet):
         return qs.order_by('-updated_at')
 
     def perform_create(self, serializer):
+        # Verify the user is a member of the target workspace before creating.
+        workspace_id = self.request.data.get('workspace')
+        if workspace_id:
+            get_object_or_404(Workspace, id=workspace_id, members=self.request.user)
         serializer.save(author=self.request.user)
 
     def perform_update(self, serializer):

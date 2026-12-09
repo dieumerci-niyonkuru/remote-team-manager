@@ -1,8 +1,11 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.exceptions import PermissionDenied
 from .serializers import FriendRequestSerializer, FileAttachmentSerializer
 from .models import FriendRequest, FileAttachment
+from apps.workspaces.models import Workspace
 from django.db.models import Q
 
 class FriendRequestViewSet(viewsets.ModelViewSet):
@@ -38,6 +41,20 @@ class FileAttachmentViewSet(viewsets.ModelViewSet):
         return FileAttachment.objects.filter(uploaded_by=self.request.user)
 
     def perform_create(self, serializer):
+        # Verify the user belongs to the workspace the attachment is for, however
+        # the caller identified it — either directly (content_type='workspace',
+        # object_id=<workspace id>, used by Files.jsx) or via a separate
+        # `workspace` field alongside some other content_type (used by Chat.jsx).
+        content_type = self.request.data.get('content_type')
+        object_id = self.request.data.get('object_id')
+        workspace_id = self.request.data.get('workspace')
+        if content_type == 'workspace' and object_id:
+            get_object_or_404(Workspace, id=object_id, members=self.request.user)
+        elif workspace_id:
+            get_object_or_404(Workspace, id=workspace_id, members=self.request.user)
+        else:
+            raise PermissionDenied('Could not verify workspace membership for this upload.')
+
         file_obj = self.request.FILES.get('file')
         if file_obj:
             serializer.save(
