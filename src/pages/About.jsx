@@ -104,15 +104,16 @@ export default function About() {
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 30%, rgba(25,118,210,0.07), transparent)', pointerEvents: 'none' }} />
         <div style={{ maxWidth: 1200, margin: '0 auto', position: 'relative', zIndex: 1 }}>
           <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto' }}>
-            <div className="fp-eyebrow" style={{ justifyContent: 'center' }}><Users size={15} /> Meet the people behind RemoTeam</div>
+            <div className="fp-eyebrow" style={{ justifyContent: 'center' }}><Users size={15} /> The People Behind RemoteTeam</div>
             <h1 style={{
               fontSize: 'clamp(28px,5vw,48px)', fontWeight: 800, color: 'var(--text)',
               marginBottom: 10, lineHeight: 1.1, letterSpacing: '-0.03em', marginTop: 0,
             }}>
-              The team building a <span style={{ color: '#1565C0' }}>better way</span> to work
+              Building the <span style={{ color: '#1565C0' }}>Future</span> of Remote Work.
             </h1>
             <p style={{ fontSize: 'clamp(15px,1.8vw,17px)', color: 'var(--text2)', lineHeight: 1.7, margin: '0 0 28px' }}>
-              A small team combining engineering and design to build a better way for remote teams to work.
+              Meet the passionate minds behind RemoteTeam — a team driven by technology, innovation, and a shared
+              vision to make remote collaboration simpler, smarter, and more productive.
             </p>
           </div>
 

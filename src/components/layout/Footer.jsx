@@ -244,6 +244,9 @@ function FooterLangPicker() {
 }
 
 export default function Footer() {
+  const [openCols, setOpenCols] = useState({});
+  const toggleCol = (title) => setOpenCols(prev => ({ ...prev, [title]: !prev[title] }));
+
   return (
     <footer className="ft-root">
       <style>{`
@@ -300,17 +303,21 @@ export default function Footer() {
           gap: clamp(16px, 3vw, 32px);
         }
         .ft-col-title {
+          display: block;
+          width: 100%;
           font-size: 11px;
           font-weight: 800;
           letter-spacing: 0.08em;
           text-transform: uppercase;
           margin: 0 0 14px;
+          padding: 0;
           color: var(--text3);
-          list-style: none;
+          background: none;
+          border: none;
+          font-family: inherit;
+          text-align: left;
           cursor: default;
         }
-        .ft-col-title::-webkit-details-marker { display: none; }
-        .ft-col-title::marker { content: ''; }
         .ft-col-chevron {
           display: none;
           color: var(--text3);
@@ -465,12 +472,12 @@ export default function Footer() {
             -webkit-tap-highlight-color: transparent;
           }
           .ft-col-chevron { display: inline-block; }
-          .ft-col[open] .ft-col-chevron { transform: rotate(180deg); }
+          .ft-col-open .ft-col-chevron { transform: rotate(180deg); }
           .ft-col .ft-col-list {
             margin-top: 14px;
           }
-          .ft-col:not([open]) .ft-col-list,
-          .ft-col:not([open]) .ft-why-block {
+          .ft-col:not(.ft-col-open) .ft-col-list,
+          .ft-col:not(.ft-col-open) .ft-why-block {
             display: none;
           }
           .ft-bottom-inner {
@@ -502,11 +509,11 @@ export default function Footer() {
 
           <div className="ft-cols">
             {FOOTER_COLS.map((col, i) => (
-              <details className="ft-col" key={col.title}>
-                <summary className="ft-col-title">
+              <div className={`ft-col${openCols[col.title] ? ' ft-col-open' : ''}`} key={col.title}>
+                <button type="button" className="ft-col-title" onClick={() => toggleCol(col.title)} aria-expanded={!!openCols[col.title]}>
                   {col.title}
                   <ChevronIcon />
-                </summary>
+                </button>
                 <ul className="ft-col-list">
                   {col.links.map(l => (
                     <li key={l.label}>
@@ -530,7 +537,7 @@ export default function Footer() {
                     </ul>
                   </div>
                 )}
-              </details>
+              </div>
             ))}
           </div>
         </div>
