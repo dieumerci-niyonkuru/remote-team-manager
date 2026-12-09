@@ -10,7 +10,8 @@ import {
   Clock, BookOpen, Rocket, TrendingUp,
   Play, ExternalLink,
   Bot, Mic, LayoutDashboard, ClipboardList, Link2, Repeat,
-  Server, Plug, Code, PenTool, Kanban, Database
+  Server, Plug, Code, PenTool, Kanban, Database,
+  Eye, Lightbulb, Handshake, Trophy, ShieldCheck
 } from 'lucide-react';
 
 /* ═══════════════════════ DATA ═══════════════════════ */
@@ -70,6 +71,19 @@ const ALL_FEATURES = [
   'Capacity Planner', 'Travel Planner', 'Document Templates', 'Knowledge Graph',
   'Asset Inventory', 'Learning Paths', 'Team Health', 'Daily Planner', 'Meeting Notes',
   'Bookmarks', 'Goals & Habits', 'Changelog', 'Integrations',
+];
+
+const MISSION_VISION = [
+  { icon: Rocket, title: 'Our Mission', desc: 'To build reliable, intelligent software that helps distributed teams manage work, communicate, and grow — no matter where they are.' },
+  { icon: Eye, title: 'Our Vision', desc: 'To become the one workspace every remote-first team reaches for, replacing a dozen disconnected tools with a single, unified platform.' },
+];
+
+const VALUES_ROW = [
+  { icon: Lightbulb, title: 'Innovation', desc: 'We embrace new ideas and technologies.' },
+  { icon: Handshake, title: 'Collaboration', desc: 'We grow stronger together.' },
+  { icon: Trophy, title: 'Excellence', desc: 'We strive for the highest quality.' },
+  { icon: Globe, title: 'Impact', desc: 'We create solutions that make a difference.' },
+  { icon: ShieldCheck, title: 'Integrity', desc: 'We act with honesty and transparency.' },
 ];
 
 const STATS = [
@@ -821,6 +835,39 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ═══ MISSION & VISION ═══ */}
+      <section className="mv-section">
+        <div className="section-container">
+          <div className="mv-grid">
+            {MISSION_VISION.map(m => (
+              <div key={m.title} className="mv-card">
+                <div className="mv-icon-wrap"><m.icon size={24} /></div>
+                <h3 className="mv-title">{m.title}</h3>
+                <p className="mv-desc">{m.desc}</p>
+                <div className="mv-underline" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ VALUES ═══ */}
+      <section className="values-section">
+        <div className="section-container" style={{ textAlign: 'center' }}>
+          <h2 className="values-heading"><span className="values-dash" />Our Values<span className="values-dash" /></h2>
+          <p className="section-subtitle">The principles that guide everything we do.</p>
+          <div className="values-grid">
+            {VALUES_ROW.map(v => (
+              <div key={v.title} className="values-card">
+                <div className="values-icon-wrap"><v.icon size={22} /></div>
+                <h3 className="values-title">{v.title}</h3>
+                <p className="values-desc">{v.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ═══ PLATFORM CAPABILITIES ═══ */}
       <section className="capabilities-section">
         <div className="section-container">
@@ -1136,6 +1183,28 @@ export default function Home() {
         .section-eyebrow { font-size: 12px; font-weight: 800; color: #1976D2; text-transform: uppercase; letter-spacing: 0.12em; margin: 0 0 10px; text-align: center; }
         .section-title { font-size: clamp(24px,4vw,40px); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 12px; color: var(--text); font-family: var(--font-display); text-align: center; line-height: 1.15; }
         .section-subtitle { font-size: clamp(14px,1.5vw,16px); color: var(--text3); text-align: center; margin: 0 auto 36px; max-width: 500px; line-height: 1.6; }
+
+        /* ── MISSION & VISION ── */
+        .mv-section { padding: clamp(40px,6vw,64px) clamp(16px,4vw,24px); }
+        .mv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(16px,2.5vw,24px); }
+        .mv-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: clamp(24px,3vw,32px); text-align: left; }
+        .mv-icon-wrap { width: 52px; height: 52px; border-radius: 50%; background: rgba(25,118,210,0.1); color: #1976D2; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+        .mv-title { font-size: clamp(18px,2.2vw,22px); font-weight: 800; color: var(--text); margin: 0 0 10px; }
+        .mv-desc { font-size: 14px; color: var(--text3); line-height: 1.7; margin: 0 0 18px; }
+        .mv-underline { width: 48px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #1565C0, #1976D2); }
+        @media (max-width: 768px) { .mv-grid { grid-template-columns: 1fr; } }
+
+        /* ── VALUES ── */
+        .values-section { padding: clamp(40px,6vw,64px) clamp(16px,4vw,24px); background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .values-heading { font-size: clamp(22px,3.2vw,30px); font-weight: 800; color: var(--text); margin: 0 0 10px; display: flex; align-items: center; justify-content: center; gap: 16px; letter-spacing: -0.02em; }
+        .values-dash { width: 36px; height: 2px; background: #1976D2; border-radius: 2px; }
+        .values-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(14px,2vw,20px); margin-top: clamp(24px,3vw,36px); }
+        .values-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: clamp(18px,2.5vw,24px) 14px; text-align: center; }
+        .values-icon-wrap { width: 56px; height: 56px; border-radius: 50%; background: rgba(25,118,210,0.1); color: #1976D2; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+        .values-title { font-size: 15px; font-weight: 800; color: var(--text); margin: 0 0 6px; }
+        .values-desc { font-size: 12.5px; color: var(--text3); line-height: 1.5; margin: 0; }
+        @media (max-width: 900px) { .values-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 560px) { .values-grid { grid-template-columns: repeat(2, 1fr); } }
         .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; }
         .testimonial-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: clamp(20px,3vw,24px); display: flex; flex-direction: column; gap: 14px; }
         .testimonial-stars { display: flex; gap: 2px; }
