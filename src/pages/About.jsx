@@ -120,6 +120,7 @@ export default function About() {
             <div className="about-team-card-v2">
               <div className="about-team-photo-v2">
                 <span className="about-team-photo-fallback">DN</span>
+                <img src="/remoteteam-logo.png" alt="" className="about-team-photo-logobg" />
                 <img src="/founder.jpg" alt="Dieu Merci Niyonkuru" onError={e => { e.currentTarget.style.display = 'none'; }} />
               </div>
               <div className="about-team-info-v2">
@@ -141,6 +142,7 @@ export default function About() {
             <div className="about-team-card-v2">
               <div className="about-team-photo-v2">
                 <span className="about-team-photo-fallback">BK</span>
+                <img src="/remoteteam-logo.png" alt="" className="about-team-photo-logobg" />
                 <img src="/kellia.png" alt="BERWA KAYITARE Kellia" onError={e => { e.currentTarget.style.display = 'none'; }} />
               </div>
               <div className="about-team-info-v2">
@@ -372,7 +374,17 @@ export default function About() {
           font-weight: 800;
           color: #fff;
         }
-        .about-team-photo-v2 img {
+        .about-team-photo-logobg {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 62%;
+          height: 62%;
+          object-fit: contain;
+          opacity: 0.3;
+        }
+        .about-team-photo-v2 img:not(.about-team-photo-logobg) {
           position: absolute;
           inset: 0;
           width: 100%;
