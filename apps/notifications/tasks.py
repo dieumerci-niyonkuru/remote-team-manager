@@ -8,9 +8,13 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-@shared_task(bind=True, max_retries=3, default_retry_delay=60)
-def send_invite_email(self, invite_id, join_url):
-    """Send an email invitation to the invited address."""
+def send_invite_email(invite_id, join_url):
+    """Send an email invitation to the invited address, synchronously.
+
+    Not a Celery task: no worker process consumes the 'celery' queue in
+    dev or production here, so .delay() used to silently enqueue this and
+    never deliver it. Called directly from the request instead.
+    """
     try:
         from .models import Invite
         invite = Invite.objects.select_related('workspace', 'invited_by').get(id=invite_id)
@@ -39,14 +43,14 @@ def send_invite_email(self, invite_id, join_url):
         )
         html_message = f"""
         <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:32px 20px;background:#060b18;color:#fff;border-radius:16px">
-          <h1 style="font-size:24px;font-weight:900;color:#fff;margin-bottom:8px">You're invited! 🎉</h1>
+          <h1 style="font-size:24px;font-weight:900;color:#fff;margin-bottom:8px">You're invited!</h1>
           <p style="color:rgba(255,255,255,0.6);margin-bottom:24px">
             <strong style="color:#fff">{inviter_name}</strong> has invited you to join
             <strong style="color:#3366ff">{workspace_name}</strong> on RemoteTeam as a
             <strong style="color:#fff">{invite.role}</strong>.
           </p>
           <a href="{join_url}" style="display:inline-block;padding:14px 28px;border-radius:12px;background:linear-gradient(90deg,#3366ff,#8b5cf6);color:#fff;text-decoration:none;font-weight:800;font-size:15px;margin-bottom:24px">
-            Accept Invitation →
+            Accept Invitation
           </a>
           <p style="color:rgba(255,255,255,0.35);font-size:12px">
             Expires on {expires_at}. If you weren't expecting this, you can safely ignore it.
@@ -67,7 +71,7 @@ def send_invite_email(self, invite_id, join_url):
 
     except Exception as exc:
         logger.error(f"send_invite_email failed for invite {invite_id}: {exc}")
-        raise self.retry(exc=exc)
+        return {'status': 'error', 'error': str(exc)}
 
 
 @shared_task(bind=True, max_retries=3, default_retry_delay=30)

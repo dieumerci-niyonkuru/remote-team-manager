@@ -135,11 +135,8 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         join_url = f'{origin}/join/{token}'
 
         if email:
-            try:
-                from apps.notifications.tasks import send_invite_email
-                send_invite_email.delay(invite.id, join_url)
-            except Exception:
-                pass
+            from apps.notifications.tasks import send_invite_email
+            send_invite_email(invite.id, join_url)
 
         return Response({
             'data': {'accept_url': join_url, 'join_url': join_url, 'token': token},

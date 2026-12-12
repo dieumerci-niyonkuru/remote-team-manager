@@ -138,13 +138,11 @@ class InviteViewSet(viewsets.ModelViewSet):
 
         serializer = self.get_serializer(invite)
 
-        # Send email asynchronously if an email was provided
+        # No Celery worker consumes the queue (dev or prod), so send now
+        # instead of enqueuing something nothing will ever pick up.
         if email:
-            try:
-                from .tasks import send_invite_email
-                send_invite_email.delay(invite.id, join_url)
-            except Exception:
-                pass  # Email is best-effort; don't fail the request
+            from .tasks import send_invite_email
+            send_invite_email(invite.id, join_url)
 
         return Response({
             'data': {
