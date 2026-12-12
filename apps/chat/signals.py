@@ -12,17 +12,23 @@ def create_mention_notifications(sender, instance, created, **kwargs):
     mentions = re.findall(r'@(\w+)', content)
     if not mentions:
         return
-    from django.contrib.auth import get_user_model
-    User = get_user_model()
-    from apps.notifications.models import Notification
-    for username in mentions:
-        try:
-            user = User.objects.get(username=username)
-            if user != instance.sender:
-                Notification.objects.create(
-                    recipient=user,
-                    actor=instance.sender,
-                    verb=f'mentioned you in a message: "{content[:50]}"',
-                )
-        except User.DoesNotExist:
-            pass
+    from apps.notifications.models import create_and_push_notification
+    # Usernames are the user's email app-wide, so nobody actually types
+    # "@jane.doe@example.com" — the UI only ever shows first_name, which is
+    # what a human typing a mention matches against. Scoped to the room's
+    # own participants, since that's the universe of people being mentioned.
+    participants = {
+        p.first_name.lower(): p
+        for p in instance.room.participants.exclude(id=instance.sender_id)
+        if p.first_name
+    }
+    for name in mentions:
+        user = participants.get(name.lower())
+        if user:
+            create_and_push_notification(
+                recipient=user,
+                actor=instance.sender,
+                verb=f'mentioned you in a message: "{content[:50]}"',
+                category='mention',
+                deep_link=f'/chat/{instance.room_id}',
+            )

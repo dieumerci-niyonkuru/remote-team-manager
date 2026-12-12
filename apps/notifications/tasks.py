@@ -101,46 +101,18 @@ def send_notification_email(self, recipient_id, subject, body):
 @shared_task
 def create_notification(recipient_id, verb, description='', category='system',
                         priority='normal', actor_id=None, deep_link=''):
-    """Create a Notification object and push it via WebSocket."""
+    """Create a Notification object and push it via WebSocket, off the request thread."""
     try:
-        from .models import Notification
+        from .models import create_and_push_notification
         from apps.accounts.models import User
 
         recipient = User.objects.get(id=recipient_id)
         actor = User.objects.get(id=actor_id) if actor_id else None
 
-        notif = Notification.objects.create(
-            recipient=recipient,
-            actor=actor,
-            verb=verb,
-            description=description,
-            category=category,
-            priority=priority,
-            deep_link=deep_link,
+        notif = create_and_push_notification(
+            recipient=recipient, actor=actor, verb=verb, description=description,
+            category=category, priority=priority, deep_link=deep_link,
         )
-
-        # Push via WebSocket channel layer
-        from asgiref.sync import async_to_sync
-        from channels.layers import get_channel_layer
-        channel_layer = get_channel_layer()
-        if channel_layer:
-            async_to_sync(channel_layer.group_send)(
-                f'notify_{recipient_id}',
-                {
-                    'type': 'send_notification',
-                    'notification': {
-                        'id': notif.id,
-                        'verb': notif.verb,
-                        'description': notif.description,
-                        'category': notif.category,
-                        'priority': notif.priority,
-                        'deep_link': notif.deep_link,
-                        'timestamp': notif.timestamp.isoformat(),
-                        'unread': True,
-                        'actor_id': actor_id,
-                    },
-                },
-            )
         logger.info(f"Notification created for user {recipient_id}: {verb}")
         return {'status': 'ok', 'id': notif.id}
 

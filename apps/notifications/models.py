@@ -56,6 +56,43 @@ class Notification(models.Model):
         return f"[{self.category}] {self.recipient} — {self.verb}"
 
 
+def create_and_push_notification(recipient, actor=None, verb='', description='',
+                                  category='system', priority='normal', deep_link=''):
+    """Creates a Notification row and pushes it live to the recipient's
+    notify_<id> WebSocket group. The only path that should create a
+    Notification — NotificationConsumer only delivers what comes through here.
+    """
+    notif = Notification.objects.create(
+        recipient=recipient, actor=actor, verb=verb, description=description,
+        category=category, priority=priority, deep_link=deep_link,
+    )
+    try:
+        from asgiref.sync import async_to_sync
+        from channels.layers import get_channel_layer
+        channel_layer = get_channel_layer()
+        if channel_layer:
+            async_to_sync(channel_layer.group_send)(
+                f'notify_{recipient.id}',
+                {
+                    'type': 'send_notification',
+                    'notification': {
+                        'id': notif.id,
+                        'verb': notif.verb,
+                        'description': notif.description,
+                        'category': notif.category,
+                        'priority': notif.priority,
+                        'deep_link': notif.deep_link,
+                        'timestamp': notif.timestamp.isoformat(),
+                        'unread': True,
+                        'actor_id': actor.id if actor else None,
+                    },
+                },
+            )
+    except Exception:
+        pass
+    return notif
+
+
 class Invite(models.Model):
     workspace = models.ForeignKey(
         'workspaces.Workspace',
