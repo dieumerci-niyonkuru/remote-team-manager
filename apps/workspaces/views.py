@@ -200,25 +200,36 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 from rest_framework.views import APIView
 
 class GlobalSearchView(APIView):
+    """Global search across everything request.user can already reach.
+
+    Scope is deliberately workspace-agnostic (the frontend's search box sends
+    only `q`, no workspace id) — every category is instead filtered down by
+    membership the same way each resource's own ViewSet.get_queryset()
+    already does, so this never surfaces more than the user could get to by
+    browsing directly.
+    """
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
         q = request.query_params.get('q', '').strip()
+        empty = {'tasks': [], 'projects': [], 'team': [], 'files': [], 'messages': []}
         if not q:
-            return Response({'data': {'tasks': [], 'projects': [], 'members': []}})
+            return Response({'data': empty})
 
+        from apps.chat.models import Message
+        from apps.communications.models import FileAttachment
         from apps.projects.models import Task, Project
         from apps.accounts.models import User
         from apps.projects.serializers import TaskSerializer, ProjectSerializer
-        from apps.accounts.serializers import UserSerializer
 
-        user_workspaces = request.user.workspaces.all()
+        user = request.user
+        user_workspaces = user.workspaces.all()
 
         tasks = Task.objects.filter(
             project__workspace__in=user_workspaces
         ).filter(
             django_models.Q(title__icontains=q) | django_models.Q(description__icontains=q)
-        )[:10]
+        ).select_related('project')[:10]
 
         projects = Project.objects.filter(
             workspace__in=user_workspaces
@@ -226,16 +237,52 @@ class GlobalSearchView(APIView):
             django_models.Q(name__icontains=q) | django_models.Q(description__icontains=q)
         )[:10]
 
-        members = User.objects.filter(
+        # Only people who share at least one workspace with the requester —
+        # never a site-wide user directory.
+        team = User.objects.filter(
             workspacemember__workspace__in=user_workspaces
-        ).filter(
-            django_models.Q(username__icontains=q) | django_models.Q(first_name__icontains=q) | django_models.Q(email__icontains=q)
+        ).exclude(id=user.id).filter(
+            django_models.Q(username__icontains=q) | django_models.Q(first_name__icontains=q) |
+            django_models.Q(last_name__icontains=q) | django_models.Q(email__icontains=q)
         ).distinct()[:10]
+
+        # Matches FileAttachmentViewSet.get_queryset's current scope (the
+        # requester's own uploads) — search never shows more than the Files
+        # page itself would.
+        files = FileAttachment.objects.filter(
+            uploaded_by=user, filename__icontains=q,
+        ).order_by('-uploaded_at')[:10]
+
+        messages = Message.objects.filter(
+            room__participants=user, is_deleted=False, content__icontains=q,
+        ).select_related('sender').order_by('-created_at')[:10]
 
         return Response({
             'data': {
                 'tasks': TaskSerializer(tasks, many=True, context={'request': request}).data,
                 'projects': ProjectSerializer(projects, many=True, context={'request': request}).data,
-                'members': [{'id': m.id, 'username': m.username, 'email': m.email} for m in members],
+                'team': [
+                    {
+                        'id': m.id, 'name': m.get_full_name() or m.username,
+                        'first_name': m.first_name, 'username': m.username,
+                        'email': m.email, 'description': m.email,
+                    }
+                    for m in team
+                ],
+                'files': [
+                    {
+                        'id': f.id, 'name': f.filename, 'title': f.filename,
+                        'filename': f.filename,
+                        'description': f'{f.file_size:,} bytes' if f.file_size else '',
+                    }
+                    for f in files
+                ],
+                'messages': [
+                    {
+                        'id': msg.id, 'name': msg.content[:80], 'title': msg.content[:80],
+                        'description': f'{msg.sender.get_full_name() or msg.sender.username} · room #{msg.room_id}',
+                    }
+                    for msg in messages
+                ],
             }
         })
