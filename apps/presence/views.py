@@ -2,7 +2,7 @@ from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from django.utils.timezone import now
-from .models import Presence
+from .models import Presence, get_online_users_data
 from .serializers import PresenceSerializer
 from apps.accounts.models import User
 
@@ -12,24 +12,7 @@ class PresenceViewSet(viewsets.GenericViewSet):
 
     @action(detail=False, methods=['get'])
     def online_users(self, request):
-        from datetime import timedelta
-        threshold = now() - timedelta(minutes=5)
-        presences = Presence.objects.filter(
-            last_activity__gte=threshold
-        ).select_related('user').exclude(status='offline')
-        data = [
-            {
-                'id': p.user.id,
-                'username': p.user.username,
-                'first_name': p.user.first_name,
-                'last_name': p.user.last_name,
-                'status': p.effective_status(),
-                'custom_status': p.custom_status,
-                'status_emoji': p.status_emoji,
-            }
-            for p in presences
-        ]
-        return Response({'data': data})
+        return Response({'data': get_online_users_data()})
 
     @action(detail=False, methods=['post'])
     def heartbeat(self, request):

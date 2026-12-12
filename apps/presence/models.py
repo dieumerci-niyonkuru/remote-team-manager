@@ -35,3 +35,25 @@ class Presence(models.Model):
 
     def __str__(self):
         return f"{self.user.username} — {self.effective_status()}"
+
+
+def get_online_users_data():
+    """Shared by PresenceViewSet.online_users (REST) and PresenceConsumer
+    (WebSocket) so both ever report the exact same roster."""
+    from datetime import timedelta
+    threshold = now() - timedelta(minutes=5)
+    presences = Presence.objects.filter(
+        last_activity__gte=threshold
+    ).select_related('user').exclude(status='offline')
+    return [
+        {
+            'id': p.user.id,
+            'username': p.user.username,
+            'first_name': p.user.first_name,
+            'last_name': p.user.last_name,
+            'status': p.effective_status(),
+            'custom_status': p.custom_status,
+            'status_emoji': p.status_emoji,
+        }
+        for p in presences
+    ]

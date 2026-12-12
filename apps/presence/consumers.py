@@ -5,15 +5,101 @@ from django.utils.timezone import now
 
 
 class PresenceConsumer(AsyncWebsocketConsumer):
+    """Broadcasts the live online-users roster to every connected client.
+
+    Global in scope — matches PresenceViewSet.online_users (REST), which has
+    never been workspace-scoped either. Every connect/disconnect/heartbeat
+    re-sends the full roster rather than a delta, matching what
+    PresenceHandler.jsx already expects (`setOnlineUsers(data.users)` replaces
+    its state outright, it doesn't merge).
+    """
+    GROUP_NAME = 'presence_global'
+
     async def connect(self):
+        self.user = await self._authenticate()
+        if not self.user:
+            await self.close(code=4003)
+            return
+
+        await self.channel_layer.group_add(self.GROUP_NAME, self.channel_name)
         await self.accept()
-        await self.send(text_data=json.dumps({"status": "online"}))
+
+        await self._mark_online()
+        await self._broadcast_roster()
 
     async def disconnect(self, close_code):
-        pass
+        if not getattr(self, 'user', None):
+            return
+        await self.channel_layer.group_discard(self.GROUP_NAME, self.channel_name)
+        # Simplification: a second open tab/connection for the same user will
+        # flip them back to "online" on its own next heartbeat/reconnect, but
+        # this doesn't track per-user connection counts, so closing one of two
+        # simultaneous connections marks them offline until that happens.
+        await self._mark_offline()
+        await self._broadcast_roster()
 
-    async def receive(self, text_data):
-        pass
+    async def receive(self, text_data=None, bytes_data=None):
+        if not getattr(self, 'user', None):
+            return
+        try:
+            data = json.loads(text_data)
+        except (json.JSONDecodeError, TypeError):
+            return
+        if data.get('type') == 'heartbeat':
+            await self._mark_online()
+            await self._broadcast_roster()
+
+    async def presence_update(self, event):
+        await self.send(text_data=json.dumps(event))
+
+    def _get_token_from_scope(self):
+        query_string = self.scope.get('query_string', b'').decode()
+        for param in query_string.split('&'):
+            if param.startswith('token='):
+                return param[6:]
+        return None
+
+    @database_sync_to_async
+    def _authenticate(self):
+        user = self.scope.get('user')
+        if user and user.is_authenticated:
+            return user
+        token = self._get_token_from_scope()
+        if not token:
+            return None
+        try:
+            from rest_framework_simplejwt.tokens import AccessToken
+            from apps.accounts.models import User
+            decoded = AccessToken(token)
+            return User.objects.get(id=decoded['user_id'])
+        except Exception:
+            return None
+
+    @database_sync_to_async
+    def _mark_online(self):
+        from .models import Presence
+        presence, _ = Presence.objects.get_or_create(user=self.user)
+        presence.last_activity = now()
+        if presence.status == 'offline':
+            presence.status = 'online'
+        presence.save(update_fields=['last_activity', 'status'])
+
+    @database_sync_to_async
+    def _mark_offline(self):
+        from .models import Presence
+        Presence.objects.filter(user=self.user).update(status='offline')
+
+    @database_sync_to_async
+    def _online_users_payload(self):
+        from .models import get_online_users_data
+        return get_online_users_data()
+
+    async def _broadcast_roster(self):
+        users = await self._online_users_payload()
+        await self.channel_layer.group_send(self.GROUP_NAME, {
+            'type': 'presence_update',
+            'users': users,
+        })
 
 
 class WorkspaceConsumer(AsyncWebsocketConsumer):
