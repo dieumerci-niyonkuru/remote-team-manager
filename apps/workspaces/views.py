@@ -152,6 +152,14 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
             workspace.members.add(request.user, through_defaults={'role': invite.role})
             invite.accepted = True
             invite.save()
+            try:
+                from apps.automation.engine import fire_trigger
+                fire_trigger(
+                    'member_joined', workspace, actor=request.user,
+                    description=f'{request.user.get_full_name() or request.user.username} joined {workspace.name}.',
+                )
+            except Exception:
+                pass
             return Response({'data': {'workspace_id': workspace.id}, 'message': f'Joined workspace {workspace.name}'})
         except Invite.DoesNotExist:
             return Response({'error': 'Invalid or expired invite'}, status=status.HTTP_400_BAD_REQUEST)
