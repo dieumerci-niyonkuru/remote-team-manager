@@ -20,6 +20,21 @@ class JobPostingSerializer(serializers.ModelSerializer):
         fields = ('id', 'workspace', 'title', 'description', 'requirements', 'location', 'salary_min', 'salary_max', 'posted_by', 'posted_at', 'deadline', 'is_active')
 
 class PayrollRecordSerializer(serializers.ModelSerializer):
+    # net_salary was writable with no link to gross_salary/deductions — a client
+    # could save any net_salary regardless of the other two. Always derive it
+    # server-side so the three figures can't drift apart.
+    net_salary = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+
     class Meta:
         model = PayrollRecord
         fields = ('id', 'employee', 'month', 'gross_salary', 'deductions', 'net_salary', 'paid', 'paid_date')
+
+    def create(self, validated_data):
+        validated_data['net_salary'] = validated_data['gross_salary'] - validated_data.get('deductions', 0)
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        gross = validated_data.get('gross_salary', instance.gross_salary)
+        deductions = validated_data.get('deductions', instance.deductions)
+        validated_data['net_salary'] = gross - deductions
+        return super().update(instance, validated_data)

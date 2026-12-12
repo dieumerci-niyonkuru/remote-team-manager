@@ -230,17 +230,34 @@ class GlobalSearchView(APIView):
         user = request.user
         user_workspaces = user.workspaces.all()
 
+        # Relevance: a title/name match outranks a hit buried in a description,
+        # and an exact-prefix title match outranks a mid-string one — without
+        # that, results came back in arbitrary (effectively insertion) order,
+        # so a one-off description mention could rank above the task you
+        # actually typed the name of.
+        def _relevance(field):
+            return django_models.Case(
+                django_models.When(**{f'{field}__istartswith': q}, then=django_models.Value(0)),
+                django_models.When(**{f'{field}__icontains': q}, then=django_models.Value(1)),
+                default=django_models.Value(2),
+                output_field=django_models.IntegerField(),
+            )
+
         tasks = Task.objects.filter(
             project__workspace__in=user_workspaces
         ).filter(
             django_models.Q(title__icontains=q) | django_models.Q(description__icontains=q)
-        ).select_related('project')[:10]
+        ).select_related('project').annotate(
+            _relevance=_relevance('title')
+        ).order_by('_relevance', 'title')[:10]
 
         projects = Project.objects.filter(
             workspace__in=user_workspaces
         ).filter(
             django_models.Q(name__icontains=q) | django_models.Q(description__icontains=q)
-        )[:10]
+        ).annotate(
+            _relevance=_relevance('name')
+        ).order_by('_relevance', 'name')[:10]
 
         # Only people who share at least one workspace with the requester —
         # never a site-wide user directory.
@@ -249,7 +266,9 @@ class GlobalSearchView(APIView):
         ).exclude(id=user.id).filter(
             django_models.Q(username__icontains=q) | django_models.Q(first_name__icontains=q) |
             django_models.Q(last_name__icontains=q) | django_models.Q(email__icontains=q)
-        ).distinct()[:10]
+        ).distinct().annotate(
+            _relevance=_relevance('username')
+        ).order_by('_relevance', 'username')[:10]
 
         # Matches FileAttachmentViewSet.get_queryset's current scope (the
         # requester's own uploads) — search never shows more than the Files

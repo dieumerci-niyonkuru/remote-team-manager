@@ -438,13 +438,20 @@ export default function HR() {
           )}
 
           {/* ===== PAYROLL TAB ===== */}
-          {activeTab === 'payroll' && (
+          {activeTab === 'payroll' && (() => {
+            // employee.salary is the real, stored annual salary (EmployeeProfile.salary) —
+            // employees without one set (null) are excluded from the averages below
+            // rather than silently counted as $0.
+            const salaried = employees.map(e => parseFloat(e.salary)).filter(v => !isNaN(v) && v > 0);
+            const totalAnnual = salaried.reduce((a, v) => a + v, 0);
+            const avgAnnual = salaried.length > 0 ? totalAnnual / salaried.length : 0;
+            return (
             <div className="space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'Monthly Payroll', value: `$${(employees.length * 5000).toLocaleString()}`, icon: <DollarSign size={16} />, color: 'var(--brand)', desc: 'Estimated' },
-                  { label: 'Avg Salary', value: employees.length > 0 ? '$5,000' : '—', icon: <TrendingUp size={16} />, color: '#10b981', desc: 'Per employee' },
-                  { label: 'Total Benefits', value: `$${(employees.length * 800).toLocaleString()}`, icon: <Heart size={16} />, color: '#8b5cf6', desc: 'Health + Dental' },
+                  { label: 'Monthly Payroll', value: `$${Math.round(totalAnnual / 12).toLocaleString()}`, icon: <DollarSign size={16} />, color: 'var(--brand)', desc: 'Sum of salaries ÷ 12' },
+                  { label: 'Avg Salary', value: avgAnnual > 0 ? `$${Math.round(avgAnnual).toLocaleString()}` : '—', icon: <TrendingUp size={16} />, color: '#10b981', desc: 'Annual, per employee' },
+                  { label: 'Total Benefits', value: `$${(employees.length * 800).toLocaleString()}`, icon: <Heart size={16} />, color: '#8b5cf6', desc: 'Estimated — Health + Dental' },
                   { label: 'Tax Reserve', value: `$${(employees.length * 1200).toLocaleString()}`, icon: <Shield size={16} />, color: '#f59e0b', desc: 'Estimated taxes' },
                 ].map((s, i) => (
                   <HoverCard key={i}>
@@ -469,7 +476,7 @@ export default function HR() {
                     <table style={{ width: '100%', minWidth: 600, borderCollapse: 'collapse', fontSize: 13 }}>
                       <thead>
                         <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                          {['Employee', 'Department', 'Base Salary', 'Benefits', 'Total'].map(h => (
+                          {['Employee', 'Department', 'Annual Salary', 'Benefits', 'Total'].map(h => (
                             <th key={h} style={{ textAlign: 'left', padding: '8px 12px', fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{h}</th>
                           ))}
                         </tr>
@@ -478,7 +485,8 @@ export default function HR() {
                         {employees.map((emp, i) => {
                           const u = emp.user || {};
                           const name = u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || '—';
-                          const baseSalary = 5000;
+                          const baseSalary = parseFloat(emp.salary);
+                          const hasSalary = !isNaN(baseSalary) && baseSalary > 0;
                           const benefits = 800;
                           return (
                             <tr key={emp.id || i} style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.15s' }}
@@ -491,9 +499,9 @@ export default function HR() {
                                 </div>
                               </td>
                               <td style={{ padding: '10px 12px', color: 'var(--text3)' }}>{emp.department || '—'}</td>
-                              <td style={{ padding: '10px 12px', fontWeight: 700, color: 'var(--text)' }}>${baseSalary.toLocaleString()}</td>
+                              <td style={{ padding: '10px 12px', fontWeight: 700, color: 'var(--text)' }}>{hasSalary ? `$${baseSalary.toLocaleString()}` : '—'}</td>
                               <td style={{ padding: '10px 12px', color: '#8b5cf6' }}>${benefits.toLocaleString()}</td>
-                              <td style={{ padding: '10px 12px', fontWeight: 800, color: '#10b981' }}>${(baseSalary + benefits).toLocaleString()}</td>
+                              <td style={{ padding: '10px 12px', fontWeight: 800, color: '#10b981' }}>{hasSalary ? `$${(baseSalary + benefits).toLocaleString()}` : `$${benefits.toLocaleString()}`}</td>
                             </tr>
                           );
                         })}
@@ -503,7 +511,8 @@ export default function HR() {
                 )}
               </HoverCard>
             </div>
-          )}
+            );
+          })()}
         </>
       )}
 
