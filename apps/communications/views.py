@@ -34,13 +34,47 @@ class FileAttachmentViewSet(viewsets.ModelViewSet):
     queryset = FileAttachment.objects.none()
 
     def get_queryset(self):
-        # Optional: filter by workspace if content_type relates to workspace/project/task
         workspace_id = self.request.query_params.get('workspace')
-        if workspace_id:
-            # For simplicity, we assume all files are linked to objects that belong to a workspace.
-            # We'll return all files uploaded by the user if no workspace filter.
-            return FileAttachment.objects.filter(uploaded_by=self.request.user)
-        return FileAttachment.objects.filter(uploaded_by=self.request.user)
+        user = self.request.user
+        if not workspace_id:
+            return FileAttachment.objects.filter(uploaded_by=user)
+
+        # Files.jsx lists by workspace so teammates can see each other's
+        # uploads, not just their own — require actual membership first.
+        get_object_or_404(Workspace, id=workspace_id, members=user)
+
+        from apps.chat.models import ChatRoom
+        from apps.projects.models import Project, Task
+
+        # FileAttachment has no workspace FK of its own (content_type/object_id
+        # is a generic pointer) — resolve which rows belong to this workspace
+        # per content_type, matching the values perform_create actually
+        # accepts: 'workspace' (Files.jsx), 'chat_message' (Chat.jsx), and the
+        # 'task'/'project' values the model's own docstring documents.
+        matching_ids = set(
+            FileAttachment.objects.filter(
+                content_type='workspace', object_id=workspace_id,
+            ).values_list('id', flat=True)
+        )
+        matching_ids.update(
+            FileAttachment.objects.filter(
+                content_type='chat_message',
+                object_id__in=ChatRoom.objects.filter(workspace_id=workspace_id).values_list('id', flat=True),
+            ).values_list('id', flat=True)
+        )
+        matching_ids.update(
+            FileAttachment.objects.filter(
+                content_type='task',
+                object_id__in=Task.objects.filter(project__workspace_id=workspace_id).values_list('id', flat=True),
+            ).values_list('id', flat=True)
+        )
+        matching_ids.update(
+            FileAttachment.objects.filter(
+                content_type='project',
+                object_id__in=Project.objects.filter(workspace_id=workspace_id).values_list('id', flat=True),
+            ).values_list('id', flat=True)
+        )
+        return FileAttachment.objects.filter(id__in=matching_ids).order_by('-uploaded_at')
 
     def perform_create(self, serializer):
         # Verify the user belongs to the workspace the attachment is for, however
