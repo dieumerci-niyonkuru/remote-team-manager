@@ -24,3 +24,13 @@
 #
 # Optional:
 #   SENTRY_DSN, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD
+#
+# Optional — uploaded files (chat/task attachments, avatars) persist to local
+# disk by default, which Railway wipes on every redeploy/restart. Set these to
+# move uploads to any S3-compatible bucket instead (AWS S3, Cloudflare R2,
+# DigitalOcean Spaces, Backblaze B2, ...) — leave unset to keep local disk:
+#   AWS_STORAGE_BUCKET_NAME = <bucket name>
+#   AWS_ACCESS_KEY_ID       = <access key>
+#   AWS_SECRET_ACCESS_KEY   = <secret key>
+#   AWS_S3_ENDPOINT_URL     = <e.g. https://<account>.r2.cloudflarestorage.com — omit entirely for real AWS S3>
+#   AWS_S3_REGION_NAME      = <bucket region, default "auto">

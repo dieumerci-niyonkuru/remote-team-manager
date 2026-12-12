@@ -197,6 +197,25 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
+# ── Optional S3-compatible object storage for uploads ────────────────────────
+# Local disk (MEDIA_ROOT above) is the default and is fine for local dev, but
+# Railway's container filesystem is ephemeral — every uploaded file (chat/task
+# attachments, avatars) is lost on the next deploy or restart. Setting these
+# env vars switches uploads to any S3-compatible bucket: real AWS S3, or
+# Cloudflare R2 / DigitalOcean Spaces / Backblaze B2 via AWS_S3_ENDPOINT_URL.
+# Leaving AWS_STORAGE_BUCKET_NAME unset keeps today's local-disk behavior
+# unchanged. Only affects MEDIA — STATICFILES_STORAGE (WhiteNoise) is separate.
+AWS_STORAGE_BUCKET_NAME = config('AWS_STORAGE_BUCKET_NAME', default='')
+if AWS_STORAGE_BUCKET_NAME:
+    DEFAULT_FILE_STORAGE = 'storages.backends.s3.S3Storage'
+    AWS_ACCESS_KEY_ID = config('AWS_ACCESS_KEY_ID', default='')
+    AWS_SECRET_ACCESS_KEY = config('AWS_SECRET_ACCESS_KEY', default='')
+    AWS_S3_ENDPOINT_URL = config('AWS_S3_ENDPOINT_URL', default='') or None  # unset = real AWS S3
+    AWS_S3_REGION_NAME = config('AWS_S3_REGION_NAME', default='auto')
+    AWS_DEFAULT_ACL = None  # bucket policy decides public/private, not per-object ACLs
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_QUERYSTRING_AUTH = False  # plain URLs; set True instead if the bucket is private
+
 # ── Serve the compiled React SPA via WhiteNoise ───────────────────────────────
 # The production Dockerfile copies the Vite build output to dist/.
 # WHITENOISE_ROOT tells WhiteNoise to serve every file in dist/ at the URL

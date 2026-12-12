@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from .serializers import FriendRequestSerializer, FileAttachmentSerializer
 from .models import FriendRequest, FileAttachment
 from apps.workspaces.models import Workspace
@@ -32,6 +32,10 @@ class FileAttachmentViewSet(viewsets.ModelViewSet):
     serializer_class = FileAttachmentSerializer
     permission_classes = [permissions.IsAuthenticated]
     queryset = FileAttachment.objects.none()
+    # Matches settings.FILE_UPLOAD_MAX_MEMORY_SIZE, which only controls
+    # memory-vs-disk buffering and was never actually an enforced ceiling —
+    # nothing rejected an oversized upload before this.
+    MAX_FILE_SIZE = 10 * 1024 * 1024
 
     def get_queryset(self):
         workspace_id = self.request.query_params.get('workspace')
@@ -93,6 +97,10 @@ class FileAttachmentViewSet(viewsets.ModelViewSet):
 
         file_obj = self.request.FILES.get('file')
         if file_obj:
+            if file_obj.size > self.MAX_FILE_SIZE:
+                raise ValidationError(
+                    f'File exceeds the {self.MAX_FILE_SIZE // (1024 * 1024)}MB limit.'
+                )
             serializer.save(
                 uploaded_by=self.request.user,
                 filename=file_obj.name,

@@ -16,6 +16,8 @@ import { EmptyState } from '../components/common/EmptyState';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // matches FileAttachmentViewSet.MAX_FILE_SIZE on the backend
+
 const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' };
 const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius: 10, border: '1px solid var(--border)' };
 
@@ -162,7 +164,10 @@ export default function Files() {
         formData.append('filename', file.name);
         await files.upload(formData);
         successCount++;
-      } catch { toast.error(`Failed to upload ${file.name}`); }
+      } catch (err) {
+        const msg = err.response?.data?.[0] || err.response?.data?.detail || `Failed to upload ${file.name}`;
+        toast.error(msg);
+      }
       setUploadProgress(Math.round(((i + 1) / total) * 100));
     }
     if (successCount > 0) {
@@ -182,14 +187,23 @@ export default function Files() {
     setStarred(prev => prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]);
   };
 
+  const filterOversized = (list) => {
+    const ok = [];
+    for (const f of list) {
+      if (f.size > MAX_FILE_SIZE) toast.error(`${f.name} exceeds the 10MB limit`);
+      else ok.push(f);
+    }
+    return ok;
+  };
+
   const handleDrop = (e) => {
     e.preventDefault(); setDragOver(false);
-    const dropped = Array.from(e.dataTransfer.files);
+    const dropped = filterOversized(Array.from(e.dataTransfer.files));
     if (dropped.length) { setSelectedFiles(prev => [...prev, ...dropped]); setShowUpload(true); }
   };
 
   const handleFileSelect = (e) => {
-    const selected = Array.from(e.target.files);
+    const selected = filterOversized(Array.from(e.target.files));
     if (selected.length) setSelectedFiles(prev => [...prev, ...selected]);
   };
 

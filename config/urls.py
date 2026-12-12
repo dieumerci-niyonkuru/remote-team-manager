@@ -1,12 +1,30 @@
 from django.contrib import admin
 from django.urls import path, include, re_path
 from django.conf import settings
-from django.conf.urls.static import static
+from django.views.static import serve as _static_serve
 from django.http import FileResponse, HttpResponse, JsonResponse
 from apps.workspaces.views import GlobalSearchView
 from apps.auth.health import HealthCheckView
 from apps.health.urls import health as health_check
 import os
+
+
+def serve_media(request, path):
+    """Serve uploaded files forced as a download, never rendered inline.
+
+    User uploads are unrestricted by type (chat/task/project attachments
+    accept anything). Serving them from this app's own origin with whatever
+    Content-Disposition Django guesses from the extension would let an
+    uploaded .html file execute attacker JS in this origin when a teammate
+    opens the link — stored XSS with access to the JWT in localStorage. The
+    CSP's 'unsafe-inline' for 'self' doesn't stop this. Forcing `attachment`
+    neutralizes it; it doesn't affect <img>/<video> tags, which browsers
+    render from the response bytes regardless of this header — only
+    top-level navigation (a clicked link) honors it.
+    """
+    response = _static_serve(request, path, document_root=settings.MEDIA_ROOT)
+    response['Content-Disposition'] = f'attachment; filename="{os.path.basename(path)}"'
+    return response
 
 
 # ── JSON error handlers ───────────────────────────────────────────────────────
@@ -79,7 +97,8 @@ urlpatterns = [
     # ── All other API routes via the router ───────────────────────────────────
     path('api/', include('config.api_router')),
 
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) + [
+    # ── Uploaded media — forced-download, see serve_media's docstring ─────────
+    re_path(r'^media/(?P<path>.*)$', serve_media),
 
     # ── React SPA catch-all ───────────────────────────────────────────────────
     # MUST be last — matches every path not already handled above.
