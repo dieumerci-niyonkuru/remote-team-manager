@@ -5,8 +5,8 @@ import { integrations, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
 import {
-  Check, Plus, Search, Unplug, Zap, Shield, Globe, Settings, Star,
-  MessageSquare, Code, Cloud, Database, Mail, FileText, Video, BarChart3,
+  Plus, Search, Unplug, Zap, Globe, Settings, Star,
+  MessageSquare, Code, Cloud, Mail, FileText,
   Lock, ExternalLink
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -33,9 +33,11 @@ const CATEGORIES = [
   { id: 'development', label: 'Development', icon: Code },
   { id: 'storage', label: 'Storage', icon: Cloud },
   { id: 'productivity', label: 'Productivity', icon: Zap },
-  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
 ];
 
+// Kept in sync with the backend's actual Integration.INTEGRATION_TYPES
+// (apps/integrations/models.py) — connecting anything else 400s, since the
+// model field is a validated ChoiceField under the hood.
 const AVAILABLE_INTEGRATIONS = [
   { type: 'slack', name: 'Slack', desc: 'Team messaging and notifications', color: '#E01E5A', category: 'communication', icon: MessageSquare, popular: true },
   { type: 'github', name: 'GitHub', desc: 'Code repository & pull requests', color: '#333', category: 'development', icon: Code, popular: true },
@@ -43,21 +45,7 @@ const AVAILABLE_INTEGRATIONS = [
   { type: 'notion', name: 'Notion', desc: 'Documentation & knowledge base', color: '#000', category: 'productivity', icon: FileText },
   { type: 'email', name: 'Email', desc: 'Email notifications & digests', color: '#EA4335', category: 'communication', icon: Mail },
   { type: 'webhook', name: 'Webhook', desc: 'Custom HTTP webhooks', color: '#6366f1', category: 'development', icon: Zap },
-  { type: 'discord', name: 'Discord', desc: 'Community & voice channels', color: '#5865F2', category: 'communication', icon: MessageSquare },
-  { type: 'jira', name: 'Jira', desc: 'Issue tracking & agile boards', color: '#0052CC', category: 'productivity', icon: CheckIcon },
-  { type: 'figma', name: 'Figma', desc: 'Design files & prototypes', color: '#F24E1E', category: 'productivity', icon: Star },
-  { type: 'zoom', name: 'Zoom', desc: 'Video meetings & recordings', color: '#2D8CFF', category: 'communication', icon: Video },
-  { type: 'aws', name: 'AWS', desc: 'Cloud infrastructure & services', color: '#FF9900', category: 'development', icon: Cloud },
-  { type: 'dropbox', name: 'Dropbox', desc: 'Cloud file storage & sync', color: '#0061FF', category: 'storage', icon: Database },
-  { type: 'trello', name: 'Trello', desc: 'Visual project management boards', color: '#0079BF', category: 'productivity', icon: Globe },
-  { type: 'gitlab', name: 'GitLab', desc: 'DevOps & CI/CD pipelines', color: '#FC6D26', category: 'development', icon: Code },
-  { type: 'google_analytics', name: 'Google Analytics', desc: 'Web analytics & reporting', color: '#E37400', category: 'analytics', icon: BarChart3 },
-  { type: 'sentry', name: 'Sentry', desc: 'Error tracking & monitoring', color: '#362D59', category: 'development', icon: Shield },
-  { type: 'datadog', name: 'Datadog', desc: 'Infrastructure monitoring', color: '#632CA6', category: 'analytics', icon: BarChart3 },
-  { type: 'onedrive', name: 'OneDrive', desc: 'Microsoft cloud storage', color: '#0078D4', category: 'storage', icon: Cloud },
 ];
-
-function CheckIcon(props) { return <Check {...props} />; }
 
 const TYPE_LABELS = Object.fromEntries(AVAILABLE_INTEGRATIONS.map(i => [i.type, i.name]));
 
