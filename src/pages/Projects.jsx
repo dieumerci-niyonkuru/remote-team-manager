@@ -147,9 +147,9 @@ export default function Projects() {
     }
   };
 
-  const boardAddTask = async (projectId, title, status) => {
+  const boardAddTask = async (projectId, title, status, dueDate) => {
     try {
-      await task.create(activeWorkspace.id, Number(projectId), { title, status, priority: 'medium' });
+      await task.create(activeWorkspace.id, Number(projectId), { title, status, priority: 'medium', due_date: dueDate || undefined });
       toast.success('Task created');
       loadBoardTasks();
     } catch { toast.error('Failed to create task'); }
@@ -577,6 +577,7 @@ function KanbanBoard({ tasks, projects, onStatusChange, onAddTask, loading }) {
   const [addingIn, setAddingIn] = useState(null);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskProject, setNewTaskProject] = useState('');
+  const [newTaskDeadline, setNewTaskDeadline] = useState('');
 
   const columns = TASK_STATUS_CYCLE.map(status => ({
     status,
@@ -609,9 +610,10 @@ function KanbanBoard({ tasks, projects, onStatusChange, onAddTask, loading }) {
 
   const handleAddTask = () => {
     if (!newTaskTitle.trim() || !newTaskProject) return;
-    onAddTask(newTaskProject, newTaskTitle.trim(), addingIn);
+    onAddTask(newTaskProject, newTaskTitle.trim(), addingIn, newTaskDeadline);
     setNewTaskTitle('');
     setNewTaskProject('');
+    setNewTaskDeadline('');
     setAddingIn(null);
   };
 
@@ -693,12 +695,15 @@ function KanbanBoard({ tasks, projects, onStatusChange, onAddTask, loading }) {
                   placeholder="Task name..." onKeyDown={e => { if (e.key === 'Escape') { setAddingIn(null); setNewTaskTitle(''); } if (e.key === 'Enter') handleAddTask(); }}
                   style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', marginBottom: 6 }} />
                 <select value={newTaskProject} onChange={e => setNewTaskProject(e.target.value)}
-                  style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 11, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', cursor: 'pointer', marginBottom: 8 }}>
+                  style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 11, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', cursor: 'pointer', marginBottom: 6 }}>
                   <option value="">Select project</option>
                   {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
+                <input type="date" value={newTaskDeadline} onChange={e => setNewTaskDeadline(e.target.value)}
+                  title="Deadline (optional)"
+                  style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 11, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', cursor: 'pointer', marginBottom: 8 }} />
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button onClick={() => { setAddingIn(null); setNewTaskTitle(''); setNewTaskProject(''); }}
+                  <button onClick={() => { setAddingIn(null); setNewTaskTitle(''); setNewTaskProject(''); setNewTaskDeadline(''); }}
                     style={{ padding: '5px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg2)', color: 'var(--text3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Cancel</button>
                   <button onClick={handleAddTask}
                     style={{ padding: '5px 12px', borderRadius: 6, border: 'none', background: 'var(--brand)', color: '#fff', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', opacity: !newTaskTitle.trim() || !newTaskProject ? 0.5 : 1 }}>Save</button>

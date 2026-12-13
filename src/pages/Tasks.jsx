@@ -103,12 +103,20 @@ export default function Tasks() {
   const cycleStatus = async (t) => {
     const idx = STATUS_CYCLE.indexOf(t.status);
     const next = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
-    setTasks(prev => prev.map(item => item.id === t.id ? { ...item, status: next } : item));
+    moveTaskToStatus(t, next);
+  };
+
+  // Shared by the chevron-cycle button and Kanban drag-and-drop - both just
+  // move a task to an arbitrary target status (not necessarily the next one).
+  const moveTaskToStatus = async (t, newStatus) => {
+    if (t.status === newStatus) return;
+    const prevStatus = t.status;
+    setTasks(prev => prev.map(item => item.id === t.id ? { ...item, status: newStatus } : item));
     if (demoMode) return;
-    try { await task.update(activeWorkspace.id, t.project?.id, t.id, { status: next }); }
+    try { await task.update(activeWorkspace.id, t.project?.id, t.id, { status: newStatus }); }
     catch {
       toast.error('Failed to update status');
-      setTasks(prev => prev.map(item => item.id === t.id ? { ...item, status: t.status } : item));
+      setTasks(prev => prev.map(item => item.id === t.id ? { ...item, status: prevStatus } : item));
     }
   };
 
@@ -285,7 +293,7 @@ export default function Tasks() {
       ) : tasks.length === 0 ? (
         <EmptyState icon={<CheckSquare size={24} />} title="No tasks yet" description="Create your first task to get started." actionLabel="Create Task" onAction={() => setShowCreate(true)} />
       ) : viewMode === 'kanban' ? (
-        <KanbanBoard tasks={filtered} onCycleStatus={cycleStatus} onEdit={setEditTarget} onDelete={setDeleteTarget} onDetail={setShowDetail} />
+        <KanbanBoard tasks={filtered} onCycleStatus={cycleStatus} onMoveTask={moveTaskToStatus} onEdit={setEditTarget} onDelete={setDeleteTarget} onDetail={setShowDetail} />
       ) : viewMode === 'timeline' ? (
         <TimelineView tasks={filtered} onDetail={setShowDetail} />
       ) : (
@@ -393,26 +401,40 @@ function TaskRow({ task: t, selected, onToggleSelect, onCycleStatus, onEdit, onD
   );
 }
 
-function KanbanBoard({ tasks, onCycleStatus, onEdit, onDelete, onDetail }) {
+function KanbanBoard({ tasks, onCycleStatus, onMoveTask, onEdit, onDelete, onDetail }) {
+  const [dragOverCol, setDragOverCol] = useState(null);
+
+  const handleDrop = (e, newStatus) => {
+    e.preventDefault();
+    setDragOverCol(null);
+    const taskId = e.dataTransfer.getData('text/plain');
+    const t = tasks.find(x => String(x.id) === taskId);
+    if (t) onMoveTask(t, newStatus);
+  };
+
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(240px, 1fr))', gap: 12, overflowX: 'auto', minWidth: 0 }} className="kanban-grid">
       {STATUS_CYCLE.map(status => {
         const cfg = STATUS_CONFIG[status];
         const columnTasks = tasks.filter(t => t.status === status);
+        const isDragOver = dragOverCol === status;
         return (
-          <div key={status} style={{ minWidth: 220 }}>
+          <div key={status} style={{ minWidth: 220 }}
+            onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (dragOverCol !== status) setDragOverCol(status); }}
+            onDragLeave={() => setDragOverCol(prev => prev === status ? null : prev)}
+            onDrop={e => handleDrop(e, status)}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', marginBottom: 8, background: `${cfg.color}08`, borderRadius: 10, border: `1px solid ${cfg.color}20` }}>
               <cfg.icon size={14} style={{ color: cfg.color }} />
               <span style={{ fontSize: 12, fontWeight: 800, color: cfg.color }}>{cfg.label}</span>
               <span style={{ fontSize: 11, fontWeight: 700, color: cfg.color, background: `${cfg.color}15`, padding: '1px 7px', borderRadius: 10, marginLeft: 'auto' }}>{columnTasks.length}</span>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minHeight: 100 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minHeight: 100, padding: 4, margin: -4, borderRadius: 12, background: isDragOver ? 'rgba(25,118,210,0.06)' : 'transparent', outline: isDragOver ? '1.5px dashed var(--brand)' : 'none', transition: 'background 0.15s' }}>
               {columnTasks.map(t => (
                 <KanbanCard key={t.id} task={t} onCycleStatus={onCycleStatus} onEdit={onEdit} onDelete={onDelete} onDetail={onDetail} />
               ))}
               {columnTasks.length === 0 && (
                 <div style={{ padding: '24px 12px', textAlign: 'center', border: '2px dashed var(--border)', borderRadius: 10, color: 'var(--text3)', fontSize: 12 }}>
-                  No tasks
+                  {isDragOver ? 'Drop here' : 'No tasks'}
                 </div>
               )}
             </div>
@@ -436,12 +458,21 @@ function KanbanCard({ task: t, onCycleStatus, onEdit, onDelete, onDetail }) {
   const isOverdue = t.due_date && isPast(new Date(t.due_date)) && t.status !== 'done';
 
   return (
-    <div style={{
-      background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10,
-      padding: '10px 12px', cursor: 'pointer',
-      borderTop: `2px solid ${pCfg.color}`,
-      transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s',
-    }}
+    <div
+      draggable
+      onDragStart={e => {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(t.id));
+        e.currentTarget.style.opacity = '0.4';
+        e.currentTarget.style.transform = 'rotate(2deg)';
+      }}
+      onDragEnd={e => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.transform = ''; }}
+      style={{
+        background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10,
+        padding: '10px 12px', cursor: 'grab',
+        borderTop: `2px solid ${pCfg.color}`,
+        transition: 'border-color 0.2s, box-shadow 0.2s, opacity 0.15s',
+      }}
       onClick={() => onDetail(t)}
       onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 20px -6px rgba(0,0,0,0.25)'; }}
       onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.borderTopColor = pCfg.color; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
