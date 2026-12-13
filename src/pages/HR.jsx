@@ -24,9 +24,10 @@ const pillStyle = (color, bg) => ({ display: 'inline-flex', alignItems: 'center'
 const inputStyle = { width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '9px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
 const labelStyle = { fontSize: 12, fontWeight: 700, color: 'var(--text2)', marginBottom: 6, display: 'block' };
 
-function HoverCard({ children, style = {} }) {
+function HoverCard({ children, style = {}, onClick }) {
   return (
     <div style={{ ...cardBase, ...style, transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s' }}
+      onClick={onClick}
       onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px -8px rgba(0,0,0,0.25)'; }}
       onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
       {children}
@@ -64,6 +65,7 @@ export default function HR() {
   const [jobSubmitting, setJobSubmitting] = useState(false);
   const [jobs, setJobs] = useState([]);
   const [jobsDemoMode, setJobsDemoMode] = useState(false);
+  const [selectedJob, setSelectedJob] = useState(null);
   const canManageJobs = activeWorkspace?.role === 'owner' || activeWorkspace?.role === 'manager';
 
   const [showLeaveModal, setShowLeaveModal] = useState(false);
@@ -347,7 +349,7 @@ export default function HR() {
                     const isOpen = job.is_active && !deadlinePassed;
                     const skillList = (job.skills || '').split(',').map(s => s.trim()).filter(Boolean);
                     return (
-                    <HoverCard key={job.id || i}>
+                    <HoverCard key={job.id || i} onClick={() => setSelectedJob(job)} style={{ cursor: 'pointer' }}>
                       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
                         <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(25,118,210,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)', flexShrink: 0 }}>
                           <Briefcase size={18} />
@@ -375,14 +377,14 @@ export default function HR() {
                             </div>
                           )}
                           {job.apply_url && (
-                            <a href={job.apply_url} target="_blank" rel="noopener noreferrer"
+                            <a href={job.apply_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
                               style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'var(--brand)', textDecoration: 'none' }}>
                               Apply on official form <ExternalLink size={12} />
                             </a>
                           )}
                         </div>
                         {canManageJobs && (
-                          <button onClick={() => removeJob(job.id)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, flexShrink: 0 }} title="Remove">
+                          <button onClick={e => { e.stopPropagation(); removeJob(job.id); }} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, flexShrink: 0 }} title="Remove">
                             <Trash2 size={14} />
                           </button>
                         )}
@@ -631,6 +633,56 @@ export default function HR() {
           <div><label style={labelStyle}>Requirements</label><textarea value={jobForm.requirements} onChange={e => setJobForm({...jobForm, requirements: e.target.value})} placeholder="Experience, qualifications..." rows={2} style={{ ...inputStyle, resize: 'vertical' }} /></div>
         </div>
       </Modal>
+
+      {/* Job Detail Modal */}
+      {selectedJob && (() => {
+        const deadlinePassed = selectedJob.deadline && new Date(selectedJob.deadline) < new Date();
+        const isOpen = selectedJob.is_active && !deadlinePassed;
+        const skillList = (selectedJob.skills || '').split(',').map(s => s.trim()).filter(Boolean);
+        return (
+          <Modal isOpen={!!selectedJob} onClose={() => setSelectedJob(null)} title={selectedJob.title}
+            footer={selectedJob.apply_url ? (
+              <a href={selectedJob.apply_url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
+                <Button variant="primary" rightIcon={<ExternalLink size={14} />}>Apply on official form</Button>
+              </a>
+            ) : null}>
+            <div className="space-y-4">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={pillStyle(isOpen ? '#10b981' : '#6b7280', isOpen ? 'rgba(16,185,129,0.1)' : 'rgba(107,114,128,0.1)')}>
+                  {isOpen ? 'Open' : deadlinePassed ? 'Deadline passed' : 'Closed'}
+                </span>
+                <Badge variant="secondary">{selectedJob.job_type}</Badge>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12.5, color: 'var(--text2)' }}>
+                {selectedJob.department && <span className="flex items-center gap-2"><Building2 size={13} /> {selectedJob.department}</span>}
+                {selectedJob.location && <span className="flex items-center gap-2"><MapPin size={13} /> {selectedJob.location}</span>}
+                {selectedJob.deadline && <span className="flex items-center gap-2"><Calendar size={13} /> Apply by {format(new Date(selectedJob.deadline), 'MMM d, yyyy')}</span>}
+                <span className="flex items-center gap-2"><Clock size={13} /> Posted {selectedJob.posted_at ? format(new Date(selectedJob.posted_at), 'MMM d, yyyy') : '—'}{selectedJob.posted_by_name ? ` by ${selectedJob.posted_by_name}` : ''}</span>
+              </div>
+              {skillList.length > 0 && (
+                <div>
+                  <label style={labelStyle}>Skills</label>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    {skillList.map((s, si) => <span key={si} style={pillStyle('var(--text2)', 'var(--bg3)')}><Tag size={9} /> {s}</span>)}
+                  </div>
+                </div>
+              )}
+              {selectedJob.description && (
+                <div>
+                  <label style={labelStyle}>Description</label>
+                  <p style={{ fontSize: 13, color: 'var(--text2)', margin: 0, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{selectedJob.description}</p>
+                </div>
+              )}
+              {selectedJob.requirements && (
+                <div>
+                  <label style={labelStyle}>Requirements</label>
+                  <p style={{ fontSize: 13, color: 'var(--text2)', margin: 0, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{selectedJob.requirements}</p>
+                </div>
+              )}
+            </div>
+          </Modal>
+        );
+      })()}
 
       {/* Request Leave Modal */}
       <Modal isOpen={showLeaveModal} onClose={() => setShowLeaveModal(false)} title="Request Leave"
