@@ -24,7 +24,7 @@ class JobPosting(models.Model):
     title = models.CharField(max_length=200)
     department = models.CharField(max_length=100, blank=True, default='')
     job_type = models.CharField(max_length=20, choices=JOB_TYPE_CHOICES, default='Full-time')
-    description = models.TextField()
+    description = models.TextField(blank=True, default='')
     requirements = models.TextField(blank=True, default='')
     # Comma-separated, e.g. "React, Python, SQL" — kept simple rather than a
     # separate tag model since nothing else in the app needs to query by skill.
