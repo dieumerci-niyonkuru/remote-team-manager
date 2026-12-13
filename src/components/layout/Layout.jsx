@@ -13,17 +13,18 @@ import NotificationBadge from './NotificationBadge'
 import ErrorBoundary from '../ErrorBoundary'
 import ScrollToTopButton from '../common/ScrollToTopButton'
 import AIGuide from '../common/AIGuide'
+import WelcomeTour from '../common/WelcomeTour'
 import { ws, presence } from '../../services/api'
 import { a11yStyles } from '../../styles/a11y'
 import {
   ChevronDown, Plus, Check, Settings, LogOut, Bell, Globe,
-  User, Shield, Search, Menu,
+  User, Shield, Search, Menu, Sparkles,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import RegionSwitcher from './RegionSwitcher'
 import { useUIStore } from '../../store/uiStore'
 
-function TopBar() {
+function TopBar({ onReplayTour }) {
   const { user, logout, lang = 'en', setLang } = useStore();
   const { setMobileSidebarOpen } = useUIStore();
   const navigate = useNavigate();
@@ -105,6 +106,7 @@ function TopBar() {
                 { label: 'My Profile', icon: User, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
                 { label: 'Settings', icon: Settings, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
                 { label: 'Notifications', icon: Bell, onClick: () => { navigate('/notifications'); setShowUserMenu(false); } },
+                { label: 'Take the Tour', icon: Sparkles, onClick: () => { onReplayTour?.(); setShowUserMenu(false); } },
                 ...(userRole === 'super_admin' || userRole === 'admin' || userRole === 'owner' ? [
                   { label: 'Super Admin', icon: Shield, onClick: () => { navigate('/super-admin'); setShowUserMenu(false); } },
                 ] : []),
@@ -169,6 +171,7 @@ export default function Layout({ showFooter = true }) {
   const [showWsMenu, setShowWsMenu] = useState(false)
   const [showCreateWs, setShowCreateWs] = useState(false)
   const [authChecked, setAuthChecked] = useState(false)
+  const [showTour, setShowTour] = useState(false)
 
   React.useEffect(() => {
     const root = window.document.documentElement;
@@ -219,6 +222,15 @@ export default function Layout({ showFooter = true }) {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
+  // First-ever login, anywhere in the app: show the welcome tour once. The
+  // flag is persisted server-side (not just localStorage) so it follows the
+  // user across devices/browsers instead of re-showing on each new one.
+  React.useEffect(() => {
+    if (authChecked && isAuth && user && user.has_completed_onboarding === false) {
+      setShowTour(true);
+    }
+  }, [authChecked, isAuth, user?.has_completed_onboarding]);
+
   return (
     <>
       <ScrollToTop />
@@ -233,7 +245,7 @@ export default function Layout({ showFooter = true }) {
             <CommandPalette />
 
             {/* Top Bar with user menu */}
-            <TopBar />
+            <TopBar onReplayTour={() => setShowTour(true)} />
 
             {/* Main Content Area */}
             <div className="flex-1 overflow-y-auto relative">
@@ -248,6 +260,8 @@ export default function Layout({ showFooter = true }) {
             onClose={() => setShowCreateWs(false)}
             onCreated={(newWs) => { setActiveWorkspace(newWs); setWorkspaces(prev => [...prev, newWs]); }}
           />
+
+          {showTour && <WelcomeTour onFinish={() => setShowTour(false)} />}
         </div>
       ) : (
         <div className="flex flex-col min-h-screen relative">
