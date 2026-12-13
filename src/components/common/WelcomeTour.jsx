@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LayoutDashboard, FolderKanban, MessageSquare, Users, Calendar, Bot, ArrowRight, ArrowLeft, Sparkles } from 'lucide-react';
+import { LayoutDashboard, FolderKanban, MessageSquare, Users, Calendar, Bot, ArrowRight, ArrowLeft, Sparkles, MapPin } from 'lucide-react';
 import { useStore } from '../../store';
 import { auth, unwrapData } from '../../services/api';
 
@@ -49,6 +49,18 @@ export default function WelcomeTour({ onFinish }) {
           </div>
           <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: '0 0 8px' }}>{scene.title}</h2>
           <p style={{ fontSize: 13, color: 'var(--text3)', lineHeight: 1.6, margin: 0 }}>{scene.body}</p>
+          {scene.path && (
+            <button
+              onClick={() => navigate(scene.path)}
+              title={`Navigate to ${scene.title} in the background while you read`}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 14,
+                background: `${scene.color}14`, border: `1px solid ${scene.color}40`, borderRadius: 20,
+                color: scene.color, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', padding: '6px 12px',
+              }}>
+              <MapPin size={12} /> Show me where this is
+            </button>
+          )}
         </div>
 
         <div style={{ display: 'flex', gap: 5, justifyContent: 'center', padding: '0 28px 20px' }}>
