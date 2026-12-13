@@ -17,7 +17,12 @@ class EmployeeProfileSerializer(serializers.ModelSerializer):
 class JobPostingSerializer(serializers.ModelSerializer):
     class Meta:
         model = JobPosting
-        fields = ('id', 'workspace', 'title', 'description', 'requirements', 'location', 'salary_min', 'salary_max', 'posted_by', 'posted_at', 'deadline', 'is_active')
+        fields = (
+            'id', 'workspace', 'title', 'department', 'job_type', 'description', 'requirements',
+            'skills', 'location', 'salary_min', 'salary_max', 'apply_url',
+            'posted_by', 'posted_at', 'deadline', 'is_active',
+        )
+        read_only_fields = ('posted_by', 'posted_at')
 
 class PayrollRecordSerializer(serializers.ModelSerializer):
     # net_salary was writable with no link to gross_salary/deductions — a client

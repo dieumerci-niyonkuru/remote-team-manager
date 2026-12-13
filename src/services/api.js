@@ -150,6 +150,8 @@ export const hr = {
   createEmployee: d => api.post('/employee-profiles/', d),
   jobs: () => api.get('/job-postings/'),
   createJob: d => api.post('/job-postings/', d),
+  updateJob: (id, d) => api.patch(`/job-postings/${id}/`, d),
+  deleteJob: id => api.delete(`/job-postings/${id}/`),
   payroll: () => api.get('/payroll/'),
 };
 

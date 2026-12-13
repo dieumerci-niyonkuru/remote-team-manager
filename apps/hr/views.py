@@ -1,8 +1,21 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, permissions
-from apps.workspaces.models import Workspace
+from rest_framework.exceptions import PermissionDenied
+from apps.workspaces.models import Workspace, WorkspaceMember
 from .models import EmployeeProfile, JobPosting, PayrollRecord
 from .serializers import EmployeeProfileSerializer, JobPostingSerializer, PayrollRecordSerializer
+
+
+def _require_owner_or_manager(user, workspace):
+    """Posting/editing/closing a job listing is an HR-admin action, not
+    something every workspace member (e.g. a 'developer' or 'viewer' role)
+    should be able to do."""
+    try:
+        membership = WorkspaceMember.objects.get(workspace=workspace, user=user)
+    except WorkspaceMember.DoesNotExist:
+        raise PermissionDenied('Not a member of this workspace.')
+    if membership.role not in ('owner', 'manager'):
+        raise PermissionDenied('Only workspace owners or managers can manage job postings.')
 
 class EmployeeProfileViewSet(viewsets.ModelViewSet):
     serializer_class = EmployeeProfileSerializer
@@ -27,9 +40,18 @@ class JobPostingViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         workspace_id = self.request.data.get('workspace')
-        if workspace_id:
-            get_object_or_404(Workspace, id=workspace_id, members=self.request.user)
+        workspace = get_object_or_404(Workspace, id=workspace_id, members=self.request.user) if workspace_id else None
+        if workspace:
+            _require_owner_or_manager(self.request.user, workspace)
         serializer.save(posted_by=self.request.user)
+
+    def perform_update(self, serializer):
+        _require_owner_or_manager(self.request.user, serializer.instance.workspace)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        _require_owner_or_manager(self.request.user, instance.workspace)
+        instance.delete()
 
 class PayrollRecordViewSet(viewsets.ModelViewSet):
     serializer_class = PayrollRecordSerializer

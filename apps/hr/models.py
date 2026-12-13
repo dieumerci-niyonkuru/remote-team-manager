@@ -14,13 +14,27 @@ class EmployeeProfile(models.Model):
     address = models.TextField(blank=True)
 
 class JobPosting(models.Model):
+    JOB_TYPE_CHOICES = [
+        ('Full-time', 'Full-time'),
+        ('Part-time', 'Part-time'),
+        ('Contract', 'Contract'),
+        ('Internship', 'Internship'),
+    ]
     workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='job_postings')
     title = models.CharField(max_length=200)
+    department = models.CharField(max_length=100, blank=True, default='')
+    job_type = models.CharField(max_length=20, choices=JOB_TYPE_CHOICES, default='Full-time')
     description = models.TextField()
-    requirements = models.TextField()
+    requirements = models.TextField(blank=True, default='')
+    # Comma-separated, e.g. "React, Python, SQL" — kept simple rather than a
+    # separate tag model since nothing else in the app needs to query by skill.
+    skills = models.CharField(max_length=500, blank=True, default='')
     location = models.CharField(max_length=100)
     salary_min = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     salary_max = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # External application form/page — applicants click through to apply there
+    # rather than anywhere in this app, since there's no applicant-tracking flow.
+    apply_url = models.URLField(blank=True, default='')
     posted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     posted_at = models.DateTimeField(auto_now_add=True)
     deadline = models.DateField()

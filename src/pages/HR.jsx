@@ -8,7 +8,8 @@ import { format } from 'date-fns';
 import {
   Users, Briefcase, Clock, TrendingUp, Award, UserCheck, Building2, Plus,
   DollarSign, Calendar, FileText, Search, ChevronDown, Mail, MapPin,
-  Heart, Shield, Star, Eye, Trash2, Edit2, CheckCircle2, XCircle, AlertTriangle
+  Heart, Shield, Star, Eye, Trash2, Edit2, CheckCircle2, XCircle, AlertTriangle,
+  ExternalLink, Tag
 } from 'lucide-react';
 import { Modal } from '../components/common/Modal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -39,12 +40,7 @@ function getStoredLeaves() {
 function saveLeaves(leaves) {
   try { localStorage.setItem('rtm-hr-leaves', JSON.stringify(leaves)); } catch {}
 }
-function getStoredJobs() {
-  try { return JSON.parse(localStorage.getItem('rtm-hr-jobs') || '[]'); } catch { return []; }
-}
-function saveJobs(jobs) {
-  try { localStorage.setItem('rtm-hr-jobs', JSON.stringify(jobs)); } catch {}
-}
+const emptyJobForm = { title: '', department: '', job_type: 'Full-time', location: '', deadline: '', skills: '', apply_url: '', description: '', requirements: '' };
 
 const DEPARTMENTS = ['Engineering', 'Product', 'Design', 'Marketing', 'Sales', 'HR', 'Finance', 'Operations', 'Support', 'Legal'];
 const LEAVE_TYPES = ['Vacation', 'Sick Leave', 'Personal', 'Parental', 'Bereavement', 'Jury Duty'];
@@ -64,8 +60,11 @@ export default function HR() {
   const [addLoading, setAddLoading] = useState(false);
 
   const [showJobModal, setShowJobModal] = useState(false);
-  const [jobForm, setJobForm] = useState({ title: '', department: '', type: 'Full-time', location: '', description: '' });
-  const [jobs, setJobs] = useState(() => getStoredJobs());
+  const [jobForm, setJobForm] = useState(emptyJobForm);
+  const [jobSubmitting, setJobSubmitting] = useState(false);
+  const [jobs, setJobs] = useState([]);
+  const [jobsDemoMode, setJobsDemoMode] = useState(false);
+  const canManageJobs = activeWorkspace?.role === 'owner' || activeWorkspace?.role === 'manager';
 
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const [leaveForm, setLeaveForm] = useState({ employee: '', type: 'Vacation', start: '', end: '', reason: '' });
@@ -82,6 +81,15 @@ export default function HR() {
         const mRes = await ws.members(activeWorkspace.id);
         setMembers(Array.isArray(unwrapData(mRes)) ? unwrapData(mRes) : []);
       }
+      try {
+        const jRes = await hr.jobs();
+        const jList = Array.isArray(unwrapData(jRes)) ? unwrapData(jRes) : [];
+        setJobs(activeWorkspace ? jList.filter(j => j.workspace === activeWorkspace.id) : jList);
+        setJobsDemoMode(false);
+      } catch {
+        setJobsDemoMode(true);
+        setJobs([]);
+      }
     } catch {
       setEmployees([
         { id: 'e1', first_name: 'Sarah', last_name: 'Chen', email: 'sarah@example.com', job_title: 'Lead Engineer', department: 'Engineering', status: 'active', joined: new Date(Date.now() - 365*86400000).toISOString() },
@@ -90,6 +98,8 @@ export default function HR() {
         { id: 'e4', first_name: 'Alex', last_name: 'Kim', email: 'alex@example.com', job_title: 'DevOps Engineer', department: 'Engineering', status: 'active', joined: new Date(Date.now() - 90*86400000).toISOString() },
         { id: 'e5', first_name: 'Emily', last_name: 'Brown', email: 'emily@example.com', job_title: 'Marketing Manager', department: 'Marketing', status: 'active', joined: new Date(Date.now() - 60*86400000).toISOString() },
       ]);
+      setJobsDemoMode(true);
+      setJobs([]);
     }
     finally { setLoading(false); }
   };
@@ -117,15 +127,33 @@ export default function HR() {
     finally { setAddLoading(false); }
   };
 
-  const handleAddJob = () => {
-    if (!jobForm.title.trim()) return;
-    const newJob = { id: Date.now(), ...jobForm, status: 'open', applicants: 0, created: new Date().toISOString() };
-    const updated = [newJob, ...jobs];
-    setJobs(updated);
-    saveJobs(updated);
-    setShowJobModal(false);
-    setJobForm({ title: '', department: '', type: 'Full-time', location: '', description: '' });
-    toast.success('Job posting created!');
+  const handleAddJob = async () => {
+    if (!jobForm.title.trim() || !jobForm.location.trim() || !jobForm.deadline) return;
+    setJobSubmitting(true);
+    try {
+      await hr.createJob({
+        workspace: activeWorkspace.id,
+        title: jobForm.title.trim(),
+        department: jobForm.department,
+        job_type: jobForm.job_type,
+        location: jobForm.location.trim(),
+        deadline: jobForm.deadline,
+        skills: jobForm.skills.trim(),
+        apply_url: jobForm.apply_url.trim(),
+        description: jobForm.description.trim(),
+        requirements: jobForm.requirements.trim(),
+      });
+      toast.success('Job posting created!');
+      setShowJobModal(false);
+      setJobForm(emptyJobForm);
+      load();
+    } catch (err) {
+      toast.error(err.response?.status === 403
+        ? 'Only workspace owners or managers can post jobs.'
+        : (err.response?.data?.detail || 'Failed to create job posting'));
+    } finally {
+      setJobSubmitting(false);
+    }
   };
 
   const handleAddLeave = () => {
@@ -146,11 +174,16 @@ export default function HR() {
     toast.success(`Leave ${status}`);
   };
 
-  const removeJob = (id) => {
-    const updated = jobs.filter(j => j.id !== id);
-    setJobs(updated);
-    saveJobs(updated);
-    toast.success('Job removed');
+  const removeJob = async (id) => {
+    try {
+      await hr.deleteJob(id);
+      setJobs(prev => prev.filter(j => j.id !== id));
+      toast.success('Job removed');
+    } catch (err) {
+      toast.error(err.response?.status === 403
+        ? 'Only workspace owners or managers can remove job postings.'
+        : 'Failed to remove job posting');
+    }
   };
 
   const filtered = employees.filter(e => {
@@ -185,12 +218,12 @@ export default function HR() {
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{t('hr.title', 'Human Resources')}</h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
-            {employees.length} employees &middot; {deptCount} departments &middot; {jobs.filter(j => j.status === 'open').length} open positions
+            {employees.length} employees &middot; {deptCount} departments &middot; {jobs.filter(j => j.is_active).length} open positions
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           {activeTab === 'directory' && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowAddModal(true)}>Add Employee</Button>}
-          {activeTab === 'jobs' && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowJobModal(true)}>Post Job</Button>}
+          {activeTab === 'jobs' && canManageJobs && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowJobModal(true)}>Post Job</Button>}
           {activeTab === 'leaves' && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowLeaveModal(true)}>Request Leave</Button>}
         </div>
       </div>
@@ -221,7 +254,7 @@ export default function HR() {
           { label: 'Total Staff', value: employees.length, icon: <Users size={16} />, color: 'var(--brand)' },
           { label: 'Online Now', value: onlineCount, icon: <UserCheck size={16} />, color: '#10b981' },
           { label: 'Departments', value: deptCount || '—', icon: <Building2 size={16} />, color: '#8b5cf6' },
-          { label: 'Open Jobs', value: jobs.filter(j => j.status === 'open').length, icon: <Briefcase size={16} />, color: '#f59e0b' },
+          { label: 'Open Jobs', value: jobs.filter(j => j.is_active).length, icon: <Briefcase size={16} />, color: '#f59e0b' },
           { label: 'Pending Leaves', value: leaves.filter(l => l.status === 'pending').length, icon: <Calendar size={16} />, color: '#ef4444' },
         ].map((s, i) => (
           <HoverCard key={i}>
@@ -299,11 +332,21 @@ export default function HR() {
           {/* ===== JOB POSTINGS TAB ===== */}
           {activeTab === 'jobs' && (
             <div className="space-y-4">
+              {jobsDemoMode && (
+                <div style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, borderLeft: '3px solid #f59e0b' }}>
+                  <AlertTriangle size={14} style={{ color: '#f59e0b', flexShrink: 0 }} />
+                  <span style={{ fontSize: 12, color: 'var(--text2)' }}>Couldn't reach the server — job postings can't be loaded or created right now.</span>
+                </div>
+              )}
               {jobs.length === 0 ? (
-                <EmptyState icon={<Briefcase size={24} />} title="No job postings" description="Create your first job posting to start recruiting." actionLabel="Post Job" onAction={() => setShowJobModal(true)} />
+                <EmptyState icon={<Briefcase size={24} />} title="No job postings" description={canManageJobs ? 'Create your first job posting to start recruiting.' : 'No open positions right now.'} actionLabel={canManageJobs ? 'Post Job' : undefined} onAction={canManageJobs ? () => setShowJobModal(true) : undefined} />
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {jobs.map((job, i) => (
+                  {jobs.map((job, i) => {
+                    const deadlinePassed = job.deadline && new Date(job.deadline) < new Date();
+                    const isOpen = job.is_active && !deadlinePassed;
+                    const skillList = (job.skills || '').split(',').map(s => s.trim()).filter(Boolean);
+                    return (
                     <HoverCard key={job.id || i}>
                       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
                         <div style={{ width: 42, height: 42, borderRadius: 10, background: 'rgba(25,118,210,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)', flexShrink: 0 }}>
@@ -312,25 +355,41 @@ export default function HR() {
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
                             <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{job.title}</span>
-                            <span style={pillStyle(job.status === 'open' ? '#10b981' : '#6b7280', job.status === 'open' ? 'rgba(16,185,129,0.1)' : 'rgba(107,114,128,0.1)')}>
-                              {job.status === 'open' ? 'Open' : 'Closed'}
+                            <span style={pillStyle(isOpen ? '#10b981' : '#6b7280', isOpen ? 'rgba(16,185,129,0.1)' : 'rgba(107,114,128,0.1)')}>
+                              {isOpen ? 'Open' : deadlinePassed ? 'Deadline passed' : 'Closed'}
                             </span>
-                            <Badge variant="secondary">{job.type}</Badge>
+                            <Badge variant="secondary">{job.job_type}</Badge>
                           </div>
                           <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--text3)', marginBottom: 6, flexWrap: 'wrap' }}>
                             {job.department && <span className="flex items-center gap-1"><Building2 size={10} /> {job.department}</span>}
                             {job.location && <span className="flex items-center gap-1"><MapPin size={10} /> {job.location}</span>}
-                            <span className="flex items-center gap-1"><Clock size={10} /> Posted {job.created ? format(new Date(job.created), 'MMM d') : '—'}</span>
-                            <span className="flex items-center gap-1"><Users size={10} /> {job.applicants} applicants</span>
+                            <span className="flex items-center gap-1"><Clock size={10} /> Posted {job.posted_at ? format(new Date(job.posted_at), 'MMM d') : '—'}</span>
+                            {job.deadline && <span className="flex items-center gap-1"><Calendar size={10} /> Apply by {format(new Date(job.deadline), 'MMM d, yyyy')}</span>}
                           </div>
-                          {job.description && <p style={{ fontSize: 12, color: 'var(--text3)', margin: 0, lineHeight: 1.5 }}>{job.description}</p>}
+                          {job.description && <p style={{ fontSize: 12, color: 'var(--text3)', margin: '0 0 8px', lineHeight: 1.5 }}>{job.description}</p>}
+                          {skillList.length > 0 && (
+                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+                              {skillList.map((s, si) => (
+                                <span key={si} style={pillStyle('var(--text2)', 'var(--bg3)')}><Tag size={9} /> {s}</span>
+                              ))}
+                            </div>
+                          )}
+                          {job.apply_url && (
+                            <a href={job.apply_url} target="_blank" rel="noopener noreferrer"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'var(--brand)', textDecoration: 'none' }}>
+                              Apply on official form <ExternalLink size={12} />
+                            </a>
+                          )}
                         </div>
-                        <button onClick={() => removeJob(job.id)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, flexShrink: 0 }} title="Remove">
-                          <Trash2 size={14} />
-                        </button>
+                        {canManageJobs && (
+                          <button onClick={() => removeJob(job.id)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, flexShrink: 0 }} title="Remove">
+                            <Trash2 size={14} />
+                          </button>
+                        )}
                       </div>
                     </HoverCard>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -546,22 +605,30 @@ export default function HR() {
 
       {/* Post Job Modal */}
       <Modal isOpen={showJobModal} onClose={() => setShowJobModal(false)} title="Post New Job"
-        footer={<div className="flex gap-2 justify-end"><Button variant="ghost" onClick={() => setShowJobModal(false)}>Cancel</Button><Button variant="primary" onClick={handleAddJob}>Post Job</Button></div>}>
+        footer={<div className="flex gap-2 justify-end"><Button variant="ghost" onClick={() => setShowJobModal(false)}>Cancel</Button><Button variant="primary" onClick={handleAddJob} loading={jobSubmitting}>Post Job</Button></div>}>
         <div className="space-y-4">
           <div><label style={labelStyle}>Job Title *</label><input value={jobForm.title} onChange={e => setJobForm({...jobForm, title: e.target.value})} placeholder="e.g. Senior React Developer" style={inputStyle} /></div>
-          <div><label style={labelStyle}>Department</label>
-            <select value={jobForm.department} onChange={e => setJobForm({...jobForm, department: e.target.value})} style={inputStyle}>
-              <option value="">Select department...</option>
-              {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
-            </select>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label style={labelStyle}>Department</label>
+              <select value={jobForm.department} onChange={e => setJobForm({...jobForm, department: e.target.value})} style={inputStyle}>
+                <option value="">Select department...</option>
+                {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+            </div>
+            <div><label style={labelStyle}>Job Type</label>
+              <select value={jobForm.job_type} onChange={e => setJobForm({...jobForm, job_type: e.target.value})} style={inputStyle}>
+                {JOB_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
           </div>
-          <div><label style={labelStyle}>Job Type</label>
-            <select value={jobForm.type} onChange={e => setJobForm({...jobForm, type: e.target.value})} style={inputStyle}>
-              {JOB_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-            </select>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label style={labelStyle}>Location *</label><input value={jobForm.location} onChange={e => setJobForm({...jobForm, location: e.target.value})} placeholder="e.g. Remote, New York" style={inputStyle} /></div>
+            <div><label style={labelStyle}>Application Deadline *</label><input type="date" value={jobForm.deadline} onChange={e => setJobForm({...jobForm, deadline: e.target.value})} style={inputStyle} /></div>
           </div>
-          <div><label style={labelStyle}>Location</label><input value={jobForm.location} onChange={e => setJobForm({...jobForm, location: e.target.value})} placeholder="e.g. Remote, New York" style={inputStyle} /></div>
+          <div><label style={labelStyle}>Skills Required</label><input value={jobForm.skills} onChange={e => setJobForm({...jobForm, skills: e.target.value})} placeholder="e.g. React, Python, SQL (comma-separated)" style={inputStyle} /></div>
+          <div><label style={labelStyle}>Application Link</label><input type="url" value={jobForm.apply_url} onChange={e => setJobForm({...jobForm, apply_url: e.target.value})} placeholder="https://... — where applicants click to apply" style={inputStyle} /></div>
           <div><label style={labelStyle}>Description</label><textarea value={jobForm.description} onChange={e => setJobForm({...jobForm, description: e.target.value})} placeholder="Job description..." rows={3} style={{ ...inputStyle, resize: 'vertical' }} /></div>
+          <div><label style={labelStyle}>Requirements</label><textarea value={jobForm.requirements} onChange={e => setJobForm({...jobForm, requirements: e.target.value})} placeholder="Experience, qualifications..." rows={2} style={{ ...inputStyle, resize: 'vertical' }} /></div>
         </div>
       </Modal>
 
