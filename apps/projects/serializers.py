@@ -1,8 +1,9 @@
 from rest_framework import serializers
 from apps.accounts.serializers import UserSerializer
+from config.serializer_mixins import ConcurrencySafeUpdateMixin
 from .models import Project, Task, Subtask, Comment, Suggestion, Reaction, TaskFile, TaskActivity
 
-class ProjectSerializer(serializers.ModelSerializer):
+class ProjectSerializer(ConcurrencySafeUpdateMixin, serializers.ModelSerializer):
     class Meta:
         model = Project
         fields = '__all__'
@@ -46,7 +47,7 @@ class ReactionSerializer(serializers.ModelSerializer):
         fields = ('id', 'user', 'emoji', 'created_at', 'task')
         read_only_fields = ('task', 'user')
 
-class TaskSerializer(serializers.ModelSerializer):
+class TaskSerializer(ConcurrencySafeUpdateMixin, serializers.ModelSerializer):
     assignee_name = serializers.ReadOnlyField(source='assignee.full_name')
     activities = TaskActivitySerializer(many=True, read_only=True)
     subtasks = SubtaskSerializer(many=True, read_only=True)

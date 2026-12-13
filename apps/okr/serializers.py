@@ -1,12 +1,13 @@
 from rest_framework import serializers
+from config.serializer_mixins import ConcurrencySafeUpdateMixin
 from .models import Objective, KeyResult
 
-class KeyResultSerializer(serializers.ModelSerializer):
+class KeyResultSerializer(ConcurrencySafeUpdateMixin, serializers.ModelSerializer):
     class Meta:
         model = KeyResult
         fields = '__all__'
 
-class ObjectiveSerializer(serializers.ModelSerializer):
+class ObjectiveSerializer(ConcurrencySafeUpdateMixin, serializers.ModelSerializer):
     key_results = KeyResultSerializer(many=True, read_only=True)
     class Meta:
         model = Objective

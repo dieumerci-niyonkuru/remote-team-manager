@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from config.serializer_mixins import ConcurrencySafeUpdateMixin
 from .models import WikiArticle, WikiRevision
 
 class WikiRevisionSerializer(serializers.ModelSerializer):
@@ -13,7 +14,7 @@ class WikiRevisionSerializer(serializers.ModelSerializer):
             return f"{obj.author.first_name} {obj.author.last_name}".strip() or obj.author.username
         return None
 
-class WikiArticleSerializer(serializers.ModelSerializer):
+class WikiArticleSerializer(ConcurrencySafeUpdateMixin, serializers.ModelSerializer):
     author_name = serializers.SerializerMethodField()
     parent = serializers.PrimaryKeyRelatedField(queryset=WikiArticle.objects.all(), allow_null=True, required=False)
     revisions = WikiRevisionSerializer(many=True, read_only=True)
