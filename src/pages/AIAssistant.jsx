@@ -366,9 +366,13 @@ export default function AIAssistant() {
       else if (data?.text) reply = data.text;
       else if (data?.tasks?.length) reply = `Here are some suggestions:\n${data.tasks.map((t, i) => `${i + 1}. ${t.title || t.name || t}`).join('\n')}`;
       else if (Array.isArray(data) && data.length) reply = data.map((t, i) => `${i + 1}. ${t.title || t.name || JSON.stringify(t)}`).join('\n');
-      else reply = generateLocalResponse(text, context);
 
-      const aiMsg = { id: Date.now() + 1, role: 'assistant', content: reply || generateLocalResponse(text, context), time: new Date().toISOString() };
+      const aiMsg = reply
+        ? { id: Date.now() + 1, role: 'assistant', content: reply, time: new Date().toISOString() }
+        : {
+            id: Date.now() + 1, role: 'assistant', offline: true, time: new Date().toISOString(),
+            content: `The AI service sent back something I couldn't read, so here's a quick answer based on your workspace data instead:\n\n${generateLocalResponse(text, context)}`,
+          };
       const withReply = [...updated, aiMsg];
       setChatMessages(withReply);
       try { localStorage.setItem('rtm-ai-chat', JSON.stringify(withReply.slice(-50))); } catch {}
@@ -381,7 +385,10 @@ export default function AIAssistant() {
         teamHealth: teamHealth.healthScore,
         overdueTasks: teamHealth.overdueTasks,
       };
-      const fallbackMsg = { id: Date.now() + 1, role: 'assistant', content: generateLocalResponse(text, context), time: new Date().toISOString() };
+      const fallbackMsg = {
+        id: Date.now() + 1, role: 'assistant', offline: true, time: new Date().toISOString(),
+        content: `I couldn't reach the AI service just now (it may be temporarily busy) — here's a quick answer based on your workspace data instead:\n\n${generateLocalResponse(text, context)}`,
+      };
       const withFallback = [...updated, fallbackMsg];
       setChatMessages(withFallback);
       try { localStorage.setItem('rtm-ai-chat', JSON.stringify(withFallback.slice(-50))); } catch {}
@@ -477,10 +484,15 @@ export default function AIAssistant() {
 
             {chatMessages.map(msg => (
               <div key={msg.id} style={{ display: 'flex', gap: 10, flexDirection: msg.role === 'user' ? 'row-reverse' : 'row', alignItems: 'flex-start' }}>
-                <div style={{ width: 28, height: 28, borderRadius: 8, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: msg.role === 'user' ? 'var(--brand)' : 'linear-gradient(135deg, #1976D2, #42A5F5)' }}>
-                  {msg.role === 'user' ? <User size={13} color="#fff" /> : <Bot size={13} color="#fff" />}
+                <div style={{ width: 28, height: 28, borderRadius: 8, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: msg.role === 'user' ? 'var(--brand)' : msg.offline ? 'var(--bg3)' : 'linear-gradient(135deg, #1976D2, #42A5F5)', border: msg.offline ? '1px solid var(--border)' : 'none' }}>
+                  {msg.role === 'user' ? <User size={13} color="#fff" /> : msg.offline ? <AlertTriangle size={13} color="var(--text3)" /> : <Bot size={13} color="#fff" />}
                 </div>
-                <div style={{ maxWidth: '75%', padding: '10px 14px', borderRadius: 14, background: msg.role === 'user' ? 'var(--brand)' : 'var(--bg3)', color: msg.role === 'user' ? '#fff' : 'var(--text)', borderTopRightRadius: msg.role === 'user' ? 4 : 14, borderTopLeftRadius: msg.role === 'user' ? 14 : 4, fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                <div style={{ maxWidth: '75%', padding: '10px 14px', borderRadius: 14, background: msg.role === 'user' ? 'var(--brand)' : 'var(--bg3)', color: msg.role === 'user' ? '#fff' : 'var(--text)', borderTopRightRadius: msg.role === 'user' ? 4 : 14, borderTopLeftRadius: msg.role === 'user' ? 14 : 4, border: msg.offline ? '1px dashed var(--border)' : 'none', fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                  {msg.offline && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, fontWeight: 600, color: 'var(--text3)', marginBottom: 5, textTransform: 'uppercase', letterSpacing: 0.3 }}>
+                      <AlertTriangle size={11} /> AI unavailable &mdash; quick answer
+                    </div>
+                  )}
                   {msg.content}
                   <div style={{ fontSize: 9, color: msg.role === 'user' ? 'rgba(255,255,255,0.6)' : 'var(--text3)', marginTop: 4, textAlign: msg.role === 'user' ? 'right' : 'left' }}>
                     {new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

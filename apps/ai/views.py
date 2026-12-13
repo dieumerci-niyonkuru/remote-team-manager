@@ -5,6 +5,7 @@ from django.conf import settings
 from apps.projects.models import Task, Project
 from apps.workspaces.models import Workspace
 import logging
+import time
 import requests
 
 logger = logging.getLogger(__name__)
@@ -16,7 +17,15 @@ def call_gemini(message, system_prompt):
     if system_prompt:
         payload['systemInstruction'] = {'parts': [{'text': system_prompt}]}
 
+    # The free-tier Gemini key this app uses has a low requests-per-minute
+    # quota, so a burst of chat activity (multiple tabs, quick back-to-back
+    # questions) can trip a transient 429 even though the next request a
+    # couple seconds later succeeds fine. One short-backoff retry absorbs
+    # that without the user seeing a failure for what's really just a blip.
     resp = requests.post(url, params={'key': settings.GEMINI_API_KEY}, json=payload, timeout=20)
+    if resp.status_code == 429:
+        time.sleep(1.5)
+        resp = requests.post(url, params={'key': settings.GEMINI_API_KEY}, json=payload, timeout=20)
     resp.raise_for_status()
     data = resp.json()
 
