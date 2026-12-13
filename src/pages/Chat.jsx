@@ -31,6 +31,127 @@ function normalizeReaction(r) {
   return { emoji: r.emoji, user: (r.user && typeof r.user === 'object') ? r.user.id : r.user };
 }
 
+const QUICK_EMOJI = ['👍', '❤️', '😂', '🎉', '🔥', '👀'];
+
+// Hoisted to module scope (not defined inside Chat's render body) so its
+// identity is stable across renders. A component redefined on every render
+// of its parent gets remounted by React whenever the parent re-renders -
+// which, for the inline edit <input> below, happened on every keystroke
+// (editText lives in Chat's state), stealing focus after each character.
+function MessageBubble({
+  msg, isThread = false, user, isMobile, replyCounts, messageReactions, highlightedMsgId,
+  editingMsgId, editText, setEditText, setEditingMsgId, handleEditMessage, handleReact,
+  handleDeleteMessage, handlePinMessage, openThread, startEditMessage, toggleSaveMessage,
+  isSaved, showEmojiPicker, setShowEmojiPicker, emojiAnchorRect, setEmojiAnchorRect,
+}) {
+  const sender = msg.sender || msg.user || {};
+  const isMe = sender.id === user?.id;
+  const replyCount = isThread ? 0 : (replyCounts[msg.id] || 0);
+  const maxW = isMobile ? '85%' : '70%';
+  const reactions = messageReactions[msg.id] || msg.reactions || [];
+  const groupedReactions = reactions.reduce((acc, r) => {
+    acc[r.emoji] = (acc[r.emoji] || 0) + 1;
+    return acc;
+  }, {});
+  return (
+    <div id={`msg-${msg.id}`} style={{ display: 'flex', gap: 8, marginBottom: 10, flexDirection: isMe ? 'row-reverse' : 'row', background: highlightedMsgId === msg.id ? 'var(--brand-bg)' : 'transparent', borderRadius: 8, padding: highlightedMsgId === msg.id ? '4px 0' : 0, transition: 'background 0.3s' }}>
+      <Avatar user={sender} size={isMobile ? 26 : 28} style={{ marginTop: 2, flexShrink: 0 }} />
+      <div style={{ maxWidth: maxW, textAlign: isMe ? 'right' : 'left' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4, justifyContent: isMe ? 'flex-end' : 'flex-start' }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>{sender.first_name || sender.username || 'Unknown'}</span>
+          <span style={{ fontSize: 10, color: 'var(--text3)' }}>{msg.created_at ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+        </div>
+        {editingMsgId === msg.id ? (
+          <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
+            <input value={editText} onChange={e => setEditText(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') handleEditMessage(msg.id); if (e.key === 'Escape') { setEditingMsgId(null); setEditText(''); } }}
+              autoFocus
+              style={{ flex: 1, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--brand)', background: 'var(--bg3)', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+            <button onClick={() => handleEditMessage(msg.id)} style={{ padding: '6px 12px', borderRadius: 6, background: 'var(--brand)', color: '#fff', border: 'none', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Save</button>
+            <button onClick={() => { setEditingMsgId(null); setEditText(''); }} style={{ padding: '6px 10px', borderRadius: 6, background: 'var(--bg3)', color: 'var(--text3)', border: '1px solid var(--border)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Cancel</button>
+          </div>
+        ) : (
+          <div style={{ padding: isMobile ? '7px 10px' : '8px 12px', borderRadius: 12, fontSize: isMobile ? 14 : 13, lineHeight: 1.5, background: isMe ? 'var(--brand)' : 'var(--bg3)', color: isMe ? '#fff' : 'var(--text)', borderTopRightRadius: isMe ? 4 : 12, borderTopLeftRadius: isMe ? 12 : 4, wordBreak: 'break-word' }}>
+            {msg.content}
+            {msg.edited && <span style={{ fontSize: 9, opacity: 0.6, marginLeft: 6 }}>(edited)</span>}
+          </div>
+        )}
+        {Object.keys(groupedReactions).length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4, justifyContent: isMe ? 'flex-end' : 'flex-start' }}>
+            {Object.entries(groupedReactions).map(([emoji, count]) => {
+              const iReacted = reactions.some(r => r.emoji === emoji && r.user === user?.id);
+              return (
+                <button key={emoji} onClick={() => handleReact(msg.id, emoji)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '2px 6px', borderRadius: 10, fontSize: 12, cursor: 'pointer', border: iReacted ? '1px solid var(--brand)' : '1px solid var(--border)', background: iReacted ? 'var(--brand-bg)' : 'var(--bg3)', color: 'var(--text)' }}>
+                  <span>{emoji}</span>
+                  <span style={{ fontSize: 10, fontWeight: 700 }}>{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, justifyContent: isMe ? 'flex-end' : 'flex-start', position: 'relative' }}>
+          {!isThread && (
+            <button onClick={() => openThread(msg)} style={{ background: 'none', border: 'none', color: 'var(--brand)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 600 }}>
+              <Reply size={12} /> Reply
+            </button>
+          )}
+          {!isThread && replyCount > 0 && (
+            <button onClick={() => openThread(msg)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', fontSize: 11 }}>
+              {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
+            </button>
+          )}
+          <button onClick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); setEmojiAnchorRect({ top: r.top, bottom: r.bottom, left: r.left, right: r.right }); setShowEmojiPicker(showEmojiPicker === msg.id ? null : msg.id); }} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
+            onMouseEnter={e => e.currentTarget.style.color = 'var(--brand)'}
+            onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}
+            title="Add reaction">
+            <Smile size={13} />
+          </button>
+          {isMe && (
+            <button onClick={() => startEditMessage(msg)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
+              onMouseEnter={e => e.currentTarget.style.color = 'var(--brand)'}
+              onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}
+              title="Edit message">
+              <Edit3 size={12} />
+            </button>
+          )}
+          {isMe && (
+            <button onClick={() => handleDeleteMessage(msg.id)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
+              onMouseEnter={e => e.currentTarget.style.color = 'var(--danger)'}
+              onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}
+              title="Delete message">
+              <Trash2 size={12} />
+            </button>
+          )}
+          {!isThread && (
+            <button onClick={() => handlePinMessage(msg.id)} style={{ background: msg.is_pinned ? 'rgba(25,118,210,0.1)' : 'none', borderRadius: 4, border: 'none', color: msg.is_pinned ? 'var(--brand)' : 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
+              onMouseEnter={e => e.currentTarget.style.color = 'var(--brand)'}
+              onMouseLeave={e => e.currentTarget.style.color = msg.is_pinned ? 'var(--brand)' : 'var(--text3)'}
+              title={msg.is_pinned ? 'Unpin message' : 'Pin message'}>
+              <Pin size={12} />
+            </button>
+          )}
+          <button onClick={() => toggleSaveMessage(msg)} style={{ background: 'none', border: 'none', color: isSaved(msg.id) ? '#f59e0b' : 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
+            onMouseEnter={e => { if (!isSaved(msg.id)) e.currentTarget.style.color = '#f59e0b'; }}
+            onMouseLeave={e => { if (!isSaved(msg.id)) e.currentTarget.style.color = 'var(--text3)'; }}
+            title={isSaved(msg.id) ? 'Unsave message' : 'Save message'}>
+            {isSaved(msg.id) ? <BookmarkCheck size={12} /> : <Bookmark size={12} />}
+          </button>
+          {showEmojiPicker === msg.id && (
+            <EmojiPicker
+              position={isMe ? 'top-right' : 'top-left'}
+              anchorRect={emojiAnchorRect}
+              quickEmojis={QUICK_EMOJI}
+              onSelect={(emoji) => handleReact(msg.id, emoji)}
+              onClose={() => setShowEmojiPicker(null)}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Chat() {
   const { activeWorkspace, user, lang = 'en' } = useStore();
   const navigate = useNavigate();
@@ -727,115 +848,11 @@ export default function Chat() {
     </div>
   );
 
-  const QUICK_EMOJI = ['👍', '❤️', '😂', '🎉', '🔥', '👀'];
-
-  const MessageBubble = ({ msg, isThread = false }) => {
-    const sender = msg.sender || msg.user || {};
-    const isMe = sender.id === user?.id;
-    const replyCount = isThread ? 0 : (replyCounts[msg.id] || 0);
-    const maxW = isMobile ? '85%' : '70%';
-    const reactions = messageReactions[msg.id] || msg.reactions || [];
-    const groupedReactions = reactions.reduce((acc, r) => {
-      acc[r.emoji] = (acc[r.emoji] || 0) + 1;
-      return acc;
-    }, {});
-    return (
-      <div id={`msg-${msg.id}`} style={{ display: 'flex', gap: 8, marginBottom: 10, flexDirection: isMe ? 'row-reverse' : 'row', background: highlightedMsgId === msg.id ? 'var(--brand-bg)' : 'transparent', borderRadius: 8, padding: highlightedMsgId === msg.id ? '4px 0' : 0, transition: 'background 0.3s' }}>
-        <Avatar user={sender} size={isMobile ? 26 : 28} style={{ marginTop: 2, flexShrink: 0 }} />
-        <div style={{ maxWidth: maxW, textAlign: isMe ? 'right' : 'left' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4, justifyContent: isMe ? 'flex-end' : 'flex-start' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>{sender.first_name || sender.username || 'Unknown'}</span>
-            <span style={{ fontSize: 10, color: 'var(--text3)' }}>{msg.created_at ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
-          </div>
-          {editingMsgId === msg.id ? (
-            <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
-              <input value={editText} onChange={e => setEditText(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') handleEditMessage(msg.id); if (e.key === 'Escape') { setEditingMsgId(null); setEditText(''); } }}
-                autoFocus
-                style={{ flex: 1, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--brand)', background: 'var(--bg3)', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-              <button onClick={() => handleEditMessage(msg.id)} style={{ padding: '6px 12px', borderRadius: 6, background: 'var(--brand)', color: '#fff', border: 'none', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Save</button>
-              <button onClick={() => { setEditingMsgId(null); setEditText(''); }} style={{ padding: '6px 10px', borderRadius: 6, background: 'var(--bg3)', color: 'var(--text3)', border: '1px solid var(--border)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Cancel</button>
-            </div>
-          ) : (
-            <div style={{ padding: isMobile ? '7px 10px' : '8px 12px', borderRadius: 12, fontSize: isMobile ? 14 : 13, lineHeight: 1.5, background: isMe ? 'var(--brand)' : 'var(--bg3)', color: isMe ? '#fff' : 'var(--text)', borderTopRightRadius: isMe ? 4 : 12, borderTopLeftRadius: isMe ? 12 : 4, wordBreak: 'break-word' }}>
-              {msg.content}
-              {msg.edited && <span style={{ fontSize: 9, opacity: 0.6, marginLeft: 6 }}>(edited)</span>}
-            </div>
-          )}
-          {Object.keys(groupedReactions).length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4, justifyContent: isMe ? 'flex-end' : 'flex-start' }}>
-              {Object.entries(groupedReactions).map(([emoji, count]) => {
-                const iReacted = reactions.some(r => r.emoji === emoji && r.user === user?.id);
-                return (
-                  <button key={emoji} onClick={() => handleReact(msg.id, emoji)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '2px 6px', borderRadius: 10, fontSize: 12, cursor: 'pointer', border: iReacted ? '1px solid var(--brand)' : '1px solid var(--border)', background: iReacted ? 'var(--brand-bg)' : 'var(--bg3)', color: 'var(--text)' }}>
-                    <span>{emoji}</span>
-                    <span style={{ fontSize: 10, fontWeight: 700 }}>{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, justifyContent: isMe ? 'flex-end' : 'flex-start', position: 'relative' }}>
-            {!isThread && (
-              <button onClick={() => openThread(msg)} style={{ background: 'none', border: 'none', color: 'var(--brand)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 600 }}>
-                <Reply size={12} /> Reply
-              </button>
-            )}
-            {!isThread && replyCount > 0 && (
-              <button onClick={() => openThread(msg)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', fontSize: 11 }}>
-                {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
-              </button>
-            )}
-            <button onClick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); setEmojiAnchorRect({ top: r.top, bottom: r.bottom, left: r.left, right: r.right }); setShowEmojiPicker(showEmojiPicker === msg.id ? null : msg.id); }} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
-              onMouseEnter={e => e.currentTarget.style.color = 'var(--brand)'}
-              onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}
-              title="Add reaction">
-              <Smile size={13} />
-            </button>
-            {isMe && (
-              <button onClick={() => startEditMessage(msg)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
-                onMouseEnter={e => e.currentTarget.style.color = 'var(--brand)'}
-                onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}
-                title="Edit message">
-                <Edit3 size={12} />
-              </button>
-            )}
-            {isMe && (
-              <button onClick={() => handleDeleteMessage(msg.id)} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
-                onMouseEnter={e => e.currentTarget.style.color = 'var(--danger)'}
-                onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}
-                title="Delete message">
-                <Trash2 size={12} />
-              </button>
-            )}
-            {!isThread && (
-              <button onClick={() => handlePinMessage(msg.id)} style={{ background: msg.is_pinned ? 'rgba(25,118,210,0.1)' : 'none', borderRadius: 4, border: 'none', color: msg.is_pinned ? 'var(--brand)' : 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
-                onMouseEnter={e => e.currentTarget.style.color = 'var(--brand)'}
-                onMouseLeave={e => e.currentTarget.style.color = msg.is_pinned ? 'var(--brand)' : 'var(--text3)'}
-                title={msg.is_pinned ? 'Unpin message' : 'Pin message'}>
-                <Pin size={12} />
-              </button>
-            )}
-            <button onClick={() => toggleSaveMessage(msg)} style={{ background: 'none', border: 'none', color: isSaved(msg.id) ? '#f59e0b' : 'var(--text3)', cursor: 'pointer', padding: '2px 4px', display: 'flex', alignItems: 'center', fontSize: 11 }}
-              onMouseEnter={e => { if (!isSaved(msg.id)) e.currentTarget.style.color = '#f59e0b'; }}
-              onMouseLeave={e => { if (!isSaved(msg.id)) e.currentTarget.style.color = 'var(--text3)'; }}
-              title={isSaved(msg.id) ? 'Unsave message' : 'Save message'}>
-              {isSaved(msg.id) ? <BookmarkCheck size={12} /> : <Bookmark size={12} />}
-            </button>
-            {showEmojiPicker === msg.id && (
-              <EmojiPicker
-                position={isMe ? 'top-right' : 'top-left'}
-                anchorRect={emojiAnchorRect}
-                quickEmojis={QUICK_EMOJI}
-                onSelect={(emoji) => handleReact(msg.id, emoji)}
-                onClose={() => setShowEmojiPicker(null)}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-    );
+  const bubbleProps = {
+    user, isMobile, replyCounts, messageReactions, highlightedMsgId,
+    editingMsgId, editText, setEditText, setEditingMsgId, handleEditMessage, handleReact,
+    handleDeleteMessage, handlePinMessage, openThread, startEditMessage, toggleSaveMessage,
+    isSaved, showEmojiPicker, setShowEmojiPicker, emojiAnchorRect, setEmojiAnchorRect,
   };
 
   return (
@@ -991,7 +1008,7 @@ export default function Chat() {
                       ) : threadReplies.length === 0 ? (
                         <p style={{ fontSize: 12, color: 'var(--text3)', textAlign: 'center', padding: 16 }}>No replies yet</p>
                       ) : (
-                        threadReplies.map((reply, i) => <MessageBubble key={reply.id || i} msg={reply} isThread />)
+                        threadReplies.map((reply, i) => <MessageBubble key={reply.id || i} msg={reply} isThread {...bubbleProps} />)
                       )}
                       <div ref={threadEndRef} />
                     </div>
@@ -1039,7 +1056,7 @@ export default function Chat() {
                               <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
                             </div>
                           )}
-                          <MessageBubble msg={msg} />
+                          <MessageBubble msg={msg} {...bubbleProps} />
                         </div>
                       );
                     })}
