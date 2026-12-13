@@ -11,7 +11,7 @@ import {
   BarChart3, Lightbulb, Video, Calendar, Target, BookOpen,
   Sparkles, Mail, FolderOpen, Zap, Search, Phone, Activity,
   Heart, Shield, Flame, AlertTriangle, Scale, Globe,
-  Inbox, Bell, Filter, Settings, X, UserPlus, Link2, ExternalLink
+  Inbox, Bell, Filter, Settings, X, UserPlus, Link2, ExternalLink, ChevronDown
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import FocusTimerWidget from '../components/dashboard/FocusTimer';
@@ -72,6 +72,15 @@ export default function Dashboard() {
   const [showConnectApps, setShowConnectApps] = useState(() => {
     try { return localStorage.getItem('rtm-hide-connect') !== '1'; } catch { return true; }
   });
+  const [showMoreWidgets, setShowMoreWidgets] = useState(() => {
+    try { return localStorage.getItem('rtm-dash-more') === '1'; } catch { return false; }
+  });
+  const toggleMoreWidgets = () => {
+    setShowMoreWidgets(v => {
+      try { localStorage.setItem('rtm-dash-more', v ? '0' : '1'); } catch {}
+      return !v;
+    });
+  };
 
   const formatTime = useCallback((totalSeconds) => {
     const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
@@ -509,15 +518,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* ── Pomodoro Timer + Daily Pulse ── */}
-        <div className="dash-two-col">
-          <FocusTimerWidget />
-          <TeamPulse userName={firstName} />
-        </div>
-
-        {/* ── Productivity Score ── */}
-        <ProductivityScore tasks={tasks} projects={projects} />
-
         {/* ── Activity + Insights ── */}
         <div className="dash-two-col">
           <div className="dash-card dash-card-scroll">
@@ -568,18 +568,6 @@ export default function Dashboard() {
               <p className="dash-empty-text">No recommendations available right now.</p>
             )}
           </div>
-        </div>
-
-        {/* ── Standup + Kudos ── */}
-        <div className="dash-two-col">
-          <StandupBot userName={firstName} teamMembers={members} />
-          <KudosWall userName={firstName} teamMembers={members} />
-        </div>
-
-        {/* ── Decision Log + Work-Life Balance ── */}
-        <div className="dash-two-col">
-          <DecisionLog />
-          <WorkLifeBalance />
         </div>
 
         {/* ── Team Health & Risk Alerts ── */}
@@ -671,32 +659,54 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* ── Quick Notes + Habit Tracker ── */}
-        <div className="dash-two-col">
-          <QuickNotes />
-          <HabitTracker />
-        </div>
+        {/* ── More widgets (collapsed by default so the default view stays focused) ── */}
+        <button type="button" className="dash-more-toggle" onClick={toggleMoreWidgets}>
+          <span>{showMoreWidgets ? 'Hide extra widgets' : 'Show more widgets'}</span>
+          <ChevronDown size={14} style={{ transition: 'transform 0.2s', transform: showMoreWidgets ? 'rotate(180deg)' : 'none' }} />
+        </button>
 
-        {/* ── Team Leaderboard + Meeting Cost ── */}
-        <div className="dash-two-col">
-          <TeamLeaderboard tasks={tasks} members={members} />
-          <MeetingCost />
-        </div>
+        {showMoreWidgets && (
+          <>
+            <div className="dash-two-col">
+              <FocusTimerWidget />
+              <TeamPulse userName={firstName} />
+            </div>
 
-        {/* ── Announcements + Resources ── */}
-        <div className="dash-two-col">
-          <Announcements />
-          <ResourceLibrary />
-        </div>
+            <ProductivityScore tasks={tasks} projects={projects} />
 
-        {/* ── Retro Board + Team Agreements ── */}
-        <div className="dash-two-col">
-          <RetroBoard />
-          <TeamAgreements />
-        </div>
+            <div className="dash-two-col">
+              <StandupBot userName={firstName} teamMembers={members} />
+              <KudosWall userName={firstName} teamMembers={members} />
+            </div>
 
-        {/* ── Team Timezones ── */}
-        <TeamTimezones teamMembers={members} />
+            <div className="dash-two-col">
+              <DecisionLog />
+              <WorkLifeBalance />
+            </div>
+
+            <div className="dash-two-col">
+              <QuickNotes />
+              <HabitTracker />
+            </div>
+
+            <div className="dash-two-col">
+              <TeamLeaderboard tasks={tasks} members={members} />
+              <MeetingCost />
+            </div>
+
+            <div className="dash-two-col">
+              <Announcements />
+              <ResourceLibrary />
+            </div>
+
+            <div className="dash-two-col">
+              <RetroBoard />
+              <TeamAgreements />
+            </div>
+
+            <TeamTimezones teamMembers={members} />
+          </>
+        )}
 
         {/* ── Team Online ── */}
         {onlineMembers.length > 0 && (
@@ -888,6 +898,29 @@ export default function Dashboard() {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
           gap: clamp(10px, 2vw, 16px);
+        }
+
+        .dash-more-toggle {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          width: 100%;
+          padding: 10px;
+          background: transparent;
+          border: 1px dashed var(--border);
+          border-radius: 10px;
+          color: var(--text3);
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.15s;
+        }
+        .dash-more-toggle:hover {
+          color: var(--brand);
+          border-color: var(--brand);
+          background: var(--bg2);
         }
 
         /* ── Focus Timer ── */
