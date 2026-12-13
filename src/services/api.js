@@ -34,6 +34,10 @@ api.interceptors.response.use(
         try {
           const { data } = await axios.post(`${BASE}/auth/token/refresh/`, { refresh });
           localStorage.setItem('rtm_access', data.access);
+          // Refresh tokens rotate server-side (SIMPLE_JWT.ROTATE_REFRESH_TOKENS) —
+          // the old one is blacklisted the moment this response comes back, so
+          // the new one must replace it or the next refresh attempt 401s.
+          if (data.refresh) localStorage.setItem('rtm_refresh', data.refresh);
           err.config.headers.Authorization = `Bearer ${data.access}`;
           return api(err.config);
         } catch {

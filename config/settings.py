@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     # third-party
     'rest_framework',
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
     'channels',
     'django_celery_results',
@@ -266,7 +267,17 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(days=1),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    # Each refresh token is single-use: refreshing issues a new one and
+    # blacklists the old, so a stolen refresh token stops working the next
+    # time the real user refreshes, instead of staying valid for 7 days.
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
 }
+
+# Reset links are advertised to the user as expiring in 24 hours
+# (apps/accounts/views_auth.py) — without this, Django's own default
+# (3 days) silently overrides that promise.
+PASSWORD_RESET_TIMEOUT = 86400
 
 # =========================
 # CORS
@@ -286,7 +297,14 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
     r'^https://.*\.netlify\.app$',   # Netlify frontend deployments
 ]
 
-CORS_ALLOW_CREDENTIALS = True
+# Nothing here needs cookie-based cross-origin auth — the API is JWT-only
+# (Authorization header, sent by the frontend's own axios instance, never
+# fetch/XHR credentials) and the frontend never sets withCredentials. Leaving
+# this True while CORS_ALLOWED_ORIGIN_REGEXES matches all of *.railway.app and
+# *.netlify.app — shared hosting platforms, not domains this app controls —
+# would let any other app hosted there make credentialed requests and ride a
+# visitor's Django session/CSRF cookie (e.g. from being logged into /admin/).
+CORS_ALLOW_CREDENTIALS = False
 
 # Trust Railway HTTPS origins for CSRF — also auto-add RAILWAY_PUBLIC_DOMAIN
 _railway_domain = config('RAILWAY_PUBLIC_DOMAIN', default='')

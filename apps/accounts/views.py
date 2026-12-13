@@ -7,6 +7,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.tokens import RefreshToken
 from .models import User
 from .serializers import UserSerializer, RegisterSerializer, CustomTokenObtainPairSerializer
+from .token_utils import revoke_all_tokens
 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
@@ -51,9 +52,17 @@ class UpdateProfileView(generics.UpdateAPIView):
 
 class LogoutView(generics.GenericAPIView):
     permission_classes = [permissions.IsAuthenticated]
-    
+
     def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        # Simple logout logic; actual token blacklisting can be added if needed
+        # Without this, "logging out" only cleared the token client-side —
+        # the refresh token (valid 7 days) and the still-live access token
+        # kept working for anyone who had captured either of them.
+        refresh = request.data.get('refresh')
+        if refresh:
+            try:
+                RefreshToken(refresh).blacklist()
+            except Exception:
+                pass
         return Response({
             "message": "You have been logged out. See you soon!"
         }, status=status.HTTP_200_OK)
@@ -70,6 +79,12 @@ class ChangePasswordView(generics.UpdateAPIView):
         new_password = request.data.get('new_password')
         if not user.check_password(old_password):
             return Response({'error': 'Incorrect current password'}, status=status.HTTP_400_BAD_REQUEST)
+        # set_password(None) silently sets an UNUSABLE password, locking the
+        # account out entirely — and nothing below enforced the same 8-char
+        # minimum the password-reset flow already does.
+        if not new_password or len(new_password) < 8:
+            return Response({'error': 'New password must be at least 8 characters.'}, status=status.HTTP_400_BAD_REQUEST)
         user.set_password(new_password)
         user.save()
+        revoke_all_tokens(user)
         return Response({'message': 'Password updated successfully'})

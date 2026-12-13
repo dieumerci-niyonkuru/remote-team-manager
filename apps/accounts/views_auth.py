@@ -7,6 +7,7 @@ from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.core.mail import send_mail
 from django.conf import settings
 from .models import User
+from .token_utils import revoke_all_tokens
 import logging
 
 logger = logging.getLogger(__name__)
@@ -61,4 +62,8 @@ class ConfirmPasswordResetView(APIView):
 
         user.set_password(new_password)
         user.save()
+        # A password reset is usually triggered because the account may be
+        # compromised — a stolen refresh token must not keep working for up
+        # to 7 more days after the real owner locks the attacker out.
+        revoke_all_tokens(user)
         return Response({'message': 'Password reset successful. You can now log in.'})
