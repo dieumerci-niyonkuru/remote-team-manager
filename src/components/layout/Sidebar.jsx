@@ -75,6 +75,10 @@ export default function Sidebar() {
 
   const userRole = activeWorkspace?.role || user?.role || 'member';
   const isAdmin = userRole === 'admin' || userRole === 'owner' || userRole === 'super_admin';
+  // Platform Super Admin is a global capability (apps/accounts User.role),
+  // not a per-workspace one — a workspace "owner" must not see it just for
+  // owning their own workspace.
+  const isSuperAdmin = user?.role === 'super_admin';
 
   const mainLinks = [
     { to: '/dashboard', label: t('nav.dashboard', 'Dashboard'), icon: <LayoutDashboard size={18} /> },
@@ -144,11 +148,13 @@ export default function Sidebar() {
     { to: '/search', label: 'Search', icon: <Search size={18} /> },
   ];
 
-  const adminLinks = isAdmin ? [
-    { to: '/super-admin', label: 'Super Admin', icon: <Shield size={18} /> },
-    { to: '/settings', label: t('nav.settings', 'Settings'), icon: <Settings size={18} /> },
-    { to: '/activity', label: 'Activity', icon: <Activity size={18} /> },
-  ] : [];
+  const adminLinks = [
+    ...(isSuperAdmin ? [{ to: '/super-admin', label: 'Super Admin', icon: <Shield size={18} /> }] : []),
+    ...(isAdmin ? [
+      { to: '/settings', label: t('nav.settings', 'Settings'), icon: <Settings size={18} /> },
+      { to: '/activity', label: 'Activity', icon: <Activity size={18} /> },
+    ] : []),
+  ];
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full" style={{ background: 'var(--bg2)', color: 'var(--text2)', borderRight: '1px solid var(--border)', transition: 'all 0.3s' }}>
@@ -251,7 +257,7 @@ export default function Sidebar() {
         </CollapsibleSection>
 
         {/* Admin */}
-        {isAdmin && adminLinks.length > 0 && (
+        {(isAdmin || isSuperAdmin) && adminLinks.length > 0 && (
           <>
             {!collapsed && <SectionLabel style={{ color: '#dc2626' }}>Admin</SectionLabel>}
             {collapsed && <Divider />}

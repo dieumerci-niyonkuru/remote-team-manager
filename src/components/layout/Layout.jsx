@@ -107,7 +107,7 @@ function TopBar({ onReplayTour }) {
                 { label: 'Settings', icon: Settings, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
                 { label: 'Notifications', icon: Bell, onClick: () => { navigate('/notifications'); setShowUserMenu(false); } },
                 { label: 'Take the Tour', icon: Sparkles, onClick: () => { onReplayTour?.(); setShowUserMenu(false); } },
-                ...(userRole === 'super_admin' || userRole === 'admin' || userRole === 'owner' ? [
+                ...(userRole === 'super_admin' ? [
                   { label: 'Super Admin', icon: Shield, onClick: () => { navigate('/super-admin'); setShowUserMenu(false); } },
                 ] : []),
               ].map((item, i) => {

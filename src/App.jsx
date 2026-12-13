@@ -220,7 +220,7 @@ function RouterContent() {
             <Route path="/benefits" element={<Protected><BenefitsDashboard /></Protected>} />
             <Route path="/room-booking" element={<Protected><RoomBooking /></Protected>} />
             <Route path="/workflow-builder" element={<Protected><WorkflowBuilder /></Protected>} />
-            <Route path="/super-admin" element={<Protected><SuperAdmin /></Protected>} />
+            <Route path="/super-admin" element={<ProtectedRoute requiredRoles={['super_admin']}><SuperAdmin /></ProtectedRoute>} />
             <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
             <Route path="/search" element={<Protected><Search /></Protected>} />
             <Route path="/integrations" element={<Protected><Integrations /></Protected>} />
