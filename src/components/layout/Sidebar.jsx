@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import * as tokens from '../../styles/tokens';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../../store';
 import { useUIStore } from '../../store/uiStore';
 import { getT } from '../../i18n';
 import CreateWorkspaceModal from '../workspaces/CreateWorkspaceModal';
+import WorkspaceLogo from '../workspaces/WorkspaceLogo';
 import {
   LayoutDashboard, CheckSquare, FileText,
   Settings, X, ChevronLeft, ChevronDown,
@@ -49,6 +50,7 @@ function CollapsibleSection({ id, title, children, collapsed, containsActive = f
 
 export default function Sidebar() {
   const { workspaces, activeWorkspace, setActiveWorkspace, user, status, isSyncing, lang = 'en' } = useStore();
+  const navigate = useNavigate();
   const { mobileSidebarOpen: mobileOpen, setMobileSidebarOpen: setMobileOpen } = useUIStore();
   const t = getT(lang || 'en');
   const [collapsed, setCollapsed] = useState(false);
@@ -104,12 +106,7 @@ export default function Sidebar() {
           className={`flex items-center gap-3 w-full p-2 transition-all ${collapsed ? 'justify-center' : ''}`}
           style={{ borderRadius: tokens.radius.md, background: 'var(--bg3)', border: '1px solid var(--border)' }}
         >
-          <div
-            className="w-7 h-7 flex items-center justify-center text-white shrink-0 font-bold"
-            style={{ borderRadius: tokens.radius.sm, background: 'var(--brand)', fontSize: 11 }}
-          >
-            {activeWorkspace?.name?.charAt(0) || 'W'}
-          </div>
+          <WorkspaceLogo workspace={activeWorkspace} size={28} radius={7} />
           {!collapsed && (
             <>
               <div className="flex-1 text-left">
@@ -133,13 +130,20 @@ export default function Sidebar() {
                 className="flex items-center gap-3 w-full px-3 py-2 text-left transition-colors"
                 style={{ background: activeWorkspace?.id === ws.id ? 'var(--brand-bg)' : 'transparent', color: activeWorkspace?.id === ws.id ? 'var(--brand)' : 'var(--text2)', minHeight: 36 }}
               >
-                <div style={{ width: 24, height: 24, borderRadius: 6, background: 'var(--bg3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700 }}>
-                  {ws.name.charAt(0)}
-                </div>
+                <WorkspaceLogo workspace={ws} size={24} radius={6} />
                 <span title={ws.name} style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ws.name}</span>
               </button>
             ))}
             <div style={{ borderTop: '1px solid var(--border)', marginTop: 4, paddingTop: 4 }}>
+              {activeWorkspace && (
+                <button
+                  onClick={() => { navigate('/settings?tab=workspace'); setShowWorkspaceMenu(false); }}
+                  className="w-full px-3 py-2 text-left transition-colors"
+                  style={{ fontSize: 12, fontWeight: 700, color: 'var(--text2)', minHeight: 36 }}
+                >
+                  Workspace settings and picture
+                </button>
+              )}
               <button
                 onClick={() => { setShowCreateWsModal(true); setShowWorkspaceMenu(false); }}
                 className="w-full px-3 py-2 text-left transition-colors"

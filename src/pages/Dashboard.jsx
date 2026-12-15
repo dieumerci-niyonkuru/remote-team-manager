@@ -22,6 +22,7 @@ import MeetingCost from '../components/dashboard/MeetingCost';
 import TeamTimezones from '../components/dashboard/TeamTimezones';
 import QuickNotes from '../components/dashboard/QuickNotes';
 import PendingInvites from '../components/dashboard/PendingInvites';
+import WorkspaceLogo from '../components/workspaces/WorkspaceLogo';
 import HabitTracker from '../components/dashboard/HabitTracker';
 import TeamLeaderboard from '../components/dashboard/TeamLeaderboard';
 import RetroBoard from '../components/dashboard/RetroBoard';
@@ -177,7 +178,7 @@ export default function Dashboard() {
                 <span className="dash-welcome-open-label">Open one of your workspaces</span>
                 {workspaces.map(w => (
                   <button key={w.id} className="dash-welcome-open-item" onClick={() => setActiveWorkspace(w)}>
-                    <span className="dash-welcome-ws-avatar">{(w.name || 'W').charAt(0).toUpperCase()}</span>
+                    <WorkspaceLogo workspace={w} size={30} radius={8} />
                     <span className="dash-welcome-ws-name">{w.name}</span>
                     <ArrowRight size={14} />
                   </button>

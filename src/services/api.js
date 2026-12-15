@@ -95,11 +95,15 @@ export const auth = {
   changePassword: d => api.patch('/auth/change-password/', d),
 };
 
+const multipart = { headers: { 'Content-Type': 'multipart/form-data' } };
 export const ws = {
   list: () => api.get('/workspaces/'),
-  create: d => api.post('/workspaces/', d),
+  // FormData when a picture is included (the logo).
+  create: d => (d instanceof FormData ? api.post('/workspaces/', d, multipart) : api.post('/workspaces/', d)),
   get: id => api.get(`/workspaces/${id}/`),
-  update: (id, d) => api.patch(`/workspaces/${id}/`, d),
+  update: (id, d) => (d instanceof FormData ? api.patch(`/workspaces/${id}/`, d, multipart) : api.patch(`/workspaces/${id}/`, d)),
+  templates: (params = {}) => api.get('/workspaces/templates/', { params }),
+  suggest: d => api.post('/workspaces/suggest/', d),
   delete: id => api.delete(`/workspaces/${id}/`),
   members: id => api.get(`/workspaces/${id}/members/`),
   invite: (id, d) => api.post(`/workspaces/${id}/invite/`, d),

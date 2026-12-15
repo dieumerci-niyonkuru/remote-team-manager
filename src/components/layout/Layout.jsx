@@ -294,7 +294,7 @@ export default function Layout({ showFooter = true }) {
           <CreateWorkspaceModal
             isOpen={showCreateWs}
             onClose={() => setShowCreateWs(false)}
-            onCreated={(newWs) => { setActiveWorkspace(newWs); setWorkspaces(prev => [...prev, newWs]); }}
+            onCreated={(newWs) => setActiveWorkspace(newWs)}
           />
 
           {showTour && <WelcomeTour onFinish={() => setShowTour(false)} />}

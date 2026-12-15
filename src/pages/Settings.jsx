@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useStore } from '../store';
 import useLinkParam from '../hooks/useLinkParam';
+import WorkspaceSettingsPanel from '../components/workspaces/WorkspaceSettingsPanel';
 import { auth, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
@@ -317,42 +318,7 @@ export default function Settings() {
           )}
 
           {/* Workspace Tab */}
-          {tab === 'workspace' && (
-            <div style={card}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20, marginTop: 8 }}>
-                <Globe size={16} style={{ color: 'var(--text2)' }} />
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Workspace Settings</span>
-              </div>
-              {activeWorkspace ? (
-                <>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 24, padding: 16, background: 'var(--bg3)', borderRadius: 10, border: '1px solid var(--border)' }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 10, background: 'linear-gradient(135deg, var(--brand), var(--accent))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 800, color: '#fff' }}>
-                      {(activeWorkspace.name || 'W').charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                      <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{activeWorkspace.name || 'Workspace'}</h3>
-                      <p style={{ fontSize: 12, color: 'var(--text3)', margin: '2px 0 0' }}>ID: {activeWorkspace.id}</p>
-                    </div>
-                    <Badge variant="success" style={{ marginLeft: 'auto' }}>Active</Badge>
-                  </div>
-                  <SettingRow icon={<Globe size={14} />} title="Workspace Name" desc={activeWorkspace.name || 'Unnamed'}>
-                    <Badge variant="ghost">Owner</Badge>
-                  </SettingRow>
-                  <SettingRow icon={<User size={14} />} title="Members" desc="Manage who has access">
-                    <Badge variant="info">{activeWorkspace.member_count || '—'} members</Badge>
-                  </SettingRow>
-                  <SettingRow icon={<Shield size={14} />} title="Permissions" desc="Role-based access control">
-                    <Badge variant="ghost">Admin</Badge>
-                  </SettingRow>
-                  <SettingRow icon={<Bell size={14} />} title="Default Notifications" desc="Workspace-wide notification defaults">
-                    <Badge variant="success">Enabled</Badge>
-                  </SettingRow>
-                </>
-              ) : (
-                <p style={{ fontSize: 13, color: 'var(--text3)', textAlign: 'center', padding: 32 }}>No active workspace selected.</p>
-              )}
-            </div>
-          )}
+          {tab === 'workspace' && <WorkspaceSettingsPanel />}
         </div>
       </div>
     </div>

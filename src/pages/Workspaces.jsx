@@ -15,6 +15,7 @@ import CreateWorkspaceModal from '../components/workspaces/CreateWorkspaceModal'
 import { Button } from '../components/common/Button';
 import { EmptyState } from '../components/common/EmptyState';
 import { Badge } from '../components/common/Badge';
+import WorkspaceLogo from '../components/workspaces/WorkspaceLogo';
 
 const cardBase = {
   background: 'var(--bg2)',
@@ -178,9 +179,7 @@ export default function Workspaces() {
 
         <div style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: `linear-gradient(135deg, ${ROLE_COLORS[roleLabel(w.role)] || 'var(--brand)'}, ${ROLE_COLORS[roleLabel(w.role)] || 'var(--brand)'}dd)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 15, flexShrink: 0 }}>
-              {w.name.charAt(0).toUpperCase()}
-            </div>
+            <WorkspaceLogo workspace={w} size={40} radius={10} />
             <div>
               <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: 0, lineHeight: 1.3, display: 'flex', alignItems: 'center', gap: 6 }}>
                 {w.name}
@@ -252,9 +251,7 @@ export default function Workspaces() {
         onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg2)'; }}
         onClick={() => handleSelect(w)}
       >
-        <div style={{ width: 36, height: 36, borderRadius: 9, background: `linear-gradient(135deg, ${ROLE_COLORS[roleLabel(w.role)] || 'var(--brand)'}, ${ROLE_COLORS[roleLabel(w.role)] || 'var(--brand)'}dd)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 14, flexShrink: 0 }}>
-          {w.name.charAt(0).toUpperCase()}
-        </div>
+        <WorkspaceLogo workspace={w} size={36} radius={9} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{w.name}</span>
