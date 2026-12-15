@@ -187,6 +187,11 @@ class AITaskSummaryView(APIView):
 
 
 class AIWritingAssistantView(APIView):
+    """Rewrites a piece of text (used by the AI Assistant and the Notepad).
+
+    Only list-style actions have a fallback when the AI isn't available,
+    because splitting sentences into lines is honest without a model.
+    Everything else says the AI is unavailable instead of inventing text."""
     permission_classes = [permissions.IsAuthenticated]
 
     INSTRUCTIONS = {
@@ -197,7 +202,16 @@ class AIWritingAssistantView(APIView):
                   'Do not invent facts, names, dates or numbers.',
         'bullets': 'Turn the text into a short list of bullet points, one idea per line, '
                    'each line starting with "• ".',
+        'summarize': 'Summarize the text in two to four short sentences. Keep names, dates and numbers exact.',
+        'checklist': 'Turn the text into a to-do checklist: one concrete action per line, each line '
+                     'starting with "- [ ] ". Only include actions the text asks for or implies.',
+        'title': 'Suggest a short, specific title for the text, at most eight words. '
+                 'Reply with the title only, without quotes or a full stop.',
     }
+    WITHOUT_AI = {'bullets', 'checklist', 'title'}
+    NOT_SET_UP = ('The AI writing assistant isn\'t set up on this server yet, '
+                  'so it can only make lists and titles for now.')
+    UNAVAILABLE = 'The AI writing assistant couldn\'t answer just now. Try again in a minute.'
 
     def post(self, request):
         action = request.data.get('action', 'improve')
@@ -217,22 +231,30 @@ class AIWritingAssistantView(APIView):
                 result = call_gemini(text[:8000], system_prompt)
                 return Response({'data': {'result': result, 'source': 'gemini'}})
             except Exception:
-                logger.exception('Gemini writing assistant failed; using rule-based fallback')
+                logger.exception('Gemini writing assistant failed')
+                if action not in self.WITHOUT_AI:
+                    return Response({'detail': self.UNAVAILABLE}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        elif action not in self.WITHOUT_AI:
+            return Response({'detail': self.NOT_SET_UP}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
         return Response({'data': {'result': self._process_text(action, text), 'source': 'rules'}})
 
+    @staticmethod
+    def _sentences(text):
+        import re
+        parts = re.split(r'(?<=[.!?])\s+|\n+', text)
+        return [p.strip().lstrip('-*•').strip().rstrip('.').strip() for p in parts if p.strip().strip('-*•').strip()]
+
     def _process_text(self, action, text):
-        # Rule-based fallback for when Gemini is not configured or fails.
-        if action == 'improve':
-            return f"{text.strip()}. This has been reviewed for clarity and professionalism."
-        elif action == 'shorten':
-            words = text.split()
-            return ' '.join(words[:max(10, len(words)//2)]) + '...'
-        elif action == 'expand':
-            return f"{text.strip()} Additionally, it's important to consider the broader implications and ensure all stakeholders are aligned on the objectives and timeline."
-        elif action == 'bullets':
-            sentences = [s.strip() for s in text.split('.') if s.strip()]
-            return '\n'.join(f'• {s}' for s in sentences[:5])
+        # Mechanical fallbacks only: they reshape the text, never add to it.
+        items = self._sentences(text)
+        if action == 'bullets':
+            return '\n'.join(f'• {s}' for s in items[:12])
+        if action == 'checklist':
+            return '\n'.join(f'- [ ] {s}' for s in items[:20])
+        if action == 'title':
+            first = (items[0] if items else text).split()
+            return ' '.join(first[:8]).rstrip(',;:')
         return text
 
 

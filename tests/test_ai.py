@@ -115,3 +115,35 @@ class TestAISuggestionsAndWriting:
     def test_write_requires_text(self):
         res = self.client.post('/api/ai-suggestions/write/', {'text': ''}, format='json')
         assert res.status_code == 400
+
+    def test_write_says_so_when_ai_is_not_set_up(self, settings):
+        # No made-up "reviewed for clarity" text: a rewrite needs the AI.
+        settings.GEMINI_API_KEY = ''
+        res = self.client.post('/api/ai-suggestions/write/', {
+            'action': 'improve', 'text': 'pls send the report tmrw',
+        }, format='json')
+        assert res.status_code == 503
+        assert "isn't set up" in res.json()['detail']
+
+    def test_write_reports_a_failed_rewrite(self, settings):
+        settings.GEMINI_API_KEY = 'test-key'
+        with mock.patch('apps.ai.views.call_gemini', side_effect=RuntimeError('down')):
+            res = self.client.post('/api/ai-suggestions/write/', {
+                'action': 'summarize', 'text': 'A long meeting about the launch.',
+            }, format='json')
+        assert res.status_code == 503
+        assert 'Try again' in res.json()['detail']
+
+    def test_checklist_and_title_work_without_ai(self, settings):
+        settings.GEMINI_API_KEY = ''
+        res = self.client.post('/api/ai-suggestions/write/', {
+            'action': 'checklist', 'text': 'Email Ana about the budget. Book the room.\n- call the bank',
+        }, format='json')
+        assert res.json()['data'] == {
+            'result': '- [ ] Email Ana about the budget\n- [ ] Book the room\n- [ ] call the bank',
+            'source': 'rules',
+        }
+        res = self.client.post('/api/ai-suggestions/write/', {
+            'action': 'title', 'text': 'Launch plan for the new website and the blog. Then more.',
+        }, format='json')
+        assert res.json()['data']['result'] == 'Launch plan for the new website and the'

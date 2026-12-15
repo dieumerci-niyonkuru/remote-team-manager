@@ -3,6 +3,7 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
 import { ai, task, proj, ws, unwrapData } from '../services/api';
+import errorText from '../utils/errorText';
 import { NAV_SECTIONS } from '../components/layout/navConfig';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
@@ -319,7 +320,7 @@ export default function AIAssistant() {
       let result = typeof data === 'string' ? data : data?.result || data?.content || data?.text || data?.improved || '';
       if (result) setWriteResult(result);
       else setWriteError('No new version returned.');
-    } catch { setWriteError('Could not reach the writing assistant. Try again.'); }
+    } catch (err) { setWriteError(errorText(err, 'Could not reach the writing assistant. Try again.')); }
     finally { setWriteLoading(false); }
   };
 
