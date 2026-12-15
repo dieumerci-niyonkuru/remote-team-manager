@@ -40,6 +40,54 @@ class JobPosting(models.Model):
     deadline = models.DateField()
     is_active = models.BooleanField(default=True)
 
+class LeaveRequest(models.Model):
+    """A request for time off. Members ask for themselves; workspace owners
+    and admins approve or decline. Days are counted as calendar days,
+    first and last day included (half a day when `half_day` is set)."""
+    TYPE_CHOICES = [
+        ('vacation', 'Vacation'),
+        ('sick', 'Sick leave'),
+        ('personal', 'Personal'),
+        ('parental', 'Parental'),
+        ('bereavement', 'Bereavement'),
+        ('study', 'Study leave'),
+        ('unpaid', 'Unpaid'),
+        ('wfh', 'Working from home'),
+    ]
+    STATUS_CHOICES = [
+        ('pending', 'Waiting for approval'),
+        ('approved', 'Approved'),
+        ('declined', 'Declined'),
+        ('cancelled', 'Cancelled'),
+    ]
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='leave_requests')
+    requester = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='leave_requests')
+    leave_type = models.CharField(max_length=20, choices=TYPE_CHOICES, default='vacation')
+    start_date = models.DateField()
+    end_date = models.DateField()
+    half_day = models.BooleanField(default=False)
+    reason = models.TextField(blank=True, default='')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name='reviewed_leave_requests')
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_note = models.CharField(max_length=300, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-start_date', '-created_at']
+
+    @property
+    def days(self):
+        if self.half_day:
+            return 0.5
+        return (self.end_date - self.start_date).days + 1
+
+    def __str__(self):
+        return f'{self.requester} {self.leave_type} {self.start_date}–{self.end_date} ({self.status})'
+
+
 class PayrollRecord(models.Model):
     employee = models.ForeignKey(EmployeeProfile, on_delete=models.CASCADE, related_name='payroll_records')
     month = models.DateField()  # first day of month

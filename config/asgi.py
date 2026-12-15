@@ -10,6 +10,7 @@ from channels.auth import AuthMiddlewareStack
 from channels.security.websocket import AllowedHostsOriginValidator
 import apps.chat.routing
 import apps.chat.call_routing
+import apps.hr.routing
 import apps.notifications.routing
 import apps.presence.routing
 import apps.projects.routing
@@ -20,6 +21,7 @@ import apps.workplans.routing
 websocket_urlpatterns = (
     apps.chat.routing.websocket_urlpatterns +
     apps.chat.call_routing.websocket_urlpatterns +
+    apps.hr.routing.websocket_urlpatterns +
     apps.notifications.routing.websocket_urlpatterns +
     apps.presence.routing.websocket_urlpatterns +
     apps.projects.routing.websocket_urlpatterns +
