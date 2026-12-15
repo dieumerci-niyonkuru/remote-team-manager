@@ -1,346 +1,409 @@
-import { useState, useMemo } from 'react';
-import {
-  Zap, Plus, Trash2, ChevronDown, ChevronUp, Search,
-  CheckCircle2, Clock, Users, Target, TrendingUp, BarChart3,
-  Play, Pause, Square, ArrowRight
-} from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { ListChecks, Plus, Trash2, ArrowRight, CalendarRange, CheckCircle2, Play, ListTodo, Target } from 'lucide-react';
+import { useStore } from '../store';
+import { ws, unwrapData } from '../services/api';
 
-const LS_KEY = 'rtm-sprints';
-const SEED_SPRINTS = [
-  { id: 1, name: 'Sprint 12', goal: 'Ship dashboard v2 and auth fixes', status: 'active', startDate: new Date(Date.now()-7*86400000).toISOString().slice(0,10), endDate: new Date(Date.now()+7*86400000).toISOString().slice(0,10), items: [
-    { id: 101, title: 'Dashboard redesign', type: 'story', points: 5, status: 'in_progress', assignee: 'Sarah' },
-    { id: 102, title: 'Auth token refresh bug', type: 'bug', points: 3, status: 'done', assignee: 'James' },
-    { id: 103, title: 'Add analytics charts', type: 'story', points: 8, status: 'todo', assignee: 'Maria' },
-    { id: 104, title: 'Fix mobile nav overflow', type: 'bug', points: 2, status: 'in_progress', assignee: 'Alex' },
-    { id: 105, title: 'Write API integration tests', type: 'task', points: 3, status: 'todo', assignee: 'Sarah' },
-  ]},
-  { id: 2, name: 'Sprint 11', goal: 'Chat system and notifications', status: 'completed', startDate: new Date(Date.now()-21*86400000).toISOString().slice(0,10), endDate: new Date(Date.now()-7*86400000).toISOString().slice(0,10), items: [
-    { id: 201, title: 'Real-time chat', type: 'story', points: 13, status: 'done', assignee: 'James' },
-    { id: 202, title: 'Push notifications', type: 'story', points: 8, status: 'done', assignee: 'Maria' },
-    { id: 203, title: 'Emoji reactions', type: 'story', points: 3, status: 'done', assignee: 'Alex' },
-  ]},
+// "Work Plans" (what agile teams call sprints): pick a short period, list
+// what should be finished in it, and move each item along to Done.
+// Words are kept plain on purpose: sizes instead of story points, "Later"
+// instead of backlog, and no velocity or burndown charts.
+//
+// Plans are saved in this browser, separately for each workspace.
+
+const OLD_KEY = 'rtm-sprints';
+const keyFor = (wid) => `rtm-work-plans:${wid || 'none'}`;
+
+// The old page showed two made-up sprints (ids 1 and 2) to everyone. Keep
+// any plans the person really made there, drop the made-up ones.
+function adoptOldPlans() {
+  try {
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) || '[]');
+    localStorage.removeItem(OLD_KEY);
+    return Array.isArray(old) ? old.filter(p => p.id !== 1 && p.id !== 2) : [];
+  } catch { return []; }
+}
+
+function loadPlans(wid) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(keyFor(wid)) || 'null');
+    if (Array.isArray(saved)) return saved;
+  } catch { /* fall through */ }
+  // Wait for a real workspace before moving old plans, or they'd be filed under none.
+  if (!wid) return [];
+  const adopted = adoptOldPlans();
+  if (adopted.length) savePlans(wid, adopted);
+  return adopted;
+}
+function savePlans(wid, plans) {
+  try { localStorage.setItem(keyFor(wid), JSON.stringify(plans)); } catch { /* storage full or blocked */ }
+}
+
+const PLAN_STATUS = [
+  { key: 'planning', label: 'Not started', color: '#90A4AE' },
+  { key: 'active', label: 'In progress', color: '#1E88E5' },
+  { key: 'review', label: 'Wrapping up', color: '#42A5F5' },
+  { key: 'completed', label: 'Finished', color: '#0D47A1' },
 ];
-const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_SPRINTS; } catch { return SEED_SPRINTS; } };
-const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const ITEM_TYPES = [
-  { key: 'story', label: 'User Story', color: '#3b82f6', emoji: '📖' },
-  { key: 'bug', label: 'Bug', color: '#ef4444', emoji: '🐛' },
-  { key: 'task', label: 'Task', color: '#10b981', emoji: '✅' },
-  { key: 'spike', label: 'Spike', color: '#8b5cf6', emoji: '🔬' },
-  { key: 'chore', label: 'Chore', color: '#6b7280', emoji: '🔧' },
-];
-
-const SPRINT_STATUS = [
-  { key: 'planning', label: 'Planning', color: '#f59e0b', icon: <Target size={12} /> },
-  { key: 'active', label: 'Active', color: '#3b82f6', icon: <Play size={12} /> },
-  { key: 'review', label: 'Review', color: '#8b5cf6', icon: <Pause size={12} /> },
-  { key: 'completed', label: 'Completed', color: '#10b981', icon: <Square size={12} /> },
+  { key: 'story', label: 'Feature' },
+  { key: 'bug', label: 'Bug fix' },
+  { key: 'task', label: 'Task' },
+  { key: 'spike', label: 'Research' },
+  { key: 'chore', label: 'Upkeep' },
 ];
 
 const ITEM_STATUS = ['backlog', 'todo', 'in_progress', 'review', 'done'];
-const STATUS_LABELS = { backlog: 'Backlog', todo: 'To Do', in_progress: 'In Progress', review: 'Review', done: 'Done' };
-const STATUS_COLORS = { backlog: '#6b7280', todo: '#f59e0b', in_progress: '#3b82f6', review: '#8b5cf6', done: '#10b981' };
-const POINTS = [0, 1, 2, 3, 5, 8, 13, 21];
+const STATUS_LABELS = { backlog: 'Later', todo: 'To do', in_progress: 'In progress', review: 'In review', done: 'Done' };
+const STATUS_COLORS = { backlog: '#B0BEC5', todo: '#90A4AE', in_progress: '#1E88E5', review: '#42A5F5', done: '#0D47A1' };
+
+// Sizes are stored as the old point values so earlier plans still read right.
+const SIZES = [
+  { points: 1, label: 'Small', hint: 'an hour or two' },
+  { points: 3, label: 'Medium', hint: 'about a day' },
+  { points: 8, label: 'Large', hint: 'several days' },
+];
+const sizeOf = (points = 3) => (points <= 2 ? SIZES[0] : points <= 5 ? SIZES[1] : SIZES[2]);
+
+const fmtDay = (ts) => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const memberName = (m) => {
+  const u = m.user || {};
+  return [u.first_name, u.last_name].filter(Boolean).join(' ') || (u.email || '').split('@')[0] || 'Teammate';
+};
 
 export default function SprintPlanning() {
-  const [sprints, setSprints] = useState(load);
+  const { activeWorkspace } = useStore();
+  const wid = activeWorkspace?.id;
+  const [plans, setPlans] = useState(() => loadPlans(wid));
+  const [members, setMembers] = useState([]);
   const [showNew, setShowNew] = useState(false);
-  const [sprintName, setSprintName] = useState('');
-  const [sprintGoal, setSprintGoal] = useState('');
+  const [planName, setPlanName] = useState('');
+  const [planGoal, setPlanGoal] = useState('');
   const [duration, setDuration] = useState(14);
-  const [activeSprint, setActiveSprint] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
   const [showAddItem, setShowAddItem] = useState(false);
   const [itemTitle, setItemTitle] = useState('');
-  const [itemType, setItemType] = useState('story');
+  const [itemType, setItemType] = useState('task');
   const [itemPoints, setItemPoints] = useState(3);
   const [itemAssignee, setItemAssignee] = useState('');
   const [tab, setTab] = useState('board');
 
-  const persist = (next) => { setSprints(next); save(next); };
+  // Each workspace has its own plans.
+  useEffect(() => { setPlans(loadPlans(wid)); setSelectedId(null); }, [wid]);
 
-  const createSprint = () => {
-    if (!sprintName.trim()) return;
-    const num = sprints.length + 1;
-    const sprint = {
-      id: Date.now(), name: sprintName.trim() || `Sprint ${num}`,
-      goal: sprintGoal.trim(), duration, status: 'planning',
-      items: [], created: Date.now(),
-      startDate: null, endDate: null, velocity: 0,
+  useEffect(() => {
+    if (!wid) return;
+    ws.members(wid)
+      .then(res => { const d = unwrapData(res); setMembers(Array.isArray(d) ? d : []); })
+      .catch(() => setMembers([]));
+  }, [wid]);
+
+  const persist = (next) => { setPlans(next); savePlans(wid, next); };
+
+  const createPlan = () => {
+    if (!planName.trim()) return;
+    const plan = {
+      id: Date.now(), name: planName.trim(), goal: planGoal.trim(), duration,
+      status: 'planning', items: [], created: Date.now(), startDate: null, endDate: null,
     };
-    const next = [sprint, ...sprints];
-    persist(next);
-    setSprintName(''); setSprintGoal(''); setShowNew(false);
-    setActiveSprint(sprint.id);
+    persist([plan, ...plans]);
+    setPlanName(''); setPlanGoal(''); setShowNew(false);
+    setSelectedId(plan.id);
   };
 
-  const addItem = (sprintId) => {
+  const addItem = (planId) => {
     if (!itemTitle.trim()) return;
     const item = {
-      id: Date.now(), title: itemTitle.trim(), type: itemType,
-      points: itemPoints, assignee: itemAssignee.trim(),
-      status: 'todo', created: Date.now(),
+      id: Date.now(), title: itemTitle.trim(), type: itemType, points: itemPoints,
+      assignee: itemAssignee, status: 'todo', created: Date.now(),
     };
-    persist(sprints.map(s => s.id === sprintId ? { ...s, items: [...s.items, item] } : s));
+    persist(plans.map(p => p.id === planId ? { ...p, items: [...p.items, item] } : p));
     setItemTitle(''); setItemAssignee(''); setShowAddItem(false);
   };
 
-  const moveItem = (sprintId, itemId, newStatus) => {
-    persist(sprints.map(s => {
-      if (s.id !== sprintId) return s;
-      return { ...s, items: s.items.map(it => it.id === itemId ? { ...it, status: newStatus } : it) };
-    }));
+  const moveItem = (planId, itemId, status) => persist(plans.map(p => p.id !== planId ? p
+    : { ...p, items: p.items.map(it => it.id === itemId ? { ...it, status } : it) }));
+
+  const removeItem = (planId, itemId) => persist(plans.map(p => p.id !== planId ? p
+    : { ...p, items: p.items.filter(it => it.id !== itemId) }));
+
+  const setPlanStatus = (id, status) => persist(plans.map(p => {
+    if (p.id !== id) return p;
+    const updates = { status };
+    // Starting a plan fixes its dates from today.
+    if (status === 'active' && !p.startDate) {
+      updates.startDate = Date.now();
+      updates.endDate = Date.now() + (p.duration || 14) * 86400000;
+    }
+    return { ...p, ...updates };
+  }));
+
+  const deletePlan = (id) => {
+    const plan = plans.find(p => p.id === id);
+    if (plan?.items.length && !window.confirm(`Delete "${plan.name}" and its ${plan.items.length} items?`)) return;
+    persist(plans.filter(p => p.id !== id));
+    if (selectedId === id) setSelectedId(null);
   };
 
-  const removeItem = (sprintId, itemId) => {
-    persist(sprints.map(s => s.id === sprintId ? { ...s, items: s.items.filter(it => it.id !== itemId) } : s));
-  };
+  // Show the plan that's under way by default, so the page opens on the work.
+  const current = plans.find(p => p.id === selectedId)
+    || plans.find(p => p.status === 'active')
+    || plans[0];
 
-  const updateSprintStatus = (id, status) => {
-    persist(sprints.map(s => {
-      if (s.id !== id) return s;
-      const updates = { status };
-      if (status === 'active' && !s.startDate) {
-        updates.startDate = Date.now();
-        updates.endDate = Date.now() + s.duration * 86400000;
-      }
-      if (status === 'completed') {
-        updates.velocity = s.items.filter(it => it.status === 'done').reduce((a, it) => a + (it.points || 0), 0);
-      }
-      return { ...s, ...updates };
-    }));
-  };
+  const doneCount = current ? current.items.filter(it => it.status === 'done').length : 0;
+  const progressPct = current?.items.length ? Math.round((doneCount / current.items.length) * 100) : 0;
+  const daysLeft = current?.endDate ? Math.ceil((current.endDate - Date.now()) / 86400000) : null;
 
-  const deleteSprint = (id) => {
-    persist(sprints.filter(s => s.id !== id));
-    if (activeSprint === id) setActiveSprint(null);
-  };
-
-  const current = sprints.find(s => s.id === activeSprint);
-  const totalPoints = current ? current.items.reduce((a, it) => a + (it.points || 0), 0) : 0;
-  const donePoints = current ? current.items.filter(it => it.status === 'done').reduce((a, it) => a + (it.points || 0), 0) : 0;
-  const burndownPct = totalPoints > 0 ? Math.round((donePoints / totalPoints) * 100) : 0;
-  const avgVelocity = sprints.filter(s => s.status === 'completed').length > 0
-    ? Math.round(sprints.filter(s => s.status === 'completed').reduce((a, s) => a + (s.velocity || 0), 0) / sprints.filter(s => s.status === 'completed').length)
-    : 0;
+  const totals = useMemo(() => ({
+    active: plans.filter(p => p.status === 'active').length,
+    finished: plans.filter(p => p.status === 'completed').length,
+    items: plans.reduce((a, p) => a + p.items.length, 0),
+    done: plans.reduce((a, p) => a + p.items.filter(it => it.status === 'done').length, 0),
+  }), [plans]);
 
   const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' };
-  const pillStyle = (c) => ({ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: `${c}14`, color: c });
+  const field = { background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' };
+  const pill = (c) => ({ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: `${c}1A`, color: c, whiteSpace: 'nowrap' });
+  const primaryBtn = (enabled = true) => ({
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '9px 16px', borderRadius: 10, border: 'none',
+    background: enabled ? 'var(--brand)' : 'var(--bg3)', color: enabled ? '#fff' : 'var(--text3)',
+    cursor: enabled ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, fontFamily: 'inherit',
+  });
+  const assigneeOptions = members.map(memberName);
 
   return (
     <div className="p-4 md:p-6 space-y-5" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Zap size={22} style={{ color: 'var(--brand)' }} /> Sprint Planning
+          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
+            <ListChecks size={22} style={{ color: 'var(--brand)' }} /> Work Plans
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
-            {sprints.length} sprints &middot; Avg velocity: {avgVelocity} pts
+            Plan what the team will finish in the next 1 to 4 weeks, then move each item along until it's done.
           </p>
         </div>
-        <button onClick={() => setShowNew(!showNew)}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 10, border: 'none', background: showNew ? 'var(--bg3)' : 'var(--brand)', color: showNew ? 'var(--text3)' : '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>
-          {showNew ? 'Cancel' : <><Plus size={14} /> New Sprint</>}
+        <button onClick={() => setShowNew(!showNew)} style={showNew ? { ...primaryBtn(false), cursor: 'pointer' } : primaryBtn()}>
+          {showNew ? 'Cancel' : <><Plus size={14} /> New plan</>}
         </button>
       </div>
 
-      {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
-        {[
-          { label: 'Active Sprints', value: sprints.filter(s => s.status === 'active').length, icon: <Play size={14} />, color: '#3b82f6' },
-          { label: 'Completed', value: sprints.filter(s => s.status === 'completed').length, icon: <CheckCircle2 size={14} />, color: '#10b981' },
-          { label: 'Avg Velocity', value: `${avgVelocity} pts`, icon: <TrendingUp size={14} />, color: 'var(--brand)' },
-          { label: 'Total Items', value: sprints.reduce((a, s) => a + s.items.length, 0), icon: <BarChart3 size={14} />, color: '#8b5cf6' },
-        ].map(s => (
-          <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
-            <div style={{ color: s.color }}>{s.icon}</div>
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>{s.value}</div>
-              <div style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 600 }}>{s.label}</div>
+      {plans.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
+          {[
+            { label: 'Plans in progress', value: totals.active, icon: <Play size={14} /> },
+            { label: 'Plans finished', value: totals.finished, icon: <CheckCircle2 size={14} /> },
+            { label: 'Items done', value: `${totals.done} of ${totals.items}`, icon: <ListTodo size={14} /> },
+          ].map(s => (
+            <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
+              <div style={{ color: 'var(--brand)' }}>{s.icon}</div>
+              <div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>{s.value}</div>
+                <div style={{ fontSize: 11, color: 'var(--text3)', fontWeight: 600 }}>{s.label}</div>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
-      {/* New Sprint */}
       {showNew && (
         <div style={cardBase}>
-          <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }}>Plan Sprint</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <input value={sprintName} onChange={e => setSprintName(e.target.value)} placeholder="Sprint name..."
-              style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 14, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-            <textarea value={sprintGoal} onChange={e => setSprintGoal(e.target.value)} placeholder="Sprint goal — what will the team deliver?" rows={2}
-              style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <span style={{ fontSize: 12, color: 'var(--text3)' }}>Duration:</span>
+          <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }}>New work plan</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text2)' }}>
+              Name
+              <input value={planName} onChange={e => setPlanName(e.target.value)} placeholder="e.g. December launch" autoFocus
+                style={{ ...field, width: '100%', marginTop: 4, fontSize: 14 }} />
+            </label>
+            <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--text2)' }}>
+              What should be finished by the end? <span style={{ fontWeight: 400, color: 'var(--text3)' }}>(optional)</span>
+              <textarea value={planGoal} onChange={e => setPlanGoal(e.target.value)} rows={2}
+                placeholder="e.g. New pricing page is live and the signup bugs are fixed"
+                style={{ ...field, width: '100%', marginTop: 4, resize: 'none' }} />
+            </label>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text2)' }}>How long:</span>
               {[7, 14, 21, 28].map(d => (
-                <button key={d} onClick={() => setDuration(d)}
-                  style={{ padding: '4px 12px', borderRadius: 6, border: 'none', background: duration === d ? 'var(--brand)' : 'var(--bg3)', color: duration === d ? '#fff' : 'var(--text3)', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-                  {d / 7}w
+                <button key={d} type="button" onClick={() => setDuration(d)} aria-pressed={duration === d}
+                  style={{ padding: '5px 12px', borderRadius: 8, border: '1px solid var(--border)', background: duration === d ? 'var(--brand)' : 'var(--bg3)', color: duration === d ? '#fff' : 'var(--text2)', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  {d / 7} {d === 7 ? 'week' : 'weeks'}
                 </button>
               ))}
             </div>
           </div>
-          <button onClick={createSprint} disabled={!sprintName.trim()}
-            style={{ width: '100%', marginTop: 12, padding: '10px', borderRadius: 10, border: 'none', background: sprintName.trim() ? 'var(--brand)' : 'var(--bg3)', color: sprintName.trim() ? '#fff' : 'var(--text3)', cursor: sprintName.trim() ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>
-            Create Sprint
+          <button onClick={createPlan} disabled={!planName.trim()} style={{ ...primaryBtn(!!planName.trim()), width: '100%', marginTop: 14 }}>
+            Create plan
           </button>
         </div>
       )}
 
-      {/* Sprint List */}
-      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
-        {sprints.map(s => {
-          const st = SPRINT_STATUS.find(x => x.key === s.status) || SPRINT_STATUS[0];
-          const done = s.items.filter(it => it.status === 'done').length;
-          return (
-            <button key={s.id} onClick={() => setActiveSprint(s.id)}
-              style={{ ...cardBase, padding: '10px 14px', cursor: 'pointer', border: activeSprint === s.id ? `2px solid var(--brand)` : '1px solid var(--border)', minWidth: 160, flexShrink: 0, textAlign: 'left' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                <span style={{ color: st.color }}>{st.icon}</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{s.name}</span>
-              </div>
-              <div style={{ fontSize: 10, color: 'var(--text3)' }}>
-                {s.items.length} items &middot; {done} done
-              </div>
-              <span style={pillStyle(st.color)}>{st.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      {plans.length === 0 && !showNew && (
+        <div style={{ ...cardBase, textAlign: 'center', padding: '36px 20px' }}>
+          <div style={{ width: 48, height: 48, borderRadius: 12, background: 'rgba(25,118,210,0.1)', color: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+            <CalendarRange size={24} />
+          </div>
+          <h2 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)', margin: '0 0 6px' }}>No work plans yet</h2>
+          <p style={{ color: 'var(--text3)', fontSize: 13, margin: '0 auto 16px', maxWidth: 460, lineHeight: 1.6 }}>
+            A work plan is a short stretch of time, usually 1 or 2 weeks. List what the team will finish,
+            say who's doing what, and move each item from To do to Done as work happens.
+          </p>
+          <button onClick={() => setShowNew(true)} style={primaryBtn()}><Plus size={14} /> Create your first plan</button>
+        </div>
+      )}
 
-      {/* Active Sprint Detail */}
+      {plans.length > 0 && (
+        <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+          {plans.map(p => {
+            const st = PLAN_STATUS.find(x => x.key === p.status) || PLAN_STATUS[0];
+            const done = p.items.filter(it => it.status === 'done').length;
+            const selected = current?.id === p.id;
+            return (
+              <button key={p.id} onClick={() => setSelectedId(p.id)} aria-pressed={selected}
+                style={{ ...cardBase, padding: '10px 14px', cursor: 'pointer', border: selected ? '2px solid var(--brand)' : '1px solid var(--border)', minWidth: 170, flexShrink: 0, textAlign: 'left', fontFamily: 'inherit' }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>{p.name}</div>
+                <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 6 }}>{done} of {p.items.length} done</div>
+                <span style={pill(st.color)}>{st.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {current && (
         <>
           <div style={cardBase}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-              <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
+              <div style={{ minWidth: 0 }}>
                 <h2 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)', margin: 0 }}>{current.name}</h2>
-                {current.goal && <p style={{ fontSize: 12, color: 'var(--text2)', margin: '4px 0 0' }}>{current.goal}</p>}
+                {current.goal && (
+                  <p style={{ fontSize: 12, color: 'var(--text2)', margin: '4px 0 0', display: 'flex', gap: 6, alignItems: 'flex-start' }}>
+                    <Target size={13} style={{ color: 'var(--brand)', flexShrink: 0, marginTop: 2 }} /> {current.goal}
+                  </p>
+                )}
+                <p style={{ fontSize: 11, color: 'var(--text3)', margin: '6px 0 0' }}>
+                  {current.startDate
+                    ? <>{fmtDay(current.startDate)} – {fmtDay(current.endDate)}{current.status !== 'completed' && daysLeft !== null && (daysLeft >= 0 ? ` · ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left` : ' · past its end date')}</>
+                    : `${(current.duration || 14) / 7} ${current.duration === 7 ? 'week' : 'weeks'} · dates are set when you start it`}
+                </p>
               </div>
-              <div style={{ display: 'flex', gap: 6 }}>
-                <select value={current.status} onChange={e => updateSprintStatus(current.id, e.target.value)}
-                  style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '5px 10px', color: 'var(--text)', fontSize: 11, fontFamily: 'inherit', outline: 'none' }}>
-                  {SPRINT_STATUS.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                {current.status === 'planning' && (
+                  <button onClick={() => setPlanStatus(current.id, 'active')} style={{ ...primaryBtn(), padding: '6px 12px', fontSize: 12 }}>
+                    <Play size={12} /> Start plan
+                  </button>
+                )}
+                <select value={current.status} onChange={e => setPlanStatus(current.id, e.target.value)} aria-label="Plan status"
+                  style={{ ...field, padding: '6px 10px', fontSize: 12 }}>
+                  {PLAN_STATUS.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
                 </select>
-                <button onClick={() => deleteSprint(current.id)}
-                  style={{ background: '#ef444414', border: '1px solid #ef444430', borderRadius: 8, padding: '5px 10px', color: '#ef4444', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit' }}>
-                  Delete
+                <button onClick={() => deletePlan(current.id)} title="Delete this plan" aria-label="Delete this plan"
+                  style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 8px', color: 'var(--text3)', cursor: 'pointer', display: 'flex' }}>
+                  <Trash2 size={14} />
                 </button>
               </div>
             </div>
 
-            {/* Sprint progress */}
-            <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--brand)' }}>{totalPoints}</div>
-                <div style={{ fontSize: 10, color: 'var(--text3)' }}>Total Points</div>
-              </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 20, fontWeight: 800, color: '#10b981' }}>{donePoints}</div>
-                <div style={{ fontSize: 10, color: 'var(--text3)' }}>Completed</div>
-              </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 20, fontWeight: 800, color: burndownPct === 100 ? '#10b981' : '#f59e0b' }}>{burndownPct}%</div>
-                <div style={{ fontSize: 10, color: 'var(--text3)' }}>Progress</div>
-              </div>
+            <div style={{ marginTop: 14, display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text2)', fontWeight: 600 }}>
+              <span>{doneCount} of {current.items.length} items done</span>
+              <span style={{ color: 'var(--brand)' }}>{progressPct}%</span>
             </div>
-            <div style={{ marginTop: 8, height: 6, background: 'var(--bg3)', borderRadius: 6 }}>
-              <div style={{ height: '100%', width: `${burndownPct}%`, background: burndownPct === 100 ? '#10b981' : 'var(--brand)', borderRadius: 6, transition: 'width 0.3s' }} />
+            <div style={{ marginTop: 6, height: 8, background: 'var(--bg3)', borderRadius: 8 }} role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
+              <div style={{ height: '100%', width: `${progressPct}%`, background: 'linear-gradient(90deg, #42A5F5, #1565C0)', borderRadius: 8, transition: 'width 0.3s' }} />
             </div>
 
-            {/* Tabs */}
-            <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
-              {['board', 'list'].map(t => (
-                <button key={t} onClick={() => setTab(t)}
-                  style={{ padding: '5px 14px', borderRadius: 6, border: 'none', background: tab === t ? 'var(--brand)' : 'var(--bg3)', color: tab === t ? '#fff' : 'var(--text3)', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', textTransform: 'capitalize' }}>
-                  {t}
+            <div style={{ display: 'flex', gap: 6, marginTop: 14, alignItems: 'center' }}>
+              {[['board', 'Board'], ['list', 'List']].map(([k, label]) => (
+                <button key={k} onClick={() => setTab(k)} aria-pressed={tab === k}
+                  style={{ padding: '5px 14px', borderRadius: 8, border: 'none', background: tab === k ? 'var(--brand)' : 'var(--bg3)', color: tab === k ? '#fff' : 'var(--text2)', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  {label}
                 </button>
               ))}
               <div style={{ flex: 1 }} />
               <button onClick={() => setShowAddItem(!showAddItem)}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 12px', borderRadius: 6, border: 'none', background: showAddItem ? 'var(--bg3)' : 'var(--brand)', color: showAddItem ? 'var(--text3)' : '#fff', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-                {showAddItem ? 'Cancel' : <><Plus size={12} /> Add Item</>}
+                style={showAddItem ? { ...primaryBtn(false), cursor: 'pointer', padding: '6px 12px', fontSize: 12 } : { ...primaryBtn(), padding: '6px 12px', fontSize: 12 }}>
+                {showAddItem ? 'Cancel' : <><Plus size={12} /> Add item</>}
               </button>
             </div>
           </div>
 
-          {/* Add item form */}
           {showAddItem && (
             <div style={cardBase}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <input value={itemTitle} onChange={e => setItemTitle(e.target.value)} placeholder="Item title..."
-                  style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-                  <select value={itemType} onChange={e => setItemType(e.target.value)}
-                    style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 11, fontFamily: 'inherit', outline: 'none' }}>
-                    {ITEM_TYPES.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>)}
+                <input value={itemTitle} onChange={e => setItemTitle(e.target.value)} placeholder="What needs doing? e.g. Fix the signup form" autoFocus
+                  onKeyDown={e => { if (e.key === 'Enter') addItem(current.id); }}
+                  style={{ ...field, width: '100%' }} />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
+                  <select value={itemType} onChange={e => setItemType(e.target.value)} aria-label="Kind of work" style={field}>
+                    {ITEM_TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
                   </select>
-                  <select value={itemPoints} onChange={e => setItemPoints(Number(e.target.value))}
-                    style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 11, fontFamily: 'inherit', outline: 'none' }}>
-                    {POINTS.map(p => <option key={p} value={p}>{p} pts</option>)}
+                  <select value={itemPoints} onChange={e => setItemPoints(Number(e.target.value))} aria-label="Size" style={field}>
+                    {SIZES.map(s => <option key={s.points} value={s.points}>{s.label} ({s.hint})</option>)}
                   </select>
-                  <input value={itemAssignee} onChange={e => setItemAssignee(e.target.value)} placeholder="Assignee..."
-                    style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 10px', color: 'var(--text)', fontSize: 11, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                  <select value={itemAssignee} onChange={e => setItemAssignee(e.target.value)} aria-label="Who is doing it" style={field}>
+                    <option value="">Not assigned</option>
+                    {assigneeOptions.map(n => <option key={n} value={n}>{n}</option>)}
+                  </select>
                 </div>
               </div>
-              <button onClick={() => addItem(current.id)} disabled={!itemTitle.trim()}
-                style={{ width: '100%', marginTop: 8, padding: '8px', borderRadius: 8, border: 'none', background: itemTitle.trim() ? 'var(--brand)' : 'var(--bg3)', color: itemTitle.trim() ? '#fff' : 'var(--text3)', cursor: itemTitle.trim() ? 'pointer' : 'default', fontSize: 12, fontWeight: 700, fontFamily: 'inherit' }}>
-                Add to Sprint
+              <button onClick={() => addItem(current.id)} disabled={!itemTitle.trim()} style={{ ...primaryBtn(!!itemTitle.trim()), width: '100%', marginTop: 10 }}>
+                Add to plan
               </button>
             </div>
           )}
 
-          {/* Board View */}
-          {tab === 'board' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
+          {current.items.length === 0 && !showAddItem && (
+            <div style={{ ...cardBase, textAlign: 'center', padding: 28 }}>
+              <p style={{ color: 'var(--text3)', fontSize: 13, margin: '0 0 12px' }}>This plan is empty. Add the things the team will finish in it.</p>
+              <button onClick={() => setShowAddItem(true)} style={primaryBtn()}><Plus size={14} /> Add the first item</button>
+            </div>
+          )}
+
+          {tab === 'board' && current.items.length > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10 }}>
               {ITEM_STATUS.map(col => {
-                const items = current.items.filter(it => it.status === col);
-                const colPts = items.reduce((a, it) => a + (it.points || 0), 0);
+                const items = current.items.filter(it => (it.status || 'todo') === col);
                 return (
                   <div key={col}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, padding: '0 4px' }}>
-                      <span style={{ fontSize: 10, fontWeight: 700, color: STATUS_COLORS[col], textTransform: 'uppercase' }}>{STATUS_LABELS[col]}</span>
-                      <span style={{ fontSize: 9, color: 'var(--text3)' }}>{items.length} &middot; {colPts}pts</span>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <span style={{ width: 8, height: 8, borderRadius: 4, background: STATUS_COLORS[col] }} />{STATUS_LABELS[col]}
+                      </span>
+                      <span style={{ fontSize: 11, color: 'var(--text3)' }}>{items.length}</span>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minHeight: 60 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minHeight: 60 }}>
                       {items.map(item => {
                         const type = ITEM_TYPES.find(t => t.key === item.type) || ITEM_TYPES[2];
-                        const nextIdx = ITEM_STATUS.indexOf(col);
-                        const nextStatus = nextIdx < ITEM_STATUS.length - 1 ? ITEM_STATUS[nextIdx + 1] : null;
+                        const idx = ITEM_STATUS.indexOf(col);
+                        const next = idx < ITEM_STATUS.length - 1 ? ITEM_STATUS[idx + 1] : null;
                         return (
-                          <div key={item.id} style={{ ...cardBase, padding: '8px 10px', borderLeft: `3px solid ${type.color}` }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 4 }}>
-                              <div style={{ flex: 1 }}>
-                                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>{item.title}</div>
-                                <div style={{ display: 'flex', gap: 4, marginTop: 3, flexWrap: 'wrap', alignItems: 'center' }}>
-                                  <span style={pillStyle(type.color)}>{type.emoji} {type.label}</span>
-                                  <span style={{ fontSize: 9, fontWeight: 800, color: 'var(--brand)' }}>{item.points}pts</span>
-                                  {item.assignee && <span style={{ fontSize: 8, color: 'var(--text3)' }}>{item.assignee}</span>}
-                                </div>
-                              </div>
-                              <div style={{ display: 'flex', gap: 2 }}>
-                                {nextStatus && (
-                                  <button onClick={() => moveItem(current.id, item.id, nextStatus)}
-                                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                                    title={`Move to ${STATUS_LABELS[nextStatus]}`}>
-                                    <ArrowRight size={10} />
+                          <div key={item.id} style={{ ...cardBase, padding: '10px 12px', borderLeft: `3px solid ${STATUS_COLORS[col]}` }}>
+                            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)', lineHeight: 1.4 }}>{item.title}</div>
+                            <div style={{ display: 'flex', gap: 4, marginTop: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                              <span style={pill('#1565C0')}>{type.label}</span>
+                              <span style={pill('#607D8B')}>{sizeOf(item.points).label}</span>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, gap: 6 }}>
+                              <span style={{ fontSize: 11, color: 'var(--text3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {item.assignee || 'Not assigned'}
+                              </span>
+                              <span style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+                                {next && (
+                                  <button onClick={() => moveItem(current.id, item.id, next)} title={`Move to ${STATUS_LABELS[next]}`} aria-label={`Move to ${STATUS_LABELS[next]}`}
+                                    style={{ background: 'var(--bg3)', border: 'none', borderRadius: 6, cursor: 'pointer', color: 'var(--brand)', padding: '3px 6px', display: 'flex', alignItems: 'center', gap: 3, fontSize: 10, fontWeight: 700, fontFamily: 'inherit' }}>
+                                    {STATUS_LABELS[next]} <ArrowRight size={10} />
                                   </button>
                                 )}
-                                <button onClick={() => removeItem(current.id, item.id)}
-                                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
-                                  onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
-                                  <Trash2 size={10} />
+                                <button onClick={() => removeItem(current.id, item.id)} title="Remove" aria-label="Remove item"
+                                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 2, display: 'flex' }}>
+                                  <Trash2 size={12} />
                                 </button>
-                              </div>
+                              </span>
                             </div>
                           </div>
                         );
                       })}
                       {items.length === 0 && (
                         <div style={{ padding: 12, borderRadius: 8, border: '1px dashed var(--border)', textAlign: 'center' }}>
-                          <span style={{ fontSize: 10, color: 'var(--text3)' }}>No items</span>
+                          <span style={{ fontSize: 11, color: 'var(--text3)' }}>Nothing here</span>
                         </div>
                       )}
                     </div>
@@ -350,33 +413,26 @@ export default function SprintPlanning() {
             </div>
           )}
 
-          {/* List View */}
-          {tab === 'list' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {current.items.length === 0 && (
-                <div style={{ ...cardBase, textAlign: 'center', padding: 30 }}>
-                  <p style={{ color: 'var(--text3)', fontSize: 12, margin: 0 }}>No items in this sprint</p>
-                </div>
-              )}
+          {tab === 'list' && current.items.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {current.items.map(item => {
                 const type = ITEM_TYPES.find(t => t.key === item.type) || ITEM_TYPES[2];
+                const status = item.status || 'todo';
                 return (
-                  <div key={item.id} style={{ ...cardBase, padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 14 }}>{type.emoji}</span>
-                    <div style={{ flex: 1 }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{item.title}</span>
-                      {item.assignee && <span style={{ fontSize: 10, color: 'var(--text3)', marginLeft: 8 }}>{item.assignee}</span>}
+                  <div key={item.id} style={{ ...cardBase, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{item.title}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>
+                        {type.label} · {sizeOf(item.points).label} · {item.assignee || 'Not assigned'}
+                      </div>
                     </div>
-                    <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--brand)' }}>{item.points}pts</span>
-                    <select value={item.status} onChange={e => moveItem(current.id, item.id, e.target.value)}
-                      style={{ background: `${STATUS_COLORS[item.status]}14`, border: `1px solid ${STATUS_COLORS[item.status]}44`, borderRadius: 6, padding: '2px 8px', color: STATUS_COLORS[item.status], fontSize: 9, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', outline: 'none' }}>
+                    <select value={status} onChange={e => moveItem(current.id, item.id, e.target.value)} aria-label="Status"
+                      style={{ ...field, padding: '4px 8px', fontSize: 11, fontWeight: 700, color: STATUS_COLORS[status] }}>
                       {ITEM_STATUS.map(s => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
                     </select>
-                    <button onClick={() => removeItem(current.id, item.id)}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
-                      onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
-                      <Trash2 size={12} />
+                    <button onClick={() => removeItem(current.id, item.id)} title="Remove" aria-label="Remove item"
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 2, display: 'flex' }}>
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 );
@@ -384,13 +440,6 @@ export default function SprintPlanning() {
             </div>
           )}
         </>
-      )}
-
-      {!current && sprints.length === 0 && (
-        <div style={{ ...cardBase, textAlign: 'center', padding: 40 }}>
-          <Zap size={32} style={{ color: 'var(--text3)', margin: '0 auto 8px' }} />
-          <p style={{ color: 'var(--text3)', fontSize: 13, margin: 0 }}>No sprints yet — create one to start planning</p>
-        </div>
       )}
     </div>
   );
