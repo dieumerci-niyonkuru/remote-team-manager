@@ -130,8 +130,8 @@ const translations = {
     rw: 'Imirimo',
   },
   'nav.team': {
-    en: 'Team',
-    fr: 'Équipe',
+    en: 'Team Members',
+    fr: 'Membres',
     rw: 'Itsinda',
   },
   'nav.chat': {
@@ -140,8 +140,8 @@ const translations = {
     rw: 'Ikiganiro',
   },
   'nav.schedule': {
-    en: 'Schedule',
-    fr: 'Planning',
+    en: 'Deadlines',
+    fr: 'Échéances',
     rw: 'Gahunda',
   },
   'nav.analytics': {
@@ -190,8 +190,8 @@ const translations = {
     rw: 'Umufasha wa AI',
   },
   'nav.integrations': {
-    en: 'Integrations',
-    fr: 'Intégrations',
+    en: 'Connected Apps',
+    fr: 'Applications connectées',
     rw: 'Guhuza',
   },
   'nav.audit': {
@@ -200,8 +200,8 @@ const translations = {
     rw: 'Inyandiko',
   },
   'nav.hr': {
-    en: 'HR',
-    fr: 'RH',
+    en: 'Employees',
+    fr: 'Employés',
     rw: 'Abakozi',
   },
   'nav.home': {
@@ -398,8 +398,8 @@ const translations = {
 
   // ─── Team ──────────────────────────────────────────────────
   'team.title': {
-    en: 'Team',
-    fr: 'Équipe',
+    en: 'Team Members',
+    fr: "Membres de l'équipe",
     rw: 'Itsinda',
   },
   'team.invite': {
@@ -905,8 +905,8 @@ const translations = {
     rw: "Ibibanza by'akazi",
   },
   'schedule.title': {
-    en: 'Schedule',
-    fr: 'Planning',
+    en: 'Deadlines',
+    fr: 'Échéances',
     rw: 'Gahunda',
   },
   'calendar.title': {
@@ -925,8 +925,8 @@ const translations = {
     rw: 'Shakisha',
   },
   'integrations.title': {
-    en: 'Integrations',
-    fr: 'Intégrations',
+    en: 'Connected Apps',
+    fr: 'Applications connectées',
     rw: 'Guhuza',
   },
   'activity.title': {
@@ -945,13 +945,13 @@ const translations = {
     rw: 'Ibikorwa byikora',
   },
   'okr.title': {
-    en: 'OKRs',
-    fr: 'OKR',
+    en: 'Goals & Key Results',
+    fr: 'Objectifs et résultats clés',
     rw: 'OKR',
   },
   'hr.title': {
-    en: 'Human Resources',
-    fr: 'Ressources humaines',
+    en: 'Employees',
+    fr: 'Employés',
     rw: 'Abakozi',
   },
 

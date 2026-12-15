@@ -210,7 +210,7 @@ export default function HR() {
     { id: 'directory', label: 'Directory', icon: Users },
     { id: 'jobs', label: 'Job Postings', icon: Briefcase },
     { id: 'leaves', label: 'Leave Management', icon: Calendar },
-    { id: 'orgchart', label: 'Org Chart', icon: Building2 },
+    { id: 'orgchart', label: 'Team Structure', icon: Building2 },
     { id: 'payroll', label: 'Payroll', icon: DollarSign },
   ];
 

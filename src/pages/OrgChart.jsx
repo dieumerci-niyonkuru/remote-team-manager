@@ -146,7 +146,7 @@ export default function OrgChart() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Network size={22} style={{ color: 'var(--brand)' }} /> Org Chart
+            <Network size={22} style={{ color: 'var(--brand)' }} /> Team Structure
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {people.length} people &middot; {Object.keys(deptCounts).length} departments

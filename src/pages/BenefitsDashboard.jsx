@@ -106,7 +106,7 @@ export default function BenefitsDashboard() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Heart size={22} color="var(--brand)" /> Benefits Dashboard
+            <Heart size={22} color="var(--brand)" /> Benefits
           </h1>
           <p style={{ fontSize: 12, color: 'var(--text2)', marginTop: 2 }}>Employee benefits enrollment & management</p>
         </div>

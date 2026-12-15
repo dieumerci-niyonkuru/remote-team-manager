@@ -155,7 +155,7 @@ const CONTACT = [
   { label: 'Email Support', desc: 'Get help from our team directly via email', value: 'dieumercin21@gmail.com', icon: Mail, href: 'mailto:dieumercin21@gmail.com', color: '#1565C0' },
   { label: 'Phone Support', desc: 'Call us for urgent inquiries and support', value: '+250 793 516 483', icon: Phone, href: 'tel:+250793516483', color: '#1565C0' },
   { label: 'Live Chat', desc: 'Chat with us directly inside the platform', value: 'Available in workspace', icon: MessageSquare, href: '/login', color: '#1565C0' },
-  { label: 'Service Desk', desc: 'Submit and track support tickets', value: 'Track your requests', icon: LifeBuoy, href: '/service-desk', color: '#1565C0' },
+  { label: 'Help Desk', desc: 'Submit and track support tickets', value: 'Track your requests', icon: LifeBuoy, href: '/service-desk', color: '#1565C0' },
 ];
 
 const FAQ_ITEMS = [

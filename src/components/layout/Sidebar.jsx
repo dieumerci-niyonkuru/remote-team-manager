@@ -6,32 +6,30 @@ import { useUIStore } from '../../store/uiStore';
 import { getT } from '../../i18n';
 import CreateWorkspaceModal from '../workspaces/CreateWorkspaceModal';
 import {
-  LayoutDashboard, Briefcase, FolderKanban, CheckSquare,
-  MessageSquare, Calendar, CalendarDays, FolderOpen, BookOpen,
-  Settings, Menu, X, ChevronLeft, ChevronDown, ChevronRight,
-  Users, Mail, PieChart, Target, Sparkles, Video,
-  Activity, Search, Zap, BarChart3, Timer, Brain, Map,
-  Receipt, FileText, AlertTriangle, CreditCard,
-  Shield, Rocket, Banknote, Building2,
-  Store, ShieldCheck, UserCheck, Headphones, Heart, Workflow,
-  Package, FileSignature, Network, Blocks,
+  LayoutDashboard, CheckSquare, FileText,
+  Settings, X, ChevronLeft, ChevronDown,
+  Users, Activity, Shield,
   LayoutTemplate, Clock, StickyNote, Mic, Bell, Palette,
   Keyboard, HelpCircle, LogOut, Trash2, Plus,
 } from 'lucide-react';
-import { Tooltip } from '../common/Tooltip';
 import { Badge } from '../common/Badge';
+import { NAV_SECTIONS, navLabel } from './navConfig';
 import FocusTrap from '../common/FocusTrap';
 
-function CollapsibleSection({ title, children, collapsed, defaultOpen = false }) {
-  const [open, setOpen] = useState(defaultOpen);
+function CollapsibleSection({ id, title, children, collapsed, containsActive = false }) {
+  const [open, setOpen] = useState(containsActive);
+  // Landing on a page inside this section (from search, a link, a bookmark)
+  // should reveal where you are instead of hiding it in a closed group.
+  useEffect(() => { if (containsActive) setOpen(true); }, [containsActive]);
   if (collapsed) {
-    return <>{children}</>;
+    return <div data-tour-section={id}>{children}</div>;
   }
   return (
-    <div>
+    <div data-tour-section={id}>
       <button
         onClick={() => setOpen(v => !v)}
-        data-section={title}
+        data-section={id}
+        aria-expanded={open}
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           width: '100%', padding: '6px 16px', margin: '12px 0 2px',
@@ -75,89 +73,28 @@ export default function Sidebar() {
   }, [showQuickTools]);
 
   const userRole = activeWorkspace?.role || user?.role || 'member';
-  const isAdmin = userRole === 'admin' || userRole === 'owner' || userRole === 'super_admin';
+  // activeWorkspace.role is the backend membership role: owner/manager/
+  // developer/viewer. "manager" is what the app calls Admin.
+  const isAdmin = ['owner', 'manager', 'admin', 'super_admin'].includes(userRole);
   // Platform Super Admin is a global capability (apps/accounts User.role),
   // not a per-workspace one — a workspace "owner" must not see it just for
   // owning their own workspace.
   const isSuperAdmin = user?.role === 'super_admin';
 
-  const mainLinks = [
-    { to: '/dashboard', label: t('nav.dashboard', 'Dashboard'), icon: <LayoutDashboard size={18} /> },
-    { to: '/projects', label: t('nav.projects', 'Projects'), icon: <FolderKanban size={18} /> },
-    { to: '/tasks', label: t('nav.tasks', 'Tasks'), icon: <CheckSquare size={18} /> },
-    { to: '/sprints', label: 'Sprints', icon: <Rocket size={18} /> },
-    { to: '/schedule', label: t('nav.schedule', 'Schedule'), icon: <CalendarDays size={18} /> },
-  ];
-
-  const commLinks = [
-    { to: '/chat', label: t('nav.chat', 'Chat'), icon: <MessageSquare size={18} /> },
-    { to: '/call', label: 'Video Call', icon: <Video size={18} /> },
-    { to: '/calendar', label: t('nav.calendar', 'Calendar'), icon: <Calendar size={18} /> },
-  ];
-
-  const teamLinks = [
-    { to: '/team', label: t('nav.team', 'Team'), icon: <Users size={18} /> },
-    { to: '/hr', label: 'HR', icon: <Users size={18} /> },
-    { to: '/invitations', label: t('invitations.title', 'Invitations'), icon: <Mail size={18} />, badge: true },
-    { to: '/org-chart', label: 'Org Chart', icon: <Network size={18} /> },
-  ];
-
-  const financeLinks = [
-    { to: '/invoices', label: 'Invoices', icon: <CreditCard size={18} /> },
-    { to: '/payroll', label: 'Payroll', icon: <Banknote size={18} /> },
-    { to: '/expenses', label: 'Expenses', icon: <Receipt size={18} /> },
-    { to: '/contracts', label: 'Contracts', icon: <FileSignature size={18} /> },
-    { to: '/proposals', label: 'Proposals', icon: <FileText size={18} /> },
-  ];
-
-  const knowledgeLinks = [
-    { to: '/wiki', label: t('nav.wiki', 'Wiki'), icon: <BookOpen size={18} /> },
-    { to: '/files', label: t('nav.files', 'Files'), icon: <FolderOpen size={18} /> },
-    { to: '/knowledge', label: 'Knowledge Base', icon: <Brain size={18} /> },
-    { to: '/meetings', label: 'Meeting Notes', icon: <FileText size={18} /> },
-  ];
-
-  const opsLinks = [
-    { to: '/clients', label: 'Clients', icon: <Building2 size={18} /> },
-    { to: '/vendors', label: 'Vendors', icon: <Store size={18} /> },
-    { to: '/service-desk', label: 'Service Desk', icon: <Headphones size={18} /> },
-    { to: '/sla', label: 'SLA Monitor', icon: <ShieldCheck size={18} /> },
-    { to: '/incidents', label: 'Incidents', icon: <AlertTriangle size={18} /> },
-    { to: '/assets', label: 'Assets', icon: <Package size={18} /> },
-  ];
-
-  const toolsLinks = [
-    { to: '/okr', label: t('okr.title', 'OKRs'), icon: <Target size={18} /> },
-    { to: '/roadmap', label: 'Roadmap', icon: <Map size={18} /> },
-    { to: '/time-tracker', label: 'Time Tracker', icon: <Timer size={18} /> },
-    { to: '/automations', label: 'Automations', icon: <Zap size={18} /> },
-    { to: '/workflow-builder', label: 'Workflows', icon: <Workflow size={18} /> },
-    { to: '/ai', label: t('nav.ai_assistant', 'AI Assistant'), icon: <Sparkles size={18} /> },
-    { to: '/analytics', label: t('nav.analytics', 'Analytics'), icon: <PieChart size={18} /> },
-    { to: '/integrations', label: 'Integrations', icon: <Blocks size={18} /> },
-  ];
-
-  const moreLinks = [
-    { to: '/workspaces', label: 'Workspaces', icon: <Briefcase size={18} /> },
-    { to: '/templates', label: 'Templates', icon: <LayoutTemplate size={18} /> },
-    { to: '/polls', label: 'Polls', icon: <BarChart3 size={18} /> },
-    { to: '/surveys', label: 'Surveys', icon: <BarChart3 size={18} /> },
-    { to: '/goals', label: 'Goals', icon: <Target size={18} /> },
-    { to: '/leaves', label: 'Leave Tracker', icon: <Calendar size={18} /> },
-    { to: '/benefits', label: 'Benefits', icon: <Heart size={18} /> },
-    { to: '/interviews', label: 'Interviews', icon: <UserCheck size={18} /> },
-    { to: '/search', label: 'Search', icon: <Search size={18} /> },
-  ];
-
   const adminLinks = [
-    ...(isSuperAdmin ? [{ to: '/super-admin', label: 'Super Admin', icon: <Shield size={18} /> }] : []),
+    ...(isSuperAdmin ? [{ to: '/super-admin', label: 'Super Admin', icon: Shield, desc: 'Manage the whole platform' }] : []),
     ...(isAdmin ? [
-      { to: '/settings', label: t('nav.settings', 'Settings'), icon: <Settings size={18} /> },
-      { to: '/activity', label: 'Activity', icon: <Activity size={18} /> },
+      { to: '/settings', i18n: 'nav.settings', label: 'Settings', icon: Settings, desc: 'Workspace settings and permissions' },
+      { to: '/activity', label: 'Activity', icon: Activity, desc: 'Everything that changed, and who changed it' },
     ] : []),
   ];
 
-  const SidebarContent = () => (
+  const isActiveLink = (to) => location.pathname === to || location.pathname.startsWith(`${to}/`);
+
+  // A plain element, not a component defined in here: a component created on
+  // every render would remount the whole nav each time the route or store
+  // changed, snapping every open section shut.
+  const sidebarContent = (
     <div className="flex flex-col h-full" style={{ background: 'var(--bg2)', color: 'var(--text2)', borderRight: '1px solid var(--border)', transition: 'all 0.3s' }}>
 
       {/* Workspace Switcher */}
@@ -217,53 +154,33 @@ export default function Sidebar() {
 
       {/* Nav Content */}
       <div className="flex-1 overflow-y-auto py-2 custom-scrollbar">
-        {/* Main */}
-        {!collapsed && <SectionLabel>Main</SectionLabel>}
-        {collapsed && <Divider />}
-        <NavGroup links={mainLinks} collapsed={collapsed} />
-
-        {/* Communication */}
-        {!collapsed && <SectionLabel>Communication</SectionLabel>}
-        {collapsed && <Divider />}
-        <NavGroup links={commLinks} collapsed={collapsed} />
-
-        {/* Team */}
-        {!collapsed && <SectionLabel>Team & HR</SectionLabel>}
-        {collapsed && <Divider />}
-        <NavGroup links={teamLinks} collapsed={collapsed} />
-
-        {/* Collapsible: Finance */}
-        <CollapsibleSection title="Finance" collapsed={collapsed}>
-          <NavGroup links={financeLinks} collapsed={collapsed} />
-        </CollapsibleSection>
-
-        {/* Collapsible: Knowledge */}
-        <CollapsibleSection title="Knowledge" collapsed={collapsed}>
-          <NavGroup links={knowledgeLinks} collapsed={collapsed} />
-        </CollapsibleSection>
-
-        {/* Collapsible: Operations */}
-        <CollapsibleSection title="Operations" collapsed={collapsed}>
-          <NavGroup links={opsLinks} collapsed={collapsed} />
-        </CollapsibleSection>
-
-        {/* Collapsible: Tools */}
-        <CollapsibleSection title="Tools & Analytics" collapsed={collapsed}>
-          <NavGroup links={toolsLinks} collapsed={collapsed} />
-        </CollapsibleSection>
-
-        {/* Collapsible: More */}
-        <CollapsibleSection title="More" collapsed={collapsed}>
-          <NavGroup links={moreLinks} collapsed={collapsed} />
-        </CollapsibleSection>
+        {NAV_SECTIONS.map(section => (
+          section.fixed ? (
+            <div key={section.id} data-tour-section={section.id}>
+              {!collapsed && <SectionLabel>{section.title}</SectionLabel>}
+              {collapsed && <Divider />}
+              <NavGroup links={section.links} collapsed={collapsed} t={t} />
+            </div>
+          ) : (
+            <CollapsibleSection
+              key={section.id}
+              id={section.id}
+              title={section.title}
+              collapsed={collapsed}
+              containsActive={section.links.some(l => isActiveLink(l.to))}
+            >
+              <NavGroup links={section.links} collapsed={collapsed} t={t} />
+            </CollapsibleSection>
+          )
+        ))}
 
         {/* Admin */}
-        {(isAdmin || isSuperAdmin) && adminLinks.length > 0 && (
-          <>
-            {!collapsed && <SectionLabel style={{ color: '#dc2626' }}>Admin</SectionLabel>}
+        {adminLinks.length > 0 && (
+          <div data-tour-section="admin">
+            {!collapsed && <SectionLabel>Admin</SectionLabel>}
             {collapsed && <Divider />}
-            <NavGroup links={adminLinks} collapsed={collapsed} />
-          </>
+            <NavGroup links={adminLinks} collapsed={collapsed} t={t} />
+          </div>
         )}
       </div>
 
@@ -413,10 +330,10 @@ export default function Sidebar() {
         <div className="relative h-full">
           {mobileOpen ? (
             <FocusTrap>
-              <SidebarContent />
+              {sidebarContent}
             </FocusTrap>
           ) : (
-            <SidebarContent />
+            sidebarContent
           )}
 
           <button
@@ -452,42 +369,46 @@ function Divider() {
   return <div style={{ height: 1, background: 'var(--border)', margin: '12px 16px' }} />;
 }
 
-function NavGroup({ links, collapsed }) {
+function NavGroup({ links, collapsed, t }) {
   return (
     <div className="flex flex-col gap-0.5 px-2">
-      {links.map((link) => (
-        <NavLink
-          key={link.to}
-          to={link.to}
-          style={({ isActive }) => ({
-            borderRadius: tokens.radius.md,
-            background: isActive ? 'rgba(25,118,210,0.1)' : 'transparent',
-          })}
-          className={({ isActive }) => `
-            flex items-center gap-3 px-3 py-1.5 transition-all duration-200 group relative min-h-[34px]
-            ${isActive ? 'font-bold' : 'hover:opacity-90'}
-            ${collapsed ? 'justify-center' : ''}
-          `}
-          title={collapsed ? link.label : ''}
-        >
-          {({ isActive }) => (
-            <Tooltip content={link.label} position="right">
+      {links.map((link) => {
+        const label = navLabel(link, t);
+        const Icon = link.icon;
+        return (
+          <NavLink
+            key={link.to}
+            to={link.to}
+            style={({ isActive }) => ({
+              borderRadius: tokens.radius.md,
+              background: isActive ? 'rgba(25,118,210,0.1)' : 'transparent',
+            })}
+            className={({ isActive }) => `
+              flex items-center gap-3 px-3 py-1.5 transition-all duration-200 group relative min-h-[34px]
+              ${isActive ? 'font-bold' : 'hover:opacity-90'}
+              ${collapsed ? 'justify-center' : ''}
+            `}
+            // Hover text explains the page in plain words; with the sidebar
+            // collapsed to icons it also has to carry the name.
+            title={collapsed ? `${label} — ${link.desc}` : link.desc}
+          >
+            {({ isActive }) => (
               <div className="flex items-center gap-3 w-full relative" style={{ color: isActive ? 'var(--brand)' : 'var(--text3)' }}>
                 {isActive && (
                   <div className="absolute" style={{ left: -8, top: '50%', transform: 'translateY(-50%)', width: 3, height: 20, background: 'var(--brand)', borderRadius: '0 2px 2px 0' }} />
                 )}
-                <span className="shrink-0">{link.icon}</span>
+                <span className="shrink-0"><Icon size={18} /></span>
                 {!collapsed && (
-                  <span className="flex-1 truncate" style={{ fontSize: 13, fontWeight: isActive ? 700 : 500 }}>{link.label}</span>
+                  <span className="flex-1 truncate" style={{ fontSize: 13, fontWeight: isActive ? 700 : 500 }}>{label}</span>
                 )}
                 {link.badge && !collapsed && (
                   <Badge variant="primary" size="xs">New</Badge>
                 )}
               </div>
-            </Tooltip>
-          )}
-        </NavLink>
-      ))}
+            )}
+          </NavLink>
+        );
+      })}
     </div>
   );
 }

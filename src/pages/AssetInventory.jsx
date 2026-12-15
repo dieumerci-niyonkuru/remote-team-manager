@@ -120,7 +120,7 @@ export default function AssetInventory() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Package size={22} style={{ color: 'var(--brand)' }} /> Asset Inventory
+            <Package size={22} style={{ color: 'var(--brand)' }} /> Equipment
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {assets.length} assets &middot; Track hardware, licenses, and subscriptions

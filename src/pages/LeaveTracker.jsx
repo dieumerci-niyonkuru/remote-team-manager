@@ -104,7 +104,7 @@ export default function LeaveTracker() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <CalendarOff size={22} style={{ color: 'var(--brand)' }} /> Leave Tracker
+            <CalendarOff size={22} style={{ color: 'var(--brand)' }} /> Time Off
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {data.requests.length} requests &middot; {onLeaveToday.length} on leave today

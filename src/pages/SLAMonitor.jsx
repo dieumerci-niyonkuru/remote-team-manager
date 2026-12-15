@@ -97,9 +97,9 @@ export default function SLAMonitor() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ShieldCheck size={22} style={{ color: '#10b981' }} /> SLA Monitor
+            <ShieldCheck size={22} style={{ color: 'var(--brand)' }} /> Response Times
           </h1>
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{data.slas.length} SLAs &middot; {stats.compliance}% compliance</p>
+          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{data.slas.length} response targets &middot; {stats.compliance}% met on time</p>
         </div>
         <button onClick={() => setShowAdd(!showAdd)}
           style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 10, border: 'none', background: showAdd ? 'var(--bg3)' : 'var(--brand)', color: showAdd ? 'var(--text3)' : '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>

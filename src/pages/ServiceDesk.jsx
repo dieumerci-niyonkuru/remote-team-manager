@@ -115,7 +115,7 @@ export default function ServiceDesk() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Headphones size={22} color="var(--brand)" /> Service Desk
+            <Headphones size={22} color="var(--brand)" /> Help Desk
           </h1>
           <p style={{ fontSize: 12, color: 'var(--text2)', marginTop: 2 }}>Internal IT help desk & support tickets</p>
         </div>

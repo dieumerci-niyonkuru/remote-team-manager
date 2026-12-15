@@ -28,7 +28,7 @@ const QUICK_LINKS = [
   { label: 'Chat', icon: <MessageSquare size={18} />, to: '/chat', color: '#2196F3', desc: 'Team messaging' },
   { label: 'Files', icon: <FileText size={18} />, to: '/files', color: '#f59e0b', desc: 'Shared files' },
   { label: 'Calendar', icon: <Calendar size={18} />, to: '/calendar', color: '#ec4899', desc: 'Schedule & events' },
-  { label: 'OKRs', icon: <Target size={18} />, to: '/okr', color: '#ef4444', desc: 'Goals & results' },
+  { label: 'Goals & Key Results', icon: <Target size={18} />, to: '/okr', color: '#ef4444', desc: 'Goals & results' },
   { label: 'Analytics', icon: <BarChart3 size={18} />, to: '/analytics', color: '#6366f1', desc: 'Performance data' },
 ];
 
