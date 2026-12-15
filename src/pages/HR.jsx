@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
-import { hr, ws, unwrapData } from '../services/api';
+import { hr, ws, timeOff, unwrapData } from '../services/api';
+import { TimeOffBoard } from './LeaveTracker';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
 import { format } from 'date-fns';
@@ -36,26 +37,13 @@ function HoverCard({ children, style = {}, onClick }) {
   );
 }
 
-function getStoredLeaves() {
-  try { return JSON.parse(localStorage.getItem('rtm-hr-leaves') || '[]'); } catch { return []; }
-}
-function saveLeaves(leaves) {
-  try { localStorage.setItem('rtm-hr-leaves', JSON.stringify(leaves)); } catch {}
-}
 const emptyJobForm = { title: '', department: '', job_type: 'Full-time', location: '', deadline: '', skills: '', apply_url: '', description: '', requirements: '' };
 
-// Blue-only status colours (brand rule); the icon and word carry the meaning.
-const LEAVE_STATUS = {
-  pending: { color: '#42A5F5', label: 'Pending' },
-  approved: { color: '#1565C0', label: 'Approved' },
-  rejected: { color: '#78909C', label: 'Declined' },
-};
 const jobPill = (open) => (open
   ? pillStyle('#1565C0', 'rgba(21,101,192,0.1)')
   : pillStyle('#78909C', 'rgba(120,144,156,0.12)'));
 
 const DEPARTMENTS = ['Engineering', 'Product', 'Design', 'Marketing', 'Sales', 'HR', 'Finance', 'Operations', 'Support', 'Legal'];
-const LEAVE_TYPES = ['Vacation', 'Sick Leave', 'Personal', 'Parental', 'Bereavement', 'Jury Duty'];
 const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Internship'];
 
 export default function HR() {
@@ -93,9 +81,7 @@ export default function HR() {
   const isHRAdmin = activeWorkspace?.role === 'owner' || activeWorkspace?.role === 'manager';
   const canManageJobs = isHRAdmin;
 
-  const [showLeaveModal, setShowLeaveModal] = useState(false);
-  const [leaveForm, setLeaveForm] = useState({ employee: '', type: 'Vacation', start: '', end: '', reason: '' });
-  const [leaves, setLeaves] = useState(() => getStoredLeaves());
+  const [pendingTimeOff, setPendingTimeOff] = useState(0);
 
   useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
 
@@ -106,12 +92,13 @@ export default function HR() {
     const wid = activeWorkspace.id;
     setLoading(true);
     const asList = (r) => (Array.isArray(unwrapData(r)) ? unwrapData(r) : []);
-    const [empRes, memRes, jobRes] = await Promise.allSettled([hr.employees(wid), ws.members(wid), hr.jobs(wid)]);
+    const [empRes, memRes, jobRes, offRes] = await Promise.allSettled([hr.employees(wid), ws.members(wid), hr.jobs(wid), timeOff.list(wid)]);
     setLoadError(empRes.status !== 'fulfilled');
     setEmployees(empRes.status === 'fulfilled' ? asList(empRes.value) : []);
     setMembers(memRes.status === 'fulfilled' ? asList(memRes.value) : []);
     setJobsUnavailable(jobRes.status !== 'fulfilled');
     setJobs(jobRes.status === 'fulfilled' ? asList(jobRes.value) : []);
+    setPendingTimeOff(offRes.status === 'fulfilled' ? asList(offRes.value).filter(r => r.status === 'pending').length : 0);
     setLoading(false);
   };
 
@@ -167,24 +154,6 @@ export default function HR() {
     }
   };
 
-  const handleAddLeave = () => {
-    if (!leaveForm.employee.trim() || !leaveForm.start) return;
-    const newLeave = { id: Date.now(), ...leaveForm, status: 'pending', created: new Date().toISOString() };
-    const updated = [newLeave, ...leaves];
-    setLeaves(updated);
-    saveLeaves(updated);
-    setShowLeaveModal(false);
-    setLeaveForm({ employee: '', type: 'Vacation', start: '', end: '', reason: '' });
-    toast.success('Leave request submitted!');
-  };
-
-  const updateLeaveStatus = (id, status) => {
-    const updated = leaves.map(l => l.id === id ? { ...l, status } : l);
-    setLeaves(updated);
-    saveLeaves(updated);
-    toast.success(`Leave ${status}`);
-  };
-
   const removeJob = async (id) => {
     try {
       await hr.deleteJob(id);
@@ -223,7 +192,7 @@ export default function HR() {
   const TABS = [
     { id: 'directory', label: 'Directory', icon: Users },
     { id: 'jobs', label: 'Job Postings', icon: Briefcase },
-    { id: 'leaves', label: 'Leave Management', icon: Calendar },
+    { id: 'leaves', label: 'Time Off', icon: Calendar },
     { id: 'orgchart', label: 'Team Structure', icon: Building2 },
     // Pay is private, so only admins get this tab.
     ...(isHRAdmin ? [{ id: 'payroll', label: 'Payroll', icon: DollarSign }] : []),
@@ -241,7 +210,6 @@ export default function HR() {
         <div style={{ display: 'flex', gap: 8 }}>
           {activeTab === 'directory' && isHRAdmin && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowAddModal(true)}>Add Employee</Button>}
           {activeTab === 'jobs' && canManageJobs && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowJobModal(true)}>Post Job</Button>}
-          {activeTab === 'leaves' && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowLeaveModal(true)}>Request Leave</Button>}
         </div>
       </div>
 
@@ -272,7 +240,7 @@ export default function HR() {
           { label: 'Online Now', value: onlineCount, icon: <UserCheck size={16} /> },
           { label: 'Departments', value: deptCount || '—', icon: <Building2 size={16} /> },
           { label: 'Open Jobs', value: jobs.filter(j => j.is_active).length, icon: <Briefcase size={16} /> },
-          { label: 'Pending Leaves', value: leaves.filter(l => l.status === 'pending').length, icon: <Calendar size={16} /> },
+          { label: 'Time Off Waiting', value: pendingTimeOff, icon: <Calendar size={16} /> },
         ].map((s, i) => (
           <HoverCard key={i}>
             <div className="flex items-center justify-between mb-2">
@@ -424,63 +392,7 @@ export default function HR() {
           )}
 
           {/* ===== LEAVE MANAGEMENT TAB ===== */}
-          {activeTab === 'leaves' && (
-            <div className="space-y-4">
-              {/* Leave Stats */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {[
-                  { label: 'Pending', count: leaves.filter(l => l.status === 'pending').length, color: LEAVE_STATUS.pending.color, icon: <Clock size={14} /> },
-                  { label: 'Approved', count: leaves.filter(l => l.status === 'approved').length, color: LEAVE_STATUS.approved.color, icon: <CheckCircle2 size={14} /> },
-                  { label: 'Declined', count: leaves.filter(l => l.status === 'rejected').length, color: LEAVE_STATUS.rejected.color, icon: <XCircle size={14} /> },
-                  { label: 'Total', count: leaves.length, color: 'var(--brand)', icon: <Calendar size={14} /> },
-                ].map((s, i) => (
-                  <div key={i} style={miniCard}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                      <span style={{ color: s.color }}>{s.icon}</span>
-                      <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase' }}>{s.label}</span>
-                    </div>
-                    <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.count}</div>
-                  </div>
-                ))}
-              </div>
-
-              {leaves.length === 0 ? (
-                <EmptyState icon={<Calendar size={24} />} title="No leave requests" description="Submit a leave request to get started." actionLabel="Request Leave" onAction={() => setShowLeaveModal(true)} />
-              ) : (
-                <div style={cardBase}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {leaves.map((leave, i) => {
-                      const statusIcons = { pending: <Clock size={12} />, approved: <CheckCircle2 size={12} />, rejected: <XCircle size={12} /> };
-                      const c = (LEAVE_STATUS[leave.status] || LEAVE_STATUS.pending).color;
-                      return (
-                        <div key={leave.id || i} style={{ ...miniCard, borderLeft: `3px solid ${c}` }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                            <div style={{ flex: 1, minWidth: 150 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{leave.employee}</span>
-                                <span style={pillStyle(c, `${c}15`)}>{statusIcons[leave.status]} {(LEAVE_STATUS[leave.status] || LEAVE_STATUS.pending).label}</span>
-                              </div>
-                              <div style={{ display: 'flex', gap: 12, fontSize: 11, color: 'var(--text3)' }}>
-                                <span><Badge variant="secondary">{leave.type}</Badge></span>
-                                <span>{leave.start}{leave.end ? ` → ${leave.end}` : ''}</span>
-                              </div>
-                              {leave.reason && <p style={{ fontSize: 11, color: 'var(--text3)', margin: '4px 0 0' }}>{leave.reason}</p>}
-                            </div>
-                            {leave.status === 'pending' && (
-                              <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                                <Button variant="primary" size="sm" leftIcon={<CheckCircle2 size={12} />} onClick={() => updateLeaveStatus(leave.id, 'approved')}>Approve</Button>
-                                <Button variant="ghost" size="sm" leftIcon={<XCircle size={12} />} onClick={() => updateLeaveStatus(leave.id, 'rejected')}>Decline</Button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+          {activeTab === 'leaves' && <TimeOffBoard embedded />}
 
           {/* ===== ORG CHART TAB ===== */}
           {activeTab === 'orgchart' && (
@@ -712,23 +624,6 @@ export default function HR() {
         );
       })()}
 
-      {/* Request Leave Modal */}
-      <Modal isOpen={showLeaveModal} onClose={() => setShowLeaveModal(false)} title="Request Leave"
-        footer={<div className="flex gap-2 justify-end"><Button variant="ghost" onClick={() => setShowLeaveModal(false)}>Cancel</Button><Button variant="primary" onClick={handleAddLeave}>Submit Request</Button></div>}>
-        <div className="space-y-4">
-          <div><label style={labelStyle}>Employee Name *</label><input value={leaveForm.employee} onChange={e => setLeaveForm({...leaveForm, employee: e.target.value})} placeholder="Your name" style={inputStyle} /></div>
-          <div><label style={labelStyle}>Leave Type</label>
-            <select value={leaveForm.type} onChange={e => setLeaveForm({...leaveForm, type: e.target.value})} style={inputStyle}>
-              {LEAVE_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-            </select>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label style={labelStyle}>Start Date *</label><input type="date" value={leaveForm.start} onChange={e => setLeaveForm({...leaveForm, start: e.target.value})} style={inputStyle} /></div>
-            <div><label style={labelStyle}>End Date</label><input type="date" value={leaveForm.end} onChange={e => setLeaveForm({...leaveForm, end: e.target.value})} style={inputStyle} /></div>
-          </div>
-          <div><label style={labelStyle}>Reason</label><textarea value={leaveForm.reason} onChange={e => setLeaveForm({...leaveForm, reason: e.target.value})} placeholder="Optional reason..." rows={2} style={{ ...inputStyle, resize: 'vertical' }} /></div>
-        </div>
-      </Modal>
     </div>
   );
 }

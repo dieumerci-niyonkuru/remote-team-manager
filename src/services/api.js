@@ -158,6 +158,18 @@ export const hr = {
   payroll: () => api.get('/payroll/'),
 };
 
+// Time off is shared with the workspace; changes also arrive live over
+// /ws/time-off/<workspace id>/.
+export const timeOff = {
+  list: (wid) => api.get('/leave-requests/', { params: { workspace: wid } }),
+  create: (d) => api.post('/leave-requests/', d),
+  update: (id, d) => api.patch(`/leave-requests/${id}/`, d),
+  approve: (id) => api.post(`/leave-requests/${id}/approve/`),
+  decline: (id, note) => api.post(`/leave-requests/${id}/decline/`, { note }),
+  cancel: (id) => api.post(`/leave-requests/${id}/cancel/`),
+  remove: (id) => api.delete(`/leave-requests/${id}/`),
+};
+
 export const files = {
   list: params => api.get('/file-attachments/', { params }),
   upload: d => api.post('/file-attachments/', d, { headers: { 'Content-Type': 'multipart/form-data' } }),
