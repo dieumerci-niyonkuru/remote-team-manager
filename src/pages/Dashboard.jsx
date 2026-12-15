@@ -12,9 +12,10 @@ import {
   Sparkles, FolderOpen, Zap, Search, Phone, Activity,
   Heart, Shield, Flame, AlertTriangle, Scale, Globe,
   Inbox, Bell, Filter, Settings, X, UserPlus, Link2, ExternalLink, ChevronDown,
-  Rocket, PlayCircle
+  Rocket, PlayCircle, Plus, Check, Briefcase
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import CreateWorkspaceModal from '../components/workspaces/CreateWorkspaceModal';
 import FocusTimerWidget from '../components/dashboard/FocusTimer';
 import TeamPulse from '../components/dashboard/TeamPulse';
 import StandupBot from '../components/dashboard/StandupBot';
@@ -49,7 +50,8 @@ const heroQuickActions = [
 ];
 
 export default function Dashboard() {
-  const { user, activeWorkspace, lang = 'en', setTourOpen } = useStore();
+  const { user, activeWorkspace, workspaces = [], setActiveWorkspace, lang = 'en', setTourOpen } = useStore();
+  const [showCreateWs, setShowCreateWs] = useState(false);
   const t = getT(lang);
   const navigate = useNavigate();
 
@@ -218,33 +220,74 @@ export default function Dashboard() {
   const projectCount = projects.length;
   const onlineMembers = members.filter(m => m.is_online);
 
-  if (!activeWorkspace) {
-    return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ textAlign: 'center', maxWidth: 400 }}>
-          <div className="dash-empty-icon">
-            <LayoutDashboard size={28} style={{ color: 'var(--brand)' }} />
-          </div>
-          <h2 className="dash-empty-title">No Workspace Selected</h2>
-          <p className="dash-empty-desc">Create or select a workspace to get started.</p>
-          <Link to="/workspaces" className="dash-empty-btn">
-            Go to Workspaces <ArrowRight size={14} />
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <LoadingSpinner size={32} />
-      </div>
-    );
-  }
+  // Until a workspace has real work in it, a wall of zero-value stat cards
+  // just looks broken — show a guided setup checklist instead.
+  const isEmptyWorkspace = tasks.length === 0;
+  const setupSteps = [
+    { title: 'Create your first project', desc: 'Group related work and track its progress', to: '/projects', icon: FolderKanban, done: projectCount > 0 },
+    { title: 'Add a task', desc: 'Assign it, set a deadline, move it across the board', to: '/tasks', icon: CheckSquare, done: tasks.length > 0 },
+    { title: 'Invite your teammates', desc: 'Chat, meet and get work done together', to: '/invitations', icon: UserPlus, done: members.length > 1 },
+  ];
+  const setupDone = setupSteps.filter(s => s.done).length;
 
   return (
     <div className="dash-root">
+      {!activeWorkspace ? (
+        <div className="dash-welcome">
+          <div className="dash-welcome-card">
+            <span className="dash-welcome-badge">
+              👋 {workspaces.length > 0 ? `Welcome back, ${firstName}` : `Welcome to RemoTeam, ${firstName}`}
+            </span>
+            <h1 className="dash-welcome-title">
+              {workspaces.length > 0 ? 'Pick a workspace to open' : "Let's create your first workspace"}
+            </h1>
+            <p className="dash-welcome-desc">
+              A workspace is home for one team: its projects, tasks, chat and meetings, all in one place. Setting one up takes about a minute.
+            </p>
+            <div className="dash-welcome-actions">
+              <button className="dash-hero-btn-primary" onClick={() => setShowCreateWs(true)}>
+                <Plus size={15} /> {workspaces.length > 0 ? 'Create a new workspace' : 'Create your first workspace'}
+              </button>
+              <button className="dash-hero-btn-secondary" onClick={() => setTourOpen(true)}>
+                <PlayCircle size={15} /> Watch Tutorial
+              </button>
+            </div>
+
+            {workspaces.length > 0 && (
+              <div className="dash-welcome-open">
+                <span className="dash-welcome-open-label">Open one of your workspaces</span>
+                {workspaces.map(w => (
+                  <button key={w.id} className="dash-welcome-open-item" onClick={() => setActiveWorkspace(w)}>
+                    <span className="dash-welcome-ws-avatar">{(w.name || 'W').charAt(0).toUpperCase()}</span>
+                    <span className="dash-welcome-ws-name">{w.name}</span>
+                    <ArrowRight size={14} />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="dash-welcome-steps">
+              {[
+                { icon: Briefcase, title: 'Create a workspace', desc: 'One for each team or client' },
+                { icon: FolderKanban, title: 'Add projects & tasks', desc: 'Plan work on boards or lists' },
+                { icon: UserPlus, title: 'Invite your team', desc: 'Chat, meet and ship together' },
+              ].map((s, i) => (
+                <div key={s.title} className="dash-welcome-step">
+                  <span className="dash-welcome-step-icon"><s.icon size={16} /></span>
+                  <div>
+                    <div className="dash-welcome-step-title">{i + 1}. {s.title}</div>
+                    <div className="dash-welcome-step-desc">{s.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : loading ? (
+        <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <LoadingSpinner size={32} />
+        </div>
+      ) : (
       <div className="dash-container">
 
         {/* ── Hero ── */}
@@ -293,6 +336,38 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {isEmptyWorkspace ? (
+          <div className="dash-card dash-setup">
+            <div className="dash-setup-head">
+              <div>
+                <h2 className="dash-setup-title">Let's set up {activeWorkspace.name}</h2>
+                <p className="dash-setup-desc">Your stats, activity and team insights will appear here as soon as there's work in this workspace.</p>
+              </div>
+              <span className="dash-setup-progress">{setupDone} of {setupSteps.length} done</span>
+            </div>
+            <div className="dash-setup-bar">
+              <div className="dash-setup-bar-fill" style={{ width: `${(setupDone / setupSteps.length) * 100}%` }} />
+            </div>
+            <div className="dash-setup-steps">
+              {setupSteps.map(s => (
+                <Link key={s.title} to={s.to} className={`dash-setup-step${s.done ? ' done' : ''}`}>
+                  <span className="dash-setup-check">{s.done ? <Check size={15} /> : <s.icon size={16} />}</span>
+                  <span className="dash-setup-text">
+                    <span className="dash-setup-step-title">{s.title}</span>
+                    <span className="dash-setup-step-desc">{s.done ? 'Done' : s.desc}</span>
+                  </span>
+                  <ArrowRight size={14} className="dash-setup-arrow" />
+                </Link>
+              ))}
+            </div>
+            <div className="dash-setup-foot">
+              <span>Working on something else?</span>
+              <button type="button" onClick={() => setShowCreateWs(true)}><Plus size={13} /> New workspace</button>
+              <Link to="/workspaces"><Briefcase size={13} /> Switch workspace</Link>
+            </div>
+          </div>
+        ) : (
+        <>
         {/* ── Inbox Tabs ── */}
         <div className="dash-inbox">
           <div className="dash-inbox-tabs">
@@ -738,9 +813,18 @@ export default function Dashboard() {
             </div>
           </div>
         )}
+        </>
+        )}
 
         <div style={{ height: 40 }} />
       </div>
+      )}
+
+      <CreateWorkspaceModal
+        isOpen={showCreateWs}
+        onClose={() => setShowCreateWs(false)}
+        onCreated={(newWs) => setActiveWorkspace(newWs)}
+      />
 
       <style>{`
         .dash-root {
@@ -1209,45 +1293,122 @@ export default function Dashboard() {
           color: var(--text3);
           margin: 0;
         }
-        .dash-empty-icon {
-          width: 60px;
-          height: 60px;
-          border-radius: 16px;
-          background: rgba(25,118,210,0.08);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin: 0 auto 16px;
+        /* ── No workspace: welcome ── */
+        .dash-welcome {
+          min-height: calc(100vh - 80px);
+          display: flex; align-items: center; justify-content: center;
+          padding: clamp(16px, 4vw, 40px);
         }
-        .dash-empty-title {
-          font-size: 18px;
-          font-weight: 800;
-          color: var(--text);
-          margin-bottom: 6px;
+        .dash-welcome-card {
+          width: 100%; max-width: 640px; text-align: center;
+          padding: clamp(28px, 5vw, 44px) clamp(20px, 4vw, 40px);
+          border-radius: 20px;
+          background: linear-gradient(160deg, rgba(25,118,210,0.10), rgba(66,165,245,0.04) 55%, var(--bg2));
+          border: 1px solid rgba(25,118,210,0.18);
+          box-shadow: 0 20px 50px rgba(25,118,210,0.08);
         }
-        .dash-empty-desc {
-          font-size: 14px;
-          color: var(--text3);
-          margin-bottom: 20px;
+        .dash-welcome-badge {
+          display: inline-flex; align-items: center; gap: 6px;
+          padding: 5px 12px; border-radius: 20px; margin-bottom: 16px;
+          background: rgba(25,118,210,0.1); color: #1976D2;
+          font-size: 11.5px; font-weight: 700;
         }
-        .dash-empty-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          background: linear-gradient(135deg, #1976D2, #2196F3);
-          color: #fff;
-          padding: 10px 24px;
-          border-radius: 10px;
-          font-size: 14px;
-          font-weight: 700;
-          text-decoration: none;
-          box-shadow: 0 8px 24px rgba(25,118,210,0.3);
-          transition: all 0.2s;
+        .dash-welcome-title {
+          font-size: clamp(21px, 3.2vw, 28px); font-weight: 800; color: var(--text);
+          margin: 0 0 10px; letter-spacing: -0.02em; line-height: 1.25;
         }
-        .dash-empty-btn:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 12px 32px rgba(25,118,210,0.45);
+        .dash-welcome-desc {
+          font-size: 14px; color: var(--text2); line-height: 1.65;
+          margin: 0 auto 22px; max-width: 470px;
         }
+        .dash-welcome-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+        .dash-welcome-open {
+          display: flex; flex-direction: column; gap: 8px;
+          margin: 26px auto 0; max-width: 420px; text-align: left;
+        }
+        .dash-welcome-open-label {
+          font-size: 11px; font-weight: 700; color: var(--text3);
+          text-transform: uppercase; letter-spacing: 0.06em;
+        }
+        .dash-welcome-open-item {
+          display: flex; align-items: center; gap: 10px; width: 100%;
+          padding: 10px 12px; border-radius: 12px; cursor: pointer;
+          background: var(--bg2); border: 1px solid var(--border);
+          color: var(--text3); font-family: inherit; transition: all 0.15s;
+        }
+        .dash-welcome-open-item:hover { border-color: var(--brand); color: var(--brand); transform: translateY(-1px); }
+        .dash-welcome-ws-avatar {
+          width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
+          background: var(--brand); color: #fff; font-size: 13px; font-weight: 800;
+        }
+        .dash-welcome-ws-name {
+          flex: 1; text-align: left; font-size: 13.5px; font-weight: 700; color: var(--text);
+          overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .dash-welcome-steps {
+          display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+          margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--border); text-align: left;
+        }
+        .dash-welcome-step { display: flex; align-items: flex-start; gap: 10px; }
+        .dash-welcome-step-icon {
+          width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
+          background: rgba(25,118,210,0.1); color: #1976D2;
+        }
+        .dash-welcome-step-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+        .dash-welcome-step-desc { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+
+        /* ── Empty workspace: setup checklist ── */
+        .dash-setup { padding: clamp(20px, 3vw, 28px); }
+        .dash-setup-head {
+          display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        }
+        .dash-setup-title { font-size: 17px; font-weight: 800; color: var(--text); margin: 0 0 4px; }
+        .dash-setup-desc { font-size: 13px; color: var(--text3); margin: 0; max-width: 520px; line-height: 1.55; }
+        .dash-setup-progress {
+          padding: 5px 12px; border-radius: 20px; flex-shrink: 0;
+          background: rgba(25,118,210,0.1); color: #1976D2; font-size: 12px; font-weight: 700;
+        }
+        .dash-setup-bar { height: 6px; border-radius: 3px; background: var(--bg3); margin: 18px 0; overflow: hidden; }
+        .dash-setup-bar-fill {
+          height: 100%; border-radius: 3px;
+          background: linear-gradient(90deg, #1976D2, #42A5F5); transition: width 0.4s ease;
+        }
+        .dash-setup-steps { display: flex; flex-direction: column; gap: 8px; }
+        .dash-setup-step {
+          display: flex; align-items: center; gap: 12px;
+          padding: 12px 14px; border-radius: 12px;
+          background: var(--bg); border: 1px solid var(--border);
+          text-decoration: none; transition: all 0.15s;
+        }
+        .dash-setup-step:hover { border-color: var(--brand); transform: translateX(2px); }
+        .dash-setup-check {
+          width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
+          background: rgba(25,118,210,0.1); color: #1976D2;
+        }
+        .dash-setup-step.done .dash-setup-check { background: #1976D2; color: #fff; }
+        .dash-setup-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .dash-setup-step-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+        .dash-setup-step.done .dash-setup-step-title { color: var(--text3); text-decoration: line-through; }
+        .dash-setup-step-desc { font-size: 12px; color: var(--text3); }
+        .dash-setup-arrow { color: var(--text3); flex-shrink: 0; }
+        .dash-setup-step:hover .dash-setup-arrow { color: var(--brand); }
+        .dash-setup-foot {
+          display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+          margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+          font-size: 12.5px; color: var(--text3);
+        }
+        .dash-setup-foot span { margin-right: 4px; }
+        .dash-setup-foot button, .dash-setup-foot a {
+          display: inline-flex; align-items: center; gap: 5px;
+          padding: 6px 12px; border-radius: 8px; cursor: pointer;
+          background: var(--bg2); border: 1px solid var(--border);
+          color: var(--text2); font-size: 12px; font-weight: 700;
+          font-family: inherit; text-decoration: none; transition: all 0.15s;
+        }
+        .dash-setup-foot button:hover, .dash-setup-foot a:hover { border-color: var(--brand); color: var(--brand); }
 
         /* ── Inbox Tabs ── */
         .dash-inbox {
