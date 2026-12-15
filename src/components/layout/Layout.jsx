@@ -258,11 +258,14 @@ export default function Layout({ showFooter = true }) {
   // First-ever login, anywhere in the app: show the welcome tour once. The
   // flag is persisted server-side (not just localStorage) so it follows the
   // user across devices/browsers instead of re-showing on each new one.
+  // Not on an invitation page, though: someone who just signed up there
+  // sees the tour once they're inside the workspace.
   React.useEffect(() => {
+    if (location.pathname.startsWith('/join/')) return;
     if (authChecked && isAuth && user && user.has_completed_onboarding === false) {
       setShowTour(true);
     }
-  }, [authChecked, isAuth, user?.has_completed_onboarding]);
+  }, [authChecked, isAuth, user?.has_completed_onboarding, location.pathname]);
 
   return (
     <>

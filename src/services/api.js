@@ -22,9 +22,12 @@ api.interceptors.response.use(
   r => {
     // Unwrap { data: ... } envelope returned by the backend
     if (r.data && typeof r.data === 'object' && 'data' in r.data) {
-      // Keep the server's sentence (e.g. "Test message sent to Slack.") for toasts.
-      if (typeof r.data.message === 'string') r.message = r.data.message;
-      r.data = r.data.data;
+      // Keep the server's sentence (e.g. "Test message sent to Slack.") for toasts,
+      // and any other top-level keys (e.g. email_ready) on r.meta.
+      const { data, message, ...rest } = r.data;
+      if (typeof message === 'string') r.message = message;
+      r.meta = rest;
+      r.data = data;
     }
     return r;
   },
@@ -45,7 +48,9 @@ api.interceptors.response.use(
         } catch {
           localStorage.removeItem('rtm_access');
           localStorage.removeItem('rtm_refresh');
-          window.location.href = '/login';
+          // An invitation page handles signing in itself; sending it to
+          // /login would lose the invitation.
+          if (!window.location.pathname.startsWith('/join/')) window.location.href = '/login';
         }
       }
     }
@@ -272,10 +277,13 @@ export const presence = {
   myStatus: () => api.get('/presence/my_status/'),
 };
 
+// Invitations: links to share, email invitations, and joining with either.
 export const invites = {
   received: () => api.get('/invites/received/'),
   sent: (wid) => api.get('/invites/sent/', { params: wid ? { workspace: wid } : {} }),
   generateLink: (d) => api.post('/invites/generate_link/', d),
+  send: (d) => api.post('/invites/send/', d),
+  preview: (token) => api.get('/invites/preview/', { params: { token } }),
   joinByToken: (token) => api.post('/invites/join_by_token/', { token }),
   accept: (id) => api.post(`/invites/${id}/accept/`),
   reject: (id) => api.post(`/invites/${id}/reject/`),

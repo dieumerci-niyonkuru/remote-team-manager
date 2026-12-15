@@ -23,7 +23,7 @@ export default function InviteMemberModal({ isOpen, onClose, onInvited }) {
       const data = res?.data || res;
       const link = data?.join_url || data?.accept_url || '';
       if (link) setInviteLink(link);
-      toast.success('Invitation sent!');
+      toast.success(res?.message || 'Invitation created');
       onInvited?.();
     } catch (err) {
       toast.error(err.response?.data?.error || err.response?.data?.detail || 'Failed to send invitation');

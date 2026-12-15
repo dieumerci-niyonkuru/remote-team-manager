@@ -21,6 +21,7 @@ import WorkLifeBalance from '../components/dashboard/WorkLifeBalance';
 import MeetingCost from '../components/dashboard/MeetingCost';
 import TeamTimezones from '../components/dashboard/TeamTimezones';
 import QuickNotes from '../components/dashboard/QuickNotes';
+import PendingInvites from '../components/dashboard/PendingInvites';
 import HabitTracker from '../components/dashboard/HabitTracker';
 import TeamLeaderboard from '../components/dashboard/TeamLeaderboard';
 import RetroBoard from '../components/dashboard/RetroBoard';
@@ -168,6 +169,8 @@ export default function Dashboard() {
                 <PlayCircle size={15} /> Watch Tutorial
               </button>
             </div>
+
+            <PendingInvites />
 
             {workspaces.length > 0 && (
               <div className="dash-welcome-open">
