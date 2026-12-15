@@ -226,12 +226,34 @@ export default function Dashboard() {
                 </button>
               </div>
             </div>
+            {/* A laptop running the workspace, with chat, people, calendar
+                and files floating around it. Drawn in CSS, brand blues only. */}
             <div className="dash-hero-art" aria-hidden="true">
-              <div className="dash-hero-art-core"><LayoutDashboard size={24} /></div>
-              <div className="dash-hero-art-chip dash-hero-chip-1"><MessageSquare size={13} /></div>
-              <div className="dash-hero-art-chip dash-hero-chip-2"><Users size={13} /></div>
-              <div className="dash-hero-art-chip dash-hero-chip-3"><Calendar size={13} /></div>
-              <div className="dash-hero-art-chip dash-hero-chip-4"><FolderOpen size={13} /></div>
+              <div className="dash-hero-laptop">
+                <div className="dash-hero-screen">
+                  <div className="dash-hero-screen-bar"><span /><span /><span /></div>
+                  <div className="dash-hero-screen-body">
+                    <div className="dash-hero-screen-side">
+                      <div className="dash-hero-screen-logo"><LayoutDashboard size={9} /></div>
+                      <i /><i /><i /><i />
+                    </div>
+                    <div className="dash-hero-screen-main">
+                      <div className="dash-hero-screen-cards"><b /><b /><b /></div>
+                      <svg className="dash-hero-screen-chart" viewBox="0 0 100 34" preserveAspectRatio="none">
+                        <polyline points="0,28 16,22 30,25 46,14 62,17 78,7 100,10" />
+                        <polyline className="area" points="0,28 16,22 30,25 46,14 62,17 78,7 100,10 100,34 0,34" />
+                      </svg>
+                      <div className="dash-hero-screen-rows"><em /><em /></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="dash-hero-hinge" />
+                <div className="dash-hero-base" />
+              </div>
+              <div className="dash-hero-art-chip dash-hero-chip-1"><MessageSquare size={14} /></div>
+              <div className="dash-hero-art-chip dash-hero-chip-2"><Users size={14} /></div>
+              <div className="dash-hero-art-chip dash-hero-chip-3"><Calendar size={14} /></div>
+              <div className="dash-hero-art-chip dash-hero-chip-4"><FolderOpen size={14} /></div>
             </div>
           </div>
 
@@ -685,27 +707,65 @@ export default function Dashboard() {
         .dash-hero-art {
           position: relative;
           flex-shrink: 0;
-          width: 110px; height: 110px;
+          width: 220px; height: 150px;
           display: none;
         }
-        .dash-hero-art-core {
-          position: absolute; inset: 0; margin: auto;
-          width: 56px; height: 56px; border-radius: 16px;
-          background: linear-gradient(135deg, #1976D2, #1565C0);
+        .dash-hero-laptop {
+          position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+          width: 168px;
+          filter: drop-shadow(0 12px 22px rgba(13,71,161,0.22));
+        }
+        .dash-hero-screen {
+          height: 104px; border-radius: 10px 10px 4px 4px; padding: 5px;
+          background: linear-gradient(160deg, #0D47A1, #1565C0);
+        }
+        .dash-hero-screen-bar { display: flex; gap: 3px; padding: 0 2px 4px; }
+        .dash-hero-screen-bar span { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.55); }
+        .dash-hero-screen-body {
+          display: flex; gap: 5px; height: calc(100% - 8px);
+          background: var(--bg2); border-radius: 5px; padding: 5px; overflow: hidden;
+        }
+        .dash-hero-screen-side { width: 18px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+        .dash-hero-screen-logo {
+          width: 14px; height: 14px; border-radius: 4px; background: #1976D2; color: #fff;
           display: flex; align-items: center; justify-content: center;
-          color: #fff; box-shadow: 0 8px 20px rgba(25,118,210,0.35);
+        }
+        .dash-hero-screen-side i { display: block; width: 12px; height: 3px; border-radius: 2px; background: rgba(25,118,210,0.25); }
+        .dash-hero-screen-main { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .dash-hero-screen-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+        .dash-hero-screen-cards b { height: 14px; border-radius: 3px; background: rgba(25,118,210,0.12); border: 1px solid rgba(25,118,210,0.18); }
+        .dash-hero-screen-cards b:first-child { background: #42A5F5; border-color: #42A5F5; }
+        .dash-hero-screen-chart { width: 100%; height: 30px; }
+        .dash-hero-screen-chart polyline { fill: none; stroke: #1976D2; stroke-width: 2; vector-effect: non-scaling-stroke; }
+        .dash-hero-screen-chart polyline.area { fill: rgba(33,150,243,0.15); stroke: none; }
+        .dash-hero-screen-rows { display: flex; flex-direction: column; gap: 3px; }
+        .dash-hero-screen-rows em { display: block; height: 3px; border-radius: 2px; background: rgba(25,118,210,0.18); }
+        .dash-hero-screen-rows em:last-child { width: 60%; }
+        .dash-hero-hinge { height: 3px; margin: 0 6px; background: #0D47A1; opacity: 0.6; }
+        .dash-hero-base {
+          height: 8px; margin: 0 -14px; border-radius: 0 0 10px 10px;
+          background: linear-gradient(180deg, #CFE3FA, #A9CBF2);
+          border-top: 1px solid rgba(13,71,161,0.25);
         }
         .dash-hero-art-chip {
           position: absolute;
-          width: 30px; height: 30px; border-radius: 9px;
-          background: var(--bg2); border: 1px solid rgba(25,118,210,0.2);
+          width: 34px; height: 34px; border-radius: 10px;
+          background: var(--bg2); border: 1px solid rgba(25,118,210,0.22);
           display: flex; align-items: center; justify-content: center;
-          color: var(--brand); box-shadow: 0 4px 10px rgba(25,118,210,0.12);
+          color: var(--brand); box-shadow: 0 6px 14px rgba(25,118,210,0.16);
+          animation: dashHeroFloat 5s ease-in-out infinite;
         }
-        .dash-hero-chip-1 { top: 0; left: 6px; }
-        .dash-hero-chip-2 { top: 10px; right: 0; }
-        .dash-hero-chip-3 { bottom: 10px; left: 0; }
-        .dash-hero-chip-4 { bottom: 0; right: 6px; }
+        .dash-hero-chip-1 { top: 0; left: 4px; }
+        .dash-hero-chip-2 { top: 4px; right: 2px; animation-delay: -1.2s; }
+        .dash-hero-chip-3 { bottom: 6px; left: 0; animation-delay: -2.4s; }
+        .dash-hero-chip-4 { bottom: 0; right: 8px; animation-delay: -3.6s; }
+        @keyframes dashHeroFloat {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-6px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .dash-hero-art-chip { animation: none; }
+        }
         @media (min-width: 720px) {
           .dash-hero-art { display: block; }
         }
