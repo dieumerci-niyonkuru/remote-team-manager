@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { radiusClass } from '../../styles/utils';
 
 interface AvatarProps {
@@ -18,28 +18,23 @@ interface AvatarProps {
   style?: React.CSSProperties;
 }
 
+// Initials sit on a gradient picked from the brand blues, so every person
+// gets a steady colour of their own without leaving the palette.
+const BLUES = ['#0D47A1', '#1565C0', '#1976D2', '#1E88E5', '#2196F3', '#42A5F5', '#0B3C8C', '#1A6FD1'];
+
+// Always a whole number from 0 to 2^32 - 1, so the index below is never negative.
+function hash(str: string): number {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (Math.imul(h, 31) + str.charCodeAt(i)) >>> 0;
+  return h;
+}
+
 function hashStringToColor(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const colors = [
-    '#1976D2', '#2196F3', '#10b981', '#f59e0b', '#ef4444',
-    '#ec4899', '#2196F3', '#84cc16', '#f97316', '#6366f1',
-  ];
-  return colors[Math.abs(hash) % colors.length];
+  return BLUES[hash(str) % BLUES.length];
 }
 
 function hashStringToColor2(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const colors = [
-    '#6366f1', '#ec4899', '#2196F3', '#84cc16', '#f97316',
-    '#1976D2', '#2196F3', '#10b981', '#f59e0b', '#ef4444',
-  ];
-  return colors[Math.abs(hash >> 3) % colors.length];
+  return BLUES[Math.floor(hash(str) / 8) % BLUES.length];
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -50,8 +45,10 @@ export const Avatar: React.FC<AvatarProps> = ({
   style,
 }) => {
   const name = user?.full_name || [user?.first_name, user?.last_name].filter(Boolean).join(' ') || '';
-  const initials = user?.initials || name.split(' ').map(n => n[0]).join('').toUpperCase() || user?.username?.[0]?.toUpperCase() || '?';
+  const initials = user?.initials || name.split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase() || user?.username?.[0]?.toUpperCase() || '?';
   const avatarSrc = user?.avatar || user?.avatar_url || null;
+  const [broken, setBroken] = useState(false);
+  useEffect(() => { setBroken(false); }, [avatarSrc]);
   const key = user?.username || user?.email || name || 'user';
   
   const statusColors: Record<string, string> = {
@@ -61,7 +58,7 @@ export const Avatar: React.FC<AvatarProps> = ({
     busy: '#ef4444',
   };
 
-  const fontSize = Math.max(size / 2.5, 12);
+  const fontSize = Math.max(Math.round(size * 0.38), 9);
   const color1 = hashStringToColor(key);
   const color2 = hashStringToColor2(key);
 
@@ -70,20 +67,20 @@ export const Avatar: React.FC<AvatarProps> = ({
       className={`relative flex-shrink-0 ${radiusClass('md')} overflow-visible ${className}`}
       style={{ width: size, height: size, ...style }}
     >
-      {avatarSrc ? (
+      {avatarSrc && !broken ? (
         <img 
           src={avatarSrc} 
-          alt={user?.username || 'User'} 
+          alt={name || user?.username || 'User'} 
           style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)' }}
-          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+          onError={() => setBroken(true)}
         />
       ) : (
         <div 
           style={{ 
             width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
             background: `linear-gradient(135deg, ${color1}, ${color2})`,
-            color: '#fff', fontWeight: 900, fontSize, borderRadius: 8,
-            border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+            color: '#fff', fontWeight: 800, fontSize, borderRadius: 8,
+            border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 2px 8px rgba(13,71,161,0.18)',
           }}
         >
           {initials}
