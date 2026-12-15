@@ -434,6 +434,9 @@ LOGGING = {
 
 # Frontend and Email settings
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173')
+# Connected apps (Slack, webhooks, email) get team events on a background
+# thread; tests send them inline so they can be checked.
+INTEGRATIONS_SEND_INLINE = 'pytest' in sys.modules
 DEFAULT_FROM_EMAIL = config('EMAIL_HOST_USER', default='noreply@remoteteam.app')
 
 # =========================

@@ -30,5 +30,5 @@ def create_mention_notifications(sender, instance, created, **kwargs):
                 actor=instance.sender,
                 verb=f'mentioned you in a message: "{content[:50]}"',
                 category='mention',
-                deep_link=f'/chat/{instance.room_id}',
+                deep_link=f'/chat?channel={instance.room_id}' + (f'&ws={instance.room.workspace_id}' if instance.room.workspace_id else ''),
             )

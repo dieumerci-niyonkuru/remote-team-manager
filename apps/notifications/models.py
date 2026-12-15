@@ -19,6 +19,8 @@ class Notification(models.Model):
         ('invite', 'Invitation'),
         ('system', 'System'),
         ('reaction', 'Reaction'),
+        ('comment', 'Comment'),
+        ('time_off', 'Time off'),
     )
 
     recipient = models.ForeignKey(
@@ -85,12 +87,30 @@ def create_and_push_notification(recipient, actor=None, verb='', description='',
                         'timestamp': notif.timestamp.isoformat(),
                         'unread': True,
                         'actor_id': actor.id if actor else None,
+                        'actor_name': (actor.get_full_name() or actor.username) if actor else None,
                     },
                 },
             )
     except Exception:
         pass
     return notif
+
+
+def notify_member_joined(invite, user):
+    """Tell whoever sent an invite that the person joined."""
+    inviter = invite.invited_by
+    if not inviter or inviter.id == user.id:
+        return
+    create_and_push_notification(
+        recipient=inviter, actor=user,
+        verb=f'joined {invite.workspace.name}',
+        description='Accepted your invitation',
+        category='invite',
+        deep_link=f'/team?ws={invite.workspace_id}',
+    )
+    from apps.integrations.delivery import notify_workspace
+    notify_workspace(invite.workspace_id, 'member_joined', f'{user.full_name} joined {invite.workspace.name}',
+                     f'{user.full_name} accepted an invitation from {inviter.full_name}.', link='/team')
 
 
 class Invite(models.Model):

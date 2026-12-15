@@ -1,7 +1,7 @@
 import secrets
 from datetime import timedelta
 from django.utils import timezone
-from .models import Notification, Invite
+from .models import Notification, Invite, notify_member_joined
 from .serializers import NotificationSerializer, InviteSerializer
 from rest_framework import viewsets, permissions, mixins, status
 from rest_framework.decorators import action
@@ -63,13 +63,15 @@ class InviteViewSet(viewsets.ModelViewSet):
             return Response({'error': 'This invite has expired.'}, status=status.HTTP_400_BAD_REQUEST)
 
         from apps.workspaces.models import WorkspaceMember
-        WorkspaceMember.objects.get_or_create(
+        _, created = WorkspaceMember.objects.get_or_create(
             workspace=invite.workspace,
             user=request.user,
             defaults={'role': invite.role}
         )
         invite.accepted = True
         invite.save()
+        if created:
+            notify_member_joined(invite, request.user)
         return Response({
             'data': {
                 'workspace_id': invite.workspace.id,
@@ -175,6 +177,8 @@ class InviteViewSet(viewsets.ModelViewSet):
         )
         invite.accepted = True
         invite.save()
+        if created:
+            notify_member_joined(invite, request.user)
 
         return Response({
             'data': {

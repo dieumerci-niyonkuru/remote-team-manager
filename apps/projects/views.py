@@ -3,6 +3,7 @@ from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from apps.workspaces.permissions import IsWorkspaceMember, IsWorkspaceAdmin, IsWorkspaceDeveloperOrAdmin
+from . import notify
 from .models import Project, Task, Subtask, Comment, Suggestion, Reaction
 from .serializers import ProjectSerializer, TaskSerializer, SubtaskSerializer, CommentSerializer, SuggestionSerializer, ReactionSerializer
 from apps.timetracking.models import TimeLog
@@ -152,11 +153,20 @@ class TaskViewSet(viewsets.ModelViewSet):
         task = serializer.save(created_by=self.request.user)
         self._log_activity(task, 'created')
         self._broadcast(task, 'created')
+        notify.task_created(task, self.request.user)
+        if task.assignee_id:
+            notify.task_assigned(task, self.request.user, team=False)
 
     def perform_update(self, serializer):
+        old_assignee_id = serializer.instance.assignee_id
+        old_status = serializer.instance.status
         task = serializer.save()
         self._log_activity(task, 'updated')
         self._broadcast(task, 'updated')
+        if task.assignee_id and task.assignee_id != old_assignee_id:
+            notify.task_assigned(task, self.request.user)
+        if task.status == 'done' and old_status != 'done':
+            notify.task_finished(task, self.request.user)
 
     def _log_activity(self, task, action):
         try:
@@ -295,7 +305,9 @@ class CommentViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         task = _task_for_request(self.request)
-        serializer.save(user=self.request.user, task=task)
+        comment = serializer.save(user=self.request.user, task=task)
+        if task is not None:
+            notify.task_commented(task, comment, self.request.user)
 
 class SuggestionViewSet(viewsets.ModelViewSet):
     serializer_class = SuggestionSerializer

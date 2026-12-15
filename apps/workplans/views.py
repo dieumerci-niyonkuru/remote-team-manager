@@ -73,6 +73,22 @@ def _log_activity(plan, user, action):
         logger.exception('Could not log work plan activity')
 
 
+def _notify_assignee(item, actor):
+    """Tell someone they were put on a work plan item (not when they did it themselves)."""
+    if not item.assignee_id or item.assignee_id == actor.id:
+        return
+    try:
+        from apps.notifications.models import create_and_push_notification
+        create_and_push_notification(
+            recipient=item.assignee, actor=actor,
+            verb=f'gave you "{item.title[:60]}" in a work plan',
+            description=item.plan.name, category='task',
+            deep_link=f'/sprints?plan={item.plan_id}&ws={item.plan.workspace_id}',
+        )
+    except Exception:
+        logger.exception('Could not send work plan notification')
+
+
 class WorkPlanViewSet(viewsets.ModelViewSet):
     serializer_class = WorkPlanSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -162,15 +178,19 @@ class WorkPlanItemViewSet(viewsets.ModelViewSet):
         item = serializer.save(plan=plan, created_by=request.user,
                                position=0 if last is None else last + 1)
         broadcast_plan(plan.id, plan.workspace_id)
+        _notify_assignee(item, request.user)
         return Response({'data': self.get_serializer(item).data}, status=status.HTTP_201_CREATED)
 
     def partial_update(self, request, *args, **kwargs):
         item = self.get_object()
         _require_editor(request.user, item.plan.workspace_id)
+        old_assignee_id = item.assignee_id
         serializer = self.get_serializer(item, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         item = serializer.save()
         broadcast_plan(item.plan_id, item.plan.workspace_id)
+        if item.assignee_id != old_assignee_id:
+            _notify_assignee(item, request.user)
         return Response({'data': self.get_serializer(item).data})
 
     def destroy(self, request, *args, **kwargs):

@@ -149,9 +149,13 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         try:
             invite = Invite.objects.get(token=token, expires_at__gt=now(), accepted=False)
             workspace = invite.workspace
+            already_member = workspace.members.filter(id=request.user.id).exists()
             workspace.members.add(request.user, through_defaults={'role': invite.role})
             invite.accepted = True
             invite.save()
+            if not already_member:
+                from apps.notifications.models import notify_member_joined
+                notify_member_joined(invite, request.user)
             try:
                 from apps.automation.engine import fire_trigger
                 fire_trigger(
