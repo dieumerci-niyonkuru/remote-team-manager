@@ -1,42 +1,67 @@
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, permissions
 from rest_framework.exceptions import PermissionDenied
 from apps.workspaces.models import Workspace, WorkspaceMember
 from .models import EmployeeProfile, JobPosting, PayrollRecord
-from .serializers import EmployeeProfileSerializer, JobPostingSerializer, PayrollRecordSerializer
+from .serializers import (
+    EmployeeProfileSerializer, JobPostingSerializer, PayrollRecordSerializer, hr_admin_workspace_ids,
+)
 
 
-def _require_owner_or_manager(user, workspace):
-    """Posting/editing/closing a job listing is an HR-admin action, not
-    something every workspace member (e.g. a 'developer' or 'viewer' role)
-    should be able to do."""
+def _require_owner_or_manager(user, workspace,
+                              message='Only workspace owners or managers can manage job postings.'):
+    """HR records (job listings, employee records, pay) are managed by
+    workspace owners and managers ("Admins" in the app), not by every member."""
     try:
         membership = WorkspaceMember.objects.get(workspace=workspace, user=user)
     except WorkspaceMember.DoesNotExist:
         raise PermissionDenied('Not a member of this workspace.')
     if membership.role not in ('owner', 'manager'):
-        raise PermissionDenied('Only workspace owners or managers can manage job postings.')
+        raise PermissionDenied(message)
+
+
+EMPLOYEE_ADMIN_ONLY = 'Only workspace owners or admins can add or change employee records.'
+PAYROLL_ADMIN_ONLY = 'Only workspace owners or admins can manage payroll.'
+
 
 class EmployeeProfileViewSet(viewsets.ModelViewSet):
+    """Every member sees the staff directory of their workspace; only owners
+    and admins add or change records. Salary and address are hidden from
+    everyone except admins and the employee (see the serializer)."""
     serializer_class = EmployeeProfileSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return EmployeeProfile.objects.filter(workspace__members=self.request.user)
+        qs = EmployeeProfile.objects.filter(workspace__members=self.request.user).select_related('user')
+        workspace_id = self.request.query_params.get('workspace')
+        if workspace_id:
+            qs = qs.filter(workspace_id=workspace_id)
+        return qs.distinct()
 
     def perform_create(self, serializer):
-        # Verify the user is a member of the target workspace before creating.
-        workspace_id = self.request.data.get('workspace')
-        if workspace_id:
-            get_object_or_404(Workspace, id=workspace_id, members=self.request.user)
+        workspace = get_object_or_404(Workspace, id=self.request.data.get('workspace'), members=self.request.user)
+        _require_owner_or_manager(self.request.user, workspace, EMPLOYEE_ADMIN_ONLY)
         serializer.save()
+
+    def perform_update(self, serializer):
+        _require_owner_or_manager(self.request.user, serializer.instance.workspace, EMPLOYEE_ADMIN_ONLY)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        _require_owner_or_manager(self.request.user, instance.workspace, EMPLOYEE_ADMIN_ONLY)
+        instance.delete()
 
 class JobPostingViewSet(viewsets.ModelViewSet):
     serializer_class = JobPostingSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return JobPosting.objects.filter(workspace__members=self.request.user)
+        qs = JobPosting.objects.filter(workspace__members=self.request.user)
+        workspace_id = self.request.query_params.get('workspace')
+        if workspace_id:
+            qs = qs.filter(workspace_id=workspace_id)
+        return qs
 
     def perform_create(self, serializer):
         workspace_id = self.request.data.get('workspace')
@@ -58,11 +83,23 @@ class PayrollRecordViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return PayrollRecord.objects.filter(employee__workspace__members=self.request.user)
+        # Admins see their workspaces' pay records; everyone else only their own.
+        user = self.request.user
+        return PayrollRecord.objects.filter(
+            Q(employee__workspace_id__in=hr_admin_workspace_ids(user)) | Q(employee__user=user),
+            employee__workspace__members=user,
+        ).distinct()
 
     def perform_create(self, serializer):
-        # Verify the user belongs to the workspace of the employee this record is for.
-        employee_id = self.request.data.get('employee')
-        if employee_id:
-            get_object_or_404(EmployeeProfile, id=employee_id, workspace__members=self.request.user)
+        employee = get_object_or_404(
+            EmployeeProfile, id=self.request.data.get('employee'), workspace__members=self.request.user)
+        _require_owner_or_manager(self.request.user, employee.workspace, PAYROLL_ADMIN_ONLY)
         serializer.save()
+
+    def perform_update(self, serializer):
+        _require_owner_or_manager(self.request.user, serializer.instance.employee.workspace, PAYROLL_ADMIN_ONLY)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        _require_owner_or_manager(self.request.user, instance.employee.workspace, PAYROLL_ADMIN_ONLY)
+        instance.delete()

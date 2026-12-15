@@ -2,8 +2,26 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from .models import EmployeeProfile, JobPosting, PayrollRecord
 from apps.accounts.serializers import UserSerializer
+from apps.workspaces.models import WorkspaceMember
 
 User = get_user_model()
+
+HR_ADMIN_ROLES = ('owner', 'manager')
+# Pay and home address are private: only workspace owners/admins and the
+# employee themselves see them. Everyone else gets null.
+PRIVATE_FIELDS = ('salary', 'address')
+
+
+def hr_admin_workspace_ids(user, context=None):
+    """Workspaces where `user` is an owner or admin, cached per request."""
+    if context is not None and '_hr_admin_ws' in context:
+        return context['_hr_admin_ws']
+    ids = set(WorkspaceMember.objects.filter(user=user, role__in=HR_ADMIN_ROLES)
+              .values_list('workspace_id', flat=True))
+    if context is not None:
+        context['_hr_admin_ws'] = ids
+    return ids
+
 
 class EmployeeProfileSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
@@ -13,6 +31,28 @@ class EmployeeProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = EmployeeProfile
         fields = ('id', 'user', 'user_id', 'workspace', 'employee_id', 'department', 'position', 'salary', 'hire_date', 'phone', 'address')
+
+    def validate(self, attrs):
+        if self.instance is not None:
+            # A record stays with its person and its workspace.
+            attrs.pop('workspace', None)
+            attrs.pop('user', None)
+        elif attrs.get('workspace') and attrs.get('user'):
+            if not WorkspaceMember.objects.filter(workspace=attrs['workspace'], user=attrs['user']).exists():
+                raise serializers.ValidationError({'user_id': 'Pick someone who is in this workspace.'})
+        return attrs
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        request = self.context.get('request')
+        viewer = getattr(request, 'user', None)
+        allowed = bool(viewer and viewer.is_authenticated) and (
+            obj.user_id == viewer.id or obj.workspace_id in hr_admin_workspace_ids(viewer, self.context)
+        )
+        if not allowed:
+            for field in PRIVATE_FIELDS:
+                data[field] = None
+        return data
 
 class JobPostingSerializer(serializers.ModelSerializer):
     posted_by_name = serializers.SerializerMethodField()

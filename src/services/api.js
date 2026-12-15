@@ -146,9 +146,10 @@ export const timer = {
 };
 
 export const hr = {
-  employees: () => api.get('/employee-profiles/'),
+  // Pass the workspace: without it you'd get every workspace you're in.
+  employees: (wid) => api.get('/employee-profiles/', { params: wid ? { workspace: wid } : {} }),
   createEmployee: d => api.post('/employee-profiles/', d),
-  jobs: () => api.get('/job-postings/'),
+  jobs: (wid) => api.get('/job-postings/', { params: wid ? { workspace: wid } : {} }),
   createJob: d => api.post('/job-postings/', d),
   updateJob: (id, d) => api.patch(`/job-postings/${id}/`, d),
   deleteJob: id => api.delete(`/job-postings/${id}/`),
