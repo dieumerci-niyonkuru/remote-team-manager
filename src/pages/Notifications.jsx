@@ -24,6 +24,7 @@ const FILTERS = [
   { key: 'task', label: 'Tasks', match: ['task', 'comment'] },
   { key: 'time_off', label: 'Time off', match: ['time_off'] },
   { key: 'time', label: 'Time tracking', match: ['time'] },
+  { key: 'game', label: 'Game Room', match: ['game'] },
   { key: 'chat', label: 'Mentions & messages', match: ['mention', 'message', 'reaction'] },
   { key: 'team', label: 'Team', match: ['invite', 'project', 'system'] },
 ];

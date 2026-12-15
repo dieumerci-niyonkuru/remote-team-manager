@@ -45,6 +45,7 @@ const Whiteboard      = React.lazy(() => import('./pages/Whiteboard'))
 const Polls           = React.lazy(() => import('./pages/Polls'))
 const TimeTracker     = React.lazy(() => import('./pages/TimeTracker'))
 const Notepad         = React.lazy(() => import('./pages/Notepad'))
+const GameRoom        = React.lazy(() => import('./pages/GameRoom'))
 const KnowledgeBase   = React.lazy(() => import('./pages/KnowledgeBase'))
 const Roadmap         = React.lazy(() => import('./pages/Roadmap'))
 const Surveys         = React.lazy(() => import('./pages/Surveys'))
@@ -176,6 +177,7 @@ function RouterContent() {
             <Route path="/polls" element={<Protected><Polls /></Protected>} />
             <Route path="/time-tracker" element={<Protected><TimeTracker /></Protected>} />
             <Route path="/notepad" element={<Protected><Notepad /></Protected>} />
+            <Route path="/games" element={<Protected><GameRoom /></Protected>} />
             <Route path="/knowledge" element={<Protected><KnowledgeBase /></Protected>} />
             <Route path="/roadmap" element={<Protected><Roadmap /></Protected>} />
             <Route path="/surveys" element={<Protected><Surveys /></Protected>} />

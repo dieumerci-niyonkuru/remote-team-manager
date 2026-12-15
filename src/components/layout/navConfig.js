@@ -7,7 +7,7 @@ import {
   BookOpen, FolderOpen, Brain, NotebookPen, StickyNote,
   Building2, Store, LifeBuoy, Timer, Siren, Laptop,
   Target, Map, Clock, Zap, Workflow, Sparkles, PieChart, Blocks,
-  Briefcase, LayoutTemplate, BarChart3, ClipboardList, Flag, Search,
+  Briefcase, LayoutTemplate, BarChart3, ClipboardList, Flag, Search, Gamepad2,
 } from 'lucide-react';
 
 // Every sidebar link lives here once: the name people see, a one-line plain
@@ -62,6 +62,8 @@ export const NAV_SECTIONS = [
         desc: 'Invite people and see who has joined' },
       { to: '/org-chart', label: 'Team Structure', icon: Network,
         desc: 'Who reports to whom' },
+      { to: '/games', label: 'Game Room', icon: Gamepad2,
+        desc: 'Quick games and a team leaderboard for short breaks' },
     ],
   },
   {

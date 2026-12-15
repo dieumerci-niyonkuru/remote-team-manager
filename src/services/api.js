@@ -234,6 +234,15 @@ export const notes = {
   emptyTrash: wid => api.post('/notes/empty_trash/', { workspace: wid }),
 };
 
+// Game Room: five quick games and a workspace leaderboard.
+export const games = {
+  summary: wid => api.get('/games/summary/', { params: { workspace: wid } }),
+  leaderboard: (wid, game, period = 'week') => api.get('/games/leaderboard/', { params: { workspace: wid, game, period } }),
+  submit: (wid, game, detail) => api.post('/games/scores/', { workspace: wid, game, detail }),
+  setEnabled: (wid, enabled) => api.patch('/games/settings/', { workspace: wid, enabled }),
+  setPrefs: (wid, prefs) => api.patch('/games/prefs/', { workspace: wid, ...prefs }),
+};
+
 export const integrations = {
   list: wid => api.get('/integrations/', { params: { workspace: wid } }),
   connect: d => api.post('/integrations/', d),
