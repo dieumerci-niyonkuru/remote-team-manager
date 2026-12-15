@@ -2,35 +2,69 @@ import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useStore } from '../../store';
+import { useUIStore } from '../../store/uiStore';
 import { auth, unwrapData } from '../../services/api';
+import { getT } from '../../i18n';
+import { NAV_SECTIONS } from '../layout/navConfig';
 
-// Each step spotlights a real element (found by `target`). Steps whose element
-// isn't on screen — mobile layout, collapsed sidebar, no workspace yet — are
-// dropped before the tour starts, so "Next (n/N)" always counts what you'll see.
-const STEPS = [
-  { title: 'Welcome to RemoTeam 👋', body: "Let's take a one-minute look around so you know where everything lives. You can skip the tour at any time." },
-  { target: '[data-tour="create-workspace"]', title: 'Start here', body: 'Create your first workspace: a home for one team, with its own projects, tasks, chat and meetings.' },
-  { target: '[data-tour="workspace-switcher"]', title: 'Your workspaces', body: 'Switch between teams or clients, or create a new workspace, from here.', placement: 'right' },
-  { target: '[data-tour="sidebar"] a[href="/dashboard"]', title: 'Dashboard', body: 'Your home base: what needs your attention, team activity and progress at a glance.', placement: 'right' },
-  { target: '[data-tour="sidebar"] a[href="/projects"]', title: 'Projects', body: 'Plan work on boards or lists and follow every project from kickoff to done.', placement: 'right' },
-  { target: '[data-tour="sidebar"] a[href="/tasks"]', title: 'Tasks', body: 'Everything assigned to you and your team. Drag cards across the board to update their status.', placement: 'right' },
-  { target: '[data-tour="sidebar"] a[href="/chat"]', title: 'Chat', body: 'Channels and direct messages with threads, reactions, pins and file sharing.', placement: 'right' },
-  { target: '[data-tour="sidebar"] a[href="/call"]', title: 'Video calls', body: 'Start a video call with screen sharing straight from your workspace.', placement: 'right' },
-  { target: '[data-tour="sidebar"] a[href="/calendar"]', title: 'Calendar', body: 'Meetings, deadlines and team events, all in one calendar.', placement: 'right' },
-  { target: '[data-tour="sidebar"] a[href="/team"]', title: 'Team & HR', body: 'Your people and their roles, plus time off, payroll and hiring.', placement: 'right' },
-  { target: '[data-section="Tools & Analytics"]', title: 'More tools', body: 'Open these sections for the AI Assistant, Analytics, OKRs, Finance, the Wiki and more.', placement: 'right' },
-  { target: '[data-tour="menu"]', title: 'Menu', body: 'Tap here to open the sidebar and reach every feature.' },
-  { target: '[data-tour="search"]', title: 'Search', body: 'Find any project, task, message or person. Shortcut: Ctrl + K.' },
-  { target: '[data-tour="notifications"]', title: 'Notifications', body: 'Mentions, assignments and updates from your team land here.' },
-  { target: '[data-tour="account"]', title: 'Your account', body: 'Your profile, settings and Log out. You can replay this tour from here any time.' },
-  { target: '[data-tour="quick-actions"]', title: 'Quick actions', body: 'Create a project or a task, schedule a meeting or invite people, in one click.' },
-  { target: '[data-tour="stats"]', title: 'Your numbers', body: 'Tasks by status and project count for the workspace you are in, always up to date.' },
-  { target: '[data-tour="setup-checklist"]', title: 'Setup checklist', body: 'Follow these steps to get your workspace ready. Your stats will appear here once work is underway.' },
-];
+const section = (id) => NAV_SECTIONS.find(s => s.id === id);
+const linkTarget = (to) => `[data-tour="sidebar"] a[href="${to}"]`;
+
+// The tour is built from the same config as the sidebar, so every feature in
+// the menu is covered and the names always match.
+//
+// Step fields:
+//   target   element to spotlight (no target = a centred welcome card)
+//   items    sidebar links to list in the card, each with its description
+//   open     id of a collapsible sidebar section to expand for this step
+//   drawer   lives in the sidebar, which on phones is a drawer we must open
+//   desktop / mobile   only show on that layout
+function buildSteps() {
+  // Everyday pages get a step each on a computer...
+  const pageSteps = (id) => section(id).links.map(l => ({
+    target: linkTarget(l.to), label: l, body: l.tour || l.desc, placement: 'right', drawer: true, desktop: true,
+  }));
+  // ...and one step per group, listing what's inside.
+  const groupStep = (id, extra = {}) => {
+    const s = section(id);
+    return {
+      target: `[data-tour-section="${id}"]`, title: s.title, body: s.tour, items: s.links,
+      open: s.fixed ? null : id, placement: 'right', drawer: true, ...extra,
+    };
+  };
+
+  return [
+    { title: 'Welcome to RemoTeam 👋', body: "Let's take a quick look at everything you can do here. Use Next or your arrow keys, and skip whenever you like." },
+    { target: '[data-tour="create-workspace"]', title: 'Start here', body: 'Create your first workspace: a home for one team, with its own projects, tasks, chat and meetings.' },
+    { target: '[data-tour="menu"]', title: 'The menu', body: 'Every feature lives in this menu. Tap here to open it any time. We’ll open it for you now.', mobile: true },
+    { target: '[data-tour="workspace-switcher"]', title: 'Your workspaces', body: 'Switch between teams or clients, or create a new workspace, from here.', placement: 'right', drawer: true },
+    ...pageSteps('main'),
+    groupStep('main', { title: 'Your work', body: 'The pages you’ll use every day.', mobile: true }),
+    ...pageSteps('communication'),
+    groupStep('communication', { title: 'Talk to your team', mobile: true, body: 'Chat, meet and plan together.' }),
+    groupStep('people'),
+    groupStep('hr'),
+    groupStep('finance'),
+    groupStep('knowledge'),
+    groupStep('clients'),
+    groupStep('tools'),
+    groupStep('more'),
+    { target: '[data-tour-section="admin"]', title: 'Admin', body: 'Workspace settings and the activity log. Only owners and admins see this section.', placement: 'right', drawer: true },
+    { target: '[data-tour="search"]', title: 'Search', body: 'Find any project, task, message or person. Shortcut: Ctrl + K.' },
+    { target: '[data-tour="notifications"]', title: 'Notifications', body: 'Mentions, assignments and updates from your team land here.' },
+    { target: '[data-tour="account"]', title: 'Your account', body: 'Your profile, settings and Log out. You can replay this tour from here any time.' },
+    { target: '[data-tour="quick-actions"]', title: 'Quick actions', body: 'Create a project or a task, schedule a meeting or invite people, in one click.' },
+    { target: '[data-tour="stats"]', title: 'Your numbers', body: 'Open, in-progress, completed and overdue tasks for this workspace. Click any card to jump to the work behind it.' },
+    { target: '[data-tour="setup-checklist"]', title: 'Setup checklist', body: 'Follow these steps to get your workspace ready. Your numbers will appear here once work is underway.' },
+  ];
+}
 
 const PAD = 6;        // breathing room between the element and the spotlight edge
 const GAP = 14;       // distance between the spotlight and the card
 const MARGIN = 12;    // keep the card this far from the viewport edges
+
+// Below Tailwind's md breakpoint the sidebar is an off-canvas drawer.
+const isPhoneLayout = () => window.matchMedia('(max-width: 767px)').matches;
 
 function findTarget(selector) {
   if (!selector) return null;
@@ -62,7 +96,13 @@ function placeCard(rect, card, preferred) {
   else if (side === 'top') { top = rect.top - GAP - card.h; left = cx - card.w / 2; }
   else if (side === 'right') { left = rect.left + rect.width + GAP; top = cy - card.h / 2; }
   else if (side === 'left') { left = rect.left - GAP - card.w; top = cy - card.h / 2; }
-  else { top = rect.top + GAP; left = (vw - card.w) / 2; } // target fills the screen: sit over it
+  else {
+    // Nothing fits beside it (tall element, small screen): pin the card to
+    // whichever end of the screen leaves more of the element visible.
+    const roomBelow = vh - (rect.top + rect.height);
+    top = roomBelow >= rect.top ? vh - card.h - MARGIN : MARGIN;
+    left = (vw - card.w) / 2;
+  }
 
   top = Math.max(MARGIN, Math.min(top, vh - card.h - MARGIN));
   left = Math.max(MARGIN, Math.min(left, vw - card.w - MARGIN));
@@ -86,16 +126,19 @@ function arrowStyle(arrow) {
 }
 
 export default function WelcomeTour({ onFinish }) {
-  const { user, setUser } = useStore();
+  const { user, setUser, lang = 'en' } = useStore();
+  const { setMobileSidebarOpen } = useUIStore();
+  const t = getT(lang || 'en');
   const navigate = useNavigate();
   const location = useLocation();
   const [steps, setSteps] = useState(null);
   const [index, setIndex] = useState(0);
   const [rect, setRect] = useState(null);
-  const [card, setCard] = useState({ w: 340, h: 200 });
+  const [card, setCard] = useState({ w: 360, h: 200 });
   const [saving, setSaving] = useState(false);
   const cardRef = useRef(null);
   const nextRef = useRef(null);
+  const drawerOpenedRef = useRef(false);
 
   // The tour walks through the app shell + dashboard, so start there, then
   // wait for the dashboard to render before deciding which steps exist.
@@ -106,7 +149,15 @@ export default function WelcomeTour({ onFinish }) {
     const resolve = () => {
       const ready = document.querySelector('[data-tour="quick-actions"], [data-tour="create-workspace"]');
       if (!ready && tries++ < 20) { timer = setTimeout(resolve, 150); return; }
-      setSteps(STEPS.filter(s => !s.target || findTarget(s.target)));
+      const phone = isPhoneLayout();
+      setSteps(buildSteps().filter(s => {
+        if (s.desktop && phone) return false;
+        if (s.mobile && !phone) return false;
+        if (!s.target) return true;
+        // On phones the sidebar is closed (off screen) until its step opens it.
+        if (s.drawer && phone) return Boolean(document.querySelector(s.target));
+        return Boolean(findTarget(s.target));
+      }));
     };
     timer = setTimeout(resolve, 100);
     return () => clearTimeout(timer);
@@ -121,20 +172,58 @@ export default function WelcomeTour({ onFinish }) {
     setRect({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 });
   }, [step]);
 
+  // Phones: open the menu drawer for sidebar steps, close it for the rest.
+  useEffect(() => {
+    if (!step || !isPhoneLayout()) return;
+    if (step.drawer && !drawerOpenedRef.current) {
+      setMobileSidebarOpen(true);
+      drawerOpenedRef.current = true;
+    } else if (!step.drawer && drawerOpenedRef.current) {
+      setMobileSidebarOpen(false);
+      drawerOpenedRef.current = false;
+    }
+  }, [step, setMobileSidebarOpen]);
+
+  useEffect(() => () => {
+    if (drawerOpenedRef.current) setMobileSidebarOpen(false);
+  }, [setMobileSidebarOpen]);
+
   useEffect(() => {
     if (!step) return undefined;
-    findTarget(step.target)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    measure();
+
+    // Expand a collapsed sidebar group for its step, and fold it back up
+    // afterwards so the sidebar looks the way the user left it.
+    let openedButton = null;
+    if (step.open) {
+      const btn = document.querySelector(`[data-section="${step.open}"]`);
+      if (btn && btn.getAttribute('aria-expanded') === 'false') {
+        btn.click();
+        openedButton = btn;
+      }
+    }
+
+    const show = () => {
+      findTarget(step.target)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      measure();
+    };
+    // Let a just-expanded section or a sliding drawer render before measuring.
+    const first = setTimeout(show, step.open || step.drawer ? 60 : 0);
     let raf;
     const onChange = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); };
     window.addEventListener('resize', onChange);
     window.addEventListener('scroll', onChange, true);
-    const settle = setTimeout(measure, 350);
+    const settle = setTimeout(show, 350);
+    const settleLate = setTimeout(measure, 700);
+    // The drawer's focus trap grabs focus when it opens; give it back.
+    const refocus = setTimeout(() => nextRef.current?.focus(), 400);
     return () => {
       window.removeEventListener('resize', onChange);
       window.removeEventListener('scroll', onChange, true);
       cancelAnimationFrame(raf);
-      clearTimeout(settle);
+      [first, settle, settleLate, refocus].forEach(clearTimeout);
+      if (openedButton && openedButton.isConnected && openedButton.getAttribute('aria-expanded') === 'true') {
+        openedButton.click();
+      }
     };
   }, [step, measure]);
 
@@ -180,6 +269,9 @@ export default function WelcomeTour({ onFinish }) {
 
   if (!step) return null;
 
+  const title = step.title || (step.label?.i18n ? t(step.label.i18n, step.label.label) : step.label?.label);
+  // Phones get a tighter card so long groups still fit beside the menu.
+  const compact = isPhoneLayout();
   const pos = placeCard(rect, card, step.placement);
   const spot = rect || { top: window.innerHeight / 2, left: window.innerWidth / 2, width: 0, height: 0 };
   const move = 'top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease';
@@ -211,16 +303,35 @@ export default function WelcomeTour({ onFinish }) {
         aria-describedby="tour-body"
         style={{
           position: 'fixed', zIndex: 2002, top: pos.top, left: pos.left,
-          width: 340, maxWidth: 'calc(100vw - 24px)',
+          width: 360, maxWidth: 'calc(100vw - 24px)',
+          maxHeight: 'calc(100vh - 24px)', overflowY: 'auto',
           background: 'var(--bg2)', color: 'var(--text)',
           border: '1px solid var(--border)', borderRadius: 16,
           boxShadow: '0 24px 60px rgba(0,0,0,0.3)',
-          padding: '22px 22px 18px', transition: 'top 0.3s ease, left 0.3s ease',
+          padding: compact ? '16px 18px 14px' : '20px 22px 18px', transition: 'top 0.3s ease, left 0.3s ease',
         }}
       >
         {pos.arrow && <span style={arrowStyle(pos.arrow)} />}
-        <h3 id="tour-title" style={{ fontSize: 19, fontWeight: 800, margin: '0 0 10px', color: 'var(--text)' }}>{step.title}</h3>
-        <p id="tour-body" style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text2)', margin: '0 0 20px' }}>{step.body}</p>
+        <h3 id="tour-title" style={{ fontSize: 19, fontWeight: 800, margin: '0 0 8px', color: 'var(--text)' }}>{title}</h3>
+        <p id="tour-body" style={{ fontSize: compact ? 13.5 : 14, lineHeight: compact ? 1.5 : 1.6, color: 'var(--text2)', margin: step.items ? '0 0 10px' : '0 0 18px' }}>{step.body}</p>
+        {step.items && (
+          <ul style={{ listStyle: 'none', margin: compact ? '0 0 12px' : '0 0 18px', padding: 0, display: 'flex', flexDirection: 'column', gap: compact ? 4 : 7 }}>
+            {step.items.map(l => {
+              const Icon = l.icon;
+              return (
+                <li key={l.to} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: compact ? 12 : 12.5, lineHeight: compact ? 1.35 : 1.45 }}>
+                  <span style={{ width: 24, height: 24, borderRadius: 7, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(25,118,210,0.1)', color: '#1976D2' }}>
+                    <Icon size={13} />
+                  </span>
+                  <span style={{ color: 'var(--text3)' }}>
+                    <strong style={{ color: 'var(--text)', fontWeight: 700 }}>{l.i18n ? t(l.i18n, l.label) : l.label}</strong>
+                    {' '}&middot; {l.desc}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <button
             ref={nextRef}
