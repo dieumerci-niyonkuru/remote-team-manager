@@ -22,6 +22,8 @@ api.interceptors.response.use(
   r => {
     // Unwrap { data: ... } envelope returned by the backend
     if (r.data && typeof r.data === 'object' && 'data' in r.data) {
+      // Keep the server's sentence (e.g. "Test message sent to Slack.") for toasts.
+      if (typeof r.data.message === 'string') r.message = r.data.message;
       r.data = r.data.data;
     }
     return r;
@@ -201,6 +203,7 @@ export const integrations = {
   connect: d => api.post('/integrations/', d),
   update: (id, d) => api.patch(`/integrations/${id}/`, d),
   delete: id => api.delete(`/integrations/${id}/`),
+  test: id => api.post(`/integrations/${id}/test/`),
 };
 
 export const wiki = {
