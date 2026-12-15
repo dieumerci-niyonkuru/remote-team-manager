@@ -167,9 +167,11 @@ export const contact = {
 
 export const ai = {
   suggestTasks: prompt => api.post('/ai-suggestions/', { prompt }),
-  summary: () => api.get('/ai-suggestions/summary/'),
+  // Pass the workspace id: without it the backend totals every workspace
+  // the user belongs to, so the dashboard mixed teams together.
+  summary: (wid) => api.get('/ai-suggestions/summary/', { params: wid ? { workspace: wid } : {} }),
   write: d => api.post('/ai-suggestions/write/', d),
-  insights: () => api.get('/ai-suggestions/insights/'),
+  insights: (wid) => api.get('/ai-suggestions/insights/', { params: wid ? { workspace: wid } : {} }),
   chat: d => api.post('/ai-suggestions/chat/', d),
   guideChat: d => api.post('/ai-suggestions/guide-chat/', d),
 };

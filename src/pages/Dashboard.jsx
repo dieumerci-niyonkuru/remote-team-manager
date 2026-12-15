@@ -1,18 +1,13 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { task, proj, ws, ai, timer, unwrapData } from '../services/api';
-import toast from 'react-hot-toast';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { task, proj, ws, unwrapData } from '../services/api';
 import { useStore } from '../store';
-import { getT } from '../i18n';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import {
-  CheckSquare, FolderKanban, Users, TrendingUp, Clock,
-  ArrowRight, MessageSquare, LayoutDashboard, RefreshCw,
-  BarChart3, Lightbulb, Calendar,
-  Sparkles, FolderOpen, Zap, Search, Phone, Activity,
-  Heart, Shield, Flame, AlertTriangle, Scale, Globe,
-  Inbox, Bell, Filter, Settings, X, UserPlus, Link2, ExternalLink, ChevronDown,
-  Rocket, PlayCircle, Plus, Check, Briefcase
+  CheckSquare, FolderKanban, Users, ArrowRight, MessageSquare, LayoutDashboard,
+  RefreshCw, Calendar, FolderOpen, Zap, Activity, AlertTriangle, UserPlus,
+  ChevronDown, Rocket, PlayCircle, Plus, Check, Briefcase, Sparkles,
+  ListTodo, Timer, CheckCircle2, PieChart, CalendarClock,
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import CreateWorkspaceModal from '../components/workspaces/CreateWorkspaceModal';
@@ -40,6 +35,17 @@ function getGreeting() {
   return 'Good evening';
 }
 
+// Task statuses in shades of the brand blue: darker = further along.
+const STATUS = {
+  todo: { label: 'To do', color: '#90A4AE' },
+  in_progress: { label: 'In progress', color: '#1E88E5' },
+  review: { label: 'In review', color: '#42A5F5' },
+  done: { label: 'Done', color: '#0D47A1' },
+};
+
+// Backend membership roles → the names the app uses everywhere else.
+const ROLE_LABEL = { owner: 'Owner', manager: 'Admin', developer: 'Member', viewer: 'Guest' };
+
 // The full nav already lives in the sidebar — this stays to the handful of
 // "create something now" shortcuts a simple home view actually needs.
 const heroQuickActions = [
@@ -50,25 +56,15 @@ const heroQuickActions = [
 ];
 
 export default function Dashboard() {
-  const { user, activeWorkspace, workspaces = [], setActiveWorkspace, lang = 'en', setTourOpen } = useStore();
+  const { user, activeWorkspace, workspaces = [], setActiveWorkspace, setTourOpen } = useStore();
   const [showCreateWs, setShowCreateWs] = useState(false);
-  const t = getT(lang);
-  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
   const [members, setMembers] = useState([]);
   const [activity, setActivity] = useState([]);
-  const [summary, setSummary] = useState(null);
-  const [insights, setInsights] = useState(null);
-  const [focusActive, setFocusActive] = useState(false);
-  const [timerSeconds, setTimerSeconds] = useState(0);
-  const intervalRef = useRef(null);
-  const [inboxTab, setInboxTab] = useState('primary');
-  const [showConnectApps, setShowConnectApps] = useState(() => {
-    try { return localStorage.getItem('rtm-hide-connect') !== '1'; } catch { return true; }
-  });
+  const [workTab, setWorkTab] = useState(null);
   const [showMoreWidgets, setShowMoreWidgets] = useState(() => {
     try { return localStorage.getItem('rtm-dash-more') === '1'; } catch { return false; }
   });
@@ -79,146 +75,66 @@ export default function Dashboard() {
     });
   };
 
-  const formatTime = useCallback((totalSeconds) => {
-    const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
-    const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
-    const secs = String(totalSeconds % 60).padStart(2, '0');
-    return `${hrs}:${mins}:${secs}`;
-  }, []);
-
-  const startInterval = useCallback(() => {
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    intervalRef.current = setInterval(() => {
-      setTimerSeconds(s => s + 1);
-    }, 1000);
-  }, []);
-
-  const clearTimerInterval = useCallback(() => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-  }, []);
-
-  const handleToggleFocus = useCallback(async () => {
-    if (!activeWorkspace) return;
-    // timer.start/pause track time against a specific task, not a workspace —
-    // use the user's current in-progress task, if any; otherwise fall through
-    // to the local-only timer below (nothing to attribute the time to yet).
-    const currentTask = tasks.find(t => t.status === 'in_progress') || tasks[0];
-    try {
-      if (focusActive) {
-        if (currentTask) await timer.pause(currentTask.id);
-        setFocusActive(false);
-        clearTimerInterval();
-        setTasks(unwrapData(await task.list(activeWorkspace.id)));
-      } else {
-        if (currentTask) await timer.start(currentTask.id);
-        setFocusActive(true);
-        setTimerSeconds(0);
-        startInterval();
-      }
-    } catch {
-      if (focusActive) {
-        setFocusActive(false);
-        clearTimerInterval();
-      } else {
-        setFocusActive(true);
-        setTimerSeconds(0);
-        startInterval();
-      }
-    }
-  }, [activeWorkspace, focusActive, clearTimerInterval, startInterval, t]);
-
   useEffect(() => {
     if (!activeWorkspace) { setLoading(false); return; }
     let cancelled = false;
 
     async function load() {
       setLoading(true);
-      try {
-        const wid = activeWorkspace.id;
-        const [tasksRes, projRes, memRes, actRes, sumRes, insRes] = await Promise.allSettled([
-          task.list(wid), proj.list(wid), ws.members(wid),
-          ws.activity(wid), ai.summary(), ai.insights(),
-        ]);
-        if (cancelled) return;
-        if (tasksRes.status === 'fulfilled') setTasks(unwrapData(tasksRes.value));
-        if (projRes.status === 'fulfilled') setProjects(unwrapData(projRes.value));
-        if (memRes.status === 'fulfilled') setMembers(unwrapData(memRes.value));
-        if (actRes.status === 'fulfilled') setActivity(unwrapData(actRes.value));
-        if (sumRes.status === 'fulfilled') setSummary(unwrapData(sumRes.value));
-        if (insRes.status === 'fulfilled') setInsights(unwrapData(insRes.value));
-      } catch {
-        if (!cancelled) {
-          setTasks([
-            { id: 1, title: 'Setup CI/CD pipeline', status: 'done', priority: 'high', due_date: new Date(Date.now() - 86400000).toISOString() },
-            { id: 2, title: 'Dashboard redesign', status: 'in_progress', priority: 'medium', due_date: new Date(Date.now() + 2*86400000).toISOString() },
-            { id: 3, title: 'API documentation', status: 'todo', priority: 'medium', due_date: new Date(Date.now() + 7*86400000).toISOString() },
-            { id: 4, title: 'Auth bug fix', status: 'done', priority: 'urgent', due_date: new Date(Date.now() - 2*86400000).toISOString() },
-            { id: 5, title: 'Notifications system', status: 'in_progress', priority: 'high', due_date: new Date(Date.now() + 3*86400000).toISOString() },
-            { id: 6, title: 'Onboarding flow', status: 'done', priority: 'high', due_date: new Date(Date.now() - 5*86400000).toISOString() },
-            { id: 7, title: 'Performance audit', status: 'review', priority: 'low', due_date: new Date(Date.now() + 1*86400000).toISOString() },
-          ]);
-          setProjects([
-            { id: 'p1', name: 'Platform', status: 'active' },
-            { id: 'p2', name: 'Backend API', status: 'active' },
-            { id: 'p3', name: 'Mobile App', status: 'active' },
-          ]);
-          setMembers([
-            { id: 'u1', user: { first_name: 'Sarah', last_name: 'Chen' }, is_online: true },
-            { id: 'u2', user: { first_name: 'James', last_name: 'Wilson' }, is_online: true },
-            { id: 'u3', user: { first_name: 'Maria', last_name: 'Garcia' }, is_online: false },
-          ]);
-          setActivity([
-            { id: 1, description: 'Sarah completed "Setup CI/CD pipeline"', created_at: new Date(Date.now() - 3600000).toISOString() },
-            { id: 2, description: 'James started "Dashboard redesign"', created_at: new Date(Date.now() - 7200000).toISOString() },
-            { id: 3, description: 'Maria added a comment on "API docs"', created_at: new Date(Date.now() - 14400000).toISOString() },
-          ]);
-          setSummary({ total: 7, done: 3, in_progress: 2, completion_rate: 43 });
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+      const wid = activeWorkspace.id;
+      const results = await Promise.allSettled([
+        task.list(wid), proj.list(wid), ws.members(wid), ws.activity(wid),
+      ]);
+      if (cancelled) return;
+      // A failed request shows as empty, never as made-up sample data.
+      const list = (r) => {
+        const d = r.status === 'fulfilled' ? unwrapData(r.value) : null;
+        return Array.isArray(d) ? d : [];
+      };
+      const [tasksRes, projRes, memRes, actRes] = results;
+      setTasks(list(tasksRes));
+      setProjects(list(projRes));
+      setMembers(list(memRes));
+      setActivity(list(actRes));
+      setLoading(false);
     }
     load();
     return () => { cancelled = true; };
-  }, [activeWorkspace, lang]);
-
-  useEffect(() => {
-    if (!activeWorkspace) return;
-    let cancelled = false;
-    async function syncTimer() {
-      try {
-        const res = await timer.logs();
-        const logs = unwrapData(res);
-        const active = Array.isArray(logs) && logs.find(l => l.end == null);
-        if (!cancelled && active) {
-          setFocusActive(true);
-          const started = new Date(active.start);
-          const elapsed = Math.floor((Date.now() - started.getTime()) / 1000);
-          setTimerSeconds(Math.max(0, elapsed));
-          startInterval();
-        }
-      } catch {}
-    }
-    syncTimer();
-    return () => { cancelled = true; };
-  }, [activeWorkspace, startInterval]);
-
-  useEffect(() => {
-    return () => clearTimerInterval();
-  }, [clearTimerInterval]);
+  }, [activeWorkspace]);
 
   const firstName = user?.first_name || user?.name?.split(' ')[0] || 'there';
-  const completionRate = summary?.completion_rate ?? 0;
-  const totalTasks = summary?.total ?? tasks.length;
-  const doneTasks = summary?.done ?? tasks.filter(t => t.status === 'done').length;
-  const inProgressTasks = summary?.in_progress ?? tasks.filter(t => t.status === 'in_progress').length;
+  // Every number below comes from this workspace's tasks only.
+  const now = new Date();
+  const weekAhead = new Date(now.getTime() + 7 * 86400000);
+  const isDone = (t) => t.status === 'done';
+  const isLate = (t) => Boolean(t.due_date) && new Date(t.due_date) < now && !isDone(t);
+  const totalTasks = tasks.length;
+  const doneTasks = tasks.filter(isDone).length;
+  const inProgressTasks = tasks.filter(t => t.status === 'in_progress').length;
   const reviewTasks = tasks.filter(t => t.status === 'review').length;
-  const todoTasks = tasks.filter(t => t.status === 'todo').length;
+  const openTasks = totalTasks - doneTasks;
+  const overdueTasks = tasks.filter(isLate).length;
+  const dueThisWeek = tasks.filter(t => !isDone(t) && t.due_date && new Date(t.due_date) >= now && new Date(t.due_date) <= weekAhead).length;
+  const completionPct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
   const projectCount = projects.length;
   const onlineMembers = members.filter(m => m.is_online);
+  const projectNames = Object.fromEntries(projects.map(p => [p.id, p.name]));
+  const assigneeLabel = (t) => (t.assignee && t.assignee === user?.id ? 'You' : t.assignee_name || (t.assignee ? null : 'Unassigned'));
+  const byDue = (a, b) => (a.due_date ? new Date(a.due_date) : Infinity) - (b.due_date ? new Date(b.due_date) : Infinity);
+  const comingUp = tasks
+    .filter(t => !isDone(t) && t.due_date && new Date(t.due_date) <= weekAhead)
+    .sort(byDue)
+    .slice(0, 5);
+  const workTabs = [
+    { key: 'active', label: 'In progress', empty: 'Nothing in progress right now.',
+      items: tasks.filter(t => t.status === 'in_progress' || t.status === 'review').sort(byDue) },
+    { key: 'next', label: 'Up next', empty: 'No tasks waiting to start.',
+      items: tasks.filter(t => t.status === 'todo').sort(byDue) },
+    { key: 'done', label: 'Done', empty: 'Finished tasks will show up here.',
+      items: tasks.filter(isDone).reverse() },
+  ];
+  // Open on the first tab that has something in it, until the user picks one.
+  const activeWorkTab = workTabs.find(w => w.key === workTab) || workTabs.find(w => w.items.length) || workTabs[0];
 
   // Until a workspace has real work in it, a wall of zero-value stat cards
   // just looks broken — show a guided setup checklist instead.
@@ -368,379 +284,269 @@ export default function Dashboard() {
           </div>
         ) : (
         <>
-        {/* ── Inbox Tabs ── */}
-        <div className="dash-inbox">
-          <div className="dash-inbox-tabs">
-            {[
-              { key: 'primary', label: 'Primary', count: tasks.filter(t => t.status === 'in_progress' || t.status === 'review').length },
-              { key: 'other', label: 'Other', count: activity.length },
-              { key: 'later', label: 'Later', count: tasks.filter(t => t.status === 'todo').length },
-              { key: 'cleared', label: 'Cleared', count: doneTasks },
-            ].map(tab => (
-              <button key={tab.key}
-                className={`dash-inbox-tab${inboxTab === tab.key ? ' active' : ''}`}
-                onClick={() => setInboxTab(tab.key)}
-              >
-                {tab.label}
-                {tab.count > 0 && <span className="dash-inbox-count">{tab.count}</span>}
-              </button>
-            ))}
-          </div>
-          <div className="dash-inbox-actions">
-            <button className="dash-inbox-action-btn" title="Filter" onClick={() => toast('Inbox filters coming soon!')}>
-              <Filter size={14} />
-            </button>
-            <button className="dash-inbox-action-btn" title="Notification Settings" onClick={() => navigate('/notifications')}>
-              <Settings size={14} />
-            </button>
-          </div>
-        </div>
-
-        {/* ── Connect Your Apps ── */}
-        {showConnectApps && (
-          <div className="dash-connect-apps">
-            <div className="dash-connect-left">
-              <Link2 size={16} style={{ color: '#1976D2', flexShrink: 0 }} />
-              <div>
-                <span className="dash-connect-title">Connect your apps</span>
-                <span className="dash-connect-desc">Get notifications from your favorite tools right in RemoTeam</span>
-              </div>
-            </div>
-            <div className="dash-connect-icons">
-              {[
-                { name: 'Google Calendar', color: '#4285F4', letter: 'G' },
-                { name: 'Gmail', color: '#EA4335', letter: 'M' },
-                { name: 'Google Drive', color: '#0F9D58', letter: 'D' },
-                { name: 'Slack', color: '#4A154B', letter: 'S' },
-                { name: 'HubSpot', color: '#FF7A59', letter: 'H' },
-                { name: 'Outlook', color: '#0078D4', letter: 'O' },
-                { name: 'Stripe', color: '#635BFF', letter: '$' },
-              ].map(app => (
-                <button key={app.name} className="dash-connect-app" title={app.name}
-                  style={{ background: `${app.color}14`, color: app.color, borderColor: `${app.color}30` }}
-                  onClick={() => { toast.success(`${app.name} integration coming soon!`); navigate('/integrations'); }}
-                >
-                  <span style={{ fontWeight: 800, fontSize: 13 }}>{app.letter}</span>
-                </button>
-              ))}
-            </div>
-            <button className="dash-connect-dismiss" title="Dismiss" onClick={() => {
-              setShowConnectApps(false);
-              try { localStorage.setItem('rtm-hide-connect', '1'); } catch {}
-            }}>
-              <X size={14} />
-            </button>
-          </div>
-        )}
-
-        {/* ── Inbox Content ── */}
-        <div className="dash-inbox-content">
-          {inboxTab === 'primary' && (() => {
-            const items = tasks.filter(t => t.status === 'in_progress' || t.status === 'review');
-            if (items.length === 0) return <div className="dash-inbox-empty"><CheckSquare size={20} style={{ color: 'var(--text3)', opacity: 0.4 }} /><span>All caught up! No urgent tasks.</span></div>;
-            return items.slice(0, 6).map((t, i) => (
-              <div key={t.id || i} className="dash-inbox-item" onClick={() => navigate('/tasks')}
-                onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-              >
-                <div className="dash-inbox-dot" style={{ background: t.status === 'review' ? '#f59e0b' : '#1976D2' }} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="dash-inbox-item-title">{t.title || t.name || `Task #${t.id}`}</div>
-                  <div className="dash-inbox-item-meta">
-                    {t.project_name && <span>{t.project_name}</span>}
-                    <span style={{ color: t.status === 'review' ? '#f59e0b' : '#1976D2' }}>{t.status === 'review' ? 'In Review' : 'In Progress'}</span>
-                    {t.due_date && <span>Due {format(new Date(t.due_date), 'MMM d')}</span>}
-                  </div>
-                </div>
-                <span className="dash-inbox-item-arrow"><ArrowRight size={12} /></span>
-              </div>
-            ));
-          })()}
-          {inboxTab === 'other' && (() => {
-            if (activity.length === 0) return <div className="dash-inbox-empty"><Inbox size={20} style={{ color: 'var(--text3)', opacity: 0.4 }} /><span>No other notifications.</span></div>;
-            return activity.slice(0, 6).map((a, i) => (
-              <div key={a.id || i} className="dash-inbox-item"
-                onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-              >
-                <div className="dash-inbox-dot" style={{ background: '#64748b' }} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="dash-inbox-item-title">{a.description || a.action || 'Activity update'}</div>
-                  <div className="dash-inbox-item-meta">
-                    {a.timestamp && <span>{format(new Date(a.timestamp), 'MMM d, h:mm a')}</span>}
-                  </div>
-                </div>
-              </div>
-            ));
-          })()}
-          {inboxTab === 'later' && (() => {
-            const items = tasks.filter(t => t.status === 'todo');
-            if (items.length === 0) return <div className="dash-inbox-empty"><CheckSquare size={20} style={{ color: 'var(--text3)', opacity: 0.4 }} /><span>Nothing scheduled for later.</span></div>;
-            return items.slice(0, 6).map((t, i) => (
-              <div key={t.id || i} className="dash-inbox-item" onClick={() => navigate('/tasks')}
-                onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-              >
-                <div className="dash-inbox-dot" style={{ background: '#64748b' }} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="dash-inbox-item-title">{t.title || t.name || `Task #${t.id}`}</div>
-                  <div className="dash-inbox-item-meta">
-                    {t.project_name && <span>{t.project_name}</span>}
-                    <span style={{ color: '#64748b' }}>To Do</span>
-                    {t.due_date && <span>Due {format(new Date(t.due_date), 'MMM d')}</span>}
-                  </div>
-                </div>
-                <span className="dash-inbox-item-arrow"><ArrowRight size={12} /></span>
-              </div>
-            ));
-          })()}
-          {inboxTab === 'cleared' && (() => {
-            const items = tasks.filter(t => t.status === 'done' || t.status === 'completed');
-            if (items.length === 0) return <div className="dash-inbox-empty"><CheckSquare size={20} style={{ color: '#10b981', opacity: 0.5 }} /><span>No cleared items yet.</span></div>;
-            return items.slice(0, 6).map((t, i) => (
-              <div key={t.id || i} className="dash-inbox-item"
-                onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-              >
-                <div className="dash-inbox-dot" style={{ background: '#10b981' }} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="dash-inbox-item-title" style={{ textDecoration: 'line-through', opacity: 0.6 }}>{t.title || t.name || `Task #${t.id}`}</div>
-                  <div className="dash-inbox-item-meta">
-                    <span style={{ color: '#10b981' }}>Completed</span>
-                  </div>
-                </div>
-              </div>
-            ));
-          })()}
-        </div>
-
-        {/* ── Looking to Collaborate? ── */}
-        {members.length <= 1 && (
-          <div className="dash-collab-prompt">
-            <div className="dash-collab-icon">
-              <UserPlus size={28} style={{ color: '#1976D2' }} />
-            </div>
-            <h3 className="dash-collab-title">Looking to collaborate?</h3>
-            <p className="dash-collab-desc">Invite your teammates to start working together in real time.</p>
-            <button className="dash-collab-btn" onClick={() => navigate('/invitations')}>
-              <UserPlus size={14} /> Invite people
-            </button>
-          </div>
-        )}
-
-        {/* ── Stat Cards ── */}
-        <div className="dash-stats-grid" data-tour="stats">
+        {/* ── Key numbers ── */}
+        <div className="dash-kpis" data-tour="stats">
           {[
-            { label: 'Total Tasks', value: totalTasks, icon: CheckSquare, color: '#1976D2' },
-            { label: 'Completed', value: doneTasks, icon: TrendingUp, color: '#10b981' },
-            { label: 'In Progress', value: inProgressTasks, icon: Clock, color: '#2196F3' },
-            { label: 'In Review', value: reviewTasks, icon: Activity, color: '#f59e0b' },
-            { label: 'To Do', value: todoTasks, icon: CheckSquare, color: '#64748b' },
-            { label: 'Projects', value: projectCount, icon: FolderKanban, color: '#3b82f6' },
-          ].map(s => (
-            <div key={s.label} className="dash-stat-card"
-              onMouseEnter={e => { e.currentTarget.style.borderColor = s.color; e.currentTarget.style.transform = 'translateY(-3px)'; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; }}
-            >
-              <div className="dash-stat-top">
-                <span className="dash-stat-label">{s.label}</span>
-                <span className="dash-stat-icon" style={{ background: `${s.color}12`, borderColor: `${s.color}25`, color: s.color }}>
-                  <s.icon size={15} />
-                </span>
-              </div>
-              <div className="dash-stat-value">{s.value}</div>
-              <div className="dash-stat-bar-wrap">
-                <div className="dash-stat-bar" style={{ width: `${totalTasks ? Math.min((s.value / totalTasks) * 100, 100) : 0}%`, background: s.color }} />
-              </div>
-            </div>
+            { label: 'Open tasks', value: openTasks, icon: ListTodo, to: '/tasks',
+              hint: dueThisWeek > 0 ? `${dueThisWeek} due in the next 7 days` : 'Nothing due this week' },
+            { label: 'In progress', value: inProgressTasks, icon: Timer, to: '/tasks',
+              hint: reviewTasks > 0 ? `${reviewTasks} waiting for review` : 'Being worked on now' },
+            { label: 'Completed', value: doneTasks, icon: CheckCircle2, to: '/tasks',
+              hint: `${completionPct}% of all tasks` },
+            { label: 'Overdue', value: overdueTasks, icon: AlertTriangle, to: '/schedule', alert: overdueTasks > 0,
+              hint: overdueTasks > 0 ? 'Past their due date' : 'Everything is on time' },
+          ].map(k => (
+            <Link key={k.label} to={k.to} className={`dash-kpi${k.alert ? ' alert' : ''}`}>
+              <span className="dash-kpi-icon"><k.icon size={19} /></span>
+              <span className="dash-kpi-body">
+                <span className="dash-kpi-value">{k.value}</span>
+                <span className="dash-kpi-label">{k.label}</span>
+                <span className="dash-kpi-hint">{k.hint}</span>
+              </span>
+            </Link>
           ))}
         </div>
 
-        {/* ── Focus Timer + Completion ── */}
-        <div className="dash-two-col">
-          <div className="dash-card dash-timer-card">
-            <div className="dash-timer-row">
-              <div className="dash-timer-icon" style={{ background: focusActive ? 'rgba(16,185,129,0.1)' : 'rgba(25,118,210,0.1)', borderColor: focusActive ? 'rgba(16,185,129,0.25)' : 'rgba(25,118,210,0.25)' }}>
-                <Clock size={22} style={{ color: focusActive ? '#10b981' : '#1976D2' }} />
-              </div>
-              <div>
-                <span className="dash-timer-label">Focus Timer</span>
-                <div className="dash-timer-time" style={{ color: focusActive ? '#10b981' : 'var(--text)' }}>{formatTime(timerSeconds)}</div>
-              </div>
-              <button onClick={handleToggleFocus} className="dash-timer-btn" style={{
-                background: focusActive ? '#ef4444' : 'linear-gradient(135deg, #1976D2, #2196F3)',
-                boxShadow: focusActive ? '0 4px 12px rgba(239,68,68,0.3)' : '0 4px 12px rgba(25,118,210,0.3)',
-              }}>
-                {focusActive ? 'Stop' : 'Start'}
-              </button>
-            </div>
-          </div>
-
-          <div className="dash-card">
-            <div className="dash-completion-header">
-              <span className="dash-card-label">Completion Rate</span>
-              <span className="dash-completion-pct">{Math.round(completionRate)}%</span>
-            </div>
-            <div className="dash-progress-track">
-              <div className="dash-progress-fill" style={{ width: `${Math.min(completionRate, 100)}%` }} />
-            </div>
-            <div className="dash-completion-breakdown">
-              {[
-                { label: 'Done', count: doneTasks, color: '#10b981' },
-                { label: 'In Progress', count: inProgressTasks, color: '#1976D2' },
-                { label: 'Review', count: reviewTasks, color: '#f59e0b' },
-                { label: 'To Do', count: todoTasks, color: '#64748b' },
-              ].map(s => (
-                <div key={s.label} className="dash-breakdown-item">
-                  <span className="dash-breakdown-dot" style={{ background: s.color }} />
-                  <span className="dash-breakdown-label">{s.label}</span>
-                  <span className="dash-breakdown-count" style={{ color: s.color }}>{s.count}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ── Activity + Insights ── */}
-        <div className="dash-two-col">
-          <div className="dash-card dash-card-scroll">
+        {/* ── Tasks + progress ── */}
+        <div className="dash-grid-main">
+          <section className="dash-card">
             <div className="dash-card-header">
-              <h3 className="dash-card-title">Recent Activity</h3>
-              <Link to="/activity" className="dash-card-link">View all <ArrowRight size={12} /></Link>
-            </div>
-            <div className="dash-activity-list">
-              {activity.length === 0 && <p className="dash-empty-text">No recent activity</p>}
-              {activity.slice(0, 8).map((a, i) => (
-                <div key={a.id || i} className="dash-activity-item">
-                  <div className="dash-activity-dot" />
-                  <div className="dash-activity-body">
-                    <p className="dash-activity-desc">
-                      {a.description || a.action || JSON.stringify(a)}
-                    </p>
-                    {a.timestamp && (
-                      <span className="dash-activity-time">
-                        {format(new Date(a.timestamp), 'MMM d, h:mm a')}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="dash-card dash-card-scroll">
-            <div className="dash-card-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Lightbulb size={16} style={{ color: '#f59e0b' }} />
-                <h3 className="dash-card-title">AI Insights</h3>
-              </div>
-              {insights?.productivity_score != null && (
-                <span className="dash-insight-score">Score: {insights.productivity_score}</span>
-              )}
-            </div>
-            {insights?.recommendations?.length > 0 ? (
-              <div className="dash-insight-list">
-                {insights.recommendations.map((r, i) => (
-                  <div key={i} className="dash-insight-item">
-                    <Sparkles size={12} style={{ color: '#1976D2', flexShrink: 0, marginTop: 2 }} />
-                    <span>{typeof r === 'string' ? r : r.text || r.message || JSON.stringify(r)}</span>
-                  </div>
+              <h3 className="dash-card-title"><ListTodo size={15} /> Tasks</h3>
+              <div className="dash-seg" role="tablist" aria-label="Show tasks">
+                {workTabs.map(tab => (
+                  <button key={tab.key} type="button" role="tab" aria-selected={activeWorkTab.key === tab.key}
+                    className={activeWorkTab.key === tab.key ? 'active' : ''} onClick={() => setWorkTab(tab.key)}>
+                    {tab.label}<span>{tab.items.length}</span>
+                  </button>
                 ))}
               </div>
+            </div>
+            {activeWorkTab.items.length === 0 ? (
+              <div className="dash-empty">
+                <CheckCircle2 size={22} />
+                <span>{activeWorkTab.empty}</span>
+              </div>
             ) : (
-              <p className="dash-empty-text">No recommendations available right now.</p>
+              <ul className="dash-list">
+                {activeWorkTab.items.slice(0, 6).map(t => {
+                  const st = STATUS[t.status] || STATUS.todo;
+                  return (
+                    <li key={t.id}>
+                      <Link to="/tasks" className="dash-row">
+                        <span className="dash-dot" style={{ background: st.color }} />
+                        <span className="dash-row-main">
+                          <span className="dash-row-title">{t.title}</span>
+                          <span className="dash-row-meta">
+                            {[projectNames[t.project], assigneeLabel(t)].filter(Boolean).join(' · ')}
+                          </span>
+                        </span>
+                        <span className="dash-pill" style={{ color: st.color, background: `${st.color}1A` }}>{st.label}</span>
+                        <span className={`dash-due${isLate(t) ? ' late' : ''}`}>
+                          {t.due_date ? (isLate(t) ? 'Overdue' : format(new Date(t.due_date), 'MMM d')) : ''}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
-          </div>
+            <Link to="/tasks" className="dash-card-foot">Open all tasks <ArrowRight size={13} /></Link>
+          </section>
+
+          <section className="dash-card">
+            <div className="dash-card-header">
+              <h3 className="dash-card-title"><PieChart size={15} /> Progress</h3>
+              <span className="dash-muted">{doneTasks} of {totalTasks} done</span>
+            </div>
+            <div className="dash-progress-wrap">
+              <div className="dash-ring" role="img" aria-label={`${completionPct}% of tasks completed`}>
+                <svg width={132} height={132} aria-hidden="true">
+                  <circle cx={66} cy={66} r={56} fill="none" stroke="var(--bg3)" strokeWidth={12} />
+                  <circle cx={66} cy={66} r={56} fill="none" stroke="url(#dashRing)" strokeWidth={12} strokeLinecap="round"
+                    strokeDasharray={351.9} strokeDashoffset={351.9 - (completionPct / 100) * 351.9}
+                    style={{ transition: 'stroke-dashoffset 0.8s ease' }} />
+                  <defs>
+                    <linearGradient id="dashRing" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#1565C0" />
+                      <stop offset="100%" stopColor="#42A5F5" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <span className="dash-ring-label"><strong>{completionPct}%</strong><span>complete</span></span>
+              </div>
+              <ul className="dash-status-bars">
+                {['done', 'in_progress', 'review', 'todo'].map(key => {
+                  const count = tasks.filter(t => t.status === key).length;
+                  return (
+                    <li key={key}>
+                      <div className="dash-status-head"><span>{STATUS[key].label}</span><strong>{count}</strong></div>
+                      <div className="dash-bar"><div style={{ width: `${totalTasks ? (count / totalTasks) * 100 : 0}%`, background: STATUS[key].color }} /></div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
         </div>
 
-        {/* ── Team Health & Risk Alerts ── */}
+        {/* ── Projects + team ── */}
         <div className="dash-two-col">
-          <div className="dash-card">
+          <section className="dash-card">
             <div className="dash-card-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Heart size={16} style={{ color: '#ef4444' }} />
-                <h3 className="dash-card-title">Team Health</h3>
-              </div>
-              <Link to="/analytics" className="dash-card-link">Details <ArrowRight size={12} /></Link>
+              <h3 className="dash-card-title"><FolderKanban size={15} /> Projects</h3>
+              <Link to="/projects" className="dash-card-link">All projects <ArrowRight size={12} /></Link>
             </div>
-            {(() => {
-              const overdueTasks = tasks.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'completed').length;
-              const memberWorkloads = members.map(m => {
-                const uid = m.id || m.user?.id;
-                const mt = tasks.filter(t => (t.assigned_to || t.assignee) === uid);
-                return mt.length;
-              });
-              const overloaded = memberWorkloads.filter(c => c > 8).length;
-              let healthScore = 100;
-              healthScore -= overloaded * 12;
-              healthScore -= Math.min(overdueTasks * 3, 25);
-              if (totalTasks > 0 && doneTasks / totalTasks < 0.3) healthScore -= 15;
-              healthScore = Math.max(0, Math.min(100, healthScore));
-              const hColor = healthScore >= 70 ? '#10b981' : healthScore >= 40 ? '#f59e0b' : '#ef4444';
-              return (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-                  <div style={{ position: 'relative', width: 72, height: 72, flexShrink: 0 }}>
-                    <svg width={72} height={72} style={{ transform: 'rotate(-90deg)' }}>
-                      <circle cx={36} cy={36} r={30} fill="none" stroke="var(--bg3)" strokeWidth={5} />
-                      <circle cx={36} cy={36} r={30} fill="none" stroke={hColor} strokeWidth={5}
-                        strokeDasharray={188.5} strokeDashoffset={188.5 - (healthScore / 100) * 188.5} strokeLinecap="round"
-                        style={{ transition: 'stroke-dashoffset 0.6s ease' }} />
-                    </svg>
-                    <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 800, color: hColor }}>{healthScore}</span>
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, flex: 1 }}>
-                    {[
-                      { label: 'Overdue', value: overdueTasks, color: overdueTasks > 0 ? '#ef4444' : '#10b981', icon: <Clock size={11} /> },
-                      { label: 'Overloaded', value: overloaded, color: overloaded > 0 ? '#ef4444' : '#10b981', icon: <Flame size={11} /> },
-                      { label: 'Velocity', value: `${totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0}%`, color: 'var(--brand)', icon: <TrendingUp size={11} /> },
-                      { label: 'Members', value: members.length, color: '#8b5cf6', icon: <Users size={11} /> },
-                    ].map((s, i) => (
-                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', background: 'var(--bg)', borderRadius: 8, border: '1px solid var(--border)' }}>
-                        <span style={{ color: s.color }}>{s.icon}</span>
-                        <div>
-                          <div style={{ fontSize: 9, color: 'var(--text3)', fontWeight: 600 }}>{s.label}</div>
-                          <div style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
+            {projects.length === 0 ? (
+              <div className="dash-empty">
+                <FolderKanban size={22} />
+                <span>No projects yet. A project groups related tasks.</span>
+                <Link to="/projects" className="dash-btn-sm"><Plus size={13} /> New project</Link>
+              </div>
+            ) : (
+              <ul className="dash-list">
+                {projects.slice(0, 5).map(p => {
+                  const pt = tasks.filter(t => t.project === p.id);
+                  const pd = pt.filter(isDone).length;
+                  const pct = pt.length ? Math.round((pd / pt.length) * 100) : 0;
+                  return (
+                    <li key={p.id}>
+                      <Link to="/projects" className="dash-row">
+                        <span className="dash-chip">{(p.name || 'P').charAt(0).toUpperCase()}</span>
+                        <span className="dash-row-main">
+                          <span className="dash-row-title">{p.name}</span>
+                          <span className="dash-row-meta">{pt.length === 0 ? 'No tasks yet' : `${pd} of ${pt.length} tasks done`}</span>
+                        </span>
+                        <span className="dash-row-bar">
+                          <span className="dash-bar"><span style={{ display: 'block', height: '100%', borderRadius: 6, width: `${pct}%`, background: 'linear-gradient(90deg, #1565C0, #42A5F5)' }} /></span>
+                          <span className="dash-row-pct">{pct}%</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
 
-          <div className="dash-card">
+          <section className="dash-card">
             <div className="dash-card-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Shield size={16} style={{ color: 'var(--brand)' }} />
-                <h3 className="dash-card-title">Intelligence Hub</h3>
-              </div>
-              <Link to="/ai" className="dash-card-link">Open AI Hub <ArrowRight size={12} /></Link>
+              <h3 className="dash-card-title"><Users size={15} /> Team</h3>
+              <span className="dash-muted">{onlineMembers.length} of {members.length} online</span>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
-              {[
-                { label: 'Workload Balancer', icon: <Scale size={16} />, desc: 'Balance team tasks', to: '/ai', color: '#1976D2' },
-                { label: 'Risk Prediction', icon: <Shield size={16} />, desc: 'Project risk alerts', to: '/ai', color: '#f59e0b' },
-                { label: 'Burnout Detection', icon: <Flame size={16} />, desc: 'Team wellbeing', to: '/analytics', color: '#ef4444' },
-                { label: 'Time Zones', icon: <Globe size={16} />, desc: 'Global collaboration', to: '/ai', color: '#10b981' },
-              ].map((f, i) => (
-                <Link key={i} to={f.to} style={{
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '14px 8px',
-                  background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10,
-                  textDecoration: 'none', transition: 'all 0.2s', cursor: 'pointer',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = f.color; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 10, background: `${f.color}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: f.color }}>
-                    {f.icon}
-                  </div>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text2)', textAlign: 'center' }}>{f.label}</span>
-                  <span style={{ fontSize: 9, color: 'var(--text3)', textAlign: 'center' }}>{f.desc}</span>
-                </Link>
-              ))}
+            <ul className="dash-list">
+              {members.slice(0, 5).map(m => {
+                const u = m.user || {};
+                const name = `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username || 'Member';
+                const open = tasks.filter(t => t.assignee === u.id && !isDone(t)).length;
+                return (
+                  <li key={m.id}>
+                    <Link to="/team" className="dash-row">
+                      <span className="dash-avatar">
+                        {name.charAt(0).toUpperCase()}
+                        <i className={m.is_online ? 'on' : ''} title={m.is_online ? 'Online' : 'Offline'} />
+                      </span>
+                      <span className="dash-row-main">
+                        <span className="dash-row-title">{name}{u.id === user?.id ? ' (you)' : ''}</span>
+                        <span className="dash-row-meta">{ROLE_LABEL[m.role] || 'Member'}</span>
+                      </span>
+                      <span className="dash-muted">{open === 0 ? 'No open tasks' : `${open} open ${open === 1 ? 'task' : 'tasks'}`}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            {members.length <= 1 ? (
+              <div className="dash-invite">
+                <UserPlus size={18} style={{ color: '#1976D2', flexShrink: 0 }} />
+                <p>Work is easier together. Invite your teammates to this workspace.</p>
+                <Link to="/invitations" className="dash-btn-sm">Invite</Link>
+              </div>
+            ) : (
+              <Link to="/team" className="dash-card-foot">See the whole team <ArrowRight size={13} /></Link>
+            )}
+          </section>
+        </div>
+
+        {/* ── Coming up + recent activity ── */}
+        <div className="dash-two-col">
+          <section className="dash-card">
+            <div className="dash-card-header">
+              <h3 className="dash-card-title"><CalendarClock size={15} /> Coming up</h3>
+              <Link to="/schedule" className="dash-card-link">All deadlines <ArrowRight size={12} /></Link>
+            </div>
+            {comingUp.length === 0 ? (
+              <div className="dash-empty">
+                <CalendarClock size={22} />
+                <span>Nothing due in the next 7 days.</span>
+              </div>
+            ) : (
+              <ul className="dash-list">
+                {comingUp.map(t => {
+                  const due = new Date(t.due_date);
+                  return (
+                    <li key={t.id}>
+                      <Link to="/tasks" className="dash-row">
+                        <span className={`dash-date${isLate(t) ? ' late' : ''}`}>
+                          <span>{format(due, 'MMM')}</span>
+                          <strong>{format(due, 'd')}</strong>
+                        </span>
+                        <span className="dash-row-main">
+                          <span className="dash-row-title">{t.title}</span>
+                          <span className="dash-row-meta">
+                            {[isLate(t) ? 'Overdue' : null, projectNames[t.project], assigneeLabel(t)].filter(Boolean).join(' · ')}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className="dash-card">
+            <div className="dash-card-header">
+              <h3 className="dash-card-title"><Activity size={15} /> Recent activity</h3>
+              <Link to="/activity" className="dash-card-link">View all <ArrowRight size={12} /></Link>
+            </div>
+            {activity.length === 0 ? (
+              <div className="dash-empty">
+                <Activity size={22} />
+                <span>Activity shows up here as your team creates and updates work.</span>
+              </div>
+            ) : (
+              <ul className="dash-list">
+                {activity.slice(0, 5).map(a => (
+                  <li key={a.id} className="dash-row">
+                    <span className="dash-avatar sm">{(a.actor_name || '?').charAt(0).toUpperCase()}</span>
+                    <span className="dash-row-main">
+                      <span className="dash-row-text">
+                        <strong>{a.actor_name || 'Someone'}</strong> {a.action} {a.object_type} <em>“{a.object_name}”</em>
+                      </span>
+                      {a.timestamp && <span className="dash-row-meta">{formatDistanceToNow(new Date(a.timestamp), { addSuffix: true })}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        {/* ── Ask the AI ── */}
+        <section className="dash-card dash-ai">
+          <div className="dash-ai-head">
+            <span className="dash-ai-icon"><Sparkles size={18} /></span>
+            <div>
+              <h3>Ask the AI assistant</h3>
+              <p>Quick answers about {activeWorkspace.name}, written by AI from your real tasks.</p>
             </div>
           </div>
-        </div>
+          <div className="dash-ai-chips">
+            {['Summarize where we are this week', 'What should I work on next?', 'Which tasks are at risk of slipping?'].map(q => (
+              <Link key={q} to={`/ai?ask=${encodeURIComponent(q)}`} className="dash-ai-chip">{q} <ArrowRight size={12} /></Link>
+            ))}
+          </div>
+        </section>
 
         {/* ── More widgets (collapsed by default so the default view stays focused) ── */}
         <button type="button" className="dash-more-toggle" onClick={toggleMoreWidgets}>
@@ -791,28 +597,6 @@ export default function Dashboard() {
           </>
         )}
 
-        {/* ── Team Online ── */}
-        {onlineMembers.length > 0 && (
-          <div className="dash-card">
-            <div className="dash-card-header">
-              <h3 className="dash-card-title">Team Online ({onlineMembers.length})</h3>
-              <Link to="/team" className="dash-card-link">Manage <ArrowRight size={12} /></Link>
-            </div>
-            <div className="dash-team-list">
-              {onlineMembers.map(m => (
-                <div key={m.id || m.user} className="dash-team-member">
-                  <div className="dash-team-avatar">
-                    {(m.user_name || m.first_name || m.name || 'U').charAt(0).toUpperCase()}
-                    <span className="dash-team-online-dot" />
-                  </div>
-                  <span className="dash-team-name">
-                    {m.user_name || m.first_name || m.name || `User ${m.id}`}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
         </>
         )}
 
@@ -949,61 +733,39 @@ export default function Dashboard() {
           .dash-hero-row { grid-template-columns: 1fr; }
         }
 
-        /* ── Stat cards ── */
-        .dash-stats-grid {
+        /* ── Key numbers ── */
+        .dash-kpis {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-          gap: clamp(10px, 1.5vw, 14px);
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: clamp(10px, 2vw, 16px);
         }
-        .dash-stat-card {
-          background: var(--bg2);
-          border: 1px solid var(--border);
-          border-radius: 14px;
-          padding: clamp(14px, 2vw, 18px);
-          transition: all 0.2s;
-          cursor: default;
+        .dash-kpi {
+          display: flex; align-items: flex-start; gap: 14px;
+          padding: 18px; border-radius: 16px;
+          background: var(--bg2); border: 1px solid var(--border);
+          box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+          text-decoration: none; color: inherit;
+          transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
         }
-        .dash-stat-top {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 10px;
+        .dash-kpi:hover {
+          transform: translateY(-2px);
+          border-color: rgba(25,118,210,0.35);
+          box-shadow: 0 12px 28px -14px rgba(25,118,210,0.45);
         }
-        .dash-stat-label {
-          font-size: 11px;
-          font-weight: 700;
-          color: var(--text3);
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
+        .dash-kpi-icon {
+          width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
+          background: rgba(25,118,210,0.1); color: #1976D2;
         }
-        .dash-stat-icon {
-          width: 30px;
-          height: 30px;
-          border-radius: 8px;
-          border: 1px solid;
-          display: flex;
-          align-items: center;
-          justify-content: center;
+        .dash-kpi-body { display: flex; flex-direction: column; min-width: 0; }
+        .dash-kpi-value { font-size: 27px; font-weight: 800; color: var(--text); line-height: 1.05; letter-spacing: -0.02em; }
+        .dash-kpi-label { font-size: 13px; font-weight: 700; color: var(--text2); margin-top: 3px; }
+        .dash-kpi-hint {
+          font-size: 11.5px; color: var(--text3); margin-top: 4px;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-        .dash-stat-value {
-          font-size: clamp(22px, 3.5vw, 28px);
-          font-weight: 800;
-          color: var(--text);
-          line-height: 1;
-          margin-bottom: 10px;
-          font-variant-numeric: tabular-nums;
-        }
-        .dash-stat-bar-wrap {
-          height: 4px;
-          border-radius: 2px;
-          background: var(--bg3);
-          overflow: hidden;
-        }
-        .dash-stat-bar {
-          height: 100%;
-          border-radius: 2px;
-          transition: width 0.6s ease;
-        }
+        .dash-kpi.alert .dash-kpi-icon { background: rgba(220,38,38,0.1); color: #dc2626; }
+        .dash-kpi.alert .dash-kpi-value, .dash-kpi.alert .dash-kpi-hint { color: #dc2626; }
 
         /* ── Cards ── */
         .dash-card {
@@ -1079,213 +841,144 @@ export default function Dashboard() {
           background: var(--bg2);
         }
 
-        /* ── Focus Timer ── */
-        .dash-timer-card { display: flex; align-items: center; }
-        .dash-timer-row {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          width: 100%;
-        }
-        .dash-timer-icon {
-          width: 48px;
-          height: 48px;
-          border-radius: 14px;
-          border: 1px solid;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-        .dash-timer-label {
-          font-size: 11px;
-          font-weight: 700;
-          color: var(--text3);
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          display: block;
-        }
-        .dash-timer-time {
-          font-size: clamp(28px, 4vw, 36px);
-          font-weight: 800;
-          line-height: 1.1;
-          font-variant-numeric: tabular-nums;
-        }
-        .dash-timer-btn {
-          margin-left: auto;
-          padding: 10px 24px;
-          border-radius: 10px;
-          border: none;
-          font-size: 13px;
-          font-weight: 700;
-          color: #fff;
-          cursor: pointer;
-          transition: all 0.2s;
-          font-family: inherit;
-          flex-shrink: 0;
-        }
-        .dash-timer-btn:hover { transform: translateY(-1px); }
-
-        /* ── Completion ── */
-        .dash-completion-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 10px;
-        }
-        .dash-completion-pct {
-          font-size: 20px;
-          font-weight: 800;
-          color: #1976D2;
-        }
-        .dash-progress-track {
-          height: 8px;
-          border-radius: 4px;
-          background: var(--bg3);
-          overflow: hidden;
-          margin-bottom: 16px;
-        }
-        .dash-progress-fill {
-          height: 100%;
-          border-radius: 4px;
-          background: linear-gradient(90deg, #1976D2, #2196F3);
-          transition: width 0.6s ease;
-        }
-        .dash-completion-breakdown {
+        /* ── Card internals ── */
+        .dash-grid-main {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-          gap: 8px;
+          grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+          gap: clamp(10px, 2vw, 16px);
         }
-        .dash-breakdown-item {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          padding: 8px 10px;
-          border-radius: 8px;
-          background: var(--bg);
-          border: 1px solid var(--border);
+        /* Cards side by side share a row height: keep footers at the bottom
+           and empty states centred instead of leaving a gap. */
+        .dash-grid-main > .dash-card, .dash-two-col > section.dash-card { display: flex; flex-direction: column; }
+        .dash-grid-main > .dash-card > .dash-card-foot,
+        .dash-two-col > section.dash-card > .dash-card-foot { margin-top: auto; padding-top: 12px; align-self: flex-start; }
+        .dash-two-col > section.dash-card > .dash-empty,
+        .dash-grid-main > .dash-card > .dash-empty { flex: 1; justify-content: center; }
+        .dash-card-header { flex-wrap: wrap; gap: 10px; }
+        .dash-card-title { display: flex; align-items: center; gap: 8px; }
+        .dash-card-title svg { color: var(--brand); }
+        .dash-muted { font-size: 12px; color: var(--text3); font-weight: 600; white-space: nowrap; }
+        .dash-card-foot {
+          display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+          font-size: 12.5px; font-weight: 700; color: var(--brand); text-decoration: none;
+          transition: gap 0.2s;
         }
-        .dash-breakdown-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          flex-shrink: 0;
-        }
-        .dash-breakdown-label {
-          font-size: 11px;
-          font-weight: 600;
-          color: var(--text3);
-          flex: 1;
-        }
-        .dash-breakdown-count {
-          font-size: 14px;
-          font-weight: 800;
-        }
+        .dash-card-foot:hover { gap: 9px; }
 
-        /* ── Activity ── */
-        .dash-activity-list {
-          display: flex;
-          flex-direction: column;
-          gap: 0;
+        .dash-seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--bg3); border-radius: 10px; }
+        .dash-seg button {
+          display: inline-flex; align-items: center; gap: 6px;
+          padding: 5px 11px; border: none; border-radius: 8px; background: transparent;
+          font-family: inherit; font-size: 12px; font-weight: 700; color: var(--text3); cursor: pointer;
+          transition: background 0.15s, color 0.15s;
         }
-        .dash-activity-item {
-          display: flex;
-          align-items: flex-start;
-          gap: 10px;
-          padding: 10px 0;
-          border-bottom: 1px solid var(--border);
+        .dash-seg button span {
+          font-size: 10.5px; padding: 0 6px; border-radius: 10px; line-height: 16px;
+          background: rgba(25,118,210,0.1); color: var(--brand);
         }
-        .dash-activity-item:last-child { border-bottom: none; }
-        .dash-activity-dot {
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: #1976D2;
-          margin-top: 5px;
-          flex-shrink: 0;
-        }
-        .dash-activity-body { flex: 1; min-width: 0; }
-        .dash-activity-desc {
-          font-size: 13px;
-          color: var(--text2);
-          margin: 0;
-          line-height: 1.5;
-        }
-        .dash-activity-time {
-          font-size: 11px;
-          color: var(--text3);
-          font-weight: 500;
-        }
+        .dash-seg button.active { background: var(--bg2); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,0.12); }
 
-        /* ── Insights ── */
-        .dash-insight-score {
-          font-size: 13px;
-          font-weight: 800;
-          color: #1976D2;
+        .dash-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+        .dash-row {
+          display: flex; align-items: center; gap: 12px;
+          padding: 9px 10px; margin: 0 -10px; border-radius: 10px;
+          text-decoration: none; color: inherit; transition: background 0.15s;
         }
-        .dash-insight-list {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
+        a.dash-row:hover { background: var(--bg3); }
+        .dash-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .dash-row-title, .dash-row-meta, .dash-row-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dash-row-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+        .dash-row-text { font-size: 13px; color: var(--text2); }
+        .dash-row-text strong { color: var(--text); font-weight: 700; }
+        .dash-row-text em { font-style: normal; color: var(--text); }
+        .dash-row-meta { font-size: 11.5px; color: var(--text3); }
+        .dash-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+        .dash-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+        .dash-due { font-size: 11.5px; font-weight: 600; color: var(--text3); white-space: nowrap; min-width: 54px; text-align: right; }
+        .dash-due.late { color: #dc2626; }
+        .dash-empty {
+          display: flex; flex-direction: column; align-items: center; gap: 10px;
+          padding: 24px 12px; text-align: center; font-size: 12.5px; color: var(--text3);
         }
-        .dash-insight-item {
-          display: flex;
-          align-items: flex-start;
-          gap: 8px;
-          font-size: 13px;
-          color: var(--text2);
-          line-height: 1.6;
-          padding: 8px 0;
-          border-bottom: 1px solid var(--border);
-        }
-        .dash-insight-item:last-child { border-bottom: none; }
+        .dash-empty > svg { color: var(--brand); opacity: 0.55; }
 
-        /* ── Team ── */
-        .dash-team-list {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
+        .dash-progress-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+        .dash-ring { position: relative; width: 132px; height: 132px; }
+        .dash-ring svg { transform: rotate(-90deg); }
+        .dash-ring-label {
+          position: absolute; inset: 0; display: flex; flex-direction: column;
+          align-items: center; justify-content: center;
         }
-        .dash-team-member {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 6px 12px 6px 6px;
-          border-radius: 10px;
-          background: var(--bg);
-          border: 1px solid var(--border);
-          transition: border-color 0.2s;
+        .dash-ring-label strong { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1; }
+        .dash-ring-label span { font-size: 11px; color: var(--text3); font-weight: 600; margin-top: 4px; }
+        .dash-status-bars { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+        .dash-status-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 5px; }
+        .dash-status-head strong { color: var(--text); }
+        .dash-bar { display: block; height: 6px; border-radius: 6px; background: var(--bg3); overflow: hidden; }
+        .dash-bar > div { height: 100%; border-radius: 6px; transition: width 0.6s ease; }
+
+        .dash-chip {
+          width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 13px; font-weight: 800; background: rgba(25,118,210,0.1); color: #1976D2;
         }
-        .dash-team-member:hover { border-color: #10b981; }
-        .dash-team-avatar {
-          width: 30px;
-          height: 30px;
-          border-radius: 8px;
-          background: linear-gradient(135deg, #1976D2, #2196F3);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #fff;
-          font-size: 12px;
-          font-weight: 800;
-          position: relative;
-          flex-shrink: 0;
+        .dash-row-bar { width: 96px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; }
+        .dash-row-pct { font-size: 11px; color: var(--text3); font-weight: 700; text-align: right; }
+
+        .dash-avatar {
+          position: relative; width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 13px; font-weight: 800; color: #fff;
+          background: linear-gradient(135deg, #1565C0, #42A5F5);
         }
-        .dash-team-online-dot {
-          position: absolute;
-          bottom: -2px;
-          right: -2px;
-          width: 10px;
-          height: 10px;
-          border-radius: 50%;
-          background: #10b981;
-          border: 2px solid var(--bg2);
+        .dash-avatar.sm { width: 28px; height: 28px; font-size: 11px; }
+        .dash-avatar i {
+          position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px;
+          border-radius: 50%; border: 2px solid var(--bg2); background: #94a3b8;
         }
-        .dash-team-name {
-          font-size: 13px;
-          font-weight: 700;
-          color: var(--text2);
+        .dash-avatar i.on { background: #22c55e; }
+        .dash-invite {
+          display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px;
+          border-radius: 12px; border: 1px dashed rgba(25,118,210,0.35); background: rgba(25,118,210,0.04);
         }
+        .dash-invite p { margin: 0; flex: 1; font-size: 12.5px; color: var(--text2); line-height: 1.5; }
+        .dash-btn-sm {
+          display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px;
+          border-radius: 9px; border: none; background: #1976D2; color: #fff;
+          font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+          font-family: inherit; white-space: nowrap; transition: background 0.15s;
+        }
+        .dash-btn-sm:hover { background: #1565C0; }
+
+        .dash-date {
+          width: 44px; flex-shrink: 0; text-align: center; border-radius: 10px; padding: 5px 0;
+          background: rgba(25,118,210,0.08); color: #1565C0;
+        }
+        .dash-date span { display: block; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+        .dash-date strong { display: block; font-size: 17px; font-weight: 800; line-height: 1.1; }
+        .dash-date.late { background: rgba(220,38,38,0.08); color: #dc2626; }
+
+        .dash-ai {
+          display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+          background: linear-gradient(135deg, rgba(25,118,210,0.07), rgba(66,165,245,0.04));
+          border-color: rgba(25,118,210,0.18);
+        }
+        .dash-ai-head { display: flex; align-items: center; gap: 12px; flex: 1 1 260px; min-width: 0; }
+        .dash-ai-icon {
+          width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+          display: flex; align-items: center; justify-content: center;
+          background: linear-gradient(135deg, #1976D2, #42A5F5); color: #fff;
+          box-shadow: 0 6px 16px -6px rgba(25,118,210,0.6);
+        }
+        .dash-ai-head h3 { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--text); }
+        .dash-ai-head p { margin: 3px 0 0; font-size: 12px; color: var(--text3); line-height: 1.5; }
+        .dash-ai-chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 2 1 380px; }
+        .dash-ai-chip {
+          display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 20px;
+          background: var(--bg2); border: 1px solid var(--border);
+          font-size: 12px; font-weight: 600; color: var(--text2); text-decoration: none; transition: all 0.15s;
+        }
+        .dash-ai-chip:hover { border-color: var(--brand); color: var(--brand); transform: translateY(-1px); }
 
         /* ── Empty states ── */
         .dash-empty-text {
@@ -1410,298 +1103,17 @@ export default function Dashboard() {
         }
         .dash-setup-foot button:hover, .dash-setup-foot a:hover { border-color: var(--brand); color: var(--brand); }
 
-        /* ── Inbox Tabs ── */
-        .dash-inbox {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          background: var(--bg2);
-          border: 1px solid var(--border);
-          border-radius: 14px;
-          padding: 6px 12px;
-          gap: 8px;
-        }
-        .dash-inbox-tabs {
-          display: flex;
-          gap: 2px;
-          flex: 1;
-          overflow-x: auto;
-        }
-        .dash-inbox-tab {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          padding: 8px 16px;
-          border-radius: 10px;
-          border: none;
-          background: transparent;
-          color: var(--text3);
-          font-size: 13px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: all 0.2s;
-          font-family: inherit;
-          white-space: nowrap;
-        }
-        .dash-inbox-tab:hover {
-          background: var(--bg3);
-          color: var(--text2);
-        }
-        .dash-inbox-tab.active {
-          background: var(--brand);
-          color: #fff;
-        }
-        .dash-inbox-count {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          min-width: 18px;
-          height: 18px;
-          padding: 0 5px;
-          border-radius: 9px;
-          font-size: 10px;
-          font-weight: 800;
-          background: rgba(255,255,255,0.2);
-        }
-        .dash-inbox-tab:not(.active) .dash-inbox-count {
-          background: var(--bg3);
-          color: var(--text3);
-        }
-        .dash-inbox-actions {
-          display: flex;
-          gap: 4px;
-          flex-shrink: 0;
-        }
-        .dash-inbox-action-btn {
-          width: 32px;
-          height: 32px;
-          border-radius: 8px;
-          border: 1px solid var(--border);
-          background: var(--bg);
-          color: var(--text3);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.2s;
-        }
-        .dash-inbox-action-btn:hover {
-          border-color: var(--brand);
-          color: var(--brand);
-        }
-
-        /* ── Inbox Content ── */
-        .dash-inbox-content {
-          background: var(--bg2);
-          border: 1px solid var(--border);
-          border-radius: 14px;
-          overflow: hidden;
-          max-height: 320px;
-          overflow-y: auto;
-        }
-        .dash-inbox-item {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 12px 18px;
-          border-bottom: 1px solid var(--border);
-          cursor: pointer;
-          transition: background 0.15s;
-        }
-        .dash-inbox-item:last-child { border-bottom: none; }
-        .dash-inbox-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          flex-shrink: 0;
-        }
-        .dash-inbox-item-title {
-          font-size: 13px;
-          font-weight: 600;
-          color: var(--text);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .dash-inbox-item-meta {
-          display: flex;
-          gap: 8px;
-          font-size: 11px;
-          color: var(--text3);
-          margin-top: 2px;
-        }
-        .dash-inbox-item-meta span { white-space: nowrap; }
-        .dash-inbox-item-arrow {
-          color: var(--text3);
-          flex-shrink: 0;
-          opacity: 0;
-          transition: opacity 0.15s;
-        }
-        .dash-inbox-item:hover .dash-inbox-item-arrow { opacity: 1; }
-        .dash-inbox-empty {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          padding: 32px 20px;
-          font-size: 13px;
-          color: var(--text3);
-        }
-
-        /* ── Connect Apps ── */
-        .dash-connect-apps {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          background: var(--bg2);
-          border: 1px solid var(--border);
-          border-radius: 14px;
-          padding: 14px 18px;
-        }
-        .dash-connect-left {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          flex-shrink: 0;
-        }
-        .dash-connect-title {
-          display: block;
-          font-size: 13px;
-          font-weight: 800;
-          color: var(--text);
-        }
-        .dash-connect-desc {
-          display: block;
-          font-size: 11px;
-          color: var(--text3);
-          margin-top: 1px;
-        }
-        .dash-connect-icons {
-          display: flex;
-          gap: 6px;
-          flex: 1;
-          justify-content: center;
-          flex-wrap: wrap;
-        }
-        .dash-connect-app {
-          width: 34px;
-          height: 34px;
-          border-radius: 8px;
-          border: 1px solid;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.2s;
-        }
-        .dash-connect-app:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        }
-        .dash-connect-dismiss {
-          width: 28px;
-          height: 28px;
-          border-radius: 7px;
-          border: none;
-          background: transparent;
-          color: var(--text3);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          flex-shrink: 0;
-          transition: all 0.2s;
-        }
-        .dash-connect-dismiss:hover {
-          background: var(--bg3);
-          color: var(--text);
-        }
-
-        /* ── Collaborate Prompt ── */
-        .dash-collab-prompt {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          text-align: center;
-          padding: 32px 20px;
-          background: var(--bg2);
-          border: 1px dashed var(--border);
-          border-radius: 14px;
-        }
-        .dash-collab-icon {
-          width: 56px;
-          height: 56px;
-          border-radius: 16px;
-          background: rgba(25,118,210,0.08);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin-bottom: 12px;
-        }
-        .dash-collab-title {
-          font-size: 16px;
-          font-weight: 800;
-          color: var(--text);
-          margin: 0 0 4px;
-        }
-        .dash-collab-desc {
-          font-size: 13px;
-          color: var(--text3);
-          margin: 0 0 16px;
-          max-width: 320px;
-        }
-        .dash-collab-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 10px 22px;
-          border-radius: 10px;
-          border: none;
-          background: linear-gradient(135deg, #1976D2, #2196F3);
-          color: #fff;
-          font-size: 13px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: all 0.2s;
-          font-family: inherit;
-          box-shadow: 0 4px 14px rgba(25,118,210,0.3);
-        }
-        .dash-collab-btn:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 8px 24px rgba(25,118,210,0.4);
-        }
-
-        @media (max-width: 768px) {
-          .dash-stats-grid {
-            grid-template-columns: repeat(2, 1fr);
-          }
-          .dash-connect-apps {
-            flex-direction: column;
-            align-items: flex-start;
-          }
-          .dash-connect-icons {
-            justify-content: flex-start;
-          }
-          .dash-connect-dismiss {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-          }
-          .dash-connect-apps {
-            position: relative;
-          }
+        @media (max-width: 1024px) {
+          .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .dash-grid-main { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 480px) {
-          .dash-stats-grid {
-            grid-template-columns: repeat(2, 1fr);
-          }
-          .dash-timer-row {
-            flex-wrap: wrap;
-          }
-          .dash-inbox-tab {
-            padding: 6px 12px;
-            font-size: 12px;
-          }
+          .dash-kpi { padding: 14px; gap: 10px; }
+          .dash-kpi-icon { width: 36px; height: 36px; }
+          .dash-kpi-value { font-size: 22px; }
+          .dash-row-bar { width: 64px; }
+          .dash-seg button { padding: 5px 8px; }
+          .dash-pill { display: none; }
         }
       `}</style>
     </div>

@@ -2,6 +2,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import permissions, status
 from django.conf import settings
+from django.utils import timezone
 from apps.projects.models import Task, Project
 from apps.workspaces.models import Workspace
 import logging
@@ -103,7 +104,9 @@ class AITaskSummaryView(APIView):
         done = tasks.filter(status='done').count()
         in_progress = tasks.filter(status='in_progress').count()
         todo = tasks.filter(status='todo').count()
-        overdue = tasks.filter(due_date__isnull=False, status__in=['todo', 'in_progress']).count()
+        # Past due and not finished. (This used to count every open task that
+        # merely had a due date, including ones due next month.)
+        overdue = tasks.filter(due_date__lt=timezone.now()).exclude(status='done').count()
 
         completion_rate = round((done / total * 100) if total > 0 else 0, 1)
 
