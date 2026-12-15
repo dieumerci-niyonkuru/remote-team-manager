@@ -4,9 +4,20 @@ from apps.accounts.serializers import UserSerializer
 
 class WorkspaceMemberSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
+    # Online = a presence heartbeat in the last few minutes (see
+    # apps.presence.models.Presence.is_online). Without this the Team page
+    # and dashboard always showed everyone as offline.
+    is_online = serializers.SerializerMethodField()
+
     class Meta:
         model = WorkspaceMember
-        fields = ('id', 'user', 'role', 'joined_at')
+        fields = ('id', 'user', 'role', 'joined_at', 'is_online')
+
+    def get_is_online(self, obj):
+        try:
+            return obj.user.presence.is_online()
+        except Exception:  # no Presence row yet: never sent a heartbeat
+            return False
 
 class ActivityFeedSerializer(serializers.ModelSerializer):
     actor_name = serializers.SerializerMethodField()

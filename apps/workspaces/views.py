@@ -68,7 +68,7 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
     def members(self, request, pk=None):
         workspace = self.get_object()
         if request.method == 'GET':
-            members = workspace.workspacemember_set.all()
+            members = workspace.workspacemember_set.select_related('user', 'user__presence')
             serializer = WorkspaceMemberSerializer(members, many=True)
             return Response({'data': serializer.data})
         

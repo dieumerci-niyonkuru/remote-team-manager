@@ -72,7 +72,8 @@ function MemberDetailModal({ member, tasks, workspaceId, onClose, onSave, onRole
   const [showRolePicker, setShowRolePicker] = useState(false);
   const [changingRole, setChangingRole] = useState(false);
 
-  const memberTasks = tasks.filter(t => (t.assigned_to || t.assignee) === uid);
+  // member.id is the membership row, not the person: tasks point at user ids.
+  const memberTasks = tasks.filter(t => (t.assigned_to || t.assignee) === u.id);
   const completed = memberTasks.filter(t => t.status === 'done' || t.status === 'completed').length;
   const inProgress = memberTasks.filter(t => t.status === 'in_progress' || t.status === 'active').length;
   const overdue = memberTasks.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'completed').length;
@@ -343,6 +344,7 @@ export default function Team() {
 
   useEffect(() => {
     if (activeWorkspace) load();
+    else setLoading(false);
   }, [activeWorkspace]);
 
   const load = async () => {
@@ -366,7 +368,9 @@ export default function Team() {
       const u = m.user || {};
       const uid = m.id || u.id;
       const profile = profiles[uid] || {};
-      const memberTasks = allTasks.filter(t => (t.assigned_to || t.assignee) === uid);
+      // uid (membership id) only keys locally saved profiles; tasks are
+      // assigned to user ids, so match those or every count reads zero.
+      const memberTasks = allTasks.filter(t => (t.assigned_to || t.assignee) === u.id);
       const completed = memberTasks.filter(t => t.status === 'done' || t.status === 'completed').length;
       const overdue = memberTasks.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'completed').length;
       const workload = memberTasks.length > 8 ? 'high' : memberTasks.length > 4 ? 'medium' : memberTasks.length > 0 ? 'low' : 'none';
@@ -391,7 +395,7 @@ export default function Team() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{t('team.title', 'Team')}</h1>
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{members.length} members &middot; Skills, timezones & workload</p>
+          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{members.length} {members.length === 1 ? 'person' : 'people'} &middot; Click anyone to see their tasks, role and skills</p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <div style={{ display: 'flex', borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border)' }}>

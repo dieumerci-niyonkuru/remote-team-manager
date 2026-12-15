@@ -25,7 +25,7 @@ import RegionSwitcher from './RegionSwitcher'
 import { useUIStore } from '../../store/uiStore'
 
 function TopBar({ onReplayTour }) {
-  const { user, logout, lang = 'en', setLang } = useStore();
+  const { user, logout, lang = 'en', setLang, activeWorkspace } = useStore();
   const { setMobileSidebarOpen } = useUIStore();
   const navigate = useNavigate();
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -48,6 +48,13 @@ function TopBar({ onReplayTour }) {
 
   const displayName = user?.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : user?.username || 'User';
   const userRole = user?.role || 'member';
+  // Everyone signs up with the platform role "guest", so showing user.role
+  // labelled workspace owners as "Guest". What people care about is their
+  // role in the workspace they're looking at.
+  const WORKSPACE_ROLE_LABEL = { owner: 'Owner', manager: 'Admin', developer: 'Member', viewer: 'Guest' };
+  const roleLabel = userRole === 'super_admin'
+    ? 'Super Admin'
+    : WORKSPACE_ROLE_LABEL[activeWorkspace?.role] || (activeWorkspace ? 'Member' : 'No workspace yet');
 
   return (
     <div className="topbar-root">
@@ -92,7 +99,7 @@ function TopBar({ onReplayTour }) {
             <Avatar user={user} size={30} status="online" />
             <div className="topbar-user-info">
               <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text)', lineHeight: 1.2 }}>{displayName}</span>
-              <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--text3)', textTransform: 'capitalize' }}>{userRole.replace('_', ' ')}</span>
+              <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--text3)' }}>{roleLabel}</span>
             </div>
             <ChevronDown size={12} style={{ color: 'var(--text3)', transition: '0.2s', transform: showUserMenu ? 'rotate(180deg)' : 'none' }} />
           </button>
@@ -322,6 +329,10 @@ export default function Layout({ showFooter = true }) {
           color: var(--text); cursor: pointer; flex-shrink: 0;
         }
         .topbar-hide-mobile {}
+        /* The region button is styled for the dark marketing header (white
+           text); on the light app top bar that made it nearly invisible. */
+        .topbar-root .gt-trigger { border: 1px solid var(--border); color: var(--text2); background: var(--bg2); }
+        .topbar-root .gt-trigger:hover { border-color: var(--brand); color: var(--brand); }
 
         @media (max-width: 768px) {
           .topbar-hamburger { display: flex; align-items: center; justify-content: center; }
