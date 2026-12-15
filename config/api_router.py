@@ -25,6 +25,8 @@ urlpatterns = [
     path('', include('apps.workplans.urls')),
     # Notepad — /api/notes/
     path('', include('apps.notes.urls')),
+    # Game Room — /api/games/summary|leaderboard|scores|settings|prefs/
+    path('', include('apps.games.urls')),
     # Presence
     path('', include('apps.presence.urls')),
     # Integrations
