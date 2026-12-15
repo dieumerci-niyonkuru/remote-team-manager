@@ -241,7 +241,7 @@ export default function Sidebar() {
                 { icon: <Plus size={15} />, label: 'Create Task', to: '/tasks' },
                 { icon: <CheckSquare size={15} />, label: 'My Work', to: '/dashboard' },
                 { icon: <Clock size={15} />, label: 'Track Time', to: '/time-tracker' },
-                { icon: <StickyNote size={15} />, label: 'Notepad', to: '/wiki' },
+                { icon: <StickyNote size={15} />, label: 'Notepad', to: '/notepad' },
                 { icon: <Mic size={15} />, label: 'Record a Clip', to: '/meetings' },
                 { icon: <Bell size={15} />, label: 'Create Reminder', to: '/calendar' },
                 { icon: <FileText size={15} />, label: 'Create Doc', to: '/wiki' },

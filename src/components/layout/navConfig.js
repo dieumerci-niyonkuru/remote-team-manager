@@ -4,7 +4,7 @@ import {
   Users, Mail, Network,
   IdCard, Megaphone, CalendarOff, UserSearch, Heart,
   CreditCard, Banknote, Receipt, FileSignature, FileText,
-  BookOpen, FolderOpen, Brain, NotebookPen,
+  BookOpen, FolderOpen, Brain, NotebookPen, StickyNote,
   Building2, Store, LifeBuoy, Timer, Siren, Laptop,
   Target, Map, Clock, Zap, Workflow, Sparkles, PieChart, Blocks,
   Briefcase, LayoutTemplate, BarChart3, ClipboardList, Flag, Search,
@@ -96,6 +96,7 @@ export const NAV_SECTIONS = [
     tour: 'Where your team writes things down.',
     links: [
       { to: '/wiki', i18n: 'nav.wiki', label: 'Wiki', icon: BookOpen, desc: 'Shared pages and how-to guides' },
+      { to: '/notepad', label: 'Notepad', icon: StickyNote, desc: 'Your own notes, checklists and ideas' },
       { to: '/files', i18n: 'nav.files', label: 'Files', icon: FolderOpen, desc: 'Upload and share documents' },
       { to: '/knowledge', label: 'Knowledge Base', icon: Brain, desc: 'Decisions and lessons the team has learned' },
       { to: '/meetings', label: 'Meeting Notes', icon: NotebookPen, desc: 'Notes and action points from meetings' },

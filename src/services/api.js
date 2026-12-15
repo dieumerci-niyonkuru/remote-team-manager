@@ -221,6 +221,19 @@ export const automation = {
   delete: id => api.delete(`/automation-rules/${id}/`),
 };
 
+// Notepad: your own notes, optionally shared with the workspace to read.
+export const notes = {
+  list: (wid, params = {}) => api.get('/notes/', { params: { workspace: wid, ...params } }),
+  get: id => api.get(`/notes/${id}/`),
+  create: d => api.post('/notes/', d),
+  update: (id, d) => api.patch(`/notes/${id}/`, d),
+  remove: id => api.delete(`/notes/${id}/`),
+  trash: id => api.post(`/notes/${id}/trash/`),
+  restore: id => api.post(`/notes/${id}/restore/`),
+  duplicate: id => api.post(`/notes/${id}/duplicate/`),
+  emptyTrash: wid => api.post('/notes/empty_trash/', { workspace: wid }),
+};
+
 export const integrations = {
   list: wid => api.get('/integrations/', { params: { workspace: wid } }),
   connect: d => api.post('/integrations/', d),
