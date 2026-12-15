@@ -26,10 +26,14 @@ def call_gemini(message, system_prompt, json_mode=False):
     # questions) can trip a transient 429 even though the next request a
     # couple seconds later succeeds fine. One short-backoff retry absorbs
     # that without the user seeing a failure for what's really just a blip.
-    resp = requests.post(url, params={'key': settings.GEMINI_API_KEY}, json=payload, timeout=20)
-    if resp.status_code == 429:
+    #
+    # The key goes in a header, not the URL: a failed request's error
+    # message includes the URL, and that ends up in the logs.
+    headers = {'x-goog-api-key': settings.GEMINI_API_KEY}
+    resp = requests.post(url, headers=headers, json=payload, timeout=20)
+    if resp.status_code in (429, 503):
         time.sleep(1.5)
-        resp = requests.post(url, params={'key': settings.GEMINI_API_KEY}, json=payload, timeout=20)
+        resp = requests.post(url, headers=headers, json=payload, timeout=20)
     resp.raise_for_status()
     data = resp.json()
 
