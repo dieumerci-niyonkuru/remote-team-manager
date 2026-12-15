@@ -3,7 +3,7 @@ from django.urls import path, include, re_path
 from django.conf import settings
 from django.views.static import serve as _static_serve
 from django.http import FileResponse, HttpResponse, JsonResponse
-from apps.workspaces.views import GlobalSearchView
+from apps.workspaces.search import GlobalSearchView, SearchAskView
 from apps.auth.health import HealthCheckView
 from apps.health.urls import health as health_check
 import os
@@ -93,6 +93,7 @@ urlpatterns = [
 
     # ── Global search ─────────────────────────────────────────────────────────
     path('api/search/', GlobalSearchView.as_view(), name='global-search'),
+    path('api/search/ask/', SearchAskView.as_view(), name='search-ask'),
 
     # ── All other API routes via the router ───────────────────────────────────
     path('api/', include('config.api_router')),
