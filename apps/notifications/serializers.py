@@ -55,4 +55,8 @@ class InviteSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Invite
-        fields = '__all__'
+        # Never the token: it's the key to join, and lists go to more people
+        # than the one it was made for.
+        fields = ('id', 'workspace', 'workspace_name', 'email', 'invited_by', 'invited_by_name', 'role',
+                  'note', 'max_uses', 'uses', 'created_at', 'expires_at', 'accepted')
+        read_only_fields = fields

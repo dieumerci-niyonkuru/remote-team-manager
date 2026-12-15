@@ -157,6 +157,9 @@ else:
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': BASE_DIR / 'db.sqlite3',
+            # Wait up to 20 s for another request's write instead of failing
+            # with "database is locked" (local development only).
+            'OPTIONS': {'timeout': 20},
         }
     }
 

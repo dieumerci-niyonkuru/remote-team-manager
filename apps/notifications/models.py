@@ -116,6 +116,12 @@ def notify_member_joined(invite, user):
 
 
 class Invite(models.Model):
+    """An invitation to a workspace.
+
+    With an email it's for that one person and works once. Without one it's a
+    link to share: anyone with it can join until it expires or, when
+    `max_uses` is set, until that many people have joined.
+    """
     workspace = models.ForeignKey(
         'workspaces.Workspace',
         on_delete=models.CASCADE,
@@ -125,9 +131,23 @@ class Invite(models.Model):
     invited_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     role = models.CharField(max_length=20, default='viewer')
     token = models.CharField(max_length=64, unique=True)
+    note = models.CharField(max_length=300, blank=True, default='')
+    max_uses = models.PositiveIntegerField(null=True, blank=True)
+    uses = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     accepted = models.BooleanField(default=False)
 
     def __str__(self):
-        return f"Invite {self.email} to {self.workspace}"
+        return f"Invite {self.email or 'link'} to {self.workspace}"
+
+
+class InviteUse(models.Model):
+    """Someone who joined through an invitation (who used a shared link)."""
+    invite = models.ForeignKey(Invite, on_delete=models.CASCADE, related_name='joins')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='invite_joins')
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-joined_at']
+        unique_together = ('invite', 'user')

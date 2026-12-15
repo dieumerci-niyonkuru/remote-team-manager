@@ -98,74 +98,38 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def invite(self, request, pk=None):
+        """Invite by email, or make a shareable link when no email is given.
+        Same rules as /api/invites/generate_link/ (apps.notifications.invites)."""
+        from apps.notifications import invites as inv
         workspace = self.get_object()
-        # Check that requester is owner or manager
         try:
-            requester_membership = workspace.workspacemember_set.get(user=request.user)
-            if requester_membership.role not in ('owner', 'manager'):
-                return Response({'error': 'Only workspace owners or managers can invite members.'}, status=status.HTTP_403_FORBIDDEN)
-        except WorkspaceMember.DoesNotExist:
-            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
-
-        email = request.data.get('email', '').strip()
-        # Normalize role — map UI-friendly values to valid WorkspaceMember roles
-        raw_role = request.data.get('role', 'viewer')
-        role_map = {'member': 'developer', 'admin': 'manager', 'owner': 'owner',
-                    'manager': 'manager', 'developer': 'developer', 'viewer': 'viewer'}
-        role = role_map.get(raw_role, 'viewer')
-
-        # Only an owner may mint an invite that grants the owner role itself —
-        # otherwise a manager could hand out owner-level access.
-        if role == 'owner' and requester_membership.role != 'owner':
-            return Response({'error': 'Only a workspace owner can invite someone as owner.'}, status=status.HTTP_403_FORBIDDEN)
-
-        token = uuid.uuid4().hex
-        expire_days = 7
-        expires_at = now() + timedelta(days=expire_days)
-        invite = Invite.objects.create(
-            workspace=workspace,
-            email=email,
-            invited_by=request.user,
-            role=role,
-            token=token,
-            expires_at=expires_at
-        )
-        origin = request.headers.get('Origin') or request.build_absolute_uri('/').rstrip('/')
-        join_url = f'{origin}/join/{token}'
-
-        if email:
-            from apps.notifications.tasks import send_invite_email
-            send_invite_email(invite.id, join_url)
-
+            invite, url = inv.create_invite(
+                request, workspace, role=request.data.get('role') or 'developer',
+                email=request.data.get('email') or '', expires_days=request.data.get('expires_days', 7),
+                max_uses=request.data.get('max_uses'), note=request.data.get('note') or '',
+            )
+        except inv.InviteError as err:
+            return Response({'detail': err.message, 'error': err.message}, status=err.status)
+        sent_to = invite.email or 'a shareable link'
+        note = '' if (not invite.email or inv.email_ready()) else ' Email isn’t set up on this server, so send them the link yourself.'
         return Response({
-            'data': {'accept_url': join_url, 'join_url': join_url, 'token': token},
-            'message': f'Invite created for {email or "shareable link"}'
+            'data': {'accept_url': url, 'join_url': url, 'id': invite.id, 'email_ready': inv.email_ready()},
+            'message': f'Invitation created for {sent_to}.{note}',
         })
 
     @action(detail=False, methods=['post'])
     def accept_invite(self, request):
-        token = request.data.get('token')
-        try:
-            invite = Invite.objects.get(token=token, expires_at__gt=now(), accepted=False)
-            workspace = invite.workspace
-            already_member = workspace.members.filter(id=request.user.id).exists()
-            workspace.members.add(request.user, through_defaults={'role': invite.role})
-            invite.accepted = True
-            invite.save()
-            if not already_member:
-                from apps.notifications.models import notify_member_joined
-                notify_member_joined(invite, request.user)
-            try:
-                from apps.automation.engine import fire_trigger
-                fire_trigger(
-                    'member_joined', workspace, actor=request.user,
-                    description=f'{request.user.get_full_name() or request.user.username} joined {workspace.name}.',
-                )
-            except Exception:
-                pass
-            return Response({'data': {'workspace_id': workspace.id}, 'message': f'Joined workspace {workspace.name}'})
-        except Invite.DoesNotExist:
+        """Older way to join with a token; same checks as invites/join_by_token."""
+        from apps.notifications import invites as inv
+        token = str(request.data.get('token') or '').strip()
+        invite = Invite.objects.select_related('workspace', 'invited_by').filter(token=token).first() if token else None
+        if invite is None:
             return Response({'error': 'Invalid or expired invite'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            inv.join(invite, request.user)
+        except inv.InviteError as err:
+            return Response({'detail': err.message, 'error': err.message}, status=err.status)
+        return Response({'data': {'workspace_id': invite.workspace_id}, 'message': f'Joined workspace {invite.workspace.name}'})
 
     @action(detail=True, methods=['delete', 'patch'], url_path='members/(?P<user_id>[^/.]+)')
     def remove_member(self, request, pk=None, user_id=None):

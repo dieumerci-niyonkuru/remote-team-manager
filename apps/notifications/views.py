@@ -1,11 +1,13 @@
-import secrets
+import re
 from datetime import timedelta
 from django.utils import timezone
-from .models import Notification, Invite, notify_member_joined
+from .models import Notification, Invite
 from .serializers import NotificationSerializer, InviteSerializer
 from rest_framework import viewsets, permissions, mixins, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from django.db.models import Q
+from . import invites as inv
 
 
 class NotificationViewSet(viewsets.GenericViewSet,
@@ -31,161 +33,177 @@ class NotificationViewSet(viewsets.GenericViewSet,
         return Response({'data': {'id': notif.id}, 'message': 'Notification marked as read'})
 
 
-class InviteViewSet(viewsets.ModelViewSet):
+class InviteViewSet(mixins.ListModelMixin,
+                    mixins.RetrieveModelMixin,
+                    mixins.DestroyModelMixin,
+                    viewsets.GenericViewSet):
+    """Invitations. There's deliberately no plain create or update: invites
+    are only made through generate_link / send (which check who may invite
+    and which role they may give), and never edited afterwards, so nobody
+    can raise their own role or mint a token for someone else's workspace."""
     serializer_class = InviteSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Invite.objects.filter(email=self.request.user.email) | Invite.objects.filter(invited_by=self.request.user)
+        from apps.workspaces.models import WorkspaceMember
+        user = self.request.user
+        admin_of = WorkspaceMember.objects.filter(user=user, role__in=('owner', 'manager')).values('workspace_id')
+        return Invite.objects.filter(
+            Q(email__iexact=user.email) | Q(workspace_id__in=admin_of)
+        ).select_related('workspace', 'invited_by')
+
+    @staticmethod
+    def _error(err):
+        body = {'detail': err.message}
+        if err.code:
+            body['code'] = err.code
+        return Response(body, status=err.status)
+
+    def _workspace(self, request, wid):
+        from apps.workspaces.models import Workspace
+        try:
+            return Workspace.objects.get(id=int(wid), members=request.user)
+        except (TypeError, ValueError, Workspace.DoesNotExist):
+            return None
+
+    def destroy(self, request, *args, **kwargs):
+        invite = self.get_object()
+        if inv.is_admin(request.user, invite.workspace):
+            invite.delete()
+            return Response({'message': 'Invitation cancelled. Its link doesn’t work any more.'})
+        if invite.email and invite.email.lower() == (request.user.email or '').lower():
+            invite.delete()
+            return Response({'message': 'Invitation declined.'})
+        return Response({'detail': 'Only owners and admins can cancel invitations.'}, status=status.HTTP_403_FORBIDDEN)
 
     @action(detail=False, methods=['get'])
     def received(self, request):
-        invites = Invite.objects.filter(email=request.user.email, accepted=False)
-        serializer = self.get_serializer(invites, many=True)
-        return Response({'data': serializer.data, 'message': 'Received invitations retrieved successfully'})
+        """Invitations sent to my email that I can still accept."""
+        from apps.workspaces.models import WorkspaceMember
+        mine = WorkspaceMember.objects.filter(user=request.user).values('workspace_id')
+        invites = (Invite.objects.filter(email__iexact=request.user.email, accepted=False, expires_at__gt=timezone.now())
+                   .exclude(workspace_id__in=mine).select_related('workspace', 'invited_by').order_by('-created_at'))
+        return Response({'data': [inv.for_invitee(i, request) for i in invites]})
 
     @action(detail=False, methods=['get'])
     def sent(self, request):
-        workspace_id = request.query_params.get('workspace')
-        invites = Invite.objects.filter(invited_by=request.user)
-        if workspace_id:
-            invites = invites.filter(workspace_id=workspace_id)
-        serializer = self.get_serializer(invites, many=True)
-        return Response({'data': serializer.data, 'message': 'Sent invitations retrieved successfully'})
+        """A workspace's invitations, for its owners and admins: what's still
+        open, and the last 30 days of used or expired ones."""
+        ws = self._workspace(request, request.query_params.get('workspace'))
+        if ws is None:
+            return Response({'detail': 'Workspace not found.'}, status=status.HTTP_404_NOT_FOUND)
+        if not inv.is_admin(request.user, ws):
+            return Response({'detail': 'Only owners and admins can see this workspace’s invitations.',
+                             'code': 'NOT_ADMIN'}, status=status.HTTP_403_FORBIDDEN)
+        since = timezone.now() - timedelta(days=30)
+        invites = (Invite.objects.filter(workspace=ws).filter(Q(created_at__gte=since) | Q(expires_at__gt=timezone.now()))
+                   .select_related('invited_by').prefetch_related('joins__user').order_by('-created_at')[:200])
+        return Response({'data': [inv.for_admins(i, request) for i in invites], 'email_ready': inv.email_ready()})
+
+    @action(detail=False, methods=['post'])
+    def generate_link(self, request):
+        """One invitation: a shareable link, or for one email address."""
+        ws = self._workspace(request, request.data.get('workspace'))
+        if ws is None:
+            return Response({'detail': 'Workspace not found.'}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            invite, url = inv.create_invite(
+                request, ws, role=request.data.get('role') or 'developer', email=request.data.get('email') or '',
+                expires_days=request.data.get('expires_days', 7), max_uses=request.data.get('max_uses'),
+                note=request.data.get('note') or '',
+            )
+        except inv.InviteError as err:
+            return self._error(err)
+        data = inv.for_admins(invite, request)
+        message = (f'Invitation for {invite.email} created.' if invite.email else 'Invite link created.')
+        return Response({'data': data, 'message': message}, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['post'])
+    def send(self, request):
+        """Invite several email addresses at once."""
+        ws = self._workspace(request, request.data.get('workspace'))
+        if ws is None:
+            return Response({'detail': 'Workspace not found.'}, status=status.HTTP_404_NOT_FOUND)
+        raw = request.data.get('emails') or []
+        if isinstance(raw, str):
+            raw = re.split(r'[\s,;]+', raw)
+        emails = []
+        for e in raw:
+            e = str(e).strip().lower()
+            if e and e not in emails:
+                emails.append(e)
+        if not emails:
+            return Response({'detail': 'Add at least one email address.'}, status=status.HTTP_400_BAD_REQUEST)
+        if len(emails) > 50:
+            return Response({'detail': 'Invite up to 50 people at a time.'}, status=status.HTTP_400_BAD_REQUEST)
+        sent, skipped = [], []
+        for email in emails:
+            try:
+                invite, _ = inv.create_invite(
+                    request, ws, role=request.data.get('role') or 'developer', email=email,
+                    expires_days=request.data.get('expires_days', 7), note=request.data.get('note') or '',
+                )
+                sent.append(inv.for_admins(invite, request))
+            except inv.InviteError as err:
+                if err.status == 403:
+                    return self._error(err)
+                skipped.append({'email': email, 'reason': err.message})
+        n = len(sent)
+        message = f'Invited {n} {"person" if n == 1 else "people"}.' if n else 'Nobody was invited.'
+        if n and not inv.email_ready():
+            message += ' Email isn’t set up on this server, so copy their links and send them yourself.'
+        return Response({'data': {'sent': sent, 'skipped': skipped}, 'email_ready': inv.email_ready(), 'message': message},
+                        status=status.HTTP_201_CREATED if n else status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.AllowAny])
+    def preview(self, request):
+        """What an invitation is for, before signing in or joining."""
+        token = (request.query_params.get('token') or '').strip()
+        invite = Invite.objects.select_related('workspace', 'invited_by').filter(token=token).first() if token else None
+        if invite is None:
+            return Response({'detail': 'This invitation link isn’t valid. Check that you copied all of it, '
+                                       'or ask whoever invited you for a new one.'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'data': inv.preview(invite, request)})
+
+    def _joined(self, request, invite):
+        try:
+            member, joined_now = inv.join(invite, request.user)
+        except inv.InviteError as err:
+            return self._error(err)
+        from apps.workspaces.serializers import WorkspaceSerializer
+        ws = invite.workspace
+        return Response({
+            'data': {
+                'workspace': WorkspaceSerializer(ws, context={'request': request}).data,
+                'workspace_id': ws.id, 'workspace_name': ws.name,
+                'role': member.role, 'role_label': inv.ROLE_LABEL.get(member.role, 'Member'),
+                'already_member': not joined_now,
+            },
+            'message': f'Welcome to {ws.name}!' if joined_now else f'You’re already in {ws.name}.',
+        })
+
+    @action(detail=False, methods=['post'])
+    def join_by_token(self, request):
+        """Join with an invitation link's token."""
+        token = str(request.data.get('token') or '').strip()
+        if '/join/' in token:  # a whole link was pasted
+            token = token.rstrip('/').rsplit('/join/', 1)[-1].split('?')[0]
+        if not token:
+            return Response({'detail': 'Paste the invitation link first.'}, status=status.HTTP_400_BAD_REQUEST)
+        invite = Invite.objects.select_related('workspace', 'invited_by').filter(token=token).first()
+        if invite is None:
+            return Response({'detail': 'This invitation link isn’t valid. Ask for a new one.'}, status=status.HTTP_404_NOT_FOUND)
+        return self._joined(request, invite)
 
     @action(detail=True, methods=['post'])
     def accept(self, request, pk=None):
-        invite = self.get_object()
-        if invite.email and invite.email != request.user.email:
-            return Response({'error': 'Not your invite'}, status=status.HTTP_403_FORBIDDEN)
-
-        if invite.expires_at < timezone.now():
-            return Response({'error': 'This invite has expired.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        from apps.workspaces.models import WorkspaceMember
-        _, created = WorkspaceMember.objects.get_or_create(
-            workspace=invite.workspace,
-            user=request.user,
-            defaults={'role': invite.role}
-        )
-        invite.accepted = True
-        invite.save()
-        if created:
-            notify_member_joined(invite, request.user)
-        return Response({
-            'data': {
-                'workspace_id': invite.workspace.id,
-                'workspace_name': invite.workspace.name,
-            },
-            'status': 'accepted',
-        })
+        """Accept an invitation from my list."""
+        return self._joined(request, self.get_object())
 
     @action(detail=True, methods=['post'])
     def reject(self, request, pk=None):
         invite = self.get_object()
-        if invite.email and invite.email != request.user.email:
-            return Response({'error': 'Not your invite'}, status=status.HTTP_403_FORBIDDEN)
+        if not invite.email or invite.email.lower() != (request.user.email or '').lower():
+            return Response({'detail': 'Only the person invited can decline.'}, status=status.HTTP_403_FORBIDDEN)
         invite.delete()
-        return Response({'status': 'rejected'})
-
-    @action(detail=False, methods=['post'])
-    def generate_link(self, request):
-        """Create a shareable invite link for a workspace. Returns join URL with token."""
-        workspace_id = request.data.get('workspace')
-        email = request.data.get('email', '')
-        # Normalize role — same UI-friendly-to-WorkspaceMember-role map as
-        # WorkspaceViewSet.invite, so a caller sending 'member'/'admin' (as
-        # Onboarding.tsx does) doesn't end up with a role string that matches
-        # none of the app's HasWorkspaceRole/IsWorkspaceAdmin checks.
-        raw_role = request.data.get('role', 'viewer')
-        role_map = {'member': 'developer', 'admin': 'manager', 'owner': 'owner',
-                    'manager': 'manager', 'developer': 'developer', 'viewer': 'viewer'}
-        role = role_map.get(raw_role, 'viewer')
-        expires_days = max(1, min(int(request.data.get('expires_days', 7)), 30))
-
-        if not workspace_id:
-            return Response({'error': 'workspace is required.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        from apps.workspaces.models import Workspace, WorkspaceMember
-        try:
-            workspace = Workspace.objects.get(id=workspace_id)
-        except Workspace.DoesNotExist:
-            return Response({'error': 'Workspace not found.'}, status=status.HTTP_404_NOT_FOUND)
-
-        # Only an existing owner/manager of this workspace may mint invite links for it.
-        try:
-            requester_membership = workspace.workspacemember_set.get(user=request.user)
-            if requester_membership.role not in ('owner', 'manager'):
-                return Response({'error': 'Only workspace owners or managers can create invite links.'}, status=status.HTTP_403_FORBIDDEN)
-        except WorkspaceMember.DoesNotExist:
-            return Response({'error': 'Permission denied.'}, status=status.HTTP_403_FORBIDDEN)
-
-        # Only an owner may mint an invite that grants the owner role itself.
-        if role == 'owner' and requester_membership.role != 'owner':
-            return Response({'error': 'Only a workspace owner can create an owner-level invite.'}, status=status.HTTP_403_FORBIDDEN)
-
-        token = secrets.token_urlsafe(32)
-        invite = Invite.objects.create(
-            workspace=workspace,
-            email=email,
-            invited_by=request.user,
-            role=role,
-            token=token,
-            expires_at=timezone.now() + timedelta(days=expires_days),
-        )
-
-        # The frontend URL — use the Origin header if present, else build from request
-        origin = request.headers.get('Origin') or request.build_absolute_uri('/').rstrip('/')
-        join_url = f'{origin}/join/{token}'
-
-        serializer = self.get_serializer(invite)
-
-        # No Celery worker consumes the queue (dev or prod), so send now
-        # instead of enqueuing something nothing will ever pick up.
-        if email:
-            from .tasks import send_invite_email
-            send_invite_email(invite.id, join_url)
-
-        return Response({
-            'data': {
-                **serializer.data,
-                'join_url': join_url,
-            },
-            'message': f'Invite link created. Valid for {expires_days} days.',
-        }, status=status.HTTP_201_CREATED)
-
-    @action(detail=False, methods=['post'])
-    def join_by_token(self, request):
-        """Accept a workspace invite by token (for shareable links)."""
-        token = request.data.get('token', '').strip()
-        if not token:
-            return Response({'error': 'token is required.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            invite = Invite.objects.select_related('workspace').get(token=token, accepted=False)
-        except Invite.DoesNotExist:
-            return Response({'error': 'Invalid or already-used invite token.'}, status=status.HTTP_404_NOT_FOUND)
-
-        if invite.expires_at < timezone.now():
-            return Response({'error': 'This invite link has expired.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        from apps.workspaces.models import WorkspaceMember
-        _, created = WorkspaceMember.objects.get_or_create(
-            workspace=invite.workspace,
-            user=request.user,
-            defaults={'role': invite.role}
-        )
-        invite.accepted = True
-        invite.save()
-        if created:
-            notify_member_joined(invite, request.user)
-
-        return Response({
-            'data': {
-                'workspace_id': invite.workspace.id,
-                'workspace_name': invite.workspace.name,
-                'role': invite.role,
-                'already_member': not created,
-            },
-            'message': f'Successfully joined {invite.workspace.name}!',
-        })
+        return Response({'message': 'Invitation declined.'})

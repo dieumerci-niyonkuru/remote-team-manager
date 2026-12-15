@@ -26,34 +26,45 @@ def send_invite_email(invite_id, join_url):
         from django.core.mail import send_mail
         from django.conf import settings
 
+        from django.utils.html import escape
+        from .invites import ROLE_LABEL, ROLE_ABOUT
+
         inviter_name = (
             invite.invited_by.get_full_name() or invite.invited_by.username
         )
         workspace_name = invite.workspace.name
-        expires_at = invite.expires_at.strftime('%B %d, %Y')
+        expires_at = invite.expires_at.strftime('%d %B %Y')
+        role = ROLE_LABEL.get(invite.role, 'Member')
+        about = ROLE_ABOUT.get(invite.role, '')
+        note = (invite.note or '').strip()
 
-        subject = f"You're invited to join {workspace_name} on RemoteTeam"
+        subject = f"{inviter_name} invited you to {workspace_name} on RemoTeam"
         message = (
-            f"Hi there,\n\n"
-            f"{inviter_name} has invited you to join the workspace '{workspace_name}' "
-            f"on RemoteTeam as a {invite.role}.\n\n"
-            f"Click the link below to accept:\n{join_url}\n\n"
-            f"This invitation expires on {expires_at}.\n\n"
-            f"Best,\nThe RemoteTeam Team"
+            f"Hi,\n\n"
+            f"{inviter_name} invited you to join {workspace_name} on RemoTeam as {role} ({about}).\n\n"
+            + (f'"{note}"\n\n' if note else '')
+            + f"Open this link to set up your profile and join:\n{join_url}\n\n"
+            f"The invitation works until {expires_at}. If you weren't expecting it, you can ignore this email.\n\n"
+            f"RemoTeam"
+        )
+        note_html = (
+            f'<p style="margin:0 0 20px;padding:12px 14px;border-left:3px solid #1976D2;background:#E3F2FD;'
+            f'color:#0D47A1;border-radius:6px">{escape(note)}</p>' if note else ''
         )
         html_message = f"""
-        <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:32px 20px;background:#060b18;color:#fff;border-radius:16px">
-          <h1 style="font-size:24px;font-weight:900;color:#fff;margin-bottom:8px">You're invited!</h1>
-          <p style="color:rgba(255,255,255,0.6);margin-bottom:24px">
-            <strong style="color:#fff">{inviter_name}</strong> has invited you to join
-            <strong style="color:#3366ff">{workspace_name}</strong> on RemoteTeam as a
-            <strong style="color:#fff">{invite.role}</strong>.
+        <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#ffffff;color:#1a2433;border:1px solid #dbe6f3;border-radius:16px">
+          <p style="font-size:13px;font-weight:700;color:#1976D2;margin:0 0 8px">RemoTeam</p>
+          <h1 style="font-size:22px;margin:0 0 12px;color:#0D47A1">You're invited to {escape(workspace_name)}</h1>
+          <p style="margin:0 0 20px;color:#4a5a70;line-height:1.6">
+            <strong style="color:#1a2433">{escape(inviter_name)}</strong> invited you to join as
+            <strong style="color:#1a2433">{escape(role)}</strong>, so you {escape(about)}.
           </p>
-          <a href="{join_url}" style="display:inline-block;padding:14px 28px;border-radius:12px;background:linear-gradient(90deg,#3366ff,#8b5cf6);color:#fff;text-decoration:none;font-weight:800;font-size:15px;margin-bottom:24px">
-            Accept Invitation
+          {note_html}
+          <a href="{escape(join_url)}" style="display:inline-block;padding:13px 26px;border-radius:10px;background:#1976D2;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px">
+            Set up your profile and join
           </a>
-          <p style="color:rgba(255,255,255,0.35);font-size:12px">
-            Expires on {expires_at}. If you weren't expecting this, you can safely ignore it.
+          <p style="color:#7a889c;font-size:12px;margin:24px 0 0;line-height:1.6">
+            The invitation works until {expires_at}. If you weren't expecting it, you can ignore this email.
           </p>
         </div>
         """
