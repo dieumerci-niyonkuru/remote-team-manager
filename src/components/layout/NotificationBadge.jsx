@@ -75,6 +75,7 @@ export default function NotificationBadge() {
     <Link
       to="/notifications"
       title="Notifications"
+      data-tour="notifications"
       style={{ position:'relative', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center',
         padding:8, background:'rgba(255,255,255,0.05)', border:'1px solid var(--border)',
         borderRadius: tokens.radius?.md || 10, transition:'0.2s', textDecoration:'none',

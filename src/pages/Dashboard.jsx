@@ -245,7 +245,7 @@ export default function Dashboard() {
               A workspace is home for one team: its projects, tasks, chat and meetings, all in one place. Setting one up takes about a minute.
             </p>
             <div className="dash-welcome-actions">
-              <button className="dash-hero-btn-primary" onClick={() => setShowCreateWs(true)}>
+              <button className="dash-hero-btn-primary" data-tour="create-workspace" onClick={() => setShowCreateWs(true)}>
                 <Plus size={15} /> {workspaces.length > 0 ? 'Create a new workspace' : 'Create your first workspace'}
               </button>
               <button className="dash-hero-btn-secondary" onClick={() => setTourOpen(true)}>
@@ -319,7 +319,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="dash-card dash-hero-quick">
+          <div className="dash-card dash-hero-quick" data-tour="quick-actions">
             <h3 className="dash-card-title" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14 }}>
               <Zap size={14} style={{ color: '#1976D2' }} /> Quick Actions
             </h3>
@@ -337,7 +337,7 @@ export default function Dashboard() {
         </div>
 
         {isEmptyWorkspace ? (
-          <div className="dash-card dash-setup">
+          <div className="dash-card dash-setup" data-tour="setup-checklist">
             <div className="dash-setup-head">
               <div>
                 <h2 className="dash-setup-title">Let's set up {activeWorkspace.name}</h2>
@@ -529,7 +529,7 @@ export default function Dashboard() {
         )}
 
         {/* ── Stat Cards ── */}
-        <div className="dash-stats-grid">
+        <div className="dash-stats-grid" data-tour="stats">
           {[
             { label: 'Total Tasks', value: totalTasks, icon: CheckSquare, color: '#1976D2' },
             { label: 'Completed', value: doneTasks, icon: TrendingUp, color: '#10b981' },

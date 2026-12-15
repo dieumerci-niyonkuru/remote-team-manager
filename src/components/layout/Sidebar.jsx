@@ -31,6 +31,7 @@ function CollapsibleSection({ title, children, collapsed, defaultOpen = false })
     <div>
       <button
         onClick={() => setOpen(v => !v)}
+        data-section={title}
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           width: '100%', padding: '6px 16px', margin: '12px 0 2px',
@@ -160,7 +161,7 @@ export default function Sidebar() {
     <div className="flex flex-col h-full" style={{ background: 'var(--bg2)', color: 'var(--text2)', borderRight: '1px solid var(--border)', transition: 'all 0.3s' }}>
 
       {/* Workspace Switcher */}
-      <div className="relative px-3 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
+      <div className="relative px-3 py-3" data-tour="workspace-switcher" style={{ borderBottom: '1px solid var(--border)' }}>
         <button
           onClick={() => setShowWorkspaceMenu(!showWorkspaceMenu)}
           className={`flex items-center gap-3 w-full p-2 transition-all ${collapsed ? 'justify-center' : ''}`}
@@ -404,6 +405,7 @@ export default function Sidebar() {
 
       {/* Sidebar Container */}
       <aside
+        data-tour="sidebar"
         className={`fixed md:sticky top-0 left-0 h-screen z-[100] transition-all duration-300 shadow-lg md:shadow-none
           ${collapsed ? 'w-[72px]' : 'w-60'}
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}

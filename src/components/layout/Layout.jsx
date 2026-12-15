@@ -54,6 +54,7 @@ function TopBar({ onReplayTour }) {
       {/* Mobile: Hamburger */}
       <button
         className="topbar-hamburger"
+        data-tour="menu"
         onClick={() => setMobileSidebarOpen(true)}
       >
         <Menu size={20} />
@@ -66,6 +67,7 @@ function TopBar({ onReplayTour }) {
           document.dispatchEvent(ev);
         }}
         className="topbar-search"
+        data-tour="search"
       >
         <Search size={14} />
         <span className="topbar-search-text">Search...</span>
@@ -81,7 +83,7 @@ function TopBar({ onReplayTour }) {
         <NotificationBadge />
 
         {/* User Menu */}
-        <div ref={menuRef} style={{ position: 'relative' }}>
+        <div ref={menuRef} data-tour="account" style={{ position: 'relative' }}>
           <button
             onClick={() => setShowUserMenu(v => !v)}
             className="topbar-user-btn"
