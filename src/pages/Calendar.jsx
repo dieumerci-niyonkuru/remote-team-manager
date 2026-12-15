@@ -7,13 +7,17 @@ import { getT } from '../i18n';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths, getDay, isToday, startOfWeek, endOfWeek, addDays, addWeeks, subWeeks, isBefore, isAfter, parseISO } from 'date-fns';
 import {
   Calendar as CalIcon, ChevronLeft, ChevronRight, Clock, Plus, Video, Users,
-  MapPin, X, Check, AlertTriangle, Eye, Layers, Grid, List
+  MapPin, X, Check, AlertTriangle, Eye, Layers, Grid, List, Flag, ChevronRight as Chevron
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
+import Avatar from '../components/common/Avatar';
+import AssigneeChip from '../components/common/AssigneeChip';
+import { useNavigate } from 'react-router-dom';
+import { STATUS, PRIORITY, dueInfo } from '../utils/taskDisplay';
 
 const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: tokens.radius.lg, padding: 'clamp(16px,2vw,20px)' };
 const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius: tokens.radius.md, border: '1px solid var(--border)' };
@@ -63,7 +67,9 @@ function toApi(form) {
   };
 }
 
-const EVENT_COLORS = ['#1976D2', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#6366f1'];
+// Event colours stay within the brand blues (plus a neutral slate).
+const EVENT_COLORS = ['#1976D2', '#0D47A1', '#1565C0', '#2196F3', '#42A5F5', '#64B5F6', '#607D8B'];
+const EVENT_DEFAULT = '#1565C0';
 
 function HoverCard({ children, style = {} }) {
   return (
@@ -76,9 +82,11 @@ function HoverCard({ children, style = {} }) {
 }
 
 export default function Calendar() {
-  const { activeWorkspace, lang = 'en' } = useStore();
+  const { activeWorkspace, user, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
+  const navigate = useNavigate();
   const [tasks, setTasks] = useState([]);
+  const [tasksError, setTasksError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [currentWeek, setCurrentWeek] = useState(new Date());
@@ -99,15 +107,11 @@ export default function Calendar() {
       const r = await task.list(activeWorkspace.id);
       const all = unwrapData(r);
       setTasks(Array.isArray(all) ? all.filter(t => t.due_date) : []);
+      setTasksError(false);
     } catch {
-      setTasks([
-        { id: 1, title: 'Sprint review', status: 'in_progress', priority: 'high', due_date: new Date(Date.now() + 1*86400000).toISOString() },
-        { id: 2, title: 'Design handoff', status: 'todo', priority: 'medium', due_date: new Date(Date.now() + 3*86400000).toISOString() },
-        { id: 3, title: 'QA testing', status: 'todo', priority: 'high', due_date: new Date(Date.now() + 5*86400000).toISOString() },
-        { id: 4, title: 'Deploy v2.0', status: 'todo', priority: 'urgent', due_date: new Date(Date.now() + 7*86400000).toISOString() },
-        { id: 5, title: 'Code review', status: 'done', priority: 'medium', due_date: new Date(Date.now() - 1*86400000).toISOString() },
-        { id: 6, title: 'Team standup', status: 'in_progress', priority: 'low', due_date: new Date().toISOString() },
-      ]);
+      // Only real tasks: say so instead of showing made-up ones.
+      setTasks([]);
+      setTasksError(true);
     }
     try {
       const er = await calendarEvents.list(activeWorkspace.id);
@@ -136,9 +140,9 @@ export default function Calendar() {
 
   const creatorOf = (uid) => members.find(m => m.user?.id === uid)?.user;
 
-  const statusColor = (s) => ({ todo: 'var(--text3)', in_progress: 'var(--brand)', review: '#f59e0b', done: '#10b981' }[s] || 'var(--text3)');
+  const statusColor = (s) => (STATUS[s] || STATUS.todo).color;
 
-  const tasksForDay = (d) => tasks.filter(t => t.due_date && isSameDay(new Date(t.due_date), d));
+  const tasksForDay = (d) => tasks.filter(t => t.due_date && isSameDay(dueInfo(t.due_date).day, d));
   const visibleEvents = events.filter(e => !hiddenCreators.has(e.createdBy));
   const eventsForDay = (d) => visibleEvents.filter(e => e.date && isSameDay(new Date(e.date), d));
 
@@ -150,6 +154,48 @@ export default function Calendar() {
 
   const selectedItems = allItemsForDay(selectedDate);
 
+  // One row for a task or an event. Tasks show who is working on them and
+  // open the task; events show who added them and open their details.
+  const renderItem = (item, i) => {
+    const isEvent = item.itemType === 'event';
+    const st = STATUS[item.status] || STATUS.todo;
+    const pr = PRIORITY[item.priority];
+    const accent = isEvent ? (item.color || EVENT_DEFAULT) : st.color;
+    const creator = isEvent ? creatorOf(item.createdBy) : null;
+    const due = !isEvent && item.due_date ? dueInfo(item.due_date) : null;
+    return (
+      <div key={`${item.itemType}-${item.id || i}`} data-item={item.itemType}
+        onClick={() => (isEvent ? setShowDetail(item) : navigate(`/tasks?task=${item.id}`))}
+        style={{
+          padding: '10px 12px', background: 'var(--bg3)', borderRadius: 10, borderLeft: `3px solid ${accent}`,
+          display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', flexWrap: 'wrap', transition: 'background 0.15s',
+        }}
+        onMouseEnter={e => { e.currentTarget.style.background = 'rgba(25,118,210,0.07)'; }}
+        onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg3)'; }}>
+        <span style={{ color: accent, display: 'flex', flexShrink: 0 }}>
+          {isEvent ? <Video size={15} /> : <st.Icon size={15} />}
+        </span>
+        <div style={{ flex: '1 1 160px', minWidth: 0 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: item.status === 'done' ? 'var(--text3)' : 'var(--text)', textDecoration: item.status === 'done' ? 'line-through' : 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3, fontSize: 11, color: 'var(--text3)', flexWrap: 'wrap' }}>
+            {isEvent && item.startTime && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Clock size={10} /> {item.startTime}{item.endTime ? ` – ${item.endTime}` : ''}</span>}
+            {isEvent && item.location && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><MapPin size={10} /> {item.location}</span>}
+            {!isEvent && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}><Clock size={10} /> {due?.time ? `Due ${due.time}` : 'Due any time'}</span>}
+            {!isEvent && pr && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontWeight: 700, color: pr.color }}><Flag size={10} /> {pr.label}</span>}
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto', flexShrink: 0 }}>
+          {isEvent
+            ? (creator && <span title={`Added by ${memberName(creator)}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--text3)' }}><Avatar user={creator} size={22} /> {memberName(creator).split(' ')[0]}</span>)
+            : <AssigneeChip task={item} size={22} me={user?.id} />}
+          <span style={{ fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `${accent}18`, color: accent, whiteSpace: 'nowrap', textTransform: isEvent ? 'capitalize' : 'none' }}>
+            {isEvent ? (item.type || 'event') : st.label}
+          </span>
+        </div>
+      </div>
+    );
+  };
+
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
   const days = eachDayOfInterval({ start: monthStart, end: monthEnd });
@@ -160,8 +206,9 @@ export default function Calendar() {
 
   const stats = useMemo(() => {
     const today = new Date();
-    const upcoming = tasks.filter(t => t.due_date && isAfter(new Date(t.due_date), today));
-    const overdue = tasks.filter(t => t.due_date && isBefore(new Date(t.due_date), today) && t.status !== 'done');
+    const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const upcoming = tasks.filter(t => t.due_date && !isBefore(dueInfo(t.due_date).day, startToday));
+    const overdue = tasks.filter(t => t.due_date && isBefore(dueInfo(t.due_date).day, startToday) && t.status !== 'done');
     return { total: tasks.length, upcoming: upcoming.length, overdue: overdue.length, events: events.length };
   }, [tasks, events]);
 
@@ -214,7 +261,7 @@ export default function Calendar() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{t('calendar.title', 'Calendar')}</h1>
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>Task deadlines & scheduled events</p>
+          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>Meetings, events and task deadlines, with who is on each one</p>
         </div>
         <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => openCreate()}>New Event</Button>
       </div>
@@ -223,9 +270,9 @@ export default function Calendar() {
       <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
         {[
           { label: 'Task Deadlines', value: stats.total, icon: <CalIcon size={12} />, color: 'var(--brand)' },
-          { label: 'Upcoming', value: stats.upcoming, icon: <Clock size={12} />, color: '#10b981' },
-          { label: 'Overdue', value: stats.overdue, icon: <AlertTriangle size={12} />, color: '#ef4444' },
-          { label: 'Events', value: stats.events, icon: <Video size={12} />, color: '#8b5cf6' },
+          { label: 'Upcoming', value: stats.upcoming, icon: <Clock size={12} />, color: 'var(--brand)' },
+          { label: 'Overdue', value: stats.overdue, icon: <AlertTriangle size={12} />, color: stats.overdue ? '#D32F2F' : 'var(--brand)' },
+          { label: 'Events', value: stats.events, icon: <Video size={12} />, color: 'var(--brand)' },
         ].map((s, i) => (
           <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
             <span style={{ color: s.color }}>{s.icon}</span>
@@ -272,10 +319,7 @@ export default function Calendar() {
                   color: active ? 'var(--brand)' : 'var(--text3)',
                   cursor: 'pointer', fontSize: 11, fontWeight: 600, opacity: active ? 1 : 0.55, transition: '0.15s',
                 }}>
-                <span style={{
-                  width: 18, height: 18, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 9, fontWeight: 800, background: active ? 'var(--brand)' : 'var(--text3)', color: '#fff', flexShrink: 0,
-                }}>{memberInitials(u)}</span>
+                <Avatar user={u} size={20} />
                 {memberName(u).split(' ')[0]}
               </button>
             );
@@ -283,6 +327,12 @@ export default function Calendar() {
         </div>
       )}
 
+      {tasksError && !loading && (
+        <div style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: 'var(--text2)' }}>
+          <AlertTriangle size={14} style={{ color: 'var(--brand)' }} /> Couldn't load task deadlines, so only events are shown.
+          <Button variant="ghost" size="sm" onClick={load}>Try again</Button>
+        </div>
+      )}
       {loading ? (
         <div className="flex items-center justify-center py-20"><LoadingSpinner size={28} /></div>
       ) : (
@@ -321,7 +371,7 @@ export default function Calendar() {
                               <div key={`t${i}`} style={{ width: 4, height: 4, borderRadius: '50%', background: statusColor(t.status) }} />
                             ))}
                             {dayEvents.slice(0, 2).map((e, i) => (
-                              <div key={`e${i}`} style={{ width: 4, height: 4, borderRadius: '50%', background: e.color || '#8b5cf6' }} />
+                              <div key={`e${i}`} style={{ width: 4, height: 4, borderRadius: '50%', background: e.color || EVENT_DEFAULT }} />
                             ))}
                           </div>
                         )}
@@ -349,33 +399,7 @@ export default function Calendar() {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {selectedItems.map((item, i) => (
-                      <div key={item.id || i} onClick={() => item.itemType === 'event' && setShowDetail(item)}
-                        style={{
-                          padding: '10px 12px', background: 'var(--bg3)', borderRadius: 8,
-                          borderLeft: `3px solid ${item.itemType === 'event' ? (item.color || '#8b5cf6') : statusColor(item.status)}`,
-                          cursor: item.itemType === 'event' ? 'pointer' : 'default', transition: 'background 0.15s',
-                        }}
-                        onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg2)'; }}
-                        onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg3)'; }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          {item.itemType === 'event' ? <Video size={11} style={{ color: item.color || '#8b5cf6' }} /> : null}
-                          <h4 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0, flex: 1 }}>{item.title}</h4>
-                          {item.itemType === 'event' && creatorOf(item.createdBy) && (
-                            <span title={memberName(creatorOf(item.createdBy))} style={{
-                              width: 16, height: 16, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                              fontSize: 8, fontWeight: 800, background: 'var(--brand)', color: '#fff', flexShrink: 0,
-                            }}>{memberInitials(creatorOf(item.createdBy))}</span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-3 mt-1" style={{ fontSize: 11, color: 'var(--text3)' }}>
-                          {item.startTime && <span className="flex items-center gap-1"><Clock size={9} /> {item.startTime}{item.endTime ? ` - ${item.endTime}` : ''}</span>}
-                          {item.due_date && <span className="flex items-center gap-1"><Clock size={9} /> {format(new Date(item.due_date), 'h:mm a')}</span>}
-                          {item.itemType === 'task' && <span style={{ color: statusColor(item.status), fontWeight: 600 }}>{item.status?.replace('_', ' ')}</span>}
-                          {item.itemType === 'event' && <Badge variant="info" style={{ fontSize: 9 }}>{item.type}</Badge>}
-                        </div>
-                      </div>
-                    ))}
+                    {selectedItems.map(renderItem)}
                   </div>
                 )}
               </div>
@@ -427,8 +451,8 @@ export default function Calendar() {
                             <div key={i} onClick={e => { e.stopPropagation(); if (item.itemType === 'event') setShowDetail(item); }}
                               style={{
                                 fontSize: 10, fontWeight: 600, padding: '2px 4px', borderRadius: 4, marginBottom: 1,
-                                background: item.itemType === 'event' ? `${item.color || '#8b5cf6'}20` : 'rgba(25,118,210,0.08)',
-                                color: item.itemType === 'event' ? (item.color || '#8b5cf6') : 'var(--brand)',
+                                background: item.itemType === 'event' ? `${item.color || EVENT_DEFAULT}20` : 'rgba(25,118,210,0.08)',
+                                color: item.itemType === 'event' ? (item.color || EVENT_DEFAULT) : 'var(--brand)',
                                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                               }}>
                               {item.title}
@@ -464,23 +488,7 @@ export default function Calendar() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      {allItemsForDay(d).map((item, i) => (
-                        <div key={item.id || i} onClick={() => item.itemType === 'event' && setShowDetail(item)}
-                          style={{
-                            padding: '8px 12px', background: 'var(--bg3)', borderRadius: 8,
-                            borderLeft: `3px solid ${item.itemType === 'event' ? (item.color || '#8b5cf6') : statusColor(item.status)}`,
-                            display: 'flex', alignItems: 'center', gap: 10, cursor: item.itemType === 'event' ? 'pointer' : 'default',
-                          }}>
-                          <div style={{ flex: 1 }}>
-                            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{item.title}</span>
-                            <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>
-                              {item.startTime && <span><Clock size={9} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 3 }} />{item.startTime}{item.endTime ? ` - ${item.endTime}` : ''}</span>}
-                              {item.location && <span style={{ marginLeft: 8 }}><MapPin size={9} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 3 }} />{item.location}</span>}
-                            </div>
-                          </div>
-                          <Badge variant={item.itemType === 'event' ? 'info' : item.status === 'done' ? 'success' : 'ghost'}>{item.itemType === 'event' ? item.type : item.status?.replace('_', ' ')}</Badge>
-                        </div>
-                      ))}
+                      {allItemsForDay(d).map(renderItem)}
                     </div>
                   </HoverCard>
                 ))}
@@ -555,13 +563,13 @@ export default function Calendar() {
         {showDetail && (
           <div className="space-y-3">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{ width: 10, height: 10, borderRadius: '50%', background: showDetail.color || '#8b5cf6' }} />
+              <div style={{ width: 10, height: 10, borderRadius: '50%', background: showDetail.color || EVENT_DEFAULT }} />
               <Badge variant="info">{showDetail.type}</Badge>
             </div>
             {showDetail.date && <p style={{ fontSize: 13, color: 'var(--text)' }}><CalIcon size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />{format(new Date(showDetail.date), 'EEEE, MMMM d, yyyy')}</p>}
             {showDetail.startTime && <p style={{ fontSize: 13, color: 'var(--text)' }}><Clock size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />{showDetail.startTime}{showDetail.endTime ? ` - ${showDetail.endTime}` : ''}</p>}
             {showDetail.location && <p style={{ fontSize: 13, color: 'var(--text)' }}><MapPin size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />{showDetail.location}</p>}
-            {creatorOf(showDetail.createdBy) && <p style={{ fontSize: 13, color: 'var(--text)' }}><Users size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />Created by {memberName(creatorOf(showDetail.createdBy))}</p>}
+            {creatorOf(showDetail.createdBy) && <p style={{ fontSize: 13, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}><Avatar user={creatorOf(showDetail.createdBy)} size={22} />Added by {memberName(creatorOf(showDetail.createdBy))}</p>}
             {showDetail.description && <p style={{ fontSize: 13, color: 'var(--text3)', lineHeight: 1.6, marginTop: 8 }}>{showDetail.description}</p>}
           </div>
         )}

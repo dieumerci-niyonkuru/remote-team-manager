@@ -49,6 +49,8 @@ class ReactionSerializer(serializers.ModelSerializer):
 
 class TaskSerializer(ConcurrencySafeUpdateMixin, serializers.ModelSerializer):
     assignee_name = serializers.ReadOnlyField(source='assignee.full_name')
+    # So lists and calendars can show the picture of who is working on it.
+    assignee_avatar_url = serializers.SerializerMethodField()
     activities = TaskActivitySerializer(many=True, read_only=True)
     subtasks = SubtaskSerializer(many=True, read_only=True)
     comments = CommentSerializer(many=True, read_only=True)
@@ -59,6 +61,13 @@ class TaskSerializer(ConcurrencySafeUpdateMixin, serializers.ModelSerializer):
         model = Task
         fields = '__all__'
         read_only_fields = ('created_by',)
+
+    def get_assignee_avatar_url(self, obj):
+        person = obj.assignee
+        if not person or not getattr(person, 'avatar', None):
+            return None
+        request = self.context.get('request')
+        return request.build_absolute_uri(person.avatar.url) if request else person.avatar.url
 
     def get_progress(self, obj):
         total = obj.subtasks.count()
