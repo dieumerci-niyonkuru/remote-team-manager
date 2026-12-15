@@ -109,7 +109,7 @@ export const proj = {
 };
 
 export const task = {
-  list: (wid, pid, p) => api.get('/tasks/', { params: { ...p, project: pid } }),
+  list: (wid, pid, p) => api.get('/tasks/', { params: { ...p, workspace: wid, project: pid } }),
   create: (wid, pid, d) => api.post('/tasks/', { ...d, project: pid }),
   update: (wid, pid, id, d) => api.patch(`/tasks/${id}/`, d),
   delete: (wid, pid, id) => api.delete(`/tasks/${id}/`),
