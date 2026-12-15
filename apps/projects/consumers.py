@@ -4,9 +4,13 @@ from channels.db import database_sync_to_async
 
 
 class TaskConsumer(AsyncWebsocketConsumer):
+    # Workspace members join `<group_prefix>_<workspace_id>`. Subclasses
+    # (e.g. work plans) reuse the same login and membership checks.
+    group_prefix = 'tasks'
+
     async def connect(self):
         self.workspace_id = self.scope['url_route']['kwargs']['workspace_id']
-        self.room_group_name = f'tasks_{self.workspace_id}'
+        self.room_group_name = f'{self.group_prefix}_{self.workspace_id}'
 
         user = await self._authenticate()
         if not user or not await self._is_member(user):

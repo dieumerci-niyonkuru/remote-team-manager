@@ -165,6 +165,18 @@ export const contact = {
   send: d => api.post('/contact-messages/', d),
 };
 
+// Work plans are shared with the whole workspace; changes also arrive live
+// over /ws/work-plans/<workspace id>/.
+export const workPlans = {
+  list: (wid) => api.get('/work-plans/', { params: { workspace: wid } }),
+  create: (d) => api.post('/work-plans/', d),
+  update: (id, d) => api.patch(`/work-plans/${id}/`, d),
+  remove: (id) => api.delete(`/work-plans/${id}/`),
+  addItem: (d) => api.post('/work-plan-items/', d),
+  updateItem: (id, d) => api.patch(`/work-plan-items/${id}/`, d),
+  removeItem: (id) => api.delete(`/work-plan-items/${id}/`),
+};
+
 export const ai = {
   suggestTasks: (prompt, projectId) => api.post('/ai-suggestions/', { prompt, project_id: projectId || undefined }),
   // Pass the workspace id: without it the backend totals every workspace

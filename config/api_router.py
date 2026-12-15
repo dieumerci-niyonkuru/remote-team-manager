@@ -21,6 +21,8 @@ urlpatterns = [
     # Calendar events — /api/calendar-events/
     path('', include('apps.events.urls')),
     path('', include('apps.meetings.urls')),
+    # Work plans (shared with the workspace) — /api/work-plans/, /api/work-plan-items/
+    path('', include('apps.workplans.urls')),
     # Presence
     path('', include('apps.presence.urls')),
     # Integrations

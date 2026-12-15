@@ -14,6 +14,7 @@ import apps.notifications.routing
 import apps.presence.routing
 import apps.projects.routing
 import apps.wiki.routing
+import apps.workplans.routing
 
 # Combine WebSocket URL patterns from all apps
 websocket_urlpatterns = (
@@ -22,7 +23,8 @@ websocket_urlpatterns = (
     apps.notifications.routing.websocket_urlpatterns +
     apps.presence.routing.websocket_urlpatterns +
     apps.projects.routing.websocket_urlpatterns +
-    apps.wiki.routing.websocket_urlpatterns
+    apps.wiki.routing.websocket_urlpatterns +
+    apps.workplans.routing.websocket_urlpatterns
 )
 
 application = ProtocolTypeRouter({

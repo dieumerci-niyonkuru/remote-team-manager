@@ -90,6 +90,7 @@ INSTALLED_APPS = [
     'apps.events',
     'apps.meetings',
     'apps.contact',
+    'apps.workplans',
 ]
 
 # =========================
