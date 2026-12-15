@@ -23,6 +23,7 @@ import {
 import toast from 'react-hot-toast'
 import RegionSwitcher from './RegionSwitcher'
 import { useUIStore } from '../../store/uiStore'
+import { useWorkspaceStore } from '../../store/workspaceStore'
 
 function TopBar({ onReplayTour }) {
   const { user, logout, lang = 'en', setLang, activeWorkspace } = useStore();
@@ -210,11 +211,30 @@ export default function Layout({ showFooter = true }) {
         // user's access to it (expired session → different user logs in on
         // this browser, workspace deleted, member removed). Never trust it
         // without checking it against the workspaces the server says we have.
-        const current = activeWorkspace && data.find(w => w.id === activeWorkspace.id)
+        // Read the latest choice: a link may have switched workspace while this loaded.
+        const chosen = useWorkspaceStore.getState().activeWorkspace
+        const current = chosen && data.find(w => w.id === chosen.id)
         setActiveWorkspace(current || data[0] || null)
       }).catch(() => {})
     }
   }, [isAuth])
+
+  // Links from notifications carry ?ws=<workspace id> so they open in the
+  // workspace the activity happened in. Switch to it, then drop the param so
+  // picking another workspace by hand isn't undone.
+  const location = useLocation()
+  const navigate = useNavigate()
+  React.useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const target = params.get('ws')
+    if (!target || !workspaces?.length) return
+    const match = workspaces.find(w => String(w.id) === target)
+    if (!match) return
+    if (String(activeWorkspace?.id) !== target) setActiveWorkspace(match)
+    params.delete('ws')
+    const search = params.toString()
+    navigate({ pathname: location.pathname, search: search ? `?${search}` : '', hash: location.hash }, { replace: true })
+  }, [location.search, workspaces])
 
   // Keep this user's presence ("online") fresh while the app is open, so
   // teammates' online/away/offline indicators (Chat, Team, Directory) are real.

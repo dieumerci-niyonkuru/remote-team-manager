@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useStore } from '../store';
 import api, { chat, ws as wsApi, presence, calls, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
@@ -312,6 +312,15 @@ export default function Chat() {
   };
 
   const [demoMode, setDemoMode] = useState(false);
+
+  // Links from notifications (/chat?channel=12) open that conversation.
+  const location = useLocation();
+  const linkedChannel = new URLSearchParams(location.search).get('channel');
+  useEffect(() => {
+    if (!linkedChannel) return;
+    const found = [...channels, ...dms].find(c => String(c.id) === linkedChannel);
+    if (found && String(activeChannel?.id) !== linkedChannel) setActiveChannel(found);
+  }, [linkedChannel, channels, dms]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadChannels = async () => {
     setLoadingChannels(true);

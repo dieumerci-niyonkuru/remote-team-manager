@@ -1,246 +1,277 @@
-import { useState, useEffect, useMemo } from 'react';
-import * as tokens from '../styles/tokens';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { format, formatDistanceToNow, isToday, isYesterday, isThisWeek } from 'date-fns';
+import { Bell, CheckCheck, Trash2, Search, RefreshCw, ChevronRight } from 'lucide-react';
 import { useStore } from '../store';
 import { notifications, unwrapData } from '../services/api';
-import toast from 'react-hot-toast';
+import useWebSocket from '../hooks/useWebSocket';
 import { getT } from '../i18n';
-import { format, isToday, isYesterday, isThisWeek } from 'date-fns';
-import {
-  Bell, CheckCheck, Trash2, CheckSquare, MessageSquare, Users, Mail,
-  GitBranch, AlertTriangle, Clock, Filter, Search, RefreshCw, Zap
-} from 'lucide-react';
+import Avatar from '../components/common/Avatar';
 import LoadingSpinner from '../components/common/LoadingSpinner';
-import { EmptyState } from '../components/common/EmptyState';
 import { Button } from '../components/common/Button';
-import { Badge } from '../components/common/Badge';
+import {
+  kindOf, notificationHref, notificationText, announceNotificationsChanged, NOTIFICATIONS_CHANGED,
+} from '../utils/notifications';
 
-const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: tokens.radius.lg, padding: 'clamp(16px,2vw,20px)' };
-const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius: tokens.radius.md, border: '1px solid var(--border)' };
+// Real notifications from the server. Clicking one marks it read and opens
+// the place where it happened (the task, the time off request, the chat…).
+// New ones arrive live.
 
-const NOTIF_CONFIG = {
-  task_assigned: { icon: <CheckSquare size={14} />, color: 'var(--brand)', label: 'Task' },
-  task_completed: { icon: <CheckSquare size={14} />, color: '#10b981', label: 'Task' },
-  task_updated: { icon: <CheckSquare size={14} />, color: '#f59e0b', label: 'Task' },
-  comment: { icon: <MessageSquare size={14} />, color: '#8b5cf6', label: 'Comment' },
-  mention: { icon: <MessageSquare size={14} />, color: '#ec4899', label: 'Mention' },
-  invitation: { icon: <Mail size={14} />, color: 'var(--brand)', label: 'Invite' },
-  project_update: { icon: <GitBranch size={14} />, color: '#f59e0b', label: 'Project' },
-  message: { icon: <MessageSquare size={14} />, color: '#2196F3', label: 'Message' },
-  member_joined: { icon: <Users size={14} />, color: '#10b981', label: 'Team' },
-  deadline: { icon: <AlertTriangle size={14} />, color: '#ef4444', label: 'Deadline' },
-};
-
-function getConfig(type) {
-  return NOTIF_CONFIG[type] || { icon: <Bell size={14} />, color: 'var(--text3)', label: 'Other' };
-}
-
-function groupByDate(items) {
-  const groups = {};
-  items.forEach(n => {
-    const date = n.created_at;
-    if (!date) { (groups['Other'] = groups['Other'] || []).push(n); return; }
-    const d = new Date(date);
-    let label;
-    if (isToday(d)) label = 'Today';
-    else if (isYesterday(d)) label = 'Yesterday';
-    else if (isThisWeek(d)) label = 'This Week';
-    else label = format(d, 'MMMM d, yyyy');
-    (groups[label] = groups[label] || []).push(n);
-  });
-  return groups;
-}
-
-const FILTER_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'unread', label: 'Unread' },
-  { value: 'task', label: 'Tasks' },
-  { value: 'comment', label: 'Comments' },
-  { value: 'mention', label: 'Mentions' },
-  { value: 'message', label: 'Messages' },
+const FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'unread', label: 'Unread' },
+  { key: 'task', label: 'Tasks', match: ['task', 'comment'] },
+  { key: 'time_off', label: 'Time off', match: ['time_off'] },
+  { key: 'chat', label: 'Mentions & messages', match: ['mention', 'message', 'reaction'] },
+  { key: 'team', label: 'Team', match: ['invite', 'project', 'system'] },
 ];
 
+function dayLabel(iso) {
+  const d = new Date(iso);
+  if (isToday(d)) return 'Today';
+  if (isYesterday(d)) return 'Yesterday';
+  if (isThisWeek(d)) return 'Earlier this week';
+  return format(d, 'MMMM d, yyyy');
+}
+
+const card = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12 };
+
 export default function Notifications() {
-  const { lang = 'en' } = useStore();
+  const { user, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
 
-  useEffect(() => { load(); }, []);
-
-  const load = async () => {
-    setLoading(true);
-    try { const r = await notifications.list(); setItems(unwrapData(r)); }
-    catch {
-      setItems([
-        { id: 1, type: 'task_assigned', title: 'New task assigned', message: 'You have been assigned "Dashboard redesign"', is_read: false, created_at: new Date(Date.now() - 1800000).toISOString() },
-        { id: 2, type: 'comment', title: 'New comment', message: 'Sarah commented on "API documentation"', is_read: false, created_at: new Date(Date.now() - 3600000).toISOString() },
-        { id: 3, type: 'mention', title: 'You were mentioned', message: 'James mentioned you in #engineering', is_read: false, created_at: new Date(Date.now() - 7200000).toISOString() },
-        { id: 4, type: 'task_completed', title: 'Task completed', message: '"Setup CI/CD" was marked as done', is_read: true, created_at: new Date(Date.now() - 14400000).toISOString() },
-        { id: 5, type: 'deadline', title: 'Deadline approaching', message: '"Security audit" is due tomorrow', is_read: false, created_at: new Date(Date.now() - 28800000).toISOString() },
-        { id: 6, type: 'member_joined', title: 'New team member', message: 'Alex Kim joined the workspace', is_read: true, created_at: new Date(Date.now() - 86400000).toISOString() },
-        { id: 7, type: 'project_update', title: 'Project updated', message: '"Platform" project status changed to Active', is_read: true, created_at: new Date(Date.now() - 86400000*2).toISOString() },
-      ]);
+  const load = useCallback(async (quiet = false) => {
+    if (!quiet) setLoading(true);
+    try {
+      const d = unwrapData(await notifications.list());
+      setItems(Array.isArray(d) ? d : []);
+      setLoadError(false);
+    } catch {
+      if (!quiet) setLoadError(true);
+    } finally {
+      setLoading(false);
     }
-    finally { setLoading(false); }
-  };
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  // New notifications arrive live; reload so they come with names and pictures.
+  useWebSocket(user ? '/ws/notifications/' : null, {
+    enabled: !!user,
+    onMessage: (data) => {
+      if (data?.type === 'send_notification' || data?.type === 'notification_message') load(true);
+    },
+  });
+  useEffect(() => {
+    const onChange = () => load(true);
+    window.addEventListener(NOTIFICATIONS_CHANGED, onChange);
+    window.addEventListener('focus', onChange);
+    return () => { window.removeEventListener(NOTIFICATIONS_CHANGED, onChange); window.removeEventListener('focus', onChange); };
+  }, [load]);
 
   const markRead = async (id) => {
-    setItems(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
-    try { await notifications.markRead(id); } catch {}
+    setItems(prev => prev.map(n => (n.id === id ? { ...n, unread: false } : n)));
+    try { await notifications.markRead(id); } catch { /* shown as read anyway; next load corrects it */ }
+    announceNotificationsChanged();
+  };
+
+  const open = (n) => {
+    if (n.unread) markRead(n.id);
+    const href = notificationHref(n);
+    if (href) navigate(href);
   };
 
   const markAllRead = async () => {
-    setItems(prev => prev.map(n => ({ ...n, is_read: true })));
-    toast.success('All marked as read');
-    try { await notifications.markAllRead(); } catch {}
+    setItems(prev => prev.map(n => ({ ...n, unread: false })));
+    try {
+      await notifications.markAllRead();
+      toast.success('All caught up');
+    } catch {
+      toast.error("Couldn't mark them as read. Try again.");
+      load(true);
+    }
+    announceNotificationsChanged();
   };
 
   const remove = async (id) => {
+    const before = items;
     setItems(prev => prev.filter(n => n.id !== id));
-    toast.success('Deleted');
-    try { await notifications.delete(id); } catch {}
+    try {
+      await notifications.delete(id);
+    } catch {
+      setItems(before);
+      toast.error("Couldn't remove it. Try again.");
+    }
+    announceNotificationsChanged();
   };
 
-  const unreadCount = items.filter(n => !n.is_read).length;
+  const unreadCount = items.filter(n => n.unread).length;
 
   const filtered = useMemo(() => {
     let list = items;
-    if (filter === 'unread') list = list.filter(n => !n.is_read);
-    else if (filter !== 'all') list = list.filter(n => (n.type || '').includes(filter));
+    const f = FILTERS.find(x => x.key === filter);
+    if (filter === 'unread') list = list.filter(n => n.unread);
+    else if (f?.match) list = list.filter(n => f.match.includes(n.category));
     if (search.trim()) {
-      const q = search.toLowerCase();
-      list = list.filter(n => (n.message || n.title || '').toLowerCase().includes(q));
+      const q = search.trim().toLowerCase();
+      list = list.filter(n => `${notificationText(n)} ${n.description || ''}`.toLowerCase().includes(q));
     }
     return list;
   }, [items, filter, search]);
 
-  const grouped = useMemo(() => groupByDate(filtered), [filtered]);
+  const grouped = useMemo(() => {
+    const groups = [];
+    filtered.forEach(n => {
+      const label = n.timestamp ? dayLabel(n.timestamp) : 'Earlier';
+      const g = groups.find(x => x.label === label);
+      if (g) g.items.push(n); else groups.push({ label, items: [n] });
+    });
+    return groups;
+  }, [filtered]);
 
-  const stats = useMemo(() => ({
-    total: items.length,
-    unread: unreadCount,
-    tasks: items.filter(n => (n.type || '').includes('task')).length,
-    messages: items.filter(n => n.type === 'message' || n.type === 'comment').length,
-  }), [items, unreadCount]);
+  const countFor = (f) => (f.key === 'all' ? items.length
+    : f.key === 'unread' ? unreadCount
+      : items.filter(n => f.match.includes(n.category)).length);
 
   return (
-    <div className="p-4 md:p-6 space-y-5" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{t('notifications.title', 'Notifications')}</h1>
-            {unreadCount > 0 && <Badge variant="primary">{unreadCount} new</Badge>}
+    <div className="p-4 md:p-6" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
+      <div style={{ maxWidth: 860, margin: '0 auto' }} className="space-y-5">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div>
+            <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
+              <Bell size={21} style={{ color: 'var(--brand)' }} /> {t('notifications.title', 'Notifications')}
+              {unreadCount > 0 && (
+                <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 9px', borderRadius: 20, background: 'var(--brand)', color: '#fff' }}>{unreadCount} new</span>
+              )}
+            </h1>
+            <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>What your team did that involves you. Click one to open it.</p>
           </div>
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>Stay up to date with your team</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="ghost" size="sm" leftIcon={<RefreshCw size={12} />} onClick={load}>Refresh</Button>
-          {unreadCount > 0 && <Button variant="primary" size="sm" leftIcon={<CheckCheck size={12} />} onClick={markAllRead}>Mark All Read</Button>}
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
-        {[
-          { label: 'Total', value: stats.total, icon: <Bell size={12} />, color: 'var(--brand)' },
-          { label: 'Unread', value: stats.unread, icon: <Zap size={12} />, color: '#ef4444' },
-          { label: 'Tasks', value: stats.tasks, icon: <CheckSquare size={12} />, color: '#f59e0b' },
-          { label: 'Messages', value: stats.messages, icon: <MessageSquare size={12} />, color: '#8b5cf6' },
-        ].map((s, i) => (
-          <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
-            <span style={{ color: s.color }}>{s.icon}</span>
-            <span style={{ fontSize: 11, color: 'var(--text3)' }}>{s.label}</span>
-            <span style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</span>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Button variant="ghost" size="sm" leftIcon={<RefreshCw size={13} />} onClick={() => load()}>Refresh</Button>
+            {unreadCount > 0 && <Button variant="primary" size="sm" leftIcon={<CheckCheck size={13} />} onClick={markAllRead}>Mark all as read</Button>}
           </div>
-        ))}
-      </div>
-
-      {/* Search + Filters */}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', flex: '1 1 200px', maxWidth: 280 }}>
-          <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search notifications..."
-            style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px 8px 30px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
         </div>
-        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-          {FILTER_OPTIONS.map(opt => (
-            <button key={opt.value} onClick={() => setFilter(opt.value)}
-              style={{
-                padding: '6px 12px', borderRadius: 6,
-                border: filter === opt.value ? '1px solid var(--brand)' : '1px solid var(--border)',
-                background: filter === opt.value ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
-                color: filter === opt.value ? 'var(--brand)' : 'var(--text3)',
-                fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
-              }}>
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </div>
 
-      {loading ? (
-        <div className="flex items-center justify-center py-20"><LoadingSpinner size={28} /></div>
-      ) : filtered.length === 0 ? (
-        <EmptyState icon={<Bell size={24} />} title={search || filter !== 'all' ? 'No matching notifications' : 'No notifications'} description={search || filter !== 'all' ? 'Try adjusting your filter.' : 'You\'re all caught up!'} />
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {Object.entries(grouped).map(([dateLabel, group]) => (
-            <div key={dateLabel}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--brand)', whiteSpace: 'nowrap' }}>{dateLabel}</span>
-                <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
-                <span style={{ fontSize: 10, color: 'var(--text3)', background: 'var(--bg3)', padding: '2px 8px', borderRadius: 10 }}>{group.length}</span>
-              </div>
-              <div className="space-y-2">
-                {group.map((n, i) => {
-                  const config = getConfig(n.type);
-                  return (
-                    <div key={n.id || i}
-                      style={{
-                        ...cardBase, padding: '12px 16px', display: 'flex', alignItems: 'flex-start', gap: 12,
-                        opacity: n.is_read ? 0.65 : 1, cursor: 'pointer',
-                        borderLeft: n.is_read ? '3px solid transparent' : `3px solid ${config.color}`,
-                        transition: 'opacity 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s',
-                      }}
-                      onClick={() => !n.is_read && markRead(n.id)}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = config.color; e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 16px -4px rgba(0,0,0,0.15)'; }}
-                      onMouseLeave={e => { e.currentTarget.style.borderColor = n.is_read ? 'var(--border)' : config.color; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
-                      <div style={{ width: 34, height: 34, borderRadius: 8, background: `${config.color}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: config.color, flexShrink: 0 }}>
-                        {config.icon}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p style={{ fontSize: 13, fontWeight: n.is_read ? 500 : 700, color: 'var(--text)', margin: 0, lineHeight: 1.4 }}>
-                          {n.message || n.title || 'Notification'}
-                        </p>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '1px 6px', borderRadius: 10, fontSize: 9, fontWeight: 600, color: config.color, background: `${config.color}12` }}>
-                            {config.label}
-                          </span>
-                          {n.created_at && (
-                            <span style={{ fontSize: 10, color: 'var(--text3)' }}>
-                              <Clock size={9} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 2 }} />
-                              {format(new Date(n.created_at), 'h:mm a')}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+            {FILTERS.map(f => {
+              const on = filter === f.key;
+              const n = countFor(f);
+              return (
+                <button key={f.key} onClick={() => setFilter(f.key)}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700,
+                    cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
+                    border: `1px solid ${on ? 'var(--brand)' : 'var(--border)'}`,
+                    background: on ? 'rgba(25,118,210,0.08)' : 'var(--bg2)', color: on ? 'var(--brand)' : 'var(--text3)',
+                  }}>
+                  {f.label}
+                  {n > 0 && <span style={{ fontSize: 10, color: on ? 'var(--brand)' : 'var(--text3)', opacity: 0.85 }}>{n}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ flex: '1 1 200px', maxWidth: 280, marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '0 12px' }}>
+            <Search size={14} style={{ color: 'var(--text3)' }} />
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search notifications…" aria-label="Search notifications"
+              style={{ flex: 1, background: 'transparent', border: 'none', padding: '8px 0', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit' }} />
+          </div>
+        </div>
+
+        {loading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}><LoadingSpinner size={28} /></div>
+        ) : loadError ? (
+          <div style={{ ...card, padding: 36, textAlign: 'center' }}>
+            <p style={{ color: 'var(--text2)', fontSize: 13, margin: '0 0 12px' }}>Couldn't load your notifications.</p>
+            <Button variant="primary" size="sm" onClick={() => load()}>Try again</Button>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div style={{ ...card, padding: 48, textAlign: 'center' }}>
+            <div style={{ width: 52, height: 52, borderRadius: 14, background: 'rgba(25,118,210,0.1)', color: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+              <Bell size={24} />
+            </div>
+            <p style={{ fontSize: 15, fontWeight: 800, color: 'var(--text)', margin: 0 }}>
+              {items.length === 0 ? 'No notifications yet' : filter === 'unread' ? "You're all caught up" : 'Nothing matches'}
+            </p>
+            <p style={{ fontSize: 12, color: 'var(--text3)', margin: '6px 0 0' }}>
+              {items.length === 0
+                ? "You'll hear here when someone gives you a task, comments on your work, mentions you or answers a time off request."
+                : 'Try another filter or search.'}
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            {grouped.map(group => (
+              <section key={group.label}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--brand)', whiteSpace: 'nowrap' }}>{group.label}</span>
+                  <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+                </div>
+                <div style={{ ...card, overflow: 'hidden' }}>
+                  {group.items.map((n, i) => {
+                    const kind = kindOf(n.category);
+                    const href = notificationHref(n);
+                    return (
+                      <div key={n.id} role="button" tabIndex={0} data-notification-id={n.id}
+                        onClick={() => open(n)}
+                        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(n); } }}
+                        title={href ? 'Open' : undefined}
+                        style={{
+                          display: 'flex', alignItems: 'flex-start', gap: 12, padding: '14px 16px', cursor: 'pointer',
+                          borderTop: i ? '1px solid var(--border)' : 'none',
+                          background: n.unread ? 'rgba(25,118,210,0.05)' : 'transparent', transition: 'background 0.15s',
+                        }}
+                        onMouseEnter={e => { e.currentTarget.style.background = 'rgba(25,118,210,0.09)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = n.unread ? 'rgba(25,118,210,0.05)' : 'transparent'; }}>
+                        <div style={{ position: 'relative', flexShrink: 0 }}>
+                          {n.actor_name
+                            ? <Avatar user={{ full_name: n.actor_name, avatar_url: n.actor_avatar_url }} size={38} />
+                            : (
+                              <div style={{ width: 38, height: 38, borderRadius: 8, background: 'rgba(25,118,210,0.1)', color: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <kind.Icon size={17} />
+                              </div>
+                            )}
+                          {n.actor_name && (
+                            <span style={{ position: 'absolute', right: -4, bottom: -4, width: 18, height: 18, borderRadius: 6, background: 'var(--brand)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--bg2)' }}>
+                              <kind.Icon size={10} />
                             </span>
                           )}
                         </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <p style={{ fontSize: 13, fontWeight: n.unread ? 700 : 500, color: 'var(--text)', margin: 0, lineHeight: 1.45 }}>{notificationText(n)}</p>
+                          {n.description && <p style={{ fontSize: 12, color: 'var(--text3)', margin: '3px 0 0', lineHeight: 1.45 }}>{n.description}</p>}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6, fontSize: 11, color: 'var(--text3)' }}>
+                            <span style={{ fontWeight: 700, color: 'var(--brand)' }}>{kind.label}</span>
+                            {n.timestamp && <span title={format(new Date(n.timestamp), 'PPpp')}>{formatDistanceToNow(new Date(n.timestamp), { addSuffix: true })}</span>}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                          {n.unread && <span aria-label="Unread" style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--brand)' }} />}
+                          <button aria-label="Remove notification" title="Remove"
+                            onClick={(e) => { e.stopPropagation(); remove(n.id); }}
+                            style={{ background: 'transparent', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 6, borderRadius: 6, display: 'flex' }}
+                            onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; }}
+                            onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
+                            <Trash2 size={14} />
+                          </button>
+                          {href && <ChevronRight size={16} style={{ color: 'var(--text3)' }} />}
+                        </div>
                       </div>
-                      {!n.is_read && <div style={{ width: 8, height: 8, borderRadius: '50%', background: config.color, flexShrink: 0, marginTop: 5 }} />}
-                      <button onClick={(e) => { e.stopPropagation(); remove(n.id); }}
-                        style={{ background: 'transparent', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, flexShrink: 0, borderRadius: 4, transition: 'color 0.15s' }}
-                        onMouseEnter={e => { e.currentTarget.style.color = '#ef4444'; }}
-                        onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

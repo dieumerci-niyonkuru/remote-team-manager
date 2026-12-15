@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { task, proj, ws, taskComments, taskReactions, unwrapData } from '../services/api';
+import api, { task, proj, ws, taskComments, taskReactions, unwrapData } from '../services/api';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
@@ -72,32 +73,40 @@ export default function Tasks() {
     if (activeWorkspace) loadTasks();
   }, [activeWorkspace]);
 
-  const DEMO_TASKS = [
-    { id: 'd1', title: 'Set up CI/CD pipeline', status: 'in_progress', priority: 'high', due_date: new Date(Date.now() + 2*86400000).toISOString(), created_at: new Date(Date.now() - 3*86400000).toISOString(), project: { id: 'p1', name: 'Platform' }, assigned_to: user?.id },
-    { id: 'd2', title: 'Design new dashboard layout', status: 'review', priority: 'medium', due_date: new Date(Date.now() + 1*86400000).toISOString(), created_at: new Date(Date.now() - 5*86400000).toISOString(), project: { id: 'p1', name: 'Platform' } },
-    { id: 'd3', title: 'Write API documentation', status: 'todo', priority: 'medium', due_date: new Date(Date.now() + 7*86400000).toISOString(), created_at: new Date(Date.now() - 1*86400000).toISOString(), project: { id: 'p2', name: 'Backend' } },
-    { id: 'd4', title: 'Fix authentication bug on mobile', status: 'in_progress', priority: 'urgent', due_date: new Date(Date.now()).toISOString(), created_at: new Date(Date.now() - 2*86400000).toISOString(), project: { id: 'p1', name: 'Platform' }, assigned_to: user?.id },
-    { id: 'd5', title: 'Implement notifications system', status: 'todo', priority: 'high', due_date: new Date(Date.now() + 5*86400000).toISOString(), created_at: new Date(Date.now() - 4*86400000).toISOString(), project: { id: 'p2', name: 'Backend' } },
-    { id: 'd6', title: 'User onboarding flow', status: 'done', priority: 'high', due_date: new Date(Date.now() - 1*86400000).toISOString(), created_at: new Date(Date.now() - 10*86400000).toISOString(), project: { id: 'p1', name: 'Platform' } },
-    { id: 'd7', title: 'Performance optimization', status: 'todo', priority: 'low', due_date: new Date(Date.now() + 14*86400000).toISOString(), created_at: new Date(Date.now()).toISOString(), project: { id: 'p2', name: 'Backend' } },
-    { id: 'd8', title: 'Set up monitoring & alerts', status: 'in_progress', priority: 'medium', due_date: new Date(Date.now() + 3*86400000).toISOString(), created_at: new Date(Date.now() - 6*86400000).toISOString(), project: { id: 'p3', name: 'DevOps' }, assigned_to: user?.id },
-    { id: 'd9', title: 'Create team meeting agenda', status: 'done', priority: 'low', due_date: new Date(Date.now() - 2*86400000).toISOString(), created_at: new Date(Date.now() - 7*86400000).toISOString(), project: { id: 'p1', name: 'Platform' } },
-    { id: 'd10', title: 'Update privacy policy page', status: 'review', priority: 'medium', due_date: new Date(Date.now() + 4*86400000).toISOString(), created_at: new Date(Date.now() - 3*86400000).toISOString(), project: { id: 'p1', name: 'Platform' } },
-  ];
 
-  const [demoMode, setDemoMode] = useState(false);
+  // Only real tasks. If the server can't be reached the page says so.
+  const demoMode = false;
+  const [loadError, setLoadError] = useState(false);
 
   const loadTasks = async () => {
     setLoading(true);
     try {
       const res = await task.list(activeWorkspace.id);
-      setTasks(unwrapData(res));
-      setDemoMode(false);
+      const d = unwrapData(res);
+      setTasks(Array.isArray(d) ? d : []);
+      setLoadError(false);
     } catch {
-      setTasks(DEMO_TASKS);
-      setDemoMode(true);
+      setTasks([]);
+      setLoadError(true);
     }
     finally { setLoading(false); }
+  };
+
+  // Links from notifications (/tasks?task=12) open that task straight away.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const linkedTaskId = new URLSearchParams(location.search).get('task');
+  useEffect(() => {
+    if (!linkedTaskId || loading) return;
+    const found = tasks.find(x => String(x.id) === linkedTaskId);
+    if (found) { setShowDetail(found); return; }
+    api.get(`/tasks/${linkedTaskId}/`)
+      .then(res => { const d = unwrapData(res); if (d?.id) setShowDetail(d); })
+      .catch(() => toast.error("That task can't be found. It may have been deleted."));
+  }, [linkedTaskId, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  const closeDetail = () => {
+    setShowDetail(null);
+    if (linkedTaskId) navigate('/tasks', { replace: true });
   };
 
   const cycleStatus = async (t) => {
@@ -290,6 +299,8 @@ export default function Tasks() {
       {/* Content */}
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}><LoadingSpinner size={28} /></div>
+      ) : loadError ? (
+        <EmptyState icon={<CheckSquare size={24} />} title="Couldn't load tasks" description="Check your connection and try again." actionLabel="Try again" onAction={loadTasks} />
       ) : tasks.length === 0 ? (
         <EmptyState icon={<CheckSquare size={24} />} title="No tasks yet" description="Create your first task to get started." actionLabel="Create Task" onAction={() => setShowCreate(true)} />
       ) : viewMode === 'kanban' ? (
@@ -329,7 +340,7 @@ export default function Tasks() {
         </Modal>
       )}
 
-      {showDetail && <TaskDetailModal task={showDetail} onClose={() => setShowDetail(null)} onEdit={setEditTarget} onCycleStatus={cycleStatus} />}
+      {showDetail && <TaskDetailModal task={showDetail} onClose={closeDetail} onEdit={setEditTarget} onCycleStatus={cycleStatus} />}
     </div>
   );
 }

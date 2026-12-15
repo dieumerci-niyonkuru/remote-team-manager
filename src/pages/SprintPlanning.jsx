@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import toast from 'react-hot-toast';
+import { useLocation } from 'react-router-dom';
 import { ListChecks, Plus, Trash2, ArrowRight, CalendarRange, CheckCircle2, Play, ListTodo, Target, Upload, Eye } from 'lucide-react';
 import { useStore } from '../store';
 import { ws, workPlans, unwrapData } from '../services/api';
@@ -157,6 +158,15 @@ export default function SprintPlanning() {
       .then(res => { const d = unwrapData(res); setMembers(Array.isArray(d) ? d : []); })
       .catch(() => setMembers([]));
   }, [wid]);
+
+  // Links from notifications (/sprints?plan=3) open that plan.
+  const location = useLocation();
+  const linkedPlan = new URLSearchParams(location.search).get('plan');
+  useEffect(() => {
+    if (!linkedPlan) return;
+    const found = plans.find(p => String(p.id) === linkedPlan);
+    if (found) { setSelectedId(found.id); setTab('board'); }
+  }, [linkedPlan, plans.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Coming back to the tab picks up anything missed.
   useEffect(() => {
