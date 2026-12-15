@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   FileText, Plus, Trash2, Users, Clock, Calendar, Search,
-  ChevronDown, ChevronUp, Star, StarOff, Edit3, Check, X, Tag
+  ChevronDown, ChevronUp, Star, StarOff, Edit3, Check, X, Tag,
+  Sunrise, ClipboardList, RotateCcw, Lightbulb, MessagesSquare, Building2, NotebookPen,
 } from 'lucide-react';
 import { useStore } from '../store';
 import { meetingNotes, unwrapData } from '../services/api';
@@ -23,13 +24,14 @@ function fromApi(n) {
 }
 
 const TYPES = [
-  { key: 'standup', label: 'Standup', color: '#3b82f6', emoji: '🌅' },
-  { key: 'planning', label: 'Planning', color: '#10b981', emoji: '📋' },
-  { key: 'retro', label: 'Retrospective', color: '#8b5cf6', emoji: '🔄' },
-  { key: 'brainstorm', label: 'Brainstorm', color: '#f59e0b', emoji: '💡' },
-  { key: '1on1', label: '1:1', color: '#ec4899', emoji: '👥' },
-  { key: 'allhands', label: 'All Hands', color: '#2196F3', emoji: '🏢' },
-  { key: 'other', label: 'Other', color: '#6b7280', emoji: '📝' },
+  // Brand blues only; the icon and the name tell the kinds apart.
+  { key: 'standup', label: 'Standup', color: '#1976D2', Icon: Sunrise },
+  { key: 'planning', label: 'Planning', color: '#1565C0', Icon: ClipboardList },
+  { key: 'retro', label: 'Retrospective', color: '#0D47A1', Icon: RotateCcw },
+  { key: 'brainstorm', label: 'Brainstorm', color: '#2196F3', Icon: Lightbulb },
+  { key: '1on1', label: '1:1', color: '#1E88E5', Icon: MessagesSquare },
+  { key: 'allhands', label: 'All Hands', color: '#42A5F5', Icon: Building2 },
+  { key: 'other', label: 'Other', color: '#607D8B', Icon: NotebookPen },
 ];
 
 const TEMPLATES = {
@@ -194,18 +196,27 @@ export default function MeetingNotes() {
       ) : (
       <>
       {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
         {TYPES.map(t => {
           const count = notes.filter(n => n.type === t.key).length;
           return (
-            <div key={t.key} style={{ ...cardBase, padding: '8px 12px', cursor: 'pointer', borderTop: `3px solid ${t.color}`, opacity: filterType === t.key ? 1 : (count > 0 ? 0.8 : 0.5) }}
+            <button key={t.key} type="button" aria-pressed={filterType === t.key}
+              style={{
+                ...cardBase, padding: '12px 14px', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
+                display: 'flex', alignItems: 'center', gap: 10,
+                borderColor: filterType === t.key ? 'var(--brand)' : 'var(--border)',
+                background: filterType === t.key ? 'rgba(25,118,210,0.07)' : 'var(--bg2)',
+                opacity: count > 0 || filterType === t.key ? 1 : 0.7, transition: 'border-color 0.15s, background 0.15s',
+              }}
               onClick={() => setFilterType(filterType === t.key ? 'all' : t.key)}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <span style={{ fontSize: 14 }}>{t.emoji}</span>
-                <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>{count}</span>
-              </div>
-              <div style={{ fontSize: 9, color: 'var(--text3)', fontWeight: 600 }}>{t.label}</div>
-            </div>
+              <span style={{ width: 34, height: 34, borderRadius: 10, background: `${t.color}16`, color: t.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <t.Icon size={17} />
+              </span>
+              <span style={{ minWidth: 0 }}>
+                <span style={{ display: 'block', fontSize: 17, fontWeight: 800, color: 'var(--text)', lineHeight: 1.1 }}>{count}</span>
+                <span style={{ display: 'block', fontSize: 11, color: 'var(--text3)', fontWeight: 600, whiteSpace: 'nowrap' }}>{t.label}</span>
+              </span>
+            </button>
           );
         })}
       </div>
@@ -228,7 +239,7 @@ export default function MeetingNotes() {
               style={{ gridColumn: '1 / -1', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 14, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
             <select value={type} onChange={e => setType(e.target.value)}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-              {TYPES.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>)}
+              {TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
             </select>
             <input value={date} onChange={e => setDate(e.target.value)} type="date"
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
@@ -253,7 +264,7 @@ export default function MeetingNotes() {
                 <div key={n.id} onClick={() => setExpandedId(expandedId === n.id ? null : n.id)}
                   style={{ ...cardBase, padding: '10px 14px', minWidth: 180, flexShrink: 0, cursor: 'pointer', borderLeft: `3px solid ${t.color}` }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{n.title}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>{t.emoji} {t.label} · {n.date}</div>
+                  <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}><t.Icon size={11} style={{ color: t.color }} /> {t.label} · {n.date}</div>
                 </div>
               );
             })}
@@ -278,7 +289,7 @@ export default function MeetingNotes() {
             <div key={note.id} style={{ ...cardBase, borderLeft: `3px solid ${t.color}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
                 onClick={() => setExpandedId(isExpanded ? null : note.id)}>
-                <span style={{ fontSize: 18 }}>{t.emoji}</span>
+                <span style={{ width: 34, height: 34, borderRadius: 10, background: `${t.color}16`, color: t.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><t.Icon size={17} /></span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{note.title}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2, flexWrap: 'wrap' }}>
@@ -293,12 +304,12 @@ export default function MeetingNotes() {
                   </div>
                 </div>
                 <button onClick={e => { e.stopPropagation(); toggleStar(note.id); }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: note.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                  {note.starred ? <Star size={14} fill="#f59e0b" /> : <StarOff size={14} />}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: note.starred ? 'var(--brand)' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                  {note.starred ? <Star size={14} fill="currentColor" /> : <StarOff size={14} />}
                 </button>
                 <button onClick={e => { e.stopPropagation(); deleteNote(note.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = 'var(--brand)'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={13} />
                 </button>
