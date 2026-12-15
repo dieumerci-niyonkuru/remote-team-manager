@@ -197,9 +197,12 @@ export default function Layout({ showFooter = true }) {
       ws.list().then(res => {
         const data = res.data.data || res.data || []
         setWorkspaces(data)
-        if (data.length > 0 && !activeWorkspace) {
-          setActiveWorkspace(data[0])
-        }
+        // The selection is persisted in localStorage, so it can outlive the
+        // user's access to it (expired session → different user logs in on
+        // this browser, workspace deleted, member removed). Never trust it
+        // without checking it against the workspaces the server says we have.
+        const current = activeWorkspace && data.find(w => w.id === activeWorkspace.id)
+        setActiveWorkspace(current || data[0] || null)
       }).catch(() => {})
     }
   }, [isAuth])
