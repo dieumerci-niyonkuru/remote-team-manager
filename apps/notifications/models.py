@@ -21,6 +21,7 @@ class Notification(models.Model):
         ('reaction', 'Reaction'),
         ('comment', 'Comment'),
         ('time_off', 'Time off'),
+        ('time', 'Time tracking'),
     )
 
     recipient = models.ForeignKey(

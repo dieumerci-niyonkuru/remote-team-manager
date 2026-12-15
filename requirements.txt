@@ -27,3 +27,4 @@ sentry-sdk[django]==1.40.5
 requests==2.34.2
 django-storages==1.14.4
 boto3==1.35.36
+tzdata==2025.3

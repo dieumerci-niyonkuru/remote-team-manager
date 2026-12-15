@@ -1,8 +1,8 @@
-from django.urls import path
-from .views import StartTimerView, PauseTimerView, TaskTimeLogsView
+from rest_framework.routers import DefaultRouter
 
-urlpatterns = [
-    path('start/', StartTimerView.as_view(), name='start_timer'),
-    path('pause/', PauseTimerView.as_view(), name='pause_timer'),
-    path('logs/', TaskTimeLogsView.as_view(), name='time_logs'),
-]
+from .views import TimeEntryViewSet
+
+# /api/time-entries/ (+ start/, stop/, current/, summary/, team/, settings/, reminders/)
+router = DefaultRouter()
+router.register(r'time-entries', TimeEntryViewSet, basename='time-entries')
+urlpatterns = router.urls

@@ -10,8 +10,8 @@ urlpatterns = [
     path('', include('apps.notifications.urls')),
     # HR (employee profiles, jobs, payroll)
     path('', include('apps.hr.urls')),
-    # Time Tracking  — /api/timelogs/start|pause|logs/
-    path('timelogs/', include('apps.timetracking.urls')),
+    # Time tracker — /api/time-entries/ (timer, entries, settings, team)
+    path('', include('apps.timetracking.urls')),
     # Wiki articles + revisions — /api/wiki-articles/
     path('wiki-', include('apps.wiki.urls')),
     # Automation rules — /api/automation-rules/

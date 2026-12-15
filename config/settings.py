@@ -471,6 +471,12 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'apps.notifications.tasks.send_daily_digest',
         'schedule': crontab(hour=8, minute=0),  # 8 AM every day
     },
+    # Time tracker reminders (long timers, start of day, goals). The app
+    # also checks while it's open, so this only matters with a worker.
+    'time-reminders': {
+        'task': 'apps.timetracking.tasks.send_time_reminders',
+        'schedule': crontab(minute='*/5'),
+    },
 }
 
 # Email
