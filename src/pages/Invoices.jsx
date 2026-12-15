@@ -6,13 +6,31 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-invoices';
-const SEED_INVOICES = [
-  { id: 1, number: 'INV-001', client: 'Acme Corp', status: 'paid', amount: 5000, currency: 'USD', issueDate: new Date(Date.now()-30*86400000).toISOString().slice(0,10), dueDate: new Date(Date.now()-15*86400000).toISOString().slice(0,10), items: [{ desc: 'Platform development - January', qty: 1, price: 5000 }], created: Date.now()-30*86400000 },
-  { id: 2, number: 'INV-002', client: 'TechStartup Ltd', status: 'sent', amount: 3200, currency: 'USD', issueDate: new Date(Date.now()-7*86400000).toISOString().slice(0,10), dueDate: new Date(Date.now()+23*86400000).toISOString().slice(0,10), items: [{ desc: 'API integration consulting', qty: 40, price: 80 }], created: Date.now()-7*86400000 },
-  { id: 3, number: 'INV-003', client: 'DesignCo', status: 'draft', amount: 1800, currency: 'USD', issueDate: new Date().toISOString().slice(0,10), dueDate: new Date(Date.now()+30*86400000).toISOString().slice(0,10), items: [{ desc: 'UI/UX design review', qty: 1, price: 1800 }], created: Date.now() },
-  { id: 4, number: 'INV-004', client: 'Acme Corp', status: 'overdue', amount: 7500, currency: 'USD', issueDate: new Date(Date.now()-60*86400000).toISOString().slice(0,10), dueDate: new Date(Date.now()-15*86400000).toISOString().slice(0,10), items: [{ desc: 'Platform development - December', qty: 1, price: 7500 }], created: Date.now()-60*86400000 },
-];
-const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_INVOICES; } catch { return SEED_INVOICES; } };
+// Records saved in this browser. Ids under 100 belonged to the sample rows
+// this page used to show (real ones use a timestamp), so they are dropped.
+// Older rows stored amount/price and date strings; read them in today's shape.
+const toTime = (v, fallback) => {
+  const t = typeof v === 'number' ? v : (v ? new Date(v).getTime() : NaN);
+  return Number.isFinite(t) ? t : fallback;
+};
+const normalize = (inv) => {
+  const items = (Array.isArray(inv.items) ? inv.items : []).map(it => ({
+    desc: String(it?.desc || ''), qty: Number(it?.qty) || 0, rate: Number(it?.rate ?? it?.price) || 0,
+  }));
+  const total = Number(inv.total ?? inv.amount);
+  return {
+    ...inv,
+    number: String(inv.number || ''), client: String(inv.client || ''), currency: inv.currency || 'USD',
+    items, total: Number.isFinite(total) ? total : items.reduce((a, it) => a + it.qty * it.rate, 0),
+    created: toTime(inv.created, Date.now()), dueDate: toTime(inv.dueDate, Date.now() + 30 * 86400000),
+  };
+};
+const load = () => {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_KEY));
+    return Array.isArray(d) ? d.filter(x => x && !(typeof x.id === 'number' && x.id < 100)).map(normalize) : [];
+  } catch { return []; }
+};
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const STATUSES = [
@@ -103,7 +121,7 @@ export default function Invoices() {
   const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' };
   const pillStyle = (c) => ({ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: `${c}14`, color: c });
 
-  const fmtMoney = (amount, cur = 'USD') => `${SYMBOLS[cur] || '$'}${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmtMoney = (amount, cur = 'USD') => `${SYMBOLS[cur] || '$'}${(Number(amount) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   return (
     <div className="p-4 md:p-6 space-y-5" style={{ background: 'var(--bg)', minHeight: '100vh' }}>

@@ -5,12 +5,21 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-surveys';
-const SEED_SURVEYS = [
-  { id: 1, title: 'Q4 Employee Satisfaction', type: 'pulse', status: 'active', responses: 12, total: 15, questions: [{ text: 'How satisfied are you with remote work tools?', type: 'rating' }, { text: 'What would improve your work experience?', type: 'text' }], created: Date.now()-7*86400000 },
-  { id: 2, title: 'Sprint Retrospective Feedback', type: 'feedback', status: 'active', responses: 5, total: 8, questions: [{ text: 'Rate the sprint process (1-5)', type: 'rating' }, { text: 'What went well?', type: 'text' }, { text: 'What needs improvement?', type: 'text' }], created: Date.now()-3*86400000 },
-  { id: 3, title: 'New Office Location Preferences', type: 'engagement', status: 'closed', responses: 15, total: 15, questions: [{ text: 'Preferred location', type: 'choice' }], created: Date.now()-30*86400000 },
-];
-const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_SURVEYS; } catch { return SEED_SURVEYS; } };
+// Surveys saved in this browser. Ids under 100 belonged to the sample rows
+// this page used to show (real ones use a timestamp), so they are dropped.
+// Older rows stored responses as a count and questions without ids.
+const normalize = (s) => ({
+  ...s,
+  title: String(s.title || ''),
+  questions: (Array.isArray(s.questions) ? s.questions : []).map((q, i) => ({ ...q, id: q?.id ?? `q${i}` })),
+  responses: Array.isArray(s.responses) ? s.responses.filter(r => r && typeof r.answers === 'object') : [],
+});
+const load = () => {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_KEY));
+    return Array.isArray(d) ? d.filter(x => x && !(typeof x.id === 'number' && x.id < 100)).map(normalize) : [];
+  } catch { return []; }
+};
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TYPES = [

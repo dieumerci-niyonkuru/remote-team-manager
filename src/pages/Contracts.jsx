@@ -6,12 +6,25 @@ import {
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-contracts';
-const SEED_CONTRACTS = [
-  { id: 1, title: 'Sarah Chen - Employment Agreement', type: 'employment', status: 'active', party: 'Sarah Chen', startDate: new Date(Date.now()-365*86400000).toISOString().slice(0,10), endDate: '', value: 120000, notes: 'Full-time Lead Engineer', created: Date.now()-365*86400000 },
-  { id: 2, title: 'CloudHost - SaaS Platform NDA', type: 'nda', status: 'active', party: 'CloudHost Inc.', startDate: new Date(Date.now()-90*86400000).toISOString().slice(0,10), endDate: new Date(Date.now()+275*86400000).toISOString().slice(0,10), value: 0, notes: 'Mutual NDA for API partnership', created: Date.now()-90*86400000 },
-  { id: 3, title: 'Alex Kim - Freelance Contract', type: 'freelance', status: 'active', party: 'Alex Kim', startDate: new Date(Date.now()-60*86400000).toISOString().slice(0,10), endDate: new Date(Date.now()+30*86400000).toISOString().slice(0,10), value: 15000, notes: 'DevOps consulting, 3-month engagement', created: Date.now()-60*86400000 },
-];
-const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_CONTRACTS; } catch { return SEED_CONTRACTS; } };
+// Records saved in this browser. Ids under 100 belonged to the sample rows
+// this page used to show (real ones use a timestamp), so they are dropped.
+// Older rows stored the value as a number and dates as strings.
+const toTime = (v) => {
+  const t = typeof v === 'number' ? v : (v ? new Date(v).getTime() : NaN);
+  return Number.isFinite(t) ? t : null;
+};
+const normalize = (c) => ({
+  ...c,
+  title: String(c.title || ''), party: String(c.party || ''),
+  value: c.value === null || c.value === undefined || c.value === 0 ? '' : String(c.value),
+  startDate: toTime(c.startDate) ?? toTime(c.created) ?? Date.now(), endDate: toTime(c.endDate),
+});
+const load = () => {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_KEY));
+    return Array.isArray(d) ? d.filter(x => x && !(typeof x.id === 'number' && x.id < 100)).map(normalize) : [];
+  } catch { return []; }
+};
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TYPES = [
@@ -95,7 +108,7 @@ export default function Contracts() {
   const active = enriched.filter(c => c.effectiveStatus === 'active').length;
   const expiring = enriched.filter(c => c.effectiveStatus === 'expiring').length;
   const totalValue = contracts.filter(c => c.value).reduce((a, c) => {
-    const num = parseFloat(c.value.replace(/[^0-9.]/g, ''));
+    const num = parseFloat(String(c.value).replace(/[^0-9.]/g, ''));
     return a + (isNaN(num) ? 0 : num);
   }, 0);
 
