@@ -255,9 +255,12 @@ REST_FRAMEWORK = {
         'rest_framework.throttling.AnonRateThrottle',
         'rest_framework.throttling.UserRateThrottle'
     ],
+    # Per-minute limits: they stop abuse (password guessing, scripts) without
+    # locking out a normal workday. The old 1000/day per user ran out just from
+    # the notification bell checking every 30 seconds.
     'DEFAULT_THROTTLE_RATES': {
-        'anon': '100/day',
-        'user': '1000/day'
+        'anon': '40/min',
+        'user': '300/min'
     }
 }
 
