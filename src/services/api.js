@@ -289,8 +289,11 @@ export const notifications = {
   delete: id => api.delete(`/notifications/${id}/`),
 };
 
+// Search everything you can open. `workspace` limits it to one workspace;
+// ask() is the AI helper ({ q, workspace, pages }).
 export const search = {
-  global: q => api.get('/search/', { params: { q } }),
+  global: (q, params = {}) => api.get('/search/', { params: { q, ...params } }),
+  ask: body => api.post('/search/ask/', body),
 };
 
 export const okr = {

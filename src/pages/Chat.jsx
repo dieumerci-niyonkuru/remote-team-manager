@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useStore } from '../store';
+import useLinkParam from '../hooks/useLinkParam';
 import api, { chat, ws as wsApi, presence, calls, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
@@ -661,6 +662,23 @@ export default function Chat() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => setHighlightedMsgId(null), 3000);
   };
+
+  // /chat?channel=3&message=12 (links from search) scrolls to that message
+  // once the conversation has loaded.
+  const [linkedMessage, setLinkedMessage] = useState(null);
+  useLinkParam('message', v => setLinkedMessage(Number(v)));
+  useEffect(() => {
+    if (!linkedMessage || loadingMessages) return;
+    if (!messages.some(m => m.id === linkedMessage)) return;
+    const id = linkedMessage;
+    setLinkedMessage(null);
+    setTimeout(() => scrollToMessage(id), 400);
+  }, [linkedMessage, messages, loadingMessages]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!linkedMessage) return undefined;
+    const t = setTimeout(() => setLinkedMessage(null), 10000);
+    return () => clearTimeout(t);
+  }, [linkedMessage]);
 
   const handleDeleteMessage = async (msgId) => {
     if (!confirm('Delete this message?')) return;

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
+import useLinkParam from '../hooks/useLinkParam';
 import { files, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
@@ -213,6 +214,22 @@ export default function Files() {
     const url = getFileUrl(f);
     if (url) setPreviewFile({ ...f, url, display_name: getFileName(f) });
   };
+
+  // /files?file=12 (links from search) opens that file's preview.
+  const [linkedFile, setLinkedFile] = useState(null);
+  useLinkParam('file', v => setLinkedFile(Number(v)));
+  useEffect(() => {
+    if (!linkedFile || loading) return;
+    const f = filesList.find(x => x.id === linkedFile);
+    if (!f) return;
+    setLinkedFile(null);
+    openPreview(f);
+  }, [linkedFile, filesList, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!linkedFile) return undefined;
+    const t = setTimeout(() => { setLinkedFile(null); toast.error('That file can’t be found. It may have been deleted.'); }, 8000);
+    return () => clearTimeout(t);
+  }, [linkedFile]);
 
   const filtered = useMemo(() => {
     let list = filesList;

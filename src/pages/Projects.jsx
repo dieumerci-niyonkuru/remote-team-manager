@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { proj, task, ws, unwrapData } from '../services/api';
 import { useStore } from '../store';
+import useLinkParam from '../hooks/useLinkParam';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
 import { format, differenceInDays, isPast } from 'date-fns';
@@ -85,6 +86,28 @@ export default function Projects() {
   useEffect(() => {
     try { localStorage.setItem('rtm-starred-projects', JSON.stringify(starred)); } catch {}
   }, [starred]);
+
+  // Links from search (/projects?project=12) open that project, and ?new=1
+  // opens the New Project form.
+  const [linkedProject, setLinkedProject] = useState(null);
+  useLinkParam('project', v => setLinkedProject(Number(v)));
+  useLinkParam('new', () => setShowCreate(true));
+  useEffect(() => {
+    if (!linkedProject || loading) return;
+    const p = projects.find(x => x.id === linkedProject);
+    if (!p) return;
+    setLinkedProject(null);
+    setSearch('');
+    setStatusFilter('all');
+    setViewMode(v => (v === 'board' ? 'grid' : v));
+    if (expandedId !== p.id) toggleExpand(p);
+    setTimeout(() => document.querySelector(`[data-project-id="${p.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+  }, [linkedProject, projects, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!linkedProject) return undefined;
+    const t = setTimeout(() => { setLinkedProject(null); toast.error('That project can’t be found. It may have been deleted.'); }, 8000);
+    return () => clearTimeout(t);
+  }, [linkedProject]);
 
   const DEMO_PROJECTS = [
     { id: 'p1', name: 'Platform', description: 'Main product platform development', status: 'active', created_at: new Date(Date.now() - 30*86400000).toISOString(), task_count: 12, completed_count: 5 },
@@ -408,7 +431,7 @@ function ProjectCard({ project: p, starred, onToggleStar, onEdit, onDelete, onCy
   const daysAgo = differenceInDays(new Date(), new Date(p.created_at));
 
   return (
-    <div style={{ ...cardBase, display: 'flex', flexDirection: 'column', gap: 12, transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s', position: 'relative' }}
+    <div data-project-id={p.id} style={{ ...cardBase, display: 'flex', flexDirection: 'column', gap: 12, transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s', position: 'relative' }}
       onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px -8px rgba(0,0,0,0.25)'; }}
       onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; setShowMenu(false); }}>
       {/* Top row */}
@@ -515,7 +538,7 @@ function ProjectListItem({ project: p, starred, onToggleStar, onEdit, onDelete, 
   const isExpanded = expandedId === p.id;
 
   return (
-    <div style={{ ...cardBase, transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s' }}
+    <div data-project-id={p.id} style={{ ...cardBase, transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s' }}
       onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 6px 16px -6px rgba(0,0,0,0.25)'; }}
       onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }} onClick={() => onExpand(p)}>

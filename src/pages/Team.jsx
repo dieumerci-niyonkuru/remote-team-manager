@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
+import useLinkParam from '../hooks/useLinkParam';
 import { ws, task, proj, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
@@ -377,6 +378,22 @@ export default function Team() {
       return { ...m, profile, taskCount: memberTasks.length, completed, overdue, workload, completionRate: memberTasks.length > 0 ? Math.round((completed / memberTasks.length) * 100) : 0 };
     });
   }, [members, allTasks, profiles]);
+
+  // /team?member=7 (links from search) opens that person's profile.
+  const [linkedMember, setLinkedMember] = useState(null);
+  useLinkParam('member', v => setLinkedMember(Number(v)));
+  useEffect(() => {
+    if (!linkedMember || loading) return;
+    const m = enrichedMembers.find(x => (x.user?.id ?? x.user_id) === linkedMember);
+    if (!m) return;
+    setLinkedMember(null);
+    setSelectedMember(m);
+  }, [linkedMember, enrichedMembers, loading]);
+  useEffect(() => {
+    if (!linkedMember) return undefined;
+    const t = setTimeout(() => { setLinkedMember(null); toast.error('That person isn’t in this workspace any more.'); }, 8000);
+    return () => clearTimeout(t);
+  }, [linkedMember]);
 
   const filtered = enrichedMembers.filter(m => {
     const u = m.user || {};

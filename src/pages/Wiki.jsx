@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useStore } from '../store';
+import useLinkParam from '../hooks/useLinkParam';
 import { wiki, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
@@ -132,6 +133,19 @@ export default function Wiki() {
       setArticleDetail(unwrapData(res));
     } catch { setArticleDetail(a); } finally { setLoadingDetail(false); }
   };
+
+  // /wiki?article=12 (links from search) opens that page.
+  useLinkParam('article', async (v) => {
+    try {
+      const a = unwrapData(await wiki.get(v));
+      if (!a?.id) throw new Error('missing');
+      setActiveArticle(a);
+      setArticleDetail(a);
+      setView('detail');
+    } catch {
+      toast.error('That wiki page can’t be found. It may have been deleted.');
+    }
+  }, !!activeWorkspace);
 
   const openCreate = () => { setEditing(null); setForm({ title: '', content: '', category: '' }); setShowModal(true); };
   const openEdit = (a) => { setEditing(a); setForm({ title: a.title || '', content: a.content || '', category: a.category || '' }); setShowModal(true); };

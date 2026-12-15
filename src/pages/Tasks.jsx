@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import api, { task, proj, ws, taskComments, taskReactions, unwrapData } from '../services/api';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
+import useLinkParam from '../hooks/useLinkParam';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
 import { format, isPast, isToday, differenceInDays, formatDistanceToNow, addDays, startOfDay, differenceInCalendarDays } from 'date-fns';
@@ -108,6 +109,8 @@ export default function Tasks() {
     setShowDetail(null);
     if (linkedTaskId) navigate('/tasks', { replace: true });
   };
+  // /tasks?new=1 (quick search's "New task") opens the New Task form.
+  useLinkParam('new', () => setShowCreate(true));
 
   const cycleStatus = async (t) => {
     const idx = STATUS_CYCLE.indexOf(t.status);

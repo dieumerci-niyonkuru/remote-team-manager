@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from 'react'
+import React, { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { useStore } from './store'
@@ -6,8 +6,6 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/layout/Layout';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import PresenceHandler from './components/common/PresenceHandler';
-import CommandPalette from './components/common/CommandPalette';
-import useKeyboardShortcuts from './hooks/useKeyboardShortcuts';
 // Note: Settings route moved to the routes section below with proper ProtectedRoute wrapper
 
 // ⚡ Code-split every page — loads only what user visits
@@ -119,16 +117,10 @@ const Public = ({ children }) => {
 }
 
 // RouterContent lives inside BrowserRouter so useNavigate is available
+// Quick search (Ctrl+K) lives in Layout, so it's only there when signed in.
 function RouterContent() {
-  const [cmdOpen, setCmdOpen] = useState(false)
-
-  useKeyboardShortcuts([
-    { ctrl: true, key: 'k', action: () => setCmdOpen(true) },
-  ])
-
   return (
     <>
-      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
       <React.Suspense fallback={<div className="min-h-screen bg-[#060b18] flex items-center justify-center"><div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin" /></div>}>
         <Routes>
           <Route element={<Layout />}>

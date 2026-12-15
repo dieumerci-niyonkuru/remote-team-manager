@@ -10,6 +10,7 @@ import {
 import { useStore } from '../store';
 import { ai, notes as notesApi, proj, task as taskApi, unwrapData } from '../services/api';
 import errorText from '../utils/errorText';
+import useLinkParam from '../hooks/useLinkParam';
 import Avatar from '../components/common/Avatar';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { Modal } from '../components/common/Modal';
@@ -1099,6 +1100,8 @@ export default function Notepad() {
       setCreating(false);
     }
   };
+  // /notepad?new=1 (quick search's "New note") starts a blank note.
+  useLinkParam('new', () => createNote(NOTE_TEMPLATES[0]), !loading && !!wid);
 
   const moveOut = (from, id) => setLists(ls => ({ ...ls, [from]: ls[from].filter(n => n.id !== id) }));
 

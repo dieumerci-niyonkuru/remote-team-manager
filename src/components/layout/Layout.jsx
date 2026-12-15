@@ -5,7 +5,8 @@ import { auth } from '../../services/api'
 import Header from './Header'
 import Footer from './Footer'
 import Sidebar from './Sidebar'
-import CommandPalette from '../common/CommandPalette'
+import QuickSearch from '../common/QuickSearch'
+import { openQuickSearch, MOD_KEY } from '../../utils/searchKit'
 import CreateWorkspaceModal from '../workspaces/CreateWorkspaceModal'
 import Avatar from '../common/Avatar'
 import NotificationBadge from './NotificationBadge'
@@ -71,16 +72,14 @@ function TopBar({ onReplayTour }) {
 
       {/* Left: Search */}
       <button
-        onClick={() => {
-          const ev = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true });
-          document.dispatchEvent(ev);
-        }}
+        onClick={() => openQuickSearch()}
         className="topbar-search"
         data-tour="search"
+        aria-label={`Search or ask a question (${MOD_KEY}K)`}
       >
         <Search size={14} />
-        <span className="topbar-search-text">Search...</span>
-        <span className="topbar-search-kbd">Ctrl+K</span>
+        <span className="topbar-search-text">Search or ask…</span>
+        <span className="topbar-search-kbd">{MOD_KEY}K</span>
       </button>
 
       {/* Right: Region, Language, Notifications, User */}
@@ -276,7 +275,7 @@ export default function Layout({ showFooter = true }) {
           <Sidebar />
 
           <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
-            <CommandPalette />
+            <QuickSearch />
 
             {/* Top Bar with user menu */}
             <TopBar onReplayTour={() => setShowTour(true)} />
@@ -330,8 +329,10 @@ export default function Layout({ showFooter = true }) {
           padding: 7px 14px; border-radius: 10px;
           background: var(--bg2); border: 1px solid var(--border);
           color: var(--text3); font-size: 13px; cursor: pointer;
-          font-family: inherit; min-width: 200px; flex-shrink: 1;
+          font-family: inherit; min-width: 240px; flex-shrink: 1;
+          transition: border-color 0.15s, color 0.15s;
         }
+        .topbar-search:hover { border-color: rgba(25,118,210,0.45); color: var(--text2); }
         .topbar-search-text { white-space: nowrap; }
         .topbar-search-kbd { margin-left: auto; font-size: 11px; opacity: 0.5; font-weight: 600; }
         .topbar-user-btn {

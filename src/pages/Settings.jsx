@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useStore } from '../store';
+import useLinkParam from '../hooks/useLinkParam';
 import { auth, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
@@ -61,6 +62,8 @@ export default function Settings() {
   const { user, setUser, lang = 'en', activeWorkspace, setTheme, theme } = useStore();
   const t = getT(lang || 'en');
   const [tab, setTab] = useState('profile');
+  // /settings?tab=notifications opens that tab (links from quick search).
+  useLinkParam('tab', v => { if (TABS.some(x => x.id === v)) setTab(v); });
   const [saving, setSaving] = useState(false);
 
   const [firstName, setFirstName] = useState('');

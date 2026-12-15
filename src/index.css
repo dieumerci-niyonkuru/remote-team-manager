@@ -607,9 +607,10 @@ dialog { outline: none; }
 
 /* ── Modals ──────────────────────────────────────────────── */
 /* The product tour card is a dialog too, but it must stay next to the element
-   it points at, so it opts out of the bottom-sheet treatment. */
+   it points at, so it opts out of the bottom-sheet treatment. Any dialog that
+   lays itself out on phones (like quick search) opts out with .no-sheet. */
 @media (max-width: 640px) {
-  [role="dialog"]:not(.rtm-tour-card), .modal-overlay > div {
+  [role="dialog"]:not(.rtm-tour-card):not(.no-sheet), .modal-overlay > div {
     margin: 0 !important;
     border-radius: 20px 20px 0 0 !important;
     position: fixed !important;
@@ -1463,7 +1464,7 @@ img, video, canvas, svg { transition: none !important; }
 
 /* ── Modal responsive — slide up from bottom on small screens ─── */
 @media (max-width: 600px) {
-  [role="dialog"]:not(.rtm-tour-card) > div > div {
+  [role="dialog"]:not(.rtm-tour-card):not(.no-sheet) > div > div {
     position: fixed !important;
     bottom: 0 !important;
     left: 0 !important;
