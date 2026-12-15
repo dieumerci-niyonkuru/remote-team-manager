@@ -9,6 +9,7 @@ import CommandPalette from '../common/CommandPalette'
 import CreateWorkspaceModal from '../workspaces/CreateWorkspaceModal'
 import Avatar from '../common/Avatar'
 import NotificationBadge from './NotificationBadge'
+import TimerChip from './TimerChip'
 
 import ErrorBoundary from '../ErrorBoundary'
 import ScrollToTopButton from '../common/ScrollToTopButton'
@@ -87,6 +88,8 @@ function TopBar({ onReplayTour }) {
         <div className="topbar-hide-mobile">
           <RegionSwitcher />
         </div>
+
+        <TimerChip />
 
         <NotificationBadge />
 

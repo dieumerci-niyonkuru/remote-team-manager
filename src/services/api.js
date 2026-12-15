@@ -141,10 +141,21 @@ export const chat = {
   uploadFile: d => api.post('/file-attachments/', d, { headers: { 'Content-Type': 'multipart/form-data' } }),
 };
 
-export const timer = {
-  start: task_id => api.post('/timelogs/start/', { task_id }),
-  pause: task_id => api.post('/timelogs/pause/', { task_id }),
-  logs: () => api.get('/timelogs/logs/'),
+// Time tracker: your own timer and entries per workspace (admins can also
+// read the team's). Changes arrive live over /ws/time/<workspace id>/.
+export const timeTracker = {
+  list: (wid, params = {}) => api.get('/time-entries/', { params: { workspace: wid, ...params } }),
+  add: d => api.post('/time-entries/', d),
+  update: (id, d) => api.patch(`/time-entries/${id}/`, d),
+  remove: id => api.delete(`/time-entries/${id}/`),
+  current: () => api.get('/time-entries/current/'),
+  start: d => api.post('/time-entries/start/', d),
+  stop: () => api.post('/time-entries/stop/'),
+  summary: wid => api.get('/time-entries/summary/', { params: { workspace: wid } }),
+  team: wid => api.get('/time-entries/team/', { params: { workspace: wid } }),
+  settings: wid => api.get('/time-entries/settings/', { params: { workspace: wid } }),
+  saveSettings: (wid, d) => api.patch('/time-entries/settings/', { ...d, workspace: wid }),
+  reminders: wid => api.post('/time-entries/reminders/', { workspace: wid }),
 };
 
 export const hr = {
