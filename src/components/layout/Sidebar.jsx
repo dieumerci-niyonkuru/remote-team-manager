@@ -160,7 +160,7 @@ export default function Sidebar() {
     <div className="flex flex-col h-full" style={{ background: 'var(--bg2)', color: 'var(--text2)', borderRight: '1px solid var(--border)', transition: 'all 0.3s' }}>
 
       {/* Workspace Switcher */}
-      <div className="px-3 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
+      <div className="relative px-3 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
         <button
           onClick={() => setShowWorkspaceMenu(!showWorkspaceMenu)}
           className={`flex items-center gap-3 w-full p-2 transition-all ${collapsed ? 'justify-center' : ''}`}
