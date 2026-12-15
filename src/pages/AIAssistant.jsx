@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
 import { ai, task, proj, ws, unwrapData } from '../services/api';
+import { NAV_SECTIONS } from '../components/layout/navConfig';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
 import {
@@ -159,6 +161,13 @@ function TimeZoneWidget() {
   );
 }
 
+const WRITE_ACTIONS = [
+  { id: 'improve', label: 'Improve', result: 'Improved version' },
+  { id: 'shorten', label: 'Make shorter', result: 'Shorter version' },
+  { id: 'expand', label: 'Add detail', result: 'More detailed version' },
+  { id: 'bullets', label: 'Bullet points', result: 'As bullet points' },
+];
+
 const CHECKIN_QUESTIONS = [
   "What did you accomplish yesterday?",
   "What are you working on today?",
@@ -167,9 +176,16 @@ const CHECKIN_QUESTIONS = [
 ];
 
 export default function AIAssistant() {
-  const { activeWorkspace, lang = 'en' } = useStore();
+  const { activeWorkspace, user, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
   const aiLocation = typeof window !== 'undefined' ? window.history.state?.usr : null;
+  const location = useLocation();
+  const navigate = useNavigate();
+  // The dashboard's "Ask AI" chips link here as /ai?ask=<question>.
+  const askParam = new URLSearchParams(location.search).get('ask');
+  // Chat history is kept per person and per workspace, so someone else
+  // signing in on the same browser never sees it.
+  const chatKey = `rtm-ai-chat:${user?.id || 'anon'}:${activeWorkspace?.id || 'none'}`;
 
   const [activeTab, setActiveTab] = useState('chatbot');
   const [prompt, setPrompt] = useState('');
@@ -186,7 +202,9 @@ export default function AIAssistant() {
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState('');
 
+  const [suggestProject, setSuggestProject] = useState('');
   const [writeContent, setWriteContent] = useState('');
+  const [writeAction, setWriteAction] = useState('improve');
   const [writeResult, setWriteResult] = useState('');
   const [writeLoading, setWriteLoading] = useState(false);
   const [writeError, setWriteError] = useState('');
@@ -205,25 +223,25 @@ export default function AIAssistant() {
   const loadInsights = useCallback(async () => {
     setInsightsLoading(true); setInsightsError('');
     try {
-      const res = await ai.insights();
+      const res = await ai.insights(activeWorkspace?.id);
       const data = unwrapData(res);
       setInsights(data && typeof data === 'object' ? data : null);
     } catch { setInsightsError('Failed to load insights'); }
     finally { setInsightsLoading(false); }
-  }, []);
+  }, [activeWorkspace?.id]);
 
   const loadSummary = useCallback(async () => {
     setSummaryLoading(true); setSummaryError('');
     try {
-      const res = await ai.summary();
+      const res = await ai.summary(activeWorkspace?.id);
       const data = unwrapData(res);
       setSummary(data && typeof data === 'object' ? data : null);
     } catch { setSummaryError('Failed to load summary'); }
     finally { setSummaryLoading(false); }
-  }, []);
+  }, [activeWorkspace?.id]);
 
   const loadWorkspaceData = useCallback(async () => {
-    if (!activeWorkspace) return;
+    if (!activeWorkspace) { setDataLoading(false); return; }
     setDataLoading(true);
     try {
       const wid = activeWorkspace.id;
@@ -249,42 +267,59 @@ export default function AIAssistant() {
   const projectRisks = useMemo(() => computeProjectRisks(allTasks, allProjects), [allTasks, allProjects]);
   const teamHealth = useMemo(() => computeTeamHealth(allMembers, allTasks), [allMembers, allTasks]);
 
+  // Tasks must belong to a project, so suggestions are made for (and added
+  // to) the project picked here. Default to the first one.
+  const targetProjectId = suggestProject || allProjects[0]?.id || '';
+
   const handleSuggest = async () => {
     if (!prompt.trim() || suggestingLoading) return;
     setSuggestingLoading(true); setSuggestedTasks([]); setAddedIds(new Set()); setSuggestError('');
     try {
-      const res = await ai.suggestTasks(prompt);
+      const res = await ai.suggestTasks(prompt, targetProjectId);
       const data = unwrapData(res);
       let items = [];
       if (data?.tasks && Array.isArray(data.tasks)) items = data.tasks;
       else if (data?.suggestions && Array.isArray(data.suggestions)) items = data.suggestions;
       else if (Array.isArray(data)) items = data;
       else if (data && typeof data === 'object') items = [data];
-      setSuggestedTasks(items.map((s, i) => ({ id: i, title: s.title || s.name || s.text || String(s), description: s.description || s.details || '' })));
+      setSuggestedTasks(items.map((s, i) => ({
+        id: i,
+        title: s.title || s.name || s.text || String(s),
+        description: s.description || s.details || '',
+        priority: s.priority || 'medium',
+        hours: s.estimated_hours,
+      })));
       if (items.length === 0) setSuggestError('No suggestions returned. Try a different prompt.');
     } catch { setSuggestError('Failed to get suggestions.'); }
     finally { setSuggestingLoading(false); }
   };
 
   const handleAddTask = async (suggestedTask) => {
-    if (!activeWorkspace) return;
+    if (!activeWorkspace || !targetProjectId) return;
     try {
-      await task.create(activeWorkspace.id, null, { title: suggestedTask.title, description: suggestedTask.description });
+      await task.create(activeWorkspace.id, targetProjectId, {
+        title: suggestedTask.title,
+        description: suggestedTask.description,
+        priority: suggestedTask.priority,
+        ...(suggestedTask.hours ? { estimated_minutes: Math.round(suggestedTask.hours * 60) } : {}),
+      });
       setAddedIds(prev => new Set([...prev, suggestedTask.id]));
-      toast.success('Task added');
+      const projectName = allProjects.find(p => String(p.id) === String(targetProjectId))?.name;
+      toast.success(projectName ? `Added to ${projectName}` : 'Task added');
     } catch { toast.error('Failed to add task'); }
   };
 
-  const handleWrite = async () => {
+  const handleWrite = async (action = writeAction) => {
     if (!writeContent.trim() || writeLoading) return;
+    setWriteAction(action);
     setWriteLoading(true); setWriteResult(''); setWriteError('');
     try {
-      const res = await ai.write({ text: writeContent, action: 'improve' });
+      const res = await ai.write({ text: writeContent, action });
       const data = unwrapData(res);
       let result = typeof data === 'string' ? data : data?.result || data?.content || data?.text || data?.improved || '';
       if (result) setWriteResult(result);
-      else setWriteError('No improved version returned.');
-    } catch { setWriteError('Failed to improve writing.'); }
+      else setWriteError('No new version returned.');
+    } catch { setWriteError('Could not reach the writing assistant. Try again.'); }
     finally { setWriteLoading(false); }
   };
 
@@ -308,16 +343,22 @@ export default function AIAssistant() {
     if (q.includes('project')) return `You have ${ctx.projects} active projects in "${ctx.workspace}". Visit the Projects page to see detailed progress, or check the Risk Prediction tab for AI-powered risk analysis.`;
     if (q.includes('member') || q.includes('people')) return `Your workspace has ${ctx.members} team members. Use the Team page to manage roles and permissions, or check the Workload Balancer to see how work is distributed.`;
     if (q.includes('help') || q.includes('what can you do')) return `I can help you with:\n• Team health analysis and insights\n• Task and project summaries\n• Workload balancing suggestions\n• Risk predictions for projects\n• Writing improvement\n• Daily check-in management\n• Time zone coordination\n\nJust ask me anything about your workspace!`;
-    if (q.includes('sprint') || q.includes('agile')) return `You can manage sprints in the Sprint Planning page. Create sprints, assign stories, track velocity, and run retrospectives. Use the AI Tools tab to get AI-suggested tasks for your sprint backlog.`;
+    if (q.includes('sprint') || q.includes('agile')) return `Open Work Plans in the sidebar to plan what the team will finish in the next 1 to 4 weeks, assign each item to someone, and move it along to Done. The AI Tools tab can break a goal into tasks for you.`;
     if (q.includes('chat') || q.includes('message')) return `The Chat feature supports channels, direct messages, threads, reactions with 5000+ emojis, file sharing, message search, pins, and bookmarks. You can also set channel rules and guidelines.`;
     if (q.includes('video') || q.includes('call')) return `Video calls support WebRTC-based audio/video, screen sharing, in-call chat, hand raising, and participant management. Start a call from the Chat page or the Video Call page.`;
     if (q.includes('workspace') || q.includes('create')) return `You can create workspaces from 39 different templates including Software Development, Marketing, HR, Finance, and more. Click the + button in the sidebar to create a new workspace.`;
     return `Thanks for your question about "${query}". Based on your workspace "${ctx.workspace}" with ${ctx.tasks} tasks and ${ctx.members} members (health: ${ctx.teamHealth}%), I'd suggest checking the relevant section in the platform. You can explore Team Intelligence, Workload Balancer, or Risk Prediction tabs for detailed insights. How else can I help?`;
   }
 
-  const [chatMessages, setChatMessages] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('rtm-ai-chat') || '[]'); } catch { return []; }
-  });
+  const loadChat = (key) => {
+    try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
+  };
+  const [chatMessages, setChatMessages] = useState(() => loadChat(chatKey));
+  // Switching workspace (or account) swaps in that workspace's own history.
+  useEffect(() => { setChatMessages(loadChat(chatKey)); }, [chatKey]);
+  // The old single shared history could hold another account's questions.
+  useEffect(() => { try { localStorage.removeItem('rtm-ai-chat'); } catch {} }, []);
+  const saveChat = (msgs) => { try { localStorage.setItem(chatKey, JSON.stringify(msgs.slice(-50))); } catch {} };
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
   const chatEndRef = useRef(null);
@@ -335,13 +376,82 @@ export default function AIAssistant() {
     }
   }, [aiLocation]);
 
-  const sendChatMessage = async () => {
-    const text = chatInput.trim();
+  // The assistant's briefing: the workspace's real tasks, projects and people,
+  // so it can answer "what should I work on next?" with actual task names
+  // instead of generic advice. Plus the last few turns, so follow-up
+  // questions ("and after that?") make sense.
+  const buildSystemPrompt = (history) => {
+    // Friendly dates ("Wed, Dec 16") so replies read naturally.
+    const day = (d) => (d ? new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : null);
+    const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const due = (tk) => (tk.due_date ? new Date(tk.due_date).getTime() : Number.MAX_SAFE_INTEGER);
+    const projectName = Object.fromEntries(allProjects.map(p => [String(p.id), p.name]));
+    const personName = {};
+    allMembers.forEach(m => {
+      const u = m.user || {};
+      personName[String(u.id)] = [u.first_name, u.last_name].filter(Boolean).join(' ') || (u.email || '').split('@')[0] || 'Someone';
+    });
+    const me = user ? ([user.first_name, user.last_name].filter(Boolean).join(' ') || 'the user') : 'the user';
+    const who = (tk) => !tk.assignee ? 'unassigned'
+      : String(tk.assignee) === String(user?.id) ? `${me} (the person asking)`
+      : personName[String(tk.assignee)] || 'a teammate';
+    const line = (tk) => {
+      const late = tk.status !== 'done' && tk.due_date && new Date(tk.due_date) < new Date();
+      return `- "${tk.title}" | ${(tk.status || 'todo').replace('_', ' ')} | ${tk.priority || 'medium'} priority | `
+        + `${tk.due_date ? `due ${day(tk.due_date)}${late ? ' (OVERDUE)' : ''}` : 'no due date'} | `
+        + `${who(tk)} | project: ${projectName[String(tk.project)] || 'unknown'}`;
+    };
+    const open = allTasks.filter(tk => tk.status !== 'done').sort((a, b) => due(a) - due(b)).slice(0, 40);
+    const done = allTasks.filter(tk => tk.status === 'done')
+      .sort((a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0)).slice(0, 10);
+    const people = allMembers.map(m => {
+      const u = m.user || {};
+      return `- ${personName[String(u.id)]} (${m.role || 'member'}${m.is_online ? ', online now' : ''})`;
+    });
+    const projects = allProjects.map(p => {
+      const tks = allTasks.filter(tk => String(tk.project) === String(p.id));
+      return `- ${p.name}: ${tks.filter(tk => tk.status === 'done').length} of ${tks.length} tasks done`;
+    });
+    const features = NAV_SECTIONS.map(s => `${s.title}: ${s.links.map(l => `${l.label} (${l.desc})`).join('; ')}`);
+    const convo = history.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${String(m.content).slice(0, 600)}`);
+
+    return [
+      `You are the AI assistant inside RemoTeam, an app where remote teams plan work, chat and meet.`,
+      `Today is ${today}. You are talking to ${me} in the workspace "${activeWorkspace?.name || 'none'}".`,
+      `Answer from the workspace data below. If the data does not answer the question, say so plainly.`,
+      `Never invent tasks, people, dates or numbers. Keep answers short and practical: a few sentences or a short list.`,
+      `Use plain text only, no markdown: no ** or #. For lists, start each line with "• ".`,
+      `Write dates the way they appear below (e.g. "Wed, Dec 16"), never as 2026-12-16.`,
+      `When pointing people somewhere in the app, name the sidebar link, e.g. "open Tasks in the sidebar".`,
+      `The sidebar links, grouped by section:`,
+      features.join('\n'),
+      ``,
+      `PROJECTS (${allProjects.length}):`, projects.join('\n') || '- none yet',
+      ``,
+      `PEOPLE (${allMembers.length}):`, people.join('\n') || '- none',
+      ``,
+      `OPEN TASKS (${allTasks.filter(tk => tk.status !== 'done').length}, soonest due first${open.length < allTasks.filter(tk => tk.status !== 'done').length ? ', first 40 shown' : ''}):`,
+      open.map(line).join('\n') || '- none',
+      ``,
+      `RECENTLY FINISHED:`, done.map(line).join('\n') || '- none',
+      ...(convo.length ? [``, `CONVERSATION SO FAR:`, convo.join('\n')] : []),
+    ].join('\n');
+  };
+
+  // Gemini sometimes slips into markdown anyway; the chat shows plain text.
+  const tidyReply = (s) => s
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[*-]\s+/gm, '• ');
+
+  const sendChatMessage = async (preset) => {
+    const text = (typeof preset === 'string' ? preset : chatInput).trim();
     if (!text || chatLoading) return;
+    const history = chatMessages.filter(m => !m.offline).slice(-6);
     const userMsg = { id: Date.now(), role: 'user', content: text, time: new Date().toISOString() };
     const updated = [...chatMessages, userMsg];
     setChatMessages(updated);
-    setChatInput('');
+    if (typeof preset !== 'string') setChatInput('');
     setChatLoading(true);
 
     try {
@@ -354,9 +464,7 @@ export default function AIAssistant() {
         overdueTasks: teamHealth.overdueTasks,
       };
 
-      const systemPrompt = `You are the RemoTeam Manager AI assistant. You help users manage their remote team, projects, tasks, and workspace. Current context: Workspace "${context.workspace}" has ${context.tasks} tasks, ${context.projects} projects, ${context.members} members. Team health: ${context.teamHealth}%. Overdue: ${context.overdueTasks}. Be helpful, concise and professional. If asked about features, explain that the platform supports project management, task tracking, sprints, chat, video calls, HR, analytics, and more.`;
-
-      const res = await ai.chat ? ai.chat({ message: text, context: systemPrompt }) : ai.suggestTasks(text);
+      const res = await ai.chat({ message: text, context: buildSystemPrompt(history) });
       const data = unwrapData(res);
       let reply = '';
       if (typeof data === 'string') reply = data;
@@ -368,14 +476,14 @@ export default function AIAssistant() {
       else if (Array.isArray(data) && data.length) reply = data.map((t, i) => `${i + 1}. ${t.title || t.name || JSON.stringify(t)}`).join('\n');
 
       const aiMsg = reply
-        ? { id: Date.now() + 1, role: 'assistant', content: reply, time: new Date().toISOString() }
+        ? { id: Date.now() + 1, role: 'assistant', content: tidyReply(reply), time: new Date().toISOString() }
         : {
             id: Date.now() + 1, role: 'assistant', offline: true, time: new Date().toISOString(),
             content: `The AI service sent back something I couldn't read, so here's a quick answer based on your workspace data instead:\n\n${generateLocalResponse(text, context)}`,
           };
       const withReply = [...updated, aiMsg];
       setChatMessages(withReply);
-      try { localStorage.setItem('rtm-ai-chat', JSON.stringify(withReply.slice(-50))); } catch {}
+      saveChat(withReply);
     } catch {
       const context = {
         workspace: activeWorkspace?.name,
@@ -391,15 +499,26 @@ export default function AIAssistant() {
       };
       const withFallback = [...updated, fallbackMsg];
       setChatMessages(withFallback);
-      try { localStorage.setItem('rtm-ai-chat', JSON.stringify(withFallback.slice(-50))); } catch {}
+      saveChat(withFallback);
     } finally {
       setChatLoading(false);
     }
   };
 
+  // Questions from the dashboard's "Ask AI" chips: once the workspace data
+  // has loaded (so the answer can use it), ask straight away and tidy the URL.
+  const askedRef = useRef(null);
+  useEffect(() => {
+    if (!askParam || dataLoading || askedRef.current === askParam) return;
+    askedRef.current = askParam;
+    setActiveTab('chatbot');
+    navigate('/ai', { replace: true });
+    sendChatMessage(askParam);
+  }, [askParam, dataLoading]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const clearChat = () => {
     setChatMessages([]);
-    try { localStorage.removeItem('rtm-ai-chat'); } catch {}
+    try { localStorage.removeItem(chatKey); } catch {}
   };
 
   const TABS = [
@@ -909,22 +1028,39 @@ export default function AIAssistant() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
           {/* Task Suggestions */}
           <div style={{ ...cardBase, gridColumn: 'span 1 / -1' }}>
-            <div style={sectionTitle}><Brain size={16} style={{ color: 'var(--brand)' }} /> AI Task Suggestions</div>
-            <form onSubmit={e => { e.preventDefault(); handleSuggest(); }} className="flex gap-2" style={{ marginBottom: 12 }}>
-              <input value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Describe what tasks you need..."
-                style={{ ...inputStyle, flex: 1 }} disabled={suggestingLoading} />
+            <div style={sectionTitle}><Brain size={16} style={{ color: 'var(--brand)' }} /> Break work into tasks</div>
+            <p style={{ fontSize: 12, color: 'var(--text3)', margin: '0 0 10px' }}>
+              Describe a goal and the AI drafts the tasks for it. Add the ones you like straight to a project.
+            </p>
+            {!dataLoading && allProjects.length === 0 ? (
+              <div style={{ ...miniCard, fontSize: 12, color: 'var(--text2)' }}>
+                Tasks live inside a project. <Link to="/projects" style={{ color: 'var(--brand)', fontWeight: 600 }}>Create a project</Link> first, then come back here.
+              </div>
+            ) : (
+            <form onSubmit={e => { e.preventDefault(); handleSuggest(); }} className="flex gap-2 flex-wrap" style={{ marginBottom: 12 }}>
+              <input value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="e.g. Launch the new pricing page"
+                style={{ ...inputStyle, flex: '1 1 240px' }} disabled={suggestingLoading} />
+              <select value={targetProjectId} onChange={e => setSuggestProject(e.target.value)} aria-label="Project"
+                style={{ ...inputStyle, flex: '0 1 200px', width: 'auto' }} disabled={suggestingLoading}>
+                {allProjects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
               <Button type="submit" variant="primary" size="md" leftIcon={<Send size={14} />} loading={suggestingLoading} disabled={!prompt.trim() || suggestingLoading}>
                 Suggest
               </Button>
             </form>
-            {suggestError && <ErrorState message={suggestError} onRetry={handleSuggest} />}
+            )}
+            {suggestError && <ErrorState message={suggestError} onRetry={() => handleSuggest()} />}
             {suggestedTasks.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {suggestedTasks.map(st => (
                   <div key={st.id} className="flex items-center gap-3" style={miniCard}>
-                    <div className="flex-1">
+                    <div className="flex-1" style={{ minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{st.title}</div>
                       {st.description && <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>{st.description}</div>}
+                      <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 4 }}>
+                        {st.priority.charAt(0).toUpperCase() + st.priority.slice(1)} priority
+                        {st.hours ? ` · about ${st.hours} ${st.hours === 1 ? 'hour' : 'hours'}` : ''}
+                      </div>
                     </div>
                     <Button variant={addedIds.has(st.id) ? 'secondary' : 'primary'} size="sm" leftIcon={<Plus size={14} />}
                       disabled={addedIds.has(st.id)} onClick={() => handleAddTask(st)}>
@@ -938,19 +1074,35 @@ export default function AIAssistant() {
 
           {/* Writing Assistant */}
           <div style={{ ...cardBase, gridColumn: 'span 1 / -1' }}>
-            <div style={sectionTitle}><PenTool size={16} style={{ color: 'var(--brand)' }} /> AI Writing Assistant</div>
+            <div style={sectionTitle}><PenTool size={16} style={{ color: 'var(--brand)' }} /> Writing help</div>
+            <p style={{ fontSize: 12, color: 'var(--text3)', margin: '0 0 10px' }}>
+              Paste an update, message or description, then pick what the AI should do with it.
+            </p>
             <textarea value={writeContent} onChange={e => setWriteContent(e.target.value)}
-              placeholder="Paste or type content to improve..." rows={4} disabled={writeLoading}
+              placeholder="Paste or type your text..." rows={4} disabled={writeLoading}
               style={{ ...inputStyle, resize: 'vertical', marginBottom: 10 }} />
-            <div className="flex gap-2">
-              <Button variant="primary" size="md" leftIcon={<Sparkles size={14} />} loading={writeLoading} disabled={!writeContent.trim() || writeLoading} onClick={handleWrite}>
-                Improve Writing
-              </Button>
+            <div className="flex gap-2 flex-wrap">
+              {WRITE_ACTIONS.map(a => (
+                <Button key={a.id} variant={a.id === 'improve' ? 'primary' : 'secondary'} size="md"
+                  leftIcon={a.id === 'improve' ? <Sparkles size={14} /> : null}
+                  loading={writeLoading && writeAction === a.id} disabled={!writeContent.trim() || writeLoading}
+                  onClick={() => handleWrite(a.id)}>
+                  {a.label}
+                </Button>
+              ))}
             </div>
-            {writeError && <div style={{ marginTop: 10 }}><ErrorState message={writeError} onRetry={handleWrite} /></div>}
+            {writeError && <div style={{ marginTop: 10 }}><ErrorState message={writeError} onRetry={() => handleWrite()} /></div>}
             {writeResult && (
               <div style={{ marginTop: 12, ...miniCard }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text3)', marginBottom: 6 }}>Improved Version</div>
+                <div className="flex items-center justify-between" style={{ marginBottom: 6 }}>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text3)' }}>
+                    {WRITE_ACTIONS.find(a => a.id === writeAction)?.result || 'New version'}
+                  </div>
+                  <button type="button" onClick={() => { navigator.clipboard?.writeText(writeResult).then(() => toast.success('Copied')).catch(() => {}); }}
+                    style={{ background: 'none', border: 'none', color: 'var(--brand)', fontSize: 11, fontWeight: 600, cursor: 'pointer' }}>
+                    Copy
+                  </button>
+                </div>
                 <div style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{writeResult}</div>
               </div>
             )}

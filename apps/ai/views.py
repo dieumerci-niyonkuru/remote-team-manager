@@ -5,6 +5,7 @@ from django.conf import settings
 from django.utils import timezone
 from apps.projects.models import Task, Project
 from apps.workspaces.models import Workspace
+import json
 import logging
 import time
 import requests
@@ -12,11 +13,13 @@ import requests
 logger = logging.getLogger(__name__)
 
 
-def call_gemini(message, system_prompt):
+def call_gemini(message, system_prompt, json_mode=False):
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent'
     payload = {'contents': [{'parts': [{'text': message}]}]}
     if system_prompt:
         payload['systemInstruction'] = {'parts': [{'text': system_prompt}]}
+    if json_mode:
+        payload['generationConfig'] = {'responseMimeType': 'application/json'}
 
     # The free-tier Gemini key this app uses has a low requests-per-minute
     # quota, so a burst of chat activity (multiple tabs, quick back-to-back
@@ -44,20 +47,72 @@ class AISuggestTasksView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        prompt = request.data.get('prompt', '')
+        prompt = (request.data.get('prompt') or '').strip()
         project_id = request.data.get('project_id')
+        if not prompt:
+            return Response({'error': 'prompt is required'}, status=status.HTTP_400_BAD_REQUEST)
 
-        suggestions = self._generate_task_suggestions(prompt, project_id, request.user)
+        suggestions, source = None, 'rules'
+        if settings.GEMINI_API_KEY:
+            try:
+                suggestions = self._gemini_task_suggestions(prompt, project_id, request.user)
+                source = 'gemini'
+            except Exception:
+                logger.exception('Gemini task suggestions failed; using rule-based fallback')
+        if not suggestions:
+            suggestions, source = self._generate_task_suggestions(prompt, project_id, request.user), 'rules'
+
         return Response({
             'data': {
                 'command_type': 'breakdown',
                 'tasks': suggestions,
-                'message': f'Here are {len(suggestions)} AI-generated task suggestions for your prompt.',
+                'source': source,
+                'message': f'Here are {len(suggestions)} suggested tasks.',
             }
         })
 
+    def _gemini_task_suggestions(self, prompt, project_id, user):
+        context = ''
+        if project_id:
+            project = Project.objects.filter(id=project_id, workspace__members=user).first()
+            if project:
+                existing = list(project.tasks.values_list('title', flat=True)[:30])
+                context = f'\nThe tasks belong to the project "{project.name}".'
+                if existing:
+                    context += ' It already has these tasks, so do not repeat them: ' + '; '.join(existing)
+
+        system_prompt = (
+            'You break work down into tasks for a remote team using a project management app. '
+            'Reply with JSON only: an array of 3 to 6 objects, each with "title" (short, starts '
+            'with a verb, max 80 characters), "description" (one plain sentence), "priority" '
+            '("low", "medium", "high" or "urgent") and "estimated_hours" (a number). '
+            'Order them in the sequence the work should happen. Use plain words, no jargon.'
+            + context
+        )
+        raw = call_gemini(prompt, system_prompt, json_mode=True)
+        items = json.loads(raw)
+        if isinstance(items, dict):
+            items = items.get('tasks') or []
+
+        tasks = []
+        for item in items[:6]:
+            if not isinstance(item, dict) or not str(item.get('title', '')).strip():
+                continue
+            priority = str(item.get('priority', 'medium')).lower()
+            try:
+                hours = max(0.5, min(float(item.get('estimated_hours') or 2), 80))
+            except (TypeError, ValueError):
+                hours = 2
+            tasks.append({
+                'title': str(item['title']).strip()[:200],
+                'description': str(item.get('description', '')).strip()[:500],
+                'priority': priority if priority in ('low', 'medium', 'high', 'urgent') else 'medium',
+                'estimated_hours': hours,
+            })
+        return tasks
+
     def _generate_task_suggestions(self, prompt, project_id, user):
-        # Smart rule-based suggestions based on keywords
+        # Rule-based fallback for when Gemini is not configured or fails.
         suggestions = []
         prompt_lower = prompt.lower()
 
@@ -134,14 +189,40 @@ class AITaskSummaryView(APIView):
 class AIWritingAssistantView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
+    INSTRUCTIONS = {
+        'improve': 'Rewrite the text so it is clear, correct and professional. Keep its meaning, '
+                   'language and roughly its length. Fix spelling and grammar.',
+        'shorten': 'Rewrite the text to about half its length, keeping every key point.',
+        'expand': 'Rewrite the text with more useful detail and context, about twice as long. '
+                  'Do not invent facts, names, dates or numbers.',
+        'bullets': 'Turn the text into a short list of bullet points, one idea per line, '
+                   'each line starting with "• ".',
+    }
+
     def post(self, request):
         action = request.data.get('action', 'improve')
-        text = request.data.get('text', '')
+        if action not in self.INSTRUCTIONS:
+            action = 'improve'
+        text = (request.data.get('text') or '').strip()
+        if not text:
+            return Response({'error': 'text is required'}, status=status.HTTP_400_BAD_REQUEST)
 
-        result = self._process_text(action, text)
-        return Response({'data': {'result': result}})
+        if settings.GEMINI_API_KEY:
+            try:
+                system_prompt = (
+                    'You are a writing assistant inside a team workspace app. '
+                    + self.INSTRUCTIONS[action]
+                    + ' Reply with the rewritten text only: no introduction, no notes, no quotes around it.'
+                )
+                result = call_gemini(text[:8000], system_prompt)
+                return Response({'data': {'result': result, 'source': 'gemini'}})
+            except Exception:
+                logger.exception('Gemini writing assistant failed; using rule-based fallback')
+
+        return Response({'data': {'result': self._process_text(action, text), 'source': 'rules'}})
 
     def _process_text(self, action, text):
+        # Rule-based fallback for when Gemini is not configured or fails.
         if action == 'improve':
             return f"{text.strip()}. This has been reviewed for clarity and professionalism."
         elif action == 'shorten':
