@@ -8,10 +8,11 @@ import { format } from 'date-fns';
 import {
   CheckSquare, FolderKanban, Users, TrendingUp, Clock,
   ArrowRight, MessageSquare, LayoutDashboard, RefreshCw,
-  BarChart3, Lightbulb, Video, Calendar, Target, BookOpen,
-  Sparkles, Mail, FolderOpen, Zap, Search, Phone, Activity,
+  BarChart3, Lightbulb, Calendar,
+  Sparkles, FolderOpen, Zap, Search, Phone, Activity,
   Heart, Shield, Flame, AlertTriangle, Scale, Globe,
-  Inbox, Bell, Filter, Settings, X, UserPlus, Link2, ExternalLink, ChevronDown
+  Inbox, Bell, Filter, Settings, X, UserPlus, Link2, ExternalLink, ChevronDown,
+  Rocket, PlayCircle
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import FocusTimerWidget from '../components/dashboard/FocusTimer';
@@ -38,23 +39,17 @@ function getGreeting() {
   return 'Good evening';
 }
 
-const quickActions = [
-  { label: 'Projects', to: '/projects', icon: FolderKanban, color: '#1976D2', bg: 'rgba(25,118,210,0.08)' },
-  { label: 'Tasks', to: '/tasks', icon: CheckSquare, color: '#2196F3', bg: 'rgba(33,150,243,0.08)' },
-  { label: 'Chat', to: '/chat', icon: MessageSquare, color: '#10b981', bg: 'rgba(16,185,129,0.08)' },
-  { label: 'Video Call', to: '/call', icon: Video, color: '#3b82f6', bg: 'rgba(59,130,246,0.08)' },
-  { label: 'Team', to: '/team', icon: Users, color: '#f59e0b', bg: 'rgba(245,158,11,0.08)' },
-  { label: 'Calendar', to: '/calendar', icon: Calendar, color: '#ef4444', bg: 'rgba(239,68,68,0.08)' },
-  { label: 'OKRs', to: '/okr', icon: Target, color: '#8b5cf6', bg: 'rgba(139,92,246,0.08)' },
-  { label: 'Wiki', to: '/wiki', icon: BookOpen, color: '#1976D2', bg: 'rgba(25,118,210,0.08)' },
-  { label: 'AI', to: '/ai', icon: Sparkles, color: '#2196F3', bg: 'rgba(33,150,243,0.08)' },
-  { label: 'Analytics', to: '/analytics', icon: BarChart3, color: '#10b981', bg: 'rgba(16,185,129,0.08)' },
-  { label: 'Files', to: '/files', icon: FolderOpen, color: '#f59e0b', bg: 'rgba(245,158,11,0.08)' },
-  { label: 'Invitations', to: '/invitations', icon: Mail, color: '#3b82f6', bg: 'rgba(59,130,246,0.08)' },
+// The full nav already lives in the sidebar — this stays to the handful of
+// "create something now" shortcuts a simple home view actually needs.
+const heroQuickActions = [
+  { label: 'New Project', to: '/projects', icon: FolderKanban, color: '#1976D2', bg: 'rgba(25,118,210,0.1)' },
+  { label: 'New Task', to: '/tasks', icon: CheckSquare, color: '#2196F3', bg: 'rgba(33,150,243,0.1)' },
+  { label: 'Schedule Meeting', to: '/calendar', icon: Calendar, color: '#1565C0', bg: 'rgba(21,101,192,0.1)' },
+  { label: 'Invite Members', to: '/invitations', icon: UserPlus, color: '#0D47A1', bg: 'rgba(13,71,161,0.1)' },
 ];
 
 export default function Dashboard() {
-  const { user, activeWorkspace, lang = 'en' } = useStore();
+  const { user, activeWorkspace, lang = 'en', setTourOpen } = useStore();
   const t = getT(lang);
   const navigate = useNavigate();
 
@@ -252,18 +247,49 @@ export default function Dashboard() {
     <div className="dash-root">
       <div className="dash-container">
 
-        {/* ── Header ── */}
-        <div className="dash-header">
-          <div>
-            <h1 className="dash-greeting">{getGreeting()}, {firstName}</h1>
-            <p className="dash-date">
-              {format(new Date(), 'EEEE, MMMM d, yyyy')} &middot; {activeWorkspace?.name}
-            </p>
-          </div>
-          <div className="dash-header-actions">
-            <button onClick={() => window.location.reload()} className="dash-refresh-btn">
-              <RefreshCw size={14} /> Refresh
+        {/* ── Hero ── */}
+        <div className="dash-hero-row">
+          <div className="dash-hero">
+            <button onClick={() => window.location.reload()} className="dash-hero-refresh" title="Refresh">
+              <RefreshCw size={13} />
             </button>
+            <div className="dash-hero-content">
+              <h1 className="dash-hero-title">{getGreeting()}, {firstName}! 👋</h1>
+              <p className="dash-hero-desc">
+                {format(new Date(), 'EEEE, MMMM d')} in <strong>{activeWorkspace?.name}</strong> &mdash; here's what's happening with your team today.
+              </p>
+              <div className="dash-hero-actions">
+                <Link to="/projects" className="dash-hero-btn-primary">
+                  <Rocket size={14} /> Get Started
+                </Link>
+                <button onClick={() => setTourOpen(true)} className="dash-hero-btn-secondary">
+                  <PlayCircle size={14} /> Watch Tutorial
+                </button>
+              </div>
+            </div>
+            <div className="dash-hero-art" aria-hidden="true">
+              <div className="dash-hero-art-core"><LayoutDashboard size={24} /></div>
+              <div className="dash-hero-art-chip dash-hero-chip-1"><MessageSquare size={13} /></div>
+              <div className="dash-hero-art-chip dash-hero-chip-2"><Users size={13} /></div>
+              <div className="dash-hero-art-chip dash-hero-chip-3"><Calendar size={13} /></div>
+              <div className="dash-hero-art-chip dash-hero-chip-4"><FolderOpen size={13} /></div>
+            </div>
+          </div>
+
+          <div className="dash-card dash-hero-quick">
+            <h3 className="dash-card-title" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14 }}>
+              <Zap size={14} style={{ color: '#1976D2' }} /> Quick Actions
+            </h3>
+            <div className="dash-hero-quick-grid">
+              {heroQuickActions.map(a => (
+                <Link key={a.label} to={a.to} className="dash-hero-quick-item">
+                  <div className="dash-hero-quick-icon" style={{ background: a.bg, color: a.color }}>
+                    <a.icon size={17} />
+                  </div>
+                  <span>{a.label}</span>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -500,24 +526,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* ── Quick Actions Grid ── */}
-        <div className="dash-card">
-          <h3 className="dash-card-title">Quick Actions</h3>
-          <div className="dash-quick-grid">
-            {quickActions.map(a => (
-              <Link key={a.label} to={a.to} className="dash-quick-item"
-                onMouseEnter={e => { e.currentTarget.style.borderColor = a.color; e.currentTarget.style.transform = 'translateY(-2px)'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; }}
-              >
-                <div className="dash-quick-icon" style={{ background: a.bg, color: a.color }}>
-                  <a.icon size={18} />
-                </div>
-                <span className="dash-quick-label">{a.label}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-
         {/* ── Activity + Insights ── */}
         <div className="dash-two-col">
           <div className="dash-card dash-card-scroll">
@@ -749,48 +757,112 @@ export default function Dashboard() {
           gap: 20px;
         }
 
-        /* ── Header ── */
-        .dash-header {
+        /* ── Hero ── */
+        .dash-hero-row {
+          display: grid;
+          grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+          gap: clamp(10px, 2vw, 16px);
+        }
+        .dash-hero {
+          position: relative;
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          flex-wrap: wrap;
-          gap: 12px;
+          gap: 16px;
+          padding: clamp(20px, 3vw, 28px);
+          border-radius: 16px;
+          background: linear-gradient(135deg, rgba(25,118,210,0.12), rgba(66,165,245,0.08));
+          border: 1px solid rgba(25,118,210,0.18);
+          overflow: hidden;
         }
-        .dash-greeting {
-          font-size: clamp(20px, 3vw, 26px);
+        .dash-hero-content { flex: 1; min-width: 0; }
+        .dash-hero-title {
+          font-size: clamp(19px, 2.6vw, 25px);
           font-weight: 800;
           color: var(--text);
-          margin: 0;
+          margin: 0 0 6px;
           letter-spacing: -0.02em;
         }
-        .dash-date {
+        .dash-hero-desc {
           font-size: 13px;
-          color: var(--text3);
-          margin: 4px 0 0;
+          color: var(--text2);
+          line-height: 1.6;
+          margin: 0 0 16px;
+          max-width: 440px;
         }
-        .dash-header-actions {
-          display: flex;
+        .dash-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .dash-hero-btn-primary, .dash-hero-btn-secondary {
+          display: flex; align-items: center; gap: 6px;
+          padding: 9px 16px; border-radius: 10px;
+          font-size: 12.5px; font-weight: 700; cursor: pointer;
+          font-family: inherit; text-decoration: none; transition: all 0.15s;
+        }
+        .dash-hero-btn-primary {
+          background: linear-gradient(135deg, #1976D2, #2196F3);
+          color: #fff; border: none;
+          box-shadow: 0 4px 12px rgba(25,118,210,0.3);
+        }
+        .dash-hero-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(25,118,210,0.38); }
+        .dash-hero-btn-secondary {
+          background: var(--bg2); color: var(--text); border: 1px solid var(--border);
+        }
+        .dash-hero-btn-secondary:hover { border-color: var(--brand); color: var(--brand); }
+        .dash-hero-refresh {
+          position: absolute; top: 14px; right: 14px;
+          display: flex; align-items: center; justify-content: center;
+          width: 26px; height: 26px; border-radius: 8px;
+          background: rgba(255,255,255,0.5); border: 1px solid rgba(25,118,210,0.18);
+          color: var(--text3); cursor: pointer; transition: all 0.15s;
+        }
+        .dash-hero-refresh:hover { color: var(--brand); border-color: var(--brand); }
+        .dash-hero-art {
+          position: relative;
+          flex-shrink: 0;
+          width: 110px; height: 110px;
+          display: none;
+        }
+        .dash-hero-art-core {
+          position: absolute; inset: 0; margin: auto;
+          width: 56px; height: 56px; border-radius: 16px;
+          background: linear-gradient(135deg, #1976D2, #1565C0);
+          display: flex; align-items: center; justify-content: center;
+          color: #fff; box-shadow: 0 8px 20px rgba(25,118,210,0.35);
+        }
+        .dash-hero-art-chip {
+          position: absolute;
+          width: 30px; height: 30px; border-radius: 9px;
+          background: var(--bg2); border: 1px solid rgba(25,118,210,0.2);
+          display: flex; align-items: center; justify-content: center;
+          color: var(--brand); box-shadow: 0 4px 10px rgba(25,118,210,0.12);
+        }
+        .dash-hero-chip-1 { top: 0; left: 6px; }
+        .dash-hero-chip-2 { top: 10px; right: 0; }
+        .dash-hero-chip-3 { bottom: 10px; left: 0; }
+        .dash-hero-chip-4 { bottom: 0; right: 6px; }
+        @media (min-width: 720px) {
+          .dash-hero-art { display: block; }
+        }
+        .dash-hero-quick { display: flex; flex-direction: column; }
+        .dash-hero-quick-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
           gap: 8px;
         }
-        .dash-refresh-btn {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          padding: 8px 14px;
-          border-radius: 10px;
-          background: var(--bg2);
-          border: 1px solid var(--border);
-          color: var(--text2);
-          font-size: 12px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: all 0.2s;
-          font-family: inherit;
+        .dash-hero-quick-item {
+          display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+          padding: 12px 10px; border-radius: 10px;
+          background: var(--bg); border: 1px solid var(--border);
+          text-decoration: none; transition: all 0.15s;
         }
-        .dash-refresh-btn:hover {
-          border-color: var(--brand);
-          color: var(--brand);
+        .dash-hero-quick-item:hover { border-color: var(--brand); transform: translateY(-2px); }
+        .dash-hero-quick-item span {
+          font-size: 11px; font-weight: 700; color: var(--text2); line-height: 1.3;
+        }
+        .dash-hero-quick-icon {
+          width: 30px; height: 30px; border-radius: 9px;
+          display: flex; align-items: center; justify-content: center;
+        }
+        @media (max-width: 719px) {
+          .dash-hero-row { grid-template-columns: 1fr; }
         }
 
         /* ── Stat cards ── */
@@ -1024,42 +1096,6 @@ export default function Dashboard() {
         .dash-breakdown-count {
           font-size: 14px;
           font-weight: 800;
-        }
-
-        /* ── Quick actions ── */
-        .dash-quick-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
-          gap: clamp(8px, 1.2vw, 10px);
-        }
-        .dash-quick-item {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 8px;
-          padding: clamp(12px, 2vw, 16px) 8px;
-          border-radius: 12px;
-          background: var(--bg);
-          border: 1px solid var(--border);
-          text-decoration: none;
-          transition: all 0.2s;
-          cursor: pointer;
-        }
-        .dash-quick-icon {
-          width: 40px;
-          height: 40px;
-          border-radius: 10px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transition: transform 0.2s;
-        }
-        .dash-quick-item:hover .dash-quick-icon { transform: scale(1.1); }
-        .dash-quick-label {
-          font-size: 11px;
-          font-weight: 700;
-          color: var(--text2);
-          text-align: center;
         }
 
         /* ── Activity ── */
@@ -1478,9 +1514,6 @@ export default function Dashboard() {
           .dash-stats-grid {
             grid-template-columns: repeat(2, 1fr);
           }
-          .dash-quick-grid {
-            grid-template-columns: repeat(4, 1fr);
-          }
           .dash-connect-apps {
             flex-direction: column;
             align-items: flex-start;
@@ -1500,9 +1533,6 @@ export default function Dashboard() {
         @media (max-width: 480px) {
           .dash-stats-grid {
             grid-template-columns: repeat(2, 1fr);
-          }
-          .dash-quick-grid {
-            grid-template-columns: repeat(3, 1fr);
           }
           .dash-timer-row {
             flex-wrap: wrap;

@@ -167,11 +167,10 @@ function ScrollToTop() {
 }
 
 export default function Layout({ showFooter = true }) {
-  const { theme, isAuth, user, setUser, setWorkspaces, workspaces, activeWorkspace, setActiveWorkspace, logout } = useStore()
+  const { theme, isAuth, user, setUser, setWorkspaces, workspaces, activeWorkspace, setActiveWorkspace, logout, tourOpen: showTour, setTourOpen: setShowTour } = useStore()
   const [showWsMenu, setShowWsMenu] = useState(false)
   const [showCreateWs, setShowCreateWs] = useState(false)
   const [authChecked, setAuthChecked] = useState(false)
-  const [showTour, setShowTour] = useState(false)
 
   React.useEffect(() => {
     const root = window.document.documentElement;
