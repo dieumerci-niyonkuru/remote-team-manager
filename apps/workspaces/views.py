@@ -31,9 +31,11 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
+        data = dict(serializer.data)
+        data['setup'] = getattr(self, '_setup', None)
         return Response({
-            'data': serializer.data,
-            'message': 'Workspace created successfully.'
+            'data': data,
+            'message': f'{serializer.instance.name} is ready.'
         }, status=status.HTTP_201_CREATED)
 
     def list(self, request, *args, **kwargs):
@@ -53,8 +55,78 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
         })
 
     def perform_create(self, serializer):
+        from .templates import seed
         workspace = serializer.save(created_by=self.request.user)
         WorkspaceMember.objects.create(workspace=workspace, user=self.request.user, role='owner')
+        # Starter projects, tasks and channels from the chosen template.
+        self._setup = seed(workspace, self.request.user, workspace.template or 'blank')
+
+    @action(detail=False, methods=['get'])
+    def templates(self, request):
+        """The starting points for a new workspace, and which fit the answers
+        given so far (?kind=school&purposes=school,chat)."""
+        from .templates import CATEGORIES, PURPOSES, TEMPLATES, recommend, summary
+        kind = request.query_params.get('kind', '')
+        purposes = [p for p in (request.query_params.get('purposes') or '').split(',') if p]
+        return Response({'data': {
+            'templates': [summary(t) for t in TEMPLATES],
+            'categories': list(CATEGORIES), 'purposes': list(PURPOSES),
+            'recommended': recommend(kind, purposes),
+        }})
+
+    @action(detail=False, methods=['post'])
+    def suggest(self, request):
+        """Suggest a template, a name and a description from the answers to
+        the new-workspace questions. Uses Gemini when it's set up; otherwise
+        the closest template by the answers, and says so."""
+        from .templates import BY_ID, TEMPLATES, recommend
+        import json as _json
+        import logging
+        import re as _re
+        d = request.data
+        kind = str(d.get('kind') or '')[:20]
+        purposes = [str(p)[:20] for p in (d.get('purposes') or [])][:10] if isinstance(d.get('purposes'), list) else []
+        answers = {
+            'who it is for': kind, 'team size': str(d.get('team_size') or '')[:20],
+            'industry': str(d.get('industry') or '')[:80], 'uses': ', '.join(purposes),
+            'school': str(d.get('school') or '')[:100], 'student or teacher': str(d.get('school_role') or '')[:20],
+            'in their words': str(d.get('about') or '').strip()[:300],
+        }
+        best = (recommend(kind, purposes) or ['team-hub'])[0]
+        fallback = {
+            'ai': False, 'template': best, 'name': '', 'description': BY_ID[best]['description'],
+            'reason': 'It’s the closest match to your answers.',
+        }
+        if not settings.GEMINI_API_KEY:
+            fallback['notice'] = 'AI suggestions aren’t set up on this server, so this is the closest match to your answers.'
+            return Response({'data': fallback})
+        catalog = '\n'.join(
+            f"{t['id']} | {t['name']} | {t['description']} | for: {', '.join(t['kinds'])} | good for: {', '.join(t['purposes'])}"
+            for t in TEMPLATES)
+        given = '\n'.join(f'{k}: {v}' for k, v in answers.items() if v)
+        system = (
+            'You help someone set up a new workspace in RemoTeam, a work app for teams, schools and freelancers. '
+            'Pick the best starting template from the list and suggest a workspace name and a one-sentence description. '
+            'Reply with JSON only: {"template": id, "name": string, "description": string, "reason": string}. '
+            'template must be one of the ids in the list. name: at most 40 characters; use the school or organisation '
+            'name if they gave one, otherwise a plain descriptive name such as "Marketing team". Never invent a company name. '
+            'description: one sentence, at most 140 characters. reason: one short sentence saying why this template fits. Plain text, no markdown.'
+        )
+        try:
+            from apps.ai.views import call_gemini
+            raw = call_gemini(f'Templates:\n{catalog}\n\nTheir answers:\n{given or "none"}', system, json_mode=True)
+            out = _json.loads(raw[raw.find('{'):raw.rfind('}') + 1])
+            clean = lambda s, n: _re.sub(r'[*_`#]+', '', str(s or '')).strip()[:n]  # noqa: E731
+            template = out.get('template') if out.get('template') in BY_ID else best
+            return Response({'data': {
+                'ai': True, 'template': template,
+                'name': clean(out.get('name'), 60), 'description': clean(out.get('description'), 200) or BY_ID[template]['description'],
+                'reason': clean(out.get('reason'), 200),
+            }})
+        except Exception:
+            logging.getLogger(__name__).exception('AI workspace suggestion failed')
+            fallback['notice'] = 'The AI couldn’t answer just now, so this is the closest match to your answers.'
+            return Response({'data': fallback})
 
     @action(detail=True, methods=['get'])
     def activity(self, request, pk=None):

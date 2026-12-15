@@ -30,18 +30,83 @@ class ActivityFeedSerializer(serializers.ModelSerializer):
             return obj.actor.get_full_name() or obj.actor.username
         return 'Unknown'
 
+TEAM_SIZES = ('1', '2-10', '11-50', '51-200', '200+')
+MAX_LOGO = 5 * 1024 * 1024
+
+
 class WorkspaceSerializer(serializers.ModelSerializer):
     members = WorkspaceMemberSerializer(source='workspacemember_set', many=True, read_only=True)
     member_count = serializers.SerializerMethodField()
     project_count = serializers.SerializerMethodField()
     task_count = serializers.SerializerMethodField()
     role = serializers.SerializerMethodField()
+    logo = serializers.ImageField(write_only=True, required=False, allow_null=True)
+    logo_url = serializers.SerializerMethodField()
+    remove_logo = serializers.BooleanField(write_only=True, required=False)
+    purposes = serializers.ListField(child=serializers.CharField(max_length=20), required=False, max_length=10)
 
     class Meta:
         model = Workspace
-        fields = ('id', 'name', 'description', 'created_by', 'created_at', 'updated_at',
+        fields = ('id', 'name', 'description', 'logo', 'logo_url', 'remove_logo', 'kind', 'team_size', 'industry',
+                  'purposes', 'template', 'created_by', 'created_at', 'updated_at',
                   'members', 'member_count', 'project_count', 'task_count', 'role')
         read_only_fields = ('created_by',)
+        extra_kwargs = {'name': {'error_messages': {'blank': 'Give the workspace a name.', 'required': 'Give the workspace a name.'}}}
+
+    def get_logo_url(self, obj):
+        if not obj.logo:
+            return None
+        request = self.context.get('request')
+        return request.build_absolute_uri(obj.logo.url) if request else obj.logo.url
+
+    def validate_name(self, value):
+        value = (value or '').strip()
+        if not value:
+            raise serializers.ValidationError('Give the workspace a name.')
+        return value
+
+    def validate_logo(self, value):
+        if value and value.size > MAX_LOGO:
+            raise serializers.ValidationError('That picture is over 5 MB. Choose a smaller one.')
+        return value
+
+    def validate_team_size(self, value):
+        if value and value not in TEAM_SIZES:
+            raise serializers.ValidationError('Pick one of the team sizes.')
+        return value
+
+    def validate_purposes(self, value):
+        from .templates import PURPOSES
+        cleaned = []
+        for p in value:
+            if p not in PURPOSES:
+                raise serializers.ValidationError(f'“{p}” isn’t one of the choices.')
+            if p not in cleaned:
+                cleaned.append(p)
+        return cleaned
+
+    def validate_template(self, value):
+        from .templates import BY_ID
+        if value and value not in BY_ID:
+            raise serializers.ValidationError('That template doesn’t exist.')
+        if self.instance is not None:
+            return self.instance.template  # the starting point can't change later
+        return value
+
+    def update(self, instance, validated_data):
+        remove = validated_data.pop('remove_logo', False)
+        new_logo = validated_data.pop('logo', None)
+        if (remove or new_logo) and instance.logo:
+            instance.logo.delete(save=False)
+        if new_logo:
+            instance.logo = new_logo
+        elif remove:
+            instance.logo = None
+        return super().update(instance, validated_data)
+
+    def create(self, validated_data):
+        validated_data.pop('remove_logo', None)
+        return super().create(validated_data)
 
     def get_member_count(self, obj):
         return obj.workspacemember_set.count()

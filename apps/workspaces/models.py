@@ -2,8 +2,25 @@ from django.db import models
 from django.conf import settings
 
 class Workspace(models.Model):
+    KINDS = (
+        ('company', 'Company'),
+        ('startup', 'Startup'),
+        ('school', 'School or class'),
+        ('nonprofit', 'Nonprofit'),
+        ('freelance', 'Freelancer or agency'),
+        ('personal', 'Personal'),
+        ('other', 'Something else'),
+    )
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
+    # The workspace's picture: a logo, a team photo or a class picture.
+    logo = models.ImageField(upload_to='workspace_logos/', null=True, blank=True)
+    # Answers from the "new workspace" questions, used to suggest templates.
+    kind = models.CharField(max_length=20, choices=KINDS, blank=True, default='')
+    team_size = models.CharField(max_length=20, blank=True, default='')
+    industry = models.CharField(max_length=80, blank=True, default='')
+    purposes = models.JSONField(default=list, blank=True)
+    template = models.CharField(max_length=40, blank=True, default='')
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='owned_workspaces')
     members = models.ManyToManyField(settings.AUTH_USER_MODEL, through='WorkspaceMember', related_name='workspaces')
     created_at = models.DateTimeField(auto_now_add=True)
