@@ -44,6 +44,16 @@ function saveLeaves(leaves) {
 }
 const emptyJobForm = { title: '', department: '', job_type: 'Full-time', location: '', deadline: '', skills: '', apply_url: '', description: '', requirements: '' };
 
+// Blue-only status colours (brand rule); the icon and word carry the meaning.
+const LEAVE_STATUS = {
+  pending: { color: '#42A5F5', label: 'Pending' },
+  approved: { color: '#1565C0', label: 'Approved' },
+  rejected: { color: '#78909C', label: 'Declined' },
+};
+const jobPill = (open) => (open
+  ? pillStyle('#1565C0', 'rgba(21,101,192,0.1)')
+  : pillStyle('#78909C', 'rgba(120,144,156,0.12)'));
+
 const DEPARTMENTS = ['Engineering', 'Product', 'Design', 'Marketing', 'Sales', 'HR', 'Finance', 'Operations', 'Support', 'Legal'];
 const LEAVE_TYPES = ['Vacation', 'Sick Leave', 'Personal', 'Parental', 'Bereavement', 'Jury Duty'];
 const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Internship'];
@@ -75,9 +85,13 @@ export default function HR() {
   const [jobForm, setJobForm] = useState(emptyJobForm);
   const [jobSubmitting, setJobSubmitting] = useState(false);
   const [jobs, setJobs] = useState([]);
-  const [jobsDemoMode, setJobsDemoMode] = useState(false);
+  const [jobsUnavailable, setJobsUnavailable] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
-  const canManageJobs = activeWorkspace?.role === 'owner' || activeWorkspace?.role === 'manager';
+  // Owners and managers ("Admins") run HR: post jobs, add or change
+  // employee records and see pay. The server enforces the same rule.
+  const isHRAdmin = activeWorkspace?.role === 'owner' || activeWorkspace?.role === 'manager';
+  const canManageJobs = isHRAdmin;
 
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const [leaveForm, setLeaveForm] = useState({ employee: '', type: 'Vacation', start: '', end: '', reason: '' });
@@ -85,36 +99,20 @@ export default function HR() {
 
   useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
 
+  // Only real records from this workspace. If the server can't be reached
+  // the page says so; it never fills in made-up people.
   const load = async () => {
+    if (!activeWorkspace) return;
+    const wid = activeWorkspace.id;
     setLoading(true);
-    try {
-      const res = await hr.employees();
-      setEmployees(Array.isArray(unwrapData(res)) ? unwrapData(res) : []);
-      if (activeWorkspace) {
-        const mRes = await ws.members(activeWorkspace.id);
-        setMembers(Array.isArray(unwrapData(mRes)) ? unwrapData(mRes) : []);
-      }
-      try {
-        const jRes = await hr.jobs();
-        const jList = Array.isArray(unwrapData(jRes)) ? unwrapData(jRes) : [];
-        setJobs(activeWorkspace ? jList.filter(j => j.workspace === activeWorkspace.id) : jList);
-        setJobsDemoMode(false);
-      } catch {
-        setJobsDemoMode(true);
-        setJobs([]);
-      }
-    } catch {
-      setEmployees([
-        { id: 'e1', first_name: 'Sarah', last_name: 'Chen', email: 'sarah@example.com', job_title: 'Lead Engineer', department: 'Engineering', status: 'active', joined: new Date(Date.now() - 365*86400000).toISOString() },
-        { id: 'e2', first_name: 'James', last_name: 'Wilson', email: 'james@example.com', job_title: 'Product Designer', department: 'Design', status: 'active', joined: new Date(Date.now() - 200*86400000).toISOString() },
-        { id: 'e3', first_name: 'Maria', last_name: 'Garcia', email: 'maria@example.com', job_title: 'Backend Developer', department: 'Engineering', status: 'active', joined: new Date(Date.now() - 150*86400000).toISOString() },
-        { id: 'e4', first_name: 'Alex', last_name: 'Kim', email: 'alex@example.com', job_title: 'DevOps Engineer', department: 'Engineering', status: 'active', joined: new Date(Date.now() - 90*86400000).toISOString() },
-        { id: 'e5', first_name: 'Emily', last_name: 'Brown', email: 'emily@example.com', job_title: 'Marketing Manager', department: 'Marketing', status: 'active', joined: new Date(Date.now() - 60*86400000).toISOString() },
-      ]);
-      setJobsDemoMode(true);
-      setJobs([]);
-    }
-    finally { setLoading(false); }
+    const asList = (r) => (Array.isArray(unwrapData(r)) ? unwrapData(r) : []);
+    const [empRes, memRes, jobRes] = await Promise.allSettled([hr.employees(wid), ws.members(wid), hr.jobs(wid)]);
+    setLoadError(empRes.status !== 'fulfilled');
+    setEmployees(empRes.status === 'fulfilled' ? asList(empRes.value) : []);
+    setMembers(memRes.status === 'fulfilled' ? asList(memRes.value) : []);
+    setJobsUnavailable(jobRes.status !== 'fulfilled');
+    setJobs(jobRes.status === 'fulfilled' ? asList(jobRes.value) : []);
+    setLoading(false);
   };
 
   const handleAddEmployee = async (e) => {
@@ -205,8 +203,13 @@ export default function HR() {
     return !q || (u.first_name || '').toLowerCase().includes(q) || (u.last_name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (e.department || '').toLowerCase().includes(q) || (e.position || e.job_title || '').toLowerCase().includes(q);
   });
 
+  // Employee records don't carry presence; the workspace member list does.
+  const onlineUserIds = useMemo(
+    () => new Set(members.filter(m => m.is_online).map(m => m.user?.id)),
+    [members]);
+  const isOnline = (emp) => onlineUserIds.has(emp.user?.id);
   const deptCount = new Set(employees.map(e => e.department).filter(Boolean)).size;
-  const onlineCount = employees.filter(e => e.is_online).length;
+  const onlineCount = employees.filter(isOnline).length;
   const deptGroups = useMemo(() => {
     const groups = {};
     employees.forEach(e => {
@@ -222,7 +225,8 @@ export default function HR() {
     { id: 'jobs', label: 'Job Postings', icon: Briefcase },
     { id: 'leaves', label: 'Leave Management', icon: Calendar },
     { id: 'orgchart', label: 'Team Structure', icon: Building2 },
-    { id: 'payroll', label: 'Payroll', icon: DollarSign },
+    // Pay is private, so only admins get this tab.
+    ...(isHRAdmin ? [{ id: 'payroll', label: 'Payroll', icon: DollarSign }] : []),
   ];
 
   return (
@@ -235,7 +239,7 @@ export default function HR() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          {activeTab === 'directory' && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowAddModal(true)}>Add Employee</Button>}
+          {activeTab === 'directory' && isHRAdmin && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowAddModal(true)}>Add Employee</Button>}
           {activeTab === 'jobs' && canManageJobs && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowJobModal(true)}>Post Job</Button>}
           {activeTab === 'leaves' && <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowLeaveModal(true)}>Request Leave</Button>}
         </div>
@@ -264,16 +268,16 @@ export default function HR() {
       {/* Stats Row */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {[
-          { label: 'Total Staff', value: employees.length, icon: <Users size={16} />, color: 'var(--brand)' },
-          { label: 'Online Now', value: onlineCount, icon: <UserCheck size={16} />, color: '#10b981' },
-          { label: 'Departments', value: deptCount || '—', icon: <Building2 size={16} />, color: '#8b5cf6' },
-          { label: 'Open Jobs', value: jobs.filter(j => j.is_active).length, icon: <Briefcase size={16} />, color: '#f59e0b' },
-          { label: 'Pending Leaves', value: leaves.filter(l => l.status === 'pending').length, icon: <Calendar size={16} />, color: '#ef4444' },
+          { label: 'Total Staff', value: employees.length, icon: <Users size={16} /> },
+          { label: 'Online Now', value: onlineCount, icon: <UserCheck size={16} /> },
+          { label: 'Departments', value: deptCount || '—', icon: <Building2 size={16} /> },
+          { label: 'Open Jobs', value: jobs.filter(j => j.is_active).length, icon: <Briefcase size={16} /> },
+          { label: 'Pending Leaves', value: leaves.filter(l => l.status === 'pending').length, icon: <Calendar size={16} /> },
         ].map((s, i) => (
           <HoverCard key={i}>
             <div className="flex items-center justify-between mb-2">
               <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</span>
-              <span style={{ color: s.color }}>{s.icon}</span>
+              <span style={{ color: 'var(--brand)' }}>{s.icon}</span>
             </div>
             <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text)' }}>{s.value}</div>
           </HoverCard>
@@ -292,15 +296,26 @@ export default function HR() {
                 <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search employees..."
                   style={{ ...inputStyle, paddingLeft: 30, maxWidth: 320 }} />
               </div>
-              {filtered.length === 0 ? (
-                <EmptyState icon={<Users size={24} />} title="No employees" description="Add your first employee to get started." />
+              {loadError ? (
+                <div style={{ ...cardBase, textAlign: 'center', padding: 28 }}>
+                  <p style={{ color: 'var(--text2)', fontSize: 13, margin: '0 0 12px' }}>Couldn't load the employee list. Check your connection and try again.</p>
+                  <Button variant="primary" onClick={load}>Try again</Button>
+                </div>
+              ) : filtered.length === 0 ? (
+                <EmptyState icon={<Users size={24} />}
+                  title={search ? 'No one matches that search' : 'No employee records yet'}
+                  description={search ? 'Try a name, email, department or role.'
+                    : isHRAdmin ? 'Add a record for each person on your team: their role, department and start date.'
+                      : 'Workspace owners and admins add employee records here.'}
+                  actionLabel={!search && isHRAdmin ? 'Add Employee' : undefined}
+                  onAction={!search && isHRAdmin ? () => setShowAddModal(true) : undefined} />
               ) : (
                 <div style={cardBase}>
                   <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
                     <table style={{ width: '100%', minWidth: 700, borderCollapse: 'collapse', fontSize: 13 }}>
                       <thead>
                         <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                          {['Employee', 'Role', 'Department', 'Status', 'Joined'].map(h => (
+                          {['Employee', 'Role', 'Department', 'Status', 'Started'].map(h => (
                             <th key={h} style={{ textAlign: 'left', padding: '8px 12px', fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{h}</th>
                           ))}
                         </tr>
@@ -326,11 +341,11 @@ export default function HR() {
                               <td style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text3)' }}>{emp.department || '—'}</td>
                               <td style={{ padding: '10px 12px' }}>
                                 <div className="flex items-center gap-1">
-                                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: emp.is_online ? '#10b981' : 'var(--text3)' }} />
-                                  <span style={{ fontSize: 11, color: emp.is_online ? '#10b981' : 'var(--text3)', fontWeight: 600 }}>{emp.is_online ? 'Online' : 'Offline'}</span>
+                                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: isOnline(emp) ? '#10b981' : 'var(--text3)' }} />
+                                  <span style={{ fontSize: 11, color: isOnline(emp) ? 'var(--text2)' : 'var(--text3)', fontWeight: 600 }}>{isOnline(emp) ? 'Online' : 'Offline'}</span>
                                 </div>
                               </td>
-                              <td style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text3)' }}>{emp.joined_at ? format(new Date(emp.joined_at), 'MMM d, yyyy') : '—'}</td>
+                              <td style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text3)' }}>{emp.hire_date ? format(new Date(`${emp.hire_date}T00:00:00`), 'MMM d, yyyy') : '—'}</td>
                             </tr>
                           );
                         })}
@@ -345,9 +360,9 @@ export default function HR() {
           {/* ===== JOB POSTINGS TAB ===== */}
           {activeTab === 'jobs' && (
             <div className="space-y-4">
-              {jobsDemoMode && (
-                <div style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, borderLeft: '3px solid #f59e0b' }}>
-                  <AlertTriangle size={14} style={{ color: '#f59e0b', flexShrink: 0 }} />
+              {jobsUnavailable && (
+                <div style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, borderLeft: '3px solid var(--brand)' }}>
+                  <AlertTriangle size={14} style={{ color: 'var(--brand)', flexShrink: 0 }} />
                   <span style={{ fontSize: 12, color: 'var(--text2)' }}>Couldn't reach the server — job postings can't be loaded or created right now.</span>
                 </div>
               )}
@@ -368,7 +383,7 @@ export default function HR() {
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
                             <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{job.title}</span>
-                            <span style={pillStyle(isOpen ? '#10b981' : '#6b7280', isOpen ? 'rgba(16,185,129,0.1)' : 'rgba(107,114,128,0.1)')}>
+                            <span style={jobPill(isOpen)}>
                               {isOpen ? 'Open' : deadlinePassed ? 'Deadline passed' : 'Closed'}
                             </span>
                             <Badge variant="secondary">{job.job_type}</Badge>
@@ -414,9 +429,9 @@ export default function HR() {
               {/* Leave Stats */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'Pending', count: leaves.filter(l => l.status === 'pending').length, color: '#f59e0b', icon: <Clock size={14} /> },
-                  { label: 'Approved', count: leaves.filter(l => l.status === 'approved').length, color: '#10b981', icon: <CheckCircle2 size={14} /> },
-                  { label: 'Rejected', count: leaves.filter(l => l.status === 'rejected').length, color: '#ef4444', icon: <XCircle size={14} /> },
+                  { label: 'Pending', count: leaves.filter(l => l.status === 'pending').length, color: LEAVE_STATUS.pending.color, icon: <Clock size={14} /> },
+                  { label: 'Approved', count: leaves.filter(l => l.status === 'approved').length, color: LEAVE_STATUS.approved.color, icon: <CheckCircle2 size={14} /> },
+                  { label: 'Declined', count: leaves.filter(l => l.status === 'rejected').length, color: LEAVE_STATUS.rejected.color, icon: <XCircle size={14} /> },
                   { label: 'Total', count: leaves.length, color: 'var(--brand)', icon: <Calendar size={14} /> },
                 ].map((s, i) => (
                   <div key={i} style={miniCard}>
@@ -435,16 +450,15 @@ export default function HR() {
                 <div style={cardBase}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {leaves.map((leave, i) => {
-                      const statusColors = { pending: '#f59e0b', approved: '#10b981', rejected: '#ef4444' };
                       const statusIcons = { pending: <Clock size={12} />, approved: <CheckCircle2 size={12} />, rejected: <XCircle size={12} /> };
-                      const c = statusColors[leave.status] || '#6b7280';
+                      const c = (LEAVE_STATUS[leave.status] || LEAVE_STATUS.pending).color;
                       return (
                         <div key={leave.id || i} style={{ ...miniCard, borderLeft: `3px solid ${c}` }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                             <div style={{ flex: 1, minWidth: 150 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                                 <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{leave.employee}</span>
-                                <span style={pillStyle(c, `${c}15`)}>{statusIcons[leave.status]} {leave.status}</span>
+                                <span style={pillStyle(c, `${c}15`)}>{statusIcons[leave.status]} {(LEAVE_STATUS[leave.status] || LEAVE_STATUS.pending).label}</span>
                               </div>
                               <div style={{ display: 'flex', gap: 12, fontSize: 11, color: 'var(--text3)' }}>
                                 <span><Badge variant="secondary">{leave.type}</Badge></span>
@@ -455,7 +469,7 @@ export default function HR() {
                             {leave.status === 'pending' && (
                               <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                                 <Button variant="primary" size="sm" leftIcon={<CheckCircle2 size={12} />} onClick={() => updateLeaveStatus(leave.id, 'approved')}>Approve</Button>
-                                <Button variant="ghost" size="sm" leftIcon={<XCircle size={12} />} onClick={() => updateLeaveStatus(leave.id, 'rejected')}>Reject</Button>
+                                <Button variant="ghost" size="sm" leftIcon={<XCircle size={12} />} onClick={() => updateLeaveStatus(leave.id, 'rejected')}>Decline</Button>
                               </div>
                             )}
                           </div>
@@ -497,7 +511,7 @@ export default function HR() {
                                 <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{name}</div>
                                 <div style={{ fontSize: 10, color: 'var(--text3)' }}>{emp.position || emp.job_title || emp.role || '—'}</div>
                               </div>
-                              <div style={{ width: 6, height: 6, borderRadius: '50%', background: emp.is_online ? '#10b981' : 'var(--text3)', flexShrink: 0 }} />
+                              <div style={{ width: 6, height: 6, borderRadius: '50%', background: isOnline(emp) ? '#10b981' : 'var(--text3)', flexShrink: 0 }} title={isOnline(emp) ? 'Online' : 'Offline'} />
                             </div>
                           );
                         })}
@@ -509,27 +523,30 @@ export default function HR() {
             </div>
           )}
 
-          {/* ===== PAYROLL TAB ===== */}
-          {activeTab === 'payroll' && (() => {
-            // employee.salary is the real, stored annual salary (EmployeeProfile.salary) —
-            // employees without one set (null) are excluded from the averages below
-            // rather than silently counted as $0.
+          {/* ===== PAYROLL TAB (owners and admins only) ===== */}
+          {activeTab === 'payroll' && !isHRAdmin && (
+            <EmptyState icon={<Shield size={24} />} title="Payroll is private" description="Only workspace owners and admins can see pay." />
+          )}
+          {activeTab === 'payroll' && isHRAdmin && (() => {
+            // employee.salary is the stored annual salary (EmployeeProfile.salary).
+            // People without one are left out of the totals, not counted as $0.
             const salaried = employees.map(e => parseFloat(e.salary)).filter(v => !isNaN(v) && v > 0);
             const totalAnnual = salaried.reduce((a, v) => a + v, 0);
             const avgAnnual = salaried.length > 0 ? totalAnnual / salaried.length : 0;
+            const money = (v) => `$${Math.round(v).toLocaleString()}`;
             return (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
-                  { label: 'Monthly Payroll', value: `$${Math.round(totalAnnual / 12).toLocaleString()}`, icon: <DollarSign size={16} />, color: 'var(--brand)', desc: 'Sum of salaries ÷ 12' },
-                  { label: 'Avg Salary', value: avgAnnual > 0 ? `$${Math.round(avgAnnual).toLocaleString()}` : '—', icon: <TrendingUp size={16} />, color: '#10b981', desc: 'Annual, per employee' },
-                  { label: 'Total Benefits', value: `$${(employees.length * 800).toLocaleString()}`, icon: <Heart size={16} />, color: '#8b5cf6', desc: 'Estimated — Health + Dental' },
-                  { label: 'Tax Reserve', value: `$${(employees.length * 1200).toLocaleString()}`, icon: <Shield size={16} />, color: '#f59e0b', desc: 'Estimated taxes' },
+                  { label: 'Monthly Payroll', value: salaried.length ? money(totalAnnual / 12) : '—', icon: <DollarSign size={16} />, desc: 'All annual salaries ÷ 12' },
+                  { label: 'Average Salary', value: avgAnnual > 0 ? money(avgAnnual) : '—', icon: <TrendingUp size={16} />, desc: 'Per year, per person' },
+                  { label: 'Salaries on File', value: `${salaried.length} of ${employees.length}`, icon: <Users size={16} />,
+                    desc: salaried.length < employees.length ? 'Add the missing ones to complete the totals' : 'Everyone has a salary recorded' },
                 ].map((s, i) => (
                   <HoverCard key={i}>
                     <div className="flex items-center justify-between mb-2">
                       <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</span>
-                      <span style={{ color: s.color }}>{s.icon}</span>
+                      <span style={{ color: 'var(--brand)' }}>{s.icon}</span>
                     </div>
                     <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{s.value}</div>
                     <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>{s.desc}</div>
@@ -538,17 +555,18 @@ export default function HR() {
               </div>
 
               <HoverCard>
-                <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
-                  <DollarSign size={14} style={{ color: 'var(--brand)' }} /> Employee Compensation
+                <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 4px' }} className="flex items-center gap-2">
+                  <DollarSign size={14} style={{ color: 'var(--brand)' }} /> Employee pay
                 </h3>
+                <p style={{ fontSize: 11, color: 'var(--text3)', margin: '0 0 14px' }}>Only workspace owners and admins can see this.</p>
                 {employees.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: 20, color: 'var(--text3)', fontSize: 12 }}>No employee data</div>
+                  <div style={{ textAlign: 'center', padding: 20, color: 'var(--text3)', fontSize: 12 }}>No employee records yet</div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table style={{ width: '100%', minWidth: 600, borderCollapse: 'collapse', fontSize: 13 }}>
                       <thead>
                         <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                          {['Employee', 'Department', 'Annual Salary', 'Benefits', 'Total'].map(h => (
+                          {['Employee', 'Department', 'Role', 'Per year', 'Per month'].map(h => (
                             <th key={h} style={{ textAlign: 'left', padding: '8px 12px', fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{h}</th>
                           ))}
                         </tr>
@@ -557,9 +575,8 @@ export default function HR() {
                         {employees.map((emp, i) => {
                           const u = emp.user || {};
                           const name = u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || '—';
-                          const baseSalary = parseFloat(emp.salary);
-                          const hasSalary = !isNaN(baseSalary) && baseSalary > 0;
-                          const benefits = 800;
+                          const salary = parseFloat(emp.salary);
+                          const hasSalary = !isNaN(salary) && salary > 0;
                           return (
                             <tr key={emp.id || i} style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.15s' }}
                               onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
@@ -571,9 +588,9 @@ export default function HR() {
                                 </div>
                               </td>
                               <td style={{ padding: '10px 12px', color: 'var(--text3)' }}>{emp.department || '—'}</td>
-                              <td style={{ padding: '10px 12px', fontWeight: 700, color: 'var(--text)' }}>{hasSalary ? `$${baseSalary.toLocaleString()}` : '—'}</td>
-                              <td style={{ padding: '10px 12px', color: '#8b5cf6' }}>${benefits.toLocaleString()}</td>
-                              <td style={{ padding: '10px 12px', fontWeight: 800, color: '#10b981' }}>{hasSalary ? `$${(baseSalary + benefits).toLocaleString()}` : `$${benefits.toLocaleString()}`}</td>
+                              <td style={{ padding: '10px 12px', color: 'var(--text3)' }}>{emp.position || '—'}</td>
+                              <td style={{ padding: '10px 12px', fontWeight: 700, color: 'var(--text)' }}>{hasSalary ? money(salary) : <span style={{ color: 'var(--text3)', fontWeight: 400 }}>Not set</span>}</td>
+                              <td style={{ padding: '10px 12px', color: 'var(--text2)' }}>{hasSalary ? money(salary / 12) : '—'}</td>
                             </tr>
                           );
                         })}
@@ -659,7 +676,7 @@ export default function HR() {
             ) : null}>
             <div className="space-y-4">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span style={pillStyle(isOpen ? '#10b981' : '#6b7280', isOpen ? 'rgba(16,185,129,0.1)' : 'rgba(107,114,128,0.1)')}>
+                <span style={jobPill(isOpen)}>
                   {isOpen ? 'Open' : deadlinePassed ? 'Deadline passed' : 'Closed'}
                 </span>
                 <Badge variant="secondary">{selectedJob.job_type}</Badge>
