@@ -165,6 +165,7 @@ function RouterContent() {
             <Route path="/calendar" element={<Protected><Calendar /></Protected>} />
             <Route path="/schedule" element={<Protected><Schedule /></Protected>} />
             <Route path="/hr" element={<Protected><HR /></Protected>} />
+            <Route path="/jobs" element={<Protected><HR /></Protected>} />
             <Route path="/files" element={<Protected><Files /></Protected>} />
             <Route path="/ai" element={<Protected><AIAssistant /></Protected>} />
             <Route path="/automations" element={<Protected><Automations /></Protected>} />

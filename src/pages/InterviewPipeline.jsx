@@ -116,7 +116,7 @@ export default function InterviewPipeline() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <UserCheck size={22} color="var(--brand)" /> Hiring
+            <UserCheck size={22} color="var(--brand)" /> Candidates
           </h1>
           <p style={{ fontSize: 12, color: 'var(--text2)', marginTop: 2 }}>Track candidates through your hiring process</p>
         </div>

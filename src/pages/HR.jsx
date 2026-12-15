@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
 import { hr, ws, unwrapData } from '../services/api';
@@ -52,7 +53,17 @@ export default function HR() {
   const t = getT(lang || 'en');
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('directory');
+  // The open tab lives in the URL so the sidebar can link straight to it:
+  // /jobs opens Job Postings, /hr?tab=leaves opens Leave, plain /hr the directory.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activeTab = location.pathname === '/jobs'
+    ? 'jobs'
+    : (new URLSearchParams(location.search).get('tab') || 'directory');
+  const setActiveTab = (id) => {
+    const to = id === 'jobs' ? '/jobs' : id === 'directory' ? '/hr' : `/hr?tab=${id}`;
+    navigate(to, { replace: true });
+  };
   const [search, setSearch] = useState('');
 
   const [members, setMembers] = useState([]);
@@ -218,7 +229,7 @@ export default function HR() {
     <div className="p-4 md:p-6 space-y-5" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{t('hr.title', 'Human Resources')}</h1>
+          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{activeTab === 'jobs' ? 'Job Postings' : t('hr.title', 'Human Resources')}</h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {employees.length} employees &middot; {deptCount} departments &middot; {jobs.filter(j => j.is_active).length} open positions
           </p>
@@ -341,7 +352,7 @@ export default function HR() {
                 </div>
               )}
               {jobs.length === 0 ? (
-                <EmptyState icon={<Briefcase size={24} />} title="No job postings" description={canManageJobs ? 'Create your first job posting to start recruiting.' : 'No open positions right now.'} actionLabel={canManageJobs ? 'Post Job' : undefined} onAction={canManageJobs ? () => setShowJobModal(true) : undefined} />
+                <EmptyState icon={<Briefcase size={24} />} title="No job postings" description={canManageJobs ? 'Create your first job posting to start recruiting.' : 'No open positions right now. Workspace owners and admins can post new jobs here.'} actionLabel={canManageJobs ? 'Post Job' : undefined} onAction={canManageJobs ? () => setShowJobModal(true) : undefined} />
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {jobs.map((job, i) => {
