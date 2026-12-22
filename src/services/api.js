@@ -243,6 +243,17 @@ export const notes = {
   emptyTrash: wid => api.post('/notes/empty_trash/', { workspace: wid }),
 };
 
+// Polls: quick team votes, shared with everyone in the workspace.
+export const polls = {
+  list: wid => api.get('/polls/', { params: { workspace: wid } }),
+  get: id => api.get(`/polls/${id}/`),
+  create: d => api.post('/polls/', d),
+  update: (id, d) => api.patch(`/polls/${id}/`, d),
+  remove: id => api.delete(`/polls/${id}/`),
+  vote: (id, options) => api.post(`/polls/${id}/vote/`, { options }),
+  close: id => api.post(`/polls/${id}/close/`),
+};
+
 // Game Room: five quick games and a workspace leaderboard.
 export const games = {
   summary: wid => api.get('/games/summary/', { params: { workspace: wid } }),

@@ -226,12 +226,12 @@ const FEATURES = {
     name: 'Polls',
     icon: BarChart,
     tagline: 'Make decisions together, faster',
-    desc: 'Create quick polls and surveys to gather team opinions. Anonymous voting, deadlines, and instant results help your team decide and move forward.',
+    desc: 'Ask the team a question and everyone in the workspace can vote. Anonymous voting, closing times and results that update as people vote help your team decide and move on.',
     capabilities: [
-      'Single and multiple choice polls',
-      'Anonymous voting option',
-      'Real-time results with charts',
-      'Deadline and reminder settings',
+      'One choice or several per person',
+      'Anonymous polls, where nobody sees who chose what',
+      'Results as people vote, or hidden until the poll closes',
+      'A closing time, and the team told when a poll is posted or closed',
     ],
   },
   '/time-tracker': {

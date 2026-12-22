@@ -26,6 +26,7 @@ const FILTERS = [
   { key: 'time', label: 'Time tracking', match: ['time'] },
   { key: 'game', label: 'Game Room', match: ['game'] },
   { key: 'hiring', label: 'Hiring', match: ['hiring'] },
+  { key: 'poll', label: 'Polls', match: ['poll'] },
   { key: 'chat', label: 'Mentions & messages', match: ['mention', 'message', 'reaction'] },
   { key: 'team', label: 'Team', match: ['invite', 'project', 'system'] },
 ];
