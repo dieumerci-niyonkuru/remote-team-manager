@@ -13,6 +13,7 @@ import NotificationBadge from './NotificationBadge'
 import TimerChip from './TimerChip'
 import HistoryNav from './HistoryNav'
 import { AILauncher } from './AIPanel'
+import ShortcutsHost, { openShortcuts } from './Shortcuts'
 
 import ErrorBoundary from '../ErrorBoundary'
 import ScrollToTopButton from '../common/ScrollToTopButton'
@@ -22,7 +23,7 @@ import { ws, presence } from '../../services/api'
 import { a11yStyles } from '../../styles/a11y'
 import {
   ChevronDown, Plus, Check, Settings, LogOut, Bell, Globe,
-  User, Shield, Search, Menu, Sparkles,
+  User, Shield, Search, Menu, Sparkles, Keyboard,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import RegionSwitcher from './RegionSwitcher'
@@ -125,6 +126,7 @@ function TopBar({ onReplayTour }) {
                 { label: 'My Profile', icon: User, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
                 { label: 'Settings', icon: Settings, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
                 { label: 'Notifications', icon: Bell, onClick: () => { navigate('/notifications'); setShowUserMenu(false); } },
+                { label: 'Keyboard shortcuts', icon: Keyboard, hint: '?', onClick: () => { setShowUserMenu(false); openShortcuts(); } },
                 { label: 'Take the Tour', icon: Sparkles, onClick: () => { onReplayTour?.(); setShowUserMenu(false); } },
                 ...(userRole === 'super_admin' ? [
                   { label: 'Super Admin', icon: Shield, onClick: () => { navigate('/super-admin'); setShowUserMenu(false); } },
@@ -147,6 +149,7 @@ function TopBar({ onReplayTour }) {
                   >
                     <Icon size={15} />
                     {item.label}
+                    {item.hint && <kbd style={{ marginLeft: 'auto', minWidth: 20, height: 20, padding: '0 5px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 5, border: '1px solid var(--border)', borderBottomWidth: 2, background: 'var(--bg3)', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', color: 'var(--text2)' }}>{item.hint}</kbd>}
                   </button>
                 );
               })}
@@ -286,6 +289,7 @@ export default function Layout({ showFooter = true }) {
 
           <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
             <QuickSearch />
+            <ShortcutsHost />
 
             {/* Top Bar with user menu */}
             <TopBar onReplayTour={() => setShowTour(true)} />
