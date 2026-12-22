@@ -14,6 +14,33 @@ const input = { width: '100%', background: 'var(--bg3)', border: '1.5px solid va
 const label = { fontSize: 12, fontWeight: 700, color: 'var(--text2)', marginBottom: 6, display: 'block' };
 const textarea = { ...input, resize: 'vertical', minHeight: 72 };
 
+// Time zones for the profile: the browser's full list where it has one.
+const DEVICE_ZONE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } })();
+const ZONES = (() => {
+  let list = [];
+  try { list = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []; } catch { list = []; }
+  if (!list.length) {
+    list = ['UTC', 'Africa/Cairo', 'Africa/Johannesburg', 'Africa/Kigali', 'Africa/Lagos', 'Africa/Nairobi', 'America/Chicago', 'America/Denver',
+      'America/Los_Angeles', 'America/New_York', 'America/Sao_Paulo', 'America/Toronto', 'Asia/Dubai', 'Asia/Kolkata', 'Asia/Shanghai',
+      'Asia/Singapore', 'Asia/Tokyo', 'Australia/Sydney', 'Europe/Berlin', 'Europe/London', 'Europe/Paris'];
+  }
+  return list;
+})();
+const zoneName = z => z.replace(/_/g, ' ');
+function timeIn(zone) {
+  try { return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: zone }).format(new Date()); } catch { return ''; }
+}
+// The API answers a bad field with {field: ["why"]}; show the first reason.
+function firstError(err, fallback) {
+  const data = err?.response?.data;
+  if (data?.detail) return data.detail;
+  if (data && typeof data === 'object') {
+    const first = Object.values(data).find(v => Array.isArray(v) ? v.length : typeof v === 'string');
+    if (first) return Array.isArray(first) ? String(first[0]) : first;
+  }
+  return fallback;
+}
+
 const SETTINGS_KEY = 'rtm-user-settings';
 function loadSettings() { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } }
 function saveSettingsToLS(settings) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
@@ -71,6 +98,9 @@ export default function Settings() {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [bio, setBio] = useState('');
+  const [headline, setHeadline] = useState('');
+  const [location, setLocation] = useState('');
+  const [timezone, setTimezone] = useState('');
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -81,16 +111,21 @@ export default function Settings() {
 
   const fileRef = useRef(null);
 
+  // Fill the form once per account. Re-filling on every change to the user
+  // (a new photo, say) would wipe edits that aren't saved yet.
   useEffect(() => {
     if (user) {
       setFirstName(user.first_name || '');
       setLastName(user.last_name || '');
       setEmail(user.email || '');
       setBio(user.bio || '');
+      setHeadline(user.headline || '');
+      setLocation(user.location || '');
+      setTimezone(user.timezone || '');
     }
     const saved = loadSettings();
     if (saved.prefs) setPrefs(p => ({ ...p, ...saved.prefs }));
-  }, [user]);
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const updatePref = (key, val) => {
     const updated = { ...prefs, [key]: val };
@@ -106,6 +141,7 @@ export default function Settings() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) { toast.error('Please select an image file'); return; }
+    if (file.size > 5 * 1024 * 1024) { toast.error('Choose a picture under 5 MB.'); if (fileRef.current) fileRef.current.value = ''; return; }
     setAvatarPreview(URL.createObjectURL(file));
     const fd = new FormData();
     fd.append('avatar', file);
@@ -113,17 +149,33 @@ export default function Settings() {
       const res = await auth.updateProfile(fd);
       setUser(unwrapData(res));
       toast.success('Avatar updated');
-    } catch (err) { setAvatarPreview(null); toast.error(err.response?.data?.detail || 'Failed to upload avatar'); }
+    } catch (err) { setAvatarPreview(null); toast.error(firstError(err, 'Failed to upload avatar')); }
     if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const [removingPhoto, setRemovingPhoto] = useState(false);
+  const removeAvatar = async () => {
+    setRemovingPhoto(true);
+    try {
+      const res = await auth.updateProfile({ remove_avatar: true });
+      setAvatarPreview(null);
+      setUser(unwrapData(res));
+      toast.success('Photo removed. People see your initials instead.');
+    } catch (err) { toast.error(firstError(err, "Couldn't remove the photo.")); }
+    finally { setRemovingPhoto(false); }
   };
 
   const saveProfile = async () => {
     setSaving(true);
     try {
-      const res = await auth.updateProfile({ first_name: firstName, last_name: lastName, email, bio });
-      setUser(unwrapData(res));
+      const res = await auth.updateProfile({ first_name: firstName, last_name: lastName, email, bio, headline, location, timezone });
+      const saved = unwrapData(res);
+      setUser(saved);
+      // Show what was saved (spaces tidied by the server).
+      setFirstName(saved.first_name || ''); setLastName(saved.last_name || ''); setEmail(saved.email || '');
+      setBio(saved.bio || ''); setHeadline(saved.headline || ''); setLocation(saved.location || ''); setTimezone(saved.timezone || '');
       toast.success('Profile updated');
-    } catch (err) { toast.error(err.response?.data?.detail || 'Failed to update profile'); }
+    } catch (err) { toast.error(firstError(err, 'Failed to update profile')); }
     finally { setSaving(false); }
   };
 
@@ -198,13 +250,50 @@ export default function Settings() {
                     <Camera size={13} color="#fff" />
                   </div>
                 </div>
-                <button onClick={handleAvatarClick} style={{ background: 'none', border: 'none', color: 'var(--brand)', fontSize: 12, fontWeight: 600, cursor: 'pointer', padding: 0 }}>Change photo</button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <button type="button" onClick={handleAvatarClick} style={{ background: 'none', border: 'none', color: 'var(--brand)', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', padding: 0 }} data-photo-change>
+                    {displayAvatar ? 'Change photo' : 'Add a photo'}
+                  </button>
+                  {user?.avatar_url && (
+                    <button type="button" onClick={removeAvatar} disabled={removingPhoto} style={{ background: 'none', border: 'none', color: 'var(--text3)', fontSize: 12.5, fontWeight: 600, cursor: removingPhoto ? 'wait' : 'pointer', padding: 0 }} data-photo-remove>
+                      {removingPhoto ? 'Removing…' : 'Remove photo'}
+                    </button>
+                  )}
+                </div>
+                <span style={{ fontSize: 11.5, color: 'var(--text3)' }}>JPG, PNG or GIF, under 5 MB.</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ marginBottom: 16 }}>
                 <div><label style={label}>First Name</label><input value={firstName} onChange={e => setFirstName(e.target.value)} style={input} onFocus={e => focusStyle(e, true)} onBlur={e => focusStyle(e, false)} /></div>
                 <div><label style={label}>Last Name</label><input value={lastName} onChange={e => setLastName(e.target.value)} style={input} onFocus={e => focusStyle(e, true)} onBlur={e => focusStyle(e, false)} /></div>
               </div>
               <div style={{ marginBottom: 16 }}><label style={label}>Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} style={input} onFocus={e => focusStyle(e, true)} onBlur={e => focusStyle(e, false)} /></div>
+              <div style={{ marginBottom: 16 }}>
+                <label style={label} htmlFor="profile-headline">Headline</label>
+                <input id="profile-headline" value={headline} maxLength={120} onChange={e => setHeadline(e.target.value)} placeholder="What you do, like Product designer on the payments team" style={input} onFocus={e => focusStyle(e, true)} onBlur={e => focusStyle(e, false)} />
+                <span style={{ fontSize: 11.5, color: 'var(--text3)', display: 'block', marginTop: 5 }}>Shown next to your name in chat and on your profile card.</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ marginBottom: 16 }}>
+                <div>
+                  <label style={label} htmlFor="profile-location">Location</label>
+                  <input id="profile-location" value={location} maxLength={120} onChange={e => setLocation(e.target.value)} placeholder="City, country" style={input} onFocus={e => focusStyle(e, true)} onBlur={e => focusStyle(e, false)} />
+                </div>
+                <div>
+                  <label style={label} htmlFor="profile-timezone">Time zone</label>
+                  <select id="profile-timezone" value={timezone} onChange={e => setTimezone(e.target.value)} style={{ ...input, cursor: 'pointer' }} onFocus={e => focusStyle(e, true)} onBlur={e => focusStyle(e, false)}>
+                    <option value="">Not set</option>
+                    {timezone && !ZONES.includes(timezone) && <option value={timezone}>{zoneName(timezone)}</option>}
+                    {ZONES.map(z => <option key={z} value={z}>{zoneName(z)}</option>)}
+                  </select>
+                  <span style={{ fontSize: 11.5, color: 'var(--text3)', display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 5 }}>
+                    {timezone ? <span>It's {timeIn(timezone)} there now. Teammates see your local time.</span> : <span>Teammates see your local time when this is set.</span>}
+                    {DEVICE_ZONE && DEVICE_ZONE !== timezone && (
+                      <button type="button" onClick={() => setTimezone(DEVICE_ZONE)} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--brand)', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}>
+                        Use this device's: {zoneName(DEVICE_ZONE)}
+                      </button>
+                    )}
+                  </span>
+                </div>
+              </div>
               <div style={{ marginBottom: 20 }}><label style={label}>Bio</label><textarea value={bio} onChange={e => setBio(e.target.value)} rows={3} style={textarea} onFocus={e => focusStyle(e, true)} onBlur={e => focusStyle(e, false)} /></div>
               <div className="flex justify-end"><Button variant="primary" leftIcon={<Save size={14} />} onClick={saveProfile} loading={saving}>Save Changes</Button></div>
             </div>

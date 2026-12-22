@@ -6,16 +6,69 @@ from rest_framework.validators import UniqueValidator
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import User
 
+AVATAR_MAX_BYTES = 5 * 1024 * 1024
+
+
 class UserSerializer(serializers.ModelSerializer):
     avatar_url = serializers.SerializerMethodField(read_only=True)
+    remove_avatar = serializers.BooleanField(write_only=True, required=False)
 
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'first_name', 'last_name', 'role', 'avatar', 'avatar_url', 'bio', 'phone', 'has_completed_onboarding')
+        fields = ('id', 'username', 'email', 'first_name', 'last_name', 'role', 'avatar', 'avatar_url', 'remove_avatar',
+                  'bio', 'phone', 'headline', 'location', 'timezone', 'has_completed_onboarding')
         extra_kwargs = {
             'avatar': {'write_only': True},
             'role': {'read_only': True},
+            # The sign-in name; changing it from a profile form could take
+            # someone else's address as a sign-in name.
+            'username': {'read_only': True},
         }
+
+    def validate_email(self, value: str) -> str:
+        value = (value or '').strip()
+        if not value:
+            raise serializers.ValidationError('Enter your email address.')
+        taken = User.objects.filter(email__iexact=value)
+        if self.instance is not None:
+            taken = taken.exclude(pk=self.instance.pk)
+        if taken.exists():
+            # Two accounts with one address would make signing in fail for both.
+            raise serializers.ValidationError('Another account already uses this email.')
+        return value
+
+    def validate_avatar(self, value):
+        if value and getattr(value, 'size', 0) > AVATAR_MAX_BYTES:
+            raise serializers.ValidationError('Choose a picture under 5 MB.')
+        return value
+
+    def update(self, instance: User, validated_data: Dict[str, Any]) -> User:
+        remove = validated_data.pop('remove_avatar', False)
+        new_avatar = validated_data.pop('avatar', None)
+        if (remove or new_avatar) and instance.avatar:
+            instance.avatar.delete(save=False)  # the old picture's file goes too
+        if new_avatar:
+            instance.avatar = new_avatar
+        elif remove:
+            instance.avatar = None
+        return super().update(instance, validated_data)
+
+    def validate_headline(self, value: str) -> str:
+        return ' '.join((value or '').split())
+
+    def validate_location(self, value: str) -> str:
+        return ' '.join((value or '').split())
+
+    def validate_timezone(self, value: str) -> str:
+        value = (value or '').strip()
+        if not value:
+            return ''
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise serializers.ValidationError('Choose a time zone from the list, like Africa/Kigali.')
+        return value
 
     def get_avatar_url(self, obj: User) -> Optional[str]:
         request = self.context.get('request')
@@ -37,7 +90,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     )
     email = serializers.EmailField(
         required=True, 
-        validators=[UniqueValidator(queryset=User.objects.all(), message="This email is already in use.")],
+        validators=[UniqueValidator(queryset=User.objects.all(), lookup='iexact', message="This email is already in use.")],
         error_messages={'required': 'Please enter your email address.', 'invalid': 'Please enter a valid email.'}
     )
 
@@ -85,11 +138,10 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         username = attrs.get('username')
         login_value = email or username or ''
         if '@' in login_value:
-            try:
-                u = User.objects.get(email=login_value)
-                attrs[self.username_field] = u.username
-            except User.DoesNotExist:
-                attrs[self.username_field] = login_value
+            # Oldest account first if an address was ever used twice, so a
+            # copied address can't stop the real owner signing in.
+            u = User.objects.filter(email__iexact=login_value).order_by('id').first()
+            attrs[self.username_field] = u.username if u else login_value
         elif login_value:
             attrs[self.username_field] = login_value
 
