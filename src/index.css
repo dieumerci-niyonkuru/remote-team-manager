@@ -1653,6 +1653,22 @@ p, span, a, label {
   }
 }
 
+/* ── Resizable panels (components/common/ResizeHandle.jsx) ─────────── */
+.rtm-resize-handle {
+  position: absolute; top: 0; bottom: 0; width: 10px; z-index: 40;
+  cursor: col-resize; touch-action: none; outline: none;
+}
+.rtm-resize-handle::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px;
+  background: transparent; transition: background 0.15s;
+}
+.rtm-resize-handle:hover::after,
+.rtm-resize-handle:active::after,
+.rtm-resize-handle:focus-visible::after { background: #42A5F5; }
+body.rtm-resizing, body.rtm-resizing * { cursor: col-resize !important; user-select: none !important; }
+body.rtm-resizing aside, body.rtm-resizing [data-resizable] { transition: none !important; }
+@media (max-width: 768px) { .rtm-resize-handle { display: none; } }
+
 /* File viewer (components/chat/FileViewer.jsx): on phones the arrows float
    over the file so it gets the whole width. */
 @media (max-width: 560px) {

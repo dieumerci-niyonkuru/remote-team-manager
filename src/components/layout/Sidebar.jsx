@@ -16,6 +16,9 @@ import {
 import { Badge } from '../common/Badge';
 import { NAV_SECTIONS, navLabel } from './navConfig';
 import FocusTrap from '../common/FocusTrap';
+import ResizeHandle, { usePanelWidth } from '../common/ResizeHandle';
+
+const WIDE = '(min-width: 768px)'; // below this the sidebar is a drawer
 
 function CollapsibleSection({ id, title, children, collapsed, containsActive = false }) {
   const [open, setOpen] = useState(containsActive);
@@ -54,6 +57,14 @@ export default function Sidebar() {
   const { mobileSidebarOpen: mobileOpen, setMobileSidebarOpen: setMobileOpen } = useUIStore();
   const t = getT(lang || 'en');
   const [collapsed, setCollapsed] = useState(false);
+  const [navWidth, setNavWidth, navLimits] = usePanelWidth('app-sidebar', { initial: 240, min: 200, max: 360, share: 0.25 });
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   const [showWorkspaceMenu, setShowWorkspaceMenu] = useState(false);
   const [showCreateWsModal, setShowCreateWsModal] = useState(false);
   const [showQuickTools, setShowQuickTools] = useState(false);
@@ -326,10 +337,11 @@ export default function Sidebar() {
 
       {/* Sidebar Container */}
       <aside
-        data-tour="sidebar"
+        data-tour="sidebar" data-resizable="app-sidebar"
         className={`fixed md:sticky top-0 left-0 h-screen z-[100] transition-all duration-300 shadow-lg md:shadow-none
           ${collapsed ? 'w-[72px]' : 'w-60'}
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+        style={wide && !collapsed ? { width: navWidth } : undefined}
       >
         <div className="relative h-full">
           {mobileOpen ? (
@@ -340,6 +352,7 @@ export default function Sidebar() {
             sidebarContent
           )}
 
+          {wide && !collapsed && <ResizeHandle width={navWidth} onWidth={setNavWidth} limits={navLimits} edge="right" keep={640} label="Resize the sidebar" testId="app-sidebar" />}
           <button
             onClick={() => setCollapsed(!collapsed)}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}

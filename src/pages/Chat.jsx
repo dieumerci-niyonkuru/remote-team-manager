@@ -18,6 +18,7 @@ import { BrowseChannelsModal, ConfirmModal, CreateChannelModal, ForwardModal, Pe
 import SharedView from '../components/chat/SharedView';
 import { PersonCardContext } from '../components/chat/PersonCard';
 import { FileViewerHost } from '../components/chat/FileViewer';
+import ResizeHandle, { usePanelWidth } from '../components/common/ResizeHandle';
 import {
   BLUE, DARK, KINDS, SOFT, SOFT_2, channelIcon, continues, dayLabel, dmPerson, firstNameOf, mentionToken,
   messageLink, nameOf, newDay, roomTitle,
@@ -135,6 +136,7 @@ export default function Chat() {
   const navigate = useNavigate();
   const location = useLocation();
   const isMobile = useIsMobile();
+  const [sideWidth, setSideWidth, sideLimits] = usePanelWidth('chat-sidebar', { initial: 280, min: 220, max: 460, share: 0.34 });
   const wid = activeWorkspace?.id;
   const role = activeWorkspace?.role;
   const isManager = role === 'owner' || role === 'manager';
@@ -1415,8 +1417,9 @@ export default function Chat() {
     <div style={{ position: 'absolute', inset: 0, display: 'flex', minHeight: 0, background: 'var(--bg)' }} data-chat>
       <style>{CSS}</style>
       {showSidebar && (
-        <div style={{ width: isMobile ? '100%' : 280, flexShrink: 0, borderRight: isMobile ? 'none' : '1px solid var(--border)', background: 'var(--bg2)', minHeight: 0 }}>
+        <div data-resizable="chat-sidebar" style={{ width: isMobile ? '100%' : sideWidth, flexShrink: 0, borderRight: isMobile ? 'none' : '1px solid var(--border)', background: 'var(--bg2)', minHeight: 0, position: 'relative' }}>
           {sidebar}
+          {!isMobile && <ResizeHandle width={sideWidth} onWidth={setSideWidth} limits={sideLimits} edge="right" label="Resize the channel list" testId="chat-sidebar" />}
         </div>
       )}
       {showMain && (

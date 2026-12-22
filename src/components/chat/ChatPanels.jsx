@@ -4,16 +4,20 @@ import { useEffect, useMemo, useState } from 'react';
 import { Archive, ArchiveRestore, Bookmark, BookmarkX, FileText, LogOut, MessageSquare, Pencil, Pin, PinOff, Search, Trash2, UserPlus, X } from 'lucide-react';
 import { Avatar } from '../common/Avatar';
 import LoadingSpinner from '../common/LoadingSpinner';
+import ResizeHandle, { usePanelWidth } from '../common/ResizeHandle';
 import MessageItem from './MessageItem';
 import Composer from './Composer';
 import { PersonHover } from './PersonCard';
 import { BLUE, DARK, KINDS, RED, RichText, SOFT, SOFT_2, channelIcon, continues, fileExt, nameOf, shortWhen } from './chatUtils';
 
 export function PanelShell({ title, subtitle, icon: Icon, onClose, children, footer, testId, mobile }) {
+  // One width for the thread, details and search panels, like one column.
+  const [width, setWidth, limits] = usePanelWidth('chat-panel', { initial: 380, min: 300, max: 680, share: 0.42 });
   return (
-    <aside data-panel={testId} aria-label={title}
+    <aside data-panel={testId} aria-label={title} data-resizable="chat-panel"
       style={mobile ? { position: 'absolute', inset: 0, zIndex: 30, background: 'var(--bg2)', display: 'flex', flexDirection: 'column' }
-        : { width: 380, flexShrink: 0, borderLeft: '1px solid var(--border)', background: 'var(--bg2)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        : { width, flexShrink: 0, borderLeft: '1px solid var(--border)', background: 'var(--bg2)', display: 'flex', flexDirection: 'column', minHeight: 0, position: 'relative' }}>
+      {!mobile && <ResizeHandle width={width} onWidth={setWidth} limits={limits} edge="left" label={`Resize the ${title} panel`} testId="chat-panel" />}
       <header style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderBottom: '1px solid var(--border)', minHeight: 58, boxSizing: 'border-box' }}>
         {Icon && <Icon size={17} style={{ color: BLUE, flexShrink: 0 }} />}
         <div style={{ minWidth: 0, flex: 1 }}>
