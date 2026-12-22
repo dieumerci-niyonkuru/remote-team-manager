@@ -1,6 +1,6 @@
 import {
   CheckSquare, FolderKanban, Users, StickyNote, BookOpen, FileText, MessageSquare, Hash,
-  LayoutGrid, User, Lock, Bell, Palette, Settings, HelpCircle,
+  LayoutGrid, User, Lock, Bell, Palette, Settings, HelpCircle, Trash2,
 } from 'lucide-react';
 import { format, isPast, isToday, isTomorrow } from 'date-fns';
 import { NAV_SECTIONS } from '../components/layout/navConfig';
@@ -42,6 +42,7 @@ export const looksLikeQuestion = (q) => {
 
 // Every sidebar page, plus settings tabs and a few pages that live elsewhere.
 const EXTRA_PAGES = [
+  { to: '/trash', label: 'Trash', desc: 'Restore deleted projects, tasks, wiki pages and notes', Icon: Trash2, words: 'deleted delete restore recycle bin undo removed' },
   { to: '/settings?tab=profile', label: 'Profile settings', desc: 'Your name, photo and bio', Icon: User, words: 'account photo avatar picture name bio' },
   { to: '/settings?tab=security', label: 'Password and security', desc: 'Change your password', Icon: Lock, words: 'password login sign in' },
   { to: '/settings?tab=notifications', label: 'Notification settings', desc: 'Choose what you’re told about', Icon: Bell, words: 'alerts email notify' },

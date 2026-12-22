@@ -155,6 +155,7 @@ const FAQ_ITEMS = [
   { q: 'Can I use RemoTeam on mobile?', a: 'Yes. RemoTeam works in the web browser on phones, tablets and computers. There is no app to install.' },
   { q: 'Does RemoTeam support multiple languages?', a: 'Yes. The language menu offers about 20 languages, including English, French, Kinyarwanda, Kiswahili, Spanish, Portuguese and Arabic. They are translated by Google Translate, which sends the page text to Google.' },
   { q: 'Can I integrate with tools I already use?', a: 'A few. From Connected Apps you can post updates to Slack, send them by email or to your own system with a webhook (which also works with Zapier or Make), and link GitHub, Notion or Google Drive.' },
+  { q: 'I deleted something by mistake. Can I get it back?', a: 'Yes, for 30 days. Deleted projects, tasks, wiki pages and notes go to the Trash: open it from Quick Tools at the bottom of the sidebar, or search for Trash. The person who deleted something, or a workspace owner or admin, can restore it. After 30 days it is deleted for good.' },
   { q: 'How do I get help if I\'m stuck?', a: 'Ask RemoTeam AI from the button at the top of any page, open a ticket in the Help Desk, or email or call us.' },
 ];
 

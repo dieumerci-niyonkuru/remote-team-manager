@@ -7,6 +7,9 @@ from .models import WikiArticle, WikiRevision
 from .serializers import WikiArticleSerializer, WikiRevisionSerializer
 from .permissions import IsEditorOrOwner
 from apps.workspaces.models import Workspace
+from apps.trash.service import trash_article
+
+PAGE_TRASHED = 'Moved to the Trash. It can be restored from there for 30 days.'
 
 
 class WikiArticleViewSet(viewsets.ModelViewSet):
@@ -15,6 +18,13 @@ class WikiArticleViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = WikiArticle.objects.filter(workspace__members=self.request.user)
+        # ?workspace= keeps the list to one workspace, the one being looked at.
+        workspace = self.request.query_params.get('workspace')
+        if workspace:
+            try:
+                qs = qs.filter(workspace_id=int(workspace))
+            except (TypeError, ValueError):
+                return qs.none()
         q = self.request.query_params.get('q')
         if q:
             qs = qs.filter(title__icontains=q) | qs.filter(content__icontains=q)
@@ -26,6 +36,11 @@ class WikiArticleViewSet(viewsets.ModelViewSet):
         if workspace_id:
             get_object_or_404(Workspace, id=workspace_id, members=self.request.user)
         serializer.save(author=self.request.user)
+
+    def destroy(self, request, *args, **kwargs):
+        article = self.get_object()
+        trash_article(article, request.user)
+        return Response({'data': None, 'message': PAGE_TRASHED}, status=status.HTTP_200_OK)
 
     def perform_update(self, serializer):
         instance = serializer.save()

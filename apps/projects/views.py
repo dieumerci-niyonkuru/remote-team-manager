@@ -8,6 +8,24 @@ from .models import Project, Task, Subtask, Comment, Suggestion, Reaction
 from .serializers import ProjectSerializer, TaskSerializer, SubtaskSerializer, CommentSerializer, SuggestionSerializer, ReactionSerializer
 from apps.timetracking.models import TimeLog
 from apps.timetracking.serializers import TimeLogSerializer
+from apps.trash.service import move_to_trash
+
+PROJECT_TRASHED = 'Moved to the Trash with its tasks. It can be restored from there for 30 days.'
+TASK_TRASHED = 'Moved to the Trash. It can be restored from there for 30 days.'
+
+
+def broadcast_task(task, action):
+    """Tell open task boards in the workspace that a task changed."""
+    try:
+        from channels.layers import get_channel_layer
+        from asgiref.sync import async_to_sync
+        async_to_sync(get_channel_layer().group_send)(
+            f'tasks_{task.project.workspace_id}',
+            {'type': 'task_update', 'action': action, 'task': TaskSerializer(task).data},
+        )
+    except Exception:
+        pass
+
 
 class ProjectViewSet(viewsets.ModelViewSet):
     serializer_class = ProjectSerializer
@@ -55,6 +73,11 @@ class ProjectViewSet(viewsets.ModelViewSet):
             'data': serializer.data,
             'message': 'Project retrieved successfully.'
         })
+
+    def destroy(self, request, *args, **kwargs):
+        project = self.get_object()
+        move_to_trash(project, request.user)
+        return Response({'data': None, 'message': PROJECT_TRASHED}, status=status.HTTP_200_OK)
 
     def perform_create(self, serializer):
         project = serializer.save(created_by=self.request.user)
@@ -143,11 +166,8 @@ class TaskViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
-        workspace_id = instance.project.workspace.id
-        task_id = instance.id
-        instance.delete()
-        self._broadcast_delete(workspace_id, task_id)
-        return Response({'message': 'Task deleted successfully.'}, status=status.HTTP_200_OK)
+        move_to_trash(instance, request.user)  # boards hear about it from the post_save signal
+        return Response({'data': None, 'message': TASK_TRASHED}, status=status.HTTP_200_OK)
 
     def perform_create(self, serializer):
         task = serializer.save(created_by=self.request.user)
@@ -182,34 +202,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         except Exception: pass
 
     def _broadcast(self, task, action):
-        try:
-            from channels.layers import get_channel_layer
-            from asgiref.sync import async_to_sync
-            channel_layer = get_channel_layer()
-            async_to_sync(channel_layer.group_send)(
-                f'tasks_{task.project.workspace.id}',
-                {
-                    'type': 'task_update',
-                    'action': action,
-                    'task': TaskSerializer(task).data
-                }
-            )
-        except Exception: pass
-
-    def _broadcast_delete(self, workspace_id, task_id):
-        try:
-            from channels.layers import get_channel_layer
-            from asgiref.sync import async_to_sync
-            channel_layer = get_channel_layer()
-            async_to_sync(channel_layer.group_send)(
-                f'tasks_{workspace_id}',
-                {
-                    'type': 'task_update',
-                    'action': 'deleted',
-                    'task_id': task_id
-                }
-            )
-        except Exception: pass
+        broadcast_task(task, action)
 
     @action(detail=True, methods=['get', 'post'])
     def subtasks(self, request, pk=None):

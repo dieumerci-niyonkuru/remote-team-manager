@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import useLinkParam from '../hooks/useLinkParam';
 import { wiki, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
+import { movedToTrash } from '../utils/trashToast';
 import { getT } from '../i18n';
 import { format } from 'date-fns';
 import {
@@ -14,6 +16,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
+import { Modal } from '../components/common/Modal';
 
 const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' };
 const miniCard = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '10px 14px' };
@@ -43,7 +46,10 @@ const CATEGORY_ICONS = {
 export default function Wiki() {
   const { activeWorkspace, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
+  const navigate = useNavigate();
   const [articles, setArticles] = useState([]);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [view, setView] = useState('list');
@@ -68,7 +74,7 @@ export default function Wiki() {
   const load = async () => {
     setLoading(true);
     try {
-      const res = await wiki.list(search || undefined);
+      const res = await wiki.list(search || undefined, activeWorkspace?.id);
       setArticles(unwrapData(res));
     } catch {
       setDemoMode(true);
@@ -85,7 +91,7 @@ export default function Wiki() {
   const handleSearch = async (val) => {
     setSearch(val);
     if (!val.trim()) { load(); return; }
-    try { const res = await wiki.list(val); setArticles(unwrapData(res)); } catch { toast.error('Search failed'); }
+    try { const res = await wiki.list(val, activeWorkspace?.id); setArticles(unwrapData(res)); } catch { toast.error('Search failed'); }
   };
 
   const toggleBookmark = (id) => {
@@ -143,7 +149,7 @@ export default function Wiki() {
       setArticleDetail(a);
       setView('detail');
     } catch {
-      toast.error('That wiki page can’t be found. It may have been deleted.');
+      toast.error('That wiki page can’t be found. If it was deleted, look in the Trash.');
     }
   }, !!activeWorkspace);
 
@@ -185,20 +191,27 @@ export default function Wiki() {
     } catch { toast.error(editing ? 'Failed to update' : 'Failed to create'); } finally { setSaving(false); }
   };
 
-  const handleDelete = async (id) => {
-    if (!confirm('Delete this article?')) return;
+  const handleDelete = async () => {
+    const target = deleteTarget;
+    if (!target) return;
+    const leave = () => { if (view === 'detail') { setView('list'); setActiveArticle(null); setArticleDetail(null); } };
     if (demoMode) {
-      setArticles(prev => prev.filter(a => a.id !== id));
-      if (view === 'detail') { setView('list'); setActiveArticle(null); setArticleDetail(null); }
+      setArticles(prev => prev.filter(a => a.id !== target.id));
+      setDeleteTarget(null);
+      leave();
       toast.success('Article deleted');
       return;
     }
+    setDeleting(true);
     try {
-      await wiki.delete(id);
-      toast.success('Article deleted');
-      if (view === 'detail') { setView('list'); setActiveArticle(null); setArticleDetail(null); }
-      load();
-    } catch { toast.error('Failed to delete'); }
+      await wiki.delete(target.id);
+      setDeleteTarget(null);
+      setArticles(prev => prev.filter(a => a.id !== target.id));
+      movedToTrash({ wid: activeWorkspace?.id, kind: 'wiki', id: target.id, title: target.title, onUndone: load, navigate });
+      leave();
+    } catch (err) {
+      toast.error(err?.response?.status === 403 ? 'Only the person who wrote this page, or an owner or admin, can delete it.' : 'Couldn’t delete the page. Try again.');
+    } finally { setDeleting(false); }
   };
 
   const openRevisions = async (articleId) => {
@@ -243,10 +256,10 @@ export default function Wiki() {
           <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
             {[
               { label: 'Articles', value: articles.length, icon: <FileText size={12} />, color: 'var(--brand)' },
-              { label: 'Total Views', value: stats.totalViews, icon: <Eye size={12} />, color: '#8b5cf6' },
-              { label: 'Categories', value: stats.catCount, icon: <Tag size={12} />, color: '#f59e0b' },
-              { label: 'Contributors', value: stats.authCount, icon: <Users size={12} />, color: '#10b981' },
-              { label: 'Bookmarked', value: stats.bookmarkCount, icon: <Bookmark size={12} />, color: '#ec4899' },
+              { label: 'Total Views', value: stats.totalViews, icon: <Eye size={12} />, color: '#1565C0' },
+              { label: 'Categories', value: stats.catCount, icon: <Tag size={12} />, color: '#2196F3' },
+              { label: 'Contributors', value: stats.authCount, icon: <Users size={12} />, color: '#0D47A1' },
+              { label: 'Bookmarked', value: stats.bookmarkCount, icon: <Bookmark size={12} />, color: '#42A5F5' },
             ].map((s, i) => (
               <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
                 <span style={{ color: s.color }}>{s.icon}</span>
@@ -308,7 +321,7 @@ export default function Wiki() {
                 const isBookmarked = bookmarks.includes(a.id);
                 return (
                   <div key={a.id || i} onClick={() => openArticle(a)}
-                    style={{ ...cardBase, cursor: 'pointer', transition: 'all 0.2s', position: 'relative', borderLeft: a.category ? `3px solid ${a.category === 'engineering' ? '#3b82f6' : a.category === 'design' ? '#8b5cf6' : a.category === 'api' ? '#f59e0b' : 'var(--brand)'}` : undefined }}
+                    style={{ ...cardBase, cursor: 'pointer', transition: 'all 0.2s', position: 'relative', borderLeft: a.category ? `3px solid ${a.category === 'engineering' ? '#1565C0' : a.category === 'design' ? '#42A5F5' : a.category === 'api' ? '#0D47A1' : 'var(--brand)'}` : undefined }}
                     onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.06)'; }}
                     onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = 'none'; }}>
                     <div style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', marginBottom: 8 }}>
@@ -317,8 +330,8 @@ export default function Wiki() {
                         <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.title}</h3>
                       </div>
                       <button onClick={e => { e.stopPropagation(); toggleBookmark(a.id); }}
-                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4, color: isBookmarked ? '#ec4899' : 'var(--text3)', flexShrink: 0 }}>
-                        {isBookmarked ? <BookMarked size={14} fill="#ec4899" /> : <Bookmark size={14} />}
+                        style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4, color: isBookmarked ? '#1976D2' : 'var(--text3)', flexShrink: 0 }}>
+                        {isBookmarked ? <BookMarked size={14} fill="#1976D2" /> : <Bookmark size={14} />}
                       </button>
                     </div>
                     <p style={{ fontSize: 12, color: 'var(--text3)', margin: '0 0 10px', lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
@@ -353,7 +366,7 @@ export default function Wiki() {
                 const isBookmarked = bookmarks.includes(a.id);
                 return (
                   <div key={a.id || i} onClick={() => openArticle(a)}
-                    style={{ ...cardBase, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14, transition: 'all 0.15s', borderLeft: a.category ? `3px solid ${a.category === 'engineering' ? '#3b82f6' : a.category === 'design' ? '#8b5cf6' : 'var(--brand)'}` : undefined }}
+                    style={{ ...cardBase, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 14, transition: 'all 0.15s', borderLeft: a.category ? `3px solid ${a.category === 'engineering' ? '#1565C0' : a.category === 'design' ? '#42A5F5' : 'var(--brand)'}` : undefined }}
                     onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
                     onMouseLeave={e => e.currentTarget.style.background = 'var(--bg2)'}>
                     <FileText size={16} style={{ color: 'var(--brand)', flexShrink: 0 }} />
@@ -370,8 +383,8 @@ export default function Wiki() {
                       <span>{a.updated_at ? format(new Date(a.updated_at), 'MMM d') : '—'}</span>
                     </div>
                     <button onClick={e => { e.stopPropagation(); toggleBookmark(a.id); }}
-                      style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4, color: isBookmarked ? '#ec4899' : 'var(--text3)', flexShrink: 0 }}>
-                      {isBookmarked ? <BookMarked size={13} fill="#ec4899" /> : <Bookmark size={13} />}
+                      style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4, color: isBookmarked ? '#1976D2' : 'var(--text3)', flexShrink: 0 }}>
+                      {isBookmarked ? <BookMarked size={13} fill="#1976D2" /> : <Bookmark size={13} />}
                     </button>
                     <ChevronRight size={14} style={{ color: 'var(--text3)', flexShrink: 0 }} />
                   </div>
@@ -412,8 +425,8 @@ export default function Wiki() {
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                  <button onClick={() => toggleBookmark(articleDetail.id)} style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg3)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: bookmarks.includes(articleDetail.id) ? '#ec4899' : 'var(--text3)' }} title="Bookmark">
-                    {bookmarks.includes(articleDetail.id) ? <BookMarked size={14} fill="#ec4899" /> : <Bookmark size={14} />}
+                  <button onClick={() => toggleBookmark(articleDetail.id)} style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg3)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: bookmarks.includes(articleDetail.id) ? '#1976D2' : 'var(--text3)' }} title="Bookmark">
+                    {bookmarks.includes(articleDetail.id) ? <BookMarked size={14} fill="#1976D2" /> : <Bookmark size={14} />}
                   </button>
                   <button onClick={() => handleCopyLink(articleDetail)} style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg3)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--text3)' }} title="Copy link">
                     <Copy size={14} />
@@ -424,7 +437,7 @@ export default function Wiki() {
                   <button onClick={() => openEdit(articleDetail)} style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg3)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--brand)' }} title="Edit">
                     <Edit3 size={14} />
                   </button>
-                  <button onClick={() => handleDelete(articleDetail.id)} style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg3)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--danger)' }} title="Delete">
+                  <button onClick={() => setDeleteTarget(articleDetail)} aria-label="Delete this page" data-wiki-delete style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--bg3)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--danger)' }} title="Delete">
                     <Trash2 size={14} />
                   </button>
                 </div>
@@ -543,6 +556,13 @@ export default function Wiki() {
             </div>
           </div>
         </div>
+      )}
+
+      {deleteTarget && (
+        <Modal isOpen onClose={() => !deleting && setDeleteTarget(null)} title="Delete page?" size="sm"
+          footer={<div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><Button variant="ghost" onClick={() => setDeleteTarget(null)} disabled={deleting}>Cancel</Button><Button variant="danger" onClick={handleDelete} loading={deleting}>Move to Trash</Button></div>}>
+          <p style={{ fontSize: 13.5, color: 'var(--text)', margin: 0, lineHeight: 1.5 }} data-delete-note><strong>{deleteTarget.title || 'This page'}</strong> moves to the Trash, with its history. It can be restored from there for 30 days. Pages inside it move up one level.</p>
+        </Modal>
       )}
     </div>
   );

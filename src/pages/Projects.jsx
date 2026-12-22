@@ -2,7 +2,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { proj, task, ws, unwrapData } from '../services/api';
 import { useStore } from '../store';
 import useLinkParam from '../hooks/useLinkParam';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { movedToTrash } from '../utils/trashToast';
 import { getT } from '../i18n';
 import { format, differenceInDays, isPast } from 'date-fns';
 import {
@@ -61,6 +63,7 @@ function ProgressBar({ value, size = 'md', color }) {
 export default function Projects() {
   const { activeWorkspace, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
+  const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -105,7 +108,7 @@ export default function Projects() {
   }, [linkedProject, projects, loading]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!linkedProject) return undefined;
-    const t = setTimeout(() => { setLinkedProject(null); toast.error('That project can’t be found. It may have been deleted.'); }, 8000);
+    const t = setTimeout(() => { setLinkedProject(null); toast.error('That project can’t be found. If it was deleted, look in the Trash.'); }, 8000);
     return () => clearTimeout(t);
   }, [linkedProject]);
 
@@ -239,11 +242,11 @@ export default function Projects() {
     setDeleting(true);
     try {
       await proj.delete(activeWorkspace.id, deleteTarget.id);
-      toast.success('Project deleted');
+      movedToTrash({ wid: activeWorkspace.id, kind: 'project', id: deleteTarget.id, title: deleteTarget.name, onUndone: loadProjects, navigate });
       setProjects(prev => prev.filter(p => p.id !== deleteTarget.id));
       setDeleteTarget(null);
       if (expandedId === deleteTarget.id) setExpandedId(null);
-    } catch { toast.error('Failed to delete project'); }
+    } catch (err) { toast.error(err?.response?.data?.detail || 'Couldn’t delete the project. Try again.'); }
     finally { setDeleting(false); }
   };
 
@@ -385,9 +388,9 @@ export default function Projects() {
       )}
 
       {deleteTarget && (
-        <Modal isOpen onClose={() => setDeleteTarget(null)} title="Delete Project"
-          footer={<div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><Button variant="ghost" onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="danger" onClick={handleDelete} loading={deleting}>Delete</Button></div>}>
-          <p style={{ fontSize: 13, color: 'var(--text2)', margin: 0 }}>Are you sure you want to delete <strong>{deleteTarget.name}</strong>? This action cannot be undone.</p>
+        <Modal isOpen onClose={() => setDeleteTarget(null)} title="Delete project?"
+          footer={<div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><Button variant="ghost" onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="danger" onClick={handleDelete} loading={deleting}>Move to Trash</Button></div>}>
+          <p style={{ fontSize: 13.5, color: 'var(--text)', margin: 0, lineHeight: 1.5 }} data-delete-note><strong>{deleteTarget.name}</strong> and its tasks move to the Trash. Anyone who can delete projects can restore them from there for 30 days.</p>
         </Modal>
       )}
 
@@ -449,7 +452,7 @@ function ProjectCard({ project: p, starred, onToggleStar, onEdit, onDelete, onCy
           )}
         </div>
         <div style={{ position: 'relative' }}>
-          <button onClick={() => setShowMenu(!showMenu)} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', display: 'flex', borderRadius: 6 }}
+          <button type="button" onClick={() => setShowMenu(!showMenu)} aria-label={`More for ${p.name}`} aria-expanded={showMenu} data-project-menu={p.id} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', display: 'flex', borderRadius: 6 }}
             onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
             <MoreHorizontal size={16} />
           </button>
@@ -460,11 +463,11 @@ function ProjectCard({ project: p, starred, onToggleStar, onEdit, onDelete, onCy
                 { label: 'Edit', icon: Pencil, action: () => onEdit(p) },
                 { label: 'Duplicate', icon: Copy, action: () => onDuplicate(p) },
                 { label: 'Change Status', icon: Play, action: () => onCycleStatus(p) },
-                { label: 'Delete', icon: Trash2, action: () => onDelete(p), danger: true },
+                { label: 'Move to Trash', icon: Trash2, action: () => onDelete(p), danger: true },
               ].map((item, i) => (
-                <button key={i} onClick={() => { item.action(); setShowMenu(false); }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px', background: 'none', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 600, color: item.danger ? '#ef4444' : 'var(--text)', transition: '0.15s', textAlign: 'left' }}
-                  onMouseEnter={e => { e.currentTarget.style.background = item.danger ? 'rgba(239,68,68,0.08)' : 'var(--bg3)'; }}
+                <button key={i} type="button" onClick={() => { item.action(); setShowMenu(false); }} data-project-action={item.label}
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px', background: 'none', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 600, color: item.danger ? '#C62828' : 'var(--text)', transition: '0.15s', textAlign: 'left' }}
+                  onMouseEnter={e => { e.currentTarget.style.background = item.danger ? 'rgba(198,40,40,0.08)' : 'var(--bg3)'; }}
                   onMouseLeave={e => { e.currentTarget.style.background = 'none'; }}>
                   <item.icon size={13} /> {item.label}
                 </button>
@@ -557,12 +560,12 @@ function ProjectListItem({ project: p, starred, onToggleStar, onEdit, onDelete, 
         <span style={{ fontSize: 11, fontWeight: 700, color: progress === 100 ? '#10b981' : 'var(--text3)', minWidth: 32, textAlign: 'right' }}>{progress}%</span>
         <span className="hidden sm:inline" style={{ fontSize: 11, color: 'var(--text3)', flexShrink: 0 }}>{p.task_count ?? 0} tasks</span>
         <span className="hidden md:inline" style={{ fontSize: 11, color: 'var(--text3)', flexShrink: 0 }}>{format(new Date(p.created_at), 'MMM d, yyyy')}</span>
-        <button onClick={e => { e.stopPropagation(); onEdit(p); }} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', display: 'flex', borderRadius: 6, transition: 'color 0.15s' }}
+        <button type="button" onClick={e => { e.stopPropagation(); onEdit(p); }} aria-label={`Edit ${p.name}`} title="Edit" style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', display: 'flex', borderRadius: 6, transition: 'color 0.15s' }}
           onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
           <Pencil size={14} />
         </button>
-        <button onClick={e => { e.stopPropagation(); onDelete(p); }} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', display: 'flex', borderRadius: 6, transition: 'color 0.15s' }}
-          onMouseEnter={e => { e.currentTarget.style.color = '#ef4444'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
+        <button type="button" onClick={e => { e.stopPropagation(); onDelete(p); }} aria-label={`Delete ${p.name}`} title="Move to Trash" style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', display: 'flex', borderRadius: 6, transition: 'color 0.15s' }}
+          onMouseEnter={e => { e.currentTarget.style.color = '#C62828'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
           <Trash2 size={14} />
         </button>
         {isExpanded ? <ChevronDown size={14} style={{ color: 'var(--text3)', flexShrink: 0 }} /> : <ChevronRight size={14} style={{ color: 'var(--text3)', flexShrink: 0 }} />}

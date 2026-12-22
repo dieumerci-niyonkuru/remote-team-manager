@@ -250,6 +250,16 @@ export const automation = {
   delete: id => api.delete(`/automation-rules/${id}/`),
 };
 
+// Trash: deleted projects, tasks and wiki pages wait here for 30 days, then
+// they're deleted for good. kind is 'project', 'task' or 'wiki'. (Deleted
+// notes are private, so they stay in the notes trash below.)
+export const trash = {
+  list: wid => api.get('/trash/', { params: { workspace: wid } }),
+  restore: (wid, kind, id) => api.post('/trash/restore/', { workspace: wid, kind, id }),
+  remove: (wid, kind, id) => api.post('/trash/delete/', { workspace: wid, kind, id }),
+  empty: wid => api.post('/trash/empty/', { workspace: wid }),
+};
+
 // Notepad: your own notes, optionally shared with the workspace to read.
 export const notes = {
   list: (wid, params = {}) => api.get('/notes/', { params: { workspace: wid, ...params } }),
@@ -358,7 +368,8 @@ export const integrations = {
 };
 
 export const wiki = {
-  list: q => api.get('/wiki-articles/', { params: q ? { q } : {} }),
+  // wid keeps the list to one workspace (without it, every workspace you're in).
+  list: (q, wid) => api.get('/wiki-articles/', { params: { ...(q ? { q } : {}), ...(wid ? { workspace: wid } : {}) } }),
   get: id => api.get(`/wiki-articles/${id}/`),
   create: d => api.post('/wiki-articles/', d),
   update: (id, d) => api.patch(`/wiki-articles/${id}/`, d),

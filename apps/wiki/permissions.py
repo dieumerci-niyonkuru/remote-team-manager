@@ -1,5 +1,7 @@
 from rest_framework import permissions
 
+from apps.workspaces.models import WorkspaceMember
+
 class IsEditorOrOwner(permissions.BasePermission):
     """Allow access if user is editor role or the owner of the object.
 
@@ -28,6 +30,11 @@ class IsEditorOrOwner(permissions.BasePermission):
             return True
         # Check ownership (obj may be WikiArticle or WikiRevision)
         author = getattr(obj, "author", None)
-        if author:
-            return author.id == request.user.id
+        if author and author.id == request.user.id:
+            return True
+        # Workspace owners and admins look after every page in their workspace.
+        workspace_id = getattr(obj, "workspace_id", None) or getattr(getattr(obj, "article", None), "workspace_id", None)
+        if workspace_id:
+            return WorkspaceMember.objects.filter(
+                workspace_id=workspace_id, user=request.user, role__in=("owner", "manager")).exists()
         return False

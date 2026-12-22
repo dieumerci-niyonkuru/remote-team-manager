@@ -114,6 +114,7 @@ INSTALLED_APPS = [
     'apps.recruitment',
     'apps.polls',
     'apps.surveys',
+    'apps.trash',
 ]
 
 # =========================

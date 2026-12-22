@@ -25,6 +25,8 @@ urlpatterns = [
     path('', include('apps.workplans.urls')),
     # Notepad — /api/notes/
     path('', include('apps.notes.urls')),
+    # Trash: deleted projects, tasks and wiki pages, kept 30 days — /api/trash/
+    path('', include('apps.trash.urls')),
     # Game Room — /api/games/summary|leaderboard|scores|settings|prefs/
     path('', include('apps.games.urls')),
     # Polls: quick team votes — /api/polls/

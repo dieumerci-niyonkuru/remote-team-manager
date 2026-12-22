@@ -34,6 +34,9 @@ def _stash_old_task_status(sender, instance, **kwargs):
 def broadcast_task_update(sender, instance, created, **kwargs):
     try:
         workspace_id = instance.project.workspace_id
+        if instance.trashed_at:  # moved to the Trash: gone, as far as boards know
+            _broadcast(workspace_id, {'action': 'deleted', 'task_id': instance.id})
+            return
         from .serializers import TaskSerializer
         _broadcast(workspace_id, {
             'action': 'created' if created else 'updated',

@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import useLinkParam from '../hooks/useLinkParam';
 import toast from 'react-hot-toast';
+import { movedToTrash } from '../utils/trashToast';
 import { getT } from '../i18n';
 import { format, isPast, isToday, differenceInDays, formatDistanceToNow, addDays, startOfDay, differenceInCalendarDays } from 'date-fns';
 import {
@@ -103,7 +104,10 @@ export default function Tasks() {
     if (found) { setShowDetail(found); return; }
     api.get(`/tasks/${linkedTaskId}/`)
       .then(res => { const d = unwrapData(res); if (d?.id) setShowDetail(d); })
-      .catch(() => toast.error("That task can't be found. It may have been deleted."));
+      .catch(() => {
+        toast.error('That task can’t be found. If it was deleted, look in the Trash.');
+        navigate('/tasks', { replace: true });
+      });
   }, [linkedTaskId, loading]); // eslint-disable-line react-hooks/exhaustive-deps
   const closeDetail = () => {
     setShowDetail(null);
@@ -144,10 +148,10 @@ export default function Tasks() {
     }
     try {
       await task.delete(activeWorkspace.id, deleteTarget.project?.id, deleteTarget.id);
-      toast.success('Task deleted');
+      movedToTrash({ wid: activeWorkspace.id, kind: 'task', id: deleteTarget.id, title: deleteTarget.title, onUndone: loadTasks, navigate });
       setTasks(prev => prev.filter(t => t.id !== deleteTarget.id));
       setDeleteTarget(null);
-    } catch { toast.error('Failed to delete task'); }
+    } catch (err) { toast.error(err?.response?.data?.detail || 'Couldn’t delete the task. Try again.'); }
     finally { setDeleting(false); }
   };
 
@@ -337,9 +341,9 @@ export default function Tasks() {
       )}
 
       {deleteTarget && (
-        <Modal isOpen onClose={() => setDeleteTarget(null)} title="Delete Task"
-          footer={<div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><Button variant="ghost" onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="danger" onClick={handleDelete} loading={deleting}>Delete</Button></div>}>
-          <p style={{ fontSize: 13, color: 'var(--text2)', margin: 0 }}>Are you sure you want to delete <strong>{deleteTarget.title}</strong>?</p>
+        <Modal isOpen onClose={() => setDeleteTarget(null)} title="Delete task?"
+          footer={<div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><Button variant="ghost" onClick={() => setDeleteTarget(null)}>Cancel</Button><Button variant="danger" onClick={handleDelete} loading={deleting}>Move to Trash</Button></div>}>
+          <p style={{ fontSize: 13.5, color: 'var(--text)', margin: 0, lineHeight: 1.5 }} data-delete-note><strong>{deleteTarget.title}</strong> moves to the Trash, with its subtasks and comments. It can be restored from there for 30 days.</p>
         </Modal>
       )}
 
@@ -403,12 +407,12 @@ function TaskRow({ task: t, selected, onToggleSelect, onCycleStatus, onEdit, onD
         <Badge variant={cfg.variant} size="xs">{cfg.label}</Badge>
       </button>
 
-      <button onClick={() => onEdit(t)} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', borderRadius: 6, display: 'flex', transition: 'color 0.15s' }}
+      <button type="button" onClick={() => onEdit(t)} aria-label={`Edit ${t.title}`} title="Edit" style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', borderRadius: 6, display: 'flex', transition: 'color 0.15s' }}
         onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
         <Pencil size={13} />
       </button>
-      <button onClick={() => onDelete(t)} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', borderRadius: 6, display: 'flex', transition: 'color 0.15s' }}
-        onMouseEnter={e => { e.currentTarget.style.color = '#ef4444'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
+      <button type="button" onClick={() => onDelete(t)} aria-label={`Delete ${t.title}`} title="Move to Trash" data-task-delete={t.id} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', borderRadius: 6, display: 'flex', transition: 'color 0.15s' }}
+        onMouseEnter={e => { e.currentTarget.style.color = '#C62828'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
         <Trash2 size={13} />
       </button>
     </div>

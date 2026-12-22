@@ -75,6 +75,7 @@ const AssetInventory  = React.lazy(() => import('./pages/AssetInventory'))
 const LeaveTracker    = React.lazy(() => import('./pages/LeaveTracker'))
 const Feedback360     = React.lazy(() => import('./pages/Feedback360'))
 const OrgChart        = React.lazy(() => import('./pages/OrgChart'))
+const Trash           = React.lazy(() => import('./pages/Trash'))
 const BrandKit        = React.lazy(() => import('./pages/BrandKit'))
 const TeamDirectory   = React.lazy(() => import('./pages/TeamDirectory'))
 const TravelPlanner   = React.lazy(() => import('./pages/TravelPlanner'))
@@ -168,6 +169,7 @@ function RouterContent() {
             <Route path="/hr" element={<Protected><HR /></Protected>} />
             <Route path="/jobs" element={<Protected><HR /></Protected>} />
             <Route path="/files" element={<Protected><Files /></Protected>} />
+            <Route path="/trash" element={<Protected><Trash /></Protected>} />
             <Route path="/ai" element={<Protected><AIAssistant /></Protected>} />
             <Route path="/automations" element={<Protected><Automations /></Protected>} />
             <Route path="/wiki" element={<Protected><Wiki /></Protected>} />

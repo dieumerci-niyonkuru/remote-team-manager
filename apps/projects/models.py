@@ -2,6 +2,21 @@ from django.db import models
 from django.conf import settings
 from apps.workspaces.models import Workspace
 
+
+# Deleting a project or a task moves it to the Trash for 30 days (apps/trash).
+# `objects` leaves out what's in the Trash, so every list, count and search
+# stops showing it at once; `everything` still sees it.
+class LiveProjectManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(trashed_at__isnull=True)
+
+
+class LiveTaskManager(models.Manager):
+    """Tasks not in the Trash, whose project isn't in the Trash either."""
+    def get_queryset(self):
+        return super().get_queryset().filter(trashed_at__isnull=True, project__trashed_at__isnull=True)
+
+
 class Project(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
@@ -11,6 +26,11 @@ class Project(models.Model):
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    trashed_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    trashed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+
+    objects = LiveProjectManager()
+    everything = models.Manager()
 
 class Task(models.Model):
     STATUS_CHOICES = (
@@ -36,6 +56,11 @@ class Task(models.Model):
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='created_tasks')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    trashed_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    trashed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+
+    objects = LiveTaskManager()
+    everything = models.Manager()
 
     @property
     def progress(self):

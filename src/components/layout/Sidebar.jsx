@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import * as tokens from '../../styles/tokens';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../../store';
+import { auth } from '../../services/api';
+import toast from 'react-hot-toast';
 import { useUIStore } from '../../store/uiStore';
 import { getT } from '../../i18n';
 import CreateWorkspaceModal from '../workspaces/CreateWorkspaceModal';
@@ -52,8 +54,16 @@ function CollapsibleSection({ id, title, children, collapsed, containsActive = f
 }
 
 export default function Sidebar() {
-  const { workspaces, activeWorkspace, setActiveWorkspace, user, status, isSyncing, lang = 'en' } = useStore();
+  const { workspaces, activeWorkspace, setActiveWorkspace, user, status, isSyncing, lang = 'en', logout } = useStore();
   const navigate = useNavigate();
+  // The same sign out as the user menu: the server forgets the refresh
+  // token, then the app forgets the user.
+  const signOut = async () => {
+    try { await auth.logout(localStorage.getItem('rtm_refresh')); } catch { /* signed out here anyway */ }
+    logout();
+    toast.success('Signed out successfully');
+    navigate('/login');
+  };
   const { mobileSidebarOpen: mobileOpen, setMobileSidebarOpen: setMobileOpen } = useUIStore();
   const t = getT(lang || 'en');
   const [collapsed, setCollapsed] = useState(false);
@@ -275,27 +285,22 @@ export default function Sidebar() {
               ))}
             </div>
             <div style={{ padding: '4px 6px 8px', borderTop: '1px solid var(--border)' }}>
-              {[
-                { icon: <Trash2 size={15} />, label: 'Trash', to: '/files' },
-                { icon: <LogOut size={15} />, label: 'Log out', action: 'logout' },
-              ].map(item => (
-                <button key={item.label}
-                  onClick={() => {
-                    setShowQuickTools(false);
-                    if (item.action === 'logout') {
-                      localStorage.removeItem('rtm_access');
-                      localStorage.removeItem('rtm_refresh');
-                      window.location.href = '/';
-                    }
-                  }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderRadius: 8, fontSize: 13, fontWeight: 500, color: item.action === 'logout' ? '#ef4444' : 'var(--text2)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', width: '100%', textAlign: 'left', transition: 'background 0.15s' }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                >
-                  <span style={{ color: item.action === 'logout' ? '#ef4444' : 'var(--text3)' }}>{item.icon}</span>
-                  {item.label}
-                </button>
-              ))}
+              <NavLink to="/trash" onClick={() => setShowQuickTools(false)} data-quick-trash
+                style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderRadius: 8, fontSize: 13, fontWeight: 500, color: 'var(--text2)', textDecoration: 'none', transition: 'background 0.15s' }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+              >
+                <span style={{ color: 'var(--text3)' }}><Trash2 size={15} /></span>
+                Trash
+              </NavLink>
+              <button type="button" onClick={() => { setShowQuickTools(false); signOut(); }}
+                style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderRadius: 8, fontSize: 13, fontWeight: 500, color: '#C62828', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', width: '100%', textAlign: 'left', transition: 'background 0.15s' }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+              >
+                <span style={{ color: '#C62828' }}><LogOut size={15} /></span>
+                Log out
+              </button>
             </div>
           </div>
         )}
