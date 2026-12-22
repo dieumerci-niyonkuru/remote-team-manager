@@ -1652,3 +1652,11 @@ p, span, a, label {
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* File viewer (components/chat/FileViewer.jsx): on phones the arrows float
+   over the file so it gets the whole width. */
+@media (max-width: 560px) {
+  .fv-arrow { position: absolute !important; top: 50%; transform: translateY(-50%); z-index: 2; width: 38px !important; height: 38px !important; background: rgba(6,14,30,0.7) !important; }
+  .fv-arrow.fv-prev { left: 6px; }
+  .fv-arrow.fv-next { right: 6px; }
+}

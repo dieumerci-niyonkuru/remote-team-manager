@@ -146,6 +146,8 @@ export const chat = {
   // Files, links or pins from every conversation you're in: kind is files, links or pins.
   shared: (wid, kind, params = {}) => api.get('/messages/shared/', { params: { workspace: wid, kind, ...params } }),
   forward: (msgId, roomId, comment) => api.post(`/messages/${msgId}/forward/`, { room: roomId, comment }),
+  // The preview card of a link in a message: {url, title, description, image, site_name} or null.
+  preview: (msgId, url) => api.get(`/messages/${msgId}/preview/`, { params: { url } }),
   markUnread: (channelId, messageId) => api.post(`/channels/${channelId}/unread/`, { message_id: messageId }),
   deleteChannel: id => api.delete(`/channels/${id}/`),
   joinChannel: id => api.post(`/channels/${id}/join/`),

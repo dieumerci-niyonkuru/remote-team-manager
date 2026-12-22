@@ -17,6 +17,7 @@ import { DetailsPanel, SavedView, SearchPanel, ThreadPanel } from '../components
 import { BrowseChannelsModal, ConfirmModal, CreateChannelModal, ForwardModal, PeopleModal } from '../components/chat/ChatModals';
 import SharedView from '../components/chat/SharedView';
 import { PersonCardContext } from '../components/chat/PersonCard';
+import { FileViewerHost } from '../components/chat/FileViewer';
 import {
   BLUE, DARK, KINDS, SOFT, SOFT_2, channelIcon, continues, dayLabel, dmPerson, firstNameOf, mentionToken,
   messageLink, nameOf, newDay, roomTitle,
@@ -1461,6 +1462,7 @@ export default function Chat() {
         text="All of its messages, files and threads will be removed for everyone. If you might need them later, archive it instead."
         confirmText="Delete channel" onConfirm={deleteChannel} />
       <ForwardModal open={modal?.type === 'forward'} onClose={() => setModal(null)} msg={modal?.msg} conversations={forwardChoices} me={me} onForward={forwardTo} />
+      <FileViewerHost />
     </div>
     </PersonCardContext.Provider>
   );

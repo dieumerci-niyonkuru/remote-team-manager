@@ -11,6 +11,7 @@
     "country-flag-emoji-polyfill": "0.1.10",
     "date-fns": "^4.1.0",
     "lucide-react": "^1.11.0",
+    "pdfjs-dist": "^4.10.38",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-hook-form": "^7.74.0",

@@ -149,3 +149,17 @@ class ReadReceipt(models.Model):
 
     class Meta:
         unique_together = ('message', 'user')
+
+
+class LinkPreview(models.Model):
+    """The preview card of a link shared in chat: fetched once by the server
+    (apps/chat/unfurl.py) and kept, so every reader sees it without each one
+    fetching the page. `ok` is False when the page had nothing to show."""
+    key = models.CharField(max_length=64, unique=True)  # sha256 of the url
+    url = models.CharField(max_length=1000)
+    ok = models.BooleanField(default=False)
+    title = models.CharField(max_length=200, blank=True)
+    description = models.CharField(max_length=300, blank=True)
+    image = models.CharField(max_length=1000, blank=True)
+    site_name = models.CharField(max_length=80, blank=True)
+    fetched_at = models.DateTimeField()

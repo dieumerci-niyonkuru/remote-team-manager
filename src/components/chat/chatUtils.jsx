@@ -129,6 +129,22 @@ export function fileExt(name) {
   return m ? m[1].toUpperCase() : 'FILE';
 }
 
+// A download link that saves the file under the name it was shared with:
+// storage adds a random part to repeated names (plan_x8Fq2.pdf). Only for
+// files RemoTeam serves itself (/media/ on this site, or the local API server
+// while developing); cloud storage links are left as they are.
+export function downloadHref(file) {
+  const url = file?.url || '';
+  if (!url || !file?.name) return url;
+  try {
+    const u = new URL(url, window.location.origin);
+    const ours = u.origin === window.location.origin || ['localhost', '127.0.0.1'].includes(u.hostname);
+    if (!ours || !u.pathname.startsWith('/media/')) return url;
+    u.searchParams.set('name', file.name);
+    return /^https?:/i.test(url) ? u.toString() : `${u.pathname}${u.search}`;
+  } catch { return url; }
+}
+
 export function bytesText(n) {
   if (!n && n !== 0) return '';
   if (n < 1024) return `${n} B`;

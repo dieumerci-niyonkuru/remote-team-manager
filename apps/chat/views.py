@@ -5,22 +5,26 @@ message (new, edited, deleted, reacted to, pinned) is pushed to every open chat
 window in that conversation over /ws/chat/<room id>/, so nobody has to reload
 to see it.
 """
+import hashlib
 import logging
 import mimetypes
 import os
 import uuid
 from datetime import timedelta
 
+from django.db import IntegrityError
 from django.db.models import Count, Max, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.throttling import UserRateThrottle
 
 from apps.accounts.models import User
 from apps.workspaces.models import WorkspaceMember
-from .models import ChatRoom, Message, MessageReaction, RoomRead, SavedMessage
+from . import unfurl
+from .models import ChatRoom, LinkPreview, Message, MessageReaction, RoomRead, SavedMessage
 from .serializers import ChatRoomSerializer, MessageSerializer, channel_admin, display_name
 
 log = logging.getLogger(__name__)
@@ -589,6 +593,43 @@ class DirectMessageViewSet(viewsets.ModelViewSet):
         return Response({'data': data, 'message': ''}, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
 
+class LinkPreviewThrottle(UserRateThrottle):
+    scope = 'link_preview'
+    rate = '60/min'
+
+
+PREVIEW_KEEP = timedelta(days=7)   # a page's preview is read again after a week
+PREVIEW_RETRY = timedelta(days=1)  # a page without one is tried again the next day
+NO_PREVIEW = {'ok': False, 'title': '', 'description': '', 'image': '', 'site_name': ''}
+
+
+def link_preview(url):
+    """The kept preview of a link, reading the page when there's none yet or
+    it's old. Private and internal addresses are refused by unfurl."""
+    key = hashlib.sha256(url.encode('utf-8')).hexdigest()
+    row = LinkPreview.objects.filter(key=key).first()
+    now = timezone.now()
+    if row and now - row.fetched_at < (PREVIEW_KEEP if row.ok else PREVIEW_RETRY):
+        return row
+    try:
+        data = unfurl.read_preview(url)
+        fields = {'ok': True, **{k: str(data.get(k) or '') for k in ('title', 'description', 'image', 'site_name')}}
+    except unfurl.Blocked:
+        fields = dict(NO_PREVIEW)
+    except Exception:
+        log.exception('Link preview failed')
+        fields = dict(NO_PREVIEW)
+    fields['title'] = fields['title'][:200]
+    fields['description'] = fields['description'][:300]
+    fields['image'] = fields['image'][:1000]
+    fields['site_name'] = fields['site_name'][:80]
+    try:
+        row, _ = LinkPreview.objects.update_or_create(key=key, defaults={'url': url[:1000], 'fetched_at': now, **fields})
+    except IntegrityError:  # someone else saved it at the same moment
+        row = LinkPreview.objects.get(key=key)
+    return row
+
+
 class MessageViewSet(viewsets.ModelViewSet):
     serializer_class = MessageSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -873,6 +914,21 @@ class MessageViewSet(viewsets.ModelViewSet):
             if msg.reply_to_id:
                 push_update(msg.reply_to, request)
         return Response({'data': {'id': msg.id}, 'message': 'Message deleted.'})
+
+    @action(detail=True, methods=['get'], throttle_classes=[LinkPreviewThrottle])
+    def preview(self, request, pk=None):
+        """The preview card of a link in this message: {url, title,
+        description, image, site_name}, or null when the page has none. Only
+        links that are in the message can be previewed through it."""
+        msg = self.get_object()
+        url = str(request.query_params.get('url') or '').strip()
+        if not url or msg.is_deleted or url not in (msg.content or ''):
+            return bad('That link isn\u2019t in this message.')
+        row = link_preview(url)
+        if not row.ok:
+            return Response({'data': None})
+        return Response({'data': {'url': url, 'title': row.title, 'description': row.description,
+                                  'image': row.image, 'site_name': row.site_name}})
 
 
 class CallRoomViewSet(viewsets.GenericViewSet):

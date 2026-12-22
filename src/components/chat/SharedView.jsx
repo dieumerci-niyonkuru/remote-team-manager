@@ -7,7 +7,8 @@ import { Avatar } from '../common/Avatar';
 import { chat } from '../../services/api';
 import { ClipPlayer } from './ClipRecorder';
 import { filesOf } from './MessageItem';
-import { BLUE, DARK, RED, RichText, SOFT, SOFT_2, bytesText, fileExt, isAudio, isImage, isVideo, linksIn, nameOf, shortWhen, siteOf } from './chatUtils';
+import { viewFiles } from './FileViewer';
+import { BLUE, DARK, RED, RichText, SOFT, SOFT_2, bytesText, downloadHref, fileExt, isAudio, isImage, isVideo, linksIn, nameOf, shortWhen, siteOf } from './chatUtils';
 
 const listOf = res => (Array.isArray(res?.data) ? res.data : res?.data?.results || []);
 const asMsg = f => ({ file_url: f.url, file_name: f.name, file_type: f.type });
@@ -48,6 +49,13 @@ function Where({ msg, showRoom }) {
   );
 }
 
+// Opens the message's files in the viewer, at this one.
+function openFile(msg, file) {
+  const all = filesOf(msg);
+  const list = all.some(f => f.url === file.url) ? all : [file];
+  viewFiles(list, Math.max(0, list.findIndex(f => f.url === file.url)), { sender: nameOf(msg.sender), when: shortWhen(msg.created_at) });
+}
+
 function FileRow({ file, msg, showRoom, onJump }) {
   const [playing, setPlaying] = useState(false);
   const kind = kindOf(file);
@@ -56,21 +64,22 @@ function FileRow({ file, msg, showRoom, onJump }) {
     <div style={{ padding: '10px 12px', borderRadius: 12, border: '1px solid var(--border)', background: 'var(--bg2)' }} data-shared-file={file.name}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         {kind === 'image' ? (
-          <a href={file.url} target="_blank" rel="noopener noreferrer" style={{ flexShrink: 0 }}>
+          <button type="button" onClick={() => openFile(msg, file)} aria-label={`Open ${file.name || 'picture'}`} style={{ flexShrink: 0, padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', borderRadius: 9 }}>
             <img src={file.url} alt="" loading="lazy" style={{ width: 52, height: 52, borderRadius: 9, objectFit: 'cover', border: '1px solid var(--border)', display: 'block', background: 'var(--bg3)' }} />
-          </a>
+          </button>
         ) : (
-          <button type="button" onClick={() => playable && setPlaying(p => !p)} aria-label={playable ? `Play ${file.name}` : file.name} disabled={!playable}
-            style={{ width: 52, height: 52, borderRadius: 9, border: 'none', background: SOFT_2, color: DARK, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, cursor: playable ? 'pointer' : 'default', fontSize: 11, fontWeight: 800, fontFamily: 'inherit' }}>
+          <button type="button" onClick={() => (playable ? setPlaying(p => !p) : openFile(msg, file))} aria-label={playable ? `Play ${file.name}` : `Open ${file.name}`}
+            style={{ width: 52, height: 52, borderRadius: 9, border: 'none', background: SOFT_2, color: DARK, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, cursor: 'pointer', fontSize: 11, fontWeight: 800, fontFamily: 'inherit' }}>
             {kind === 'video' ? (playing ? <Video size={20} /> : <Play size={20} />) : kind === 'audio' ? <Mic size={20} /> : fileExt(file.name) === 'FILE' ? <FileText size={20} /> : fileExt(file.name)}
           </button>
         )}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <a href={file.url} target="_blank" rel="noopener noreferrer" style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: 'var(--text)', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file.name || 'File'}</a>
+          <button type="button" onClick={() => openFile(msg, file)} data-shared-open
+            style={{ display: 'block', maxWidth: '100%', padding: 0, border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left', fontSize: 13.5, fontWeight: 700, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file.name || 'File'}</button>
           <Where msg={msg} showRoom={showRoom} />
           {file.size ? <span style={{ fontSize: 11.5, color: 'var(--text3)' }}>{bytesText(file.size)}</span> : null}
         </div>
-        <a href={file.url} download={file.name || true} target="_blank" rel="noopener noreferrer" style={smallBtn} aria-label={`Download ${file.name}`}><Download size={13} /><span className="rtm-hide-phone">Download</span></a>
+        <a href={downloadHref(file)} download={file.name || true} style={smallBtn} aria-label={`Download ${file.name}`}><Download size={13} /><span className="rtm-hide-phone">Download</span></a>
         <button type="button" style={smallBtn} onClick={() => onJump(msg)} data-show-in-chat>Show in chat</button>
       </div>
       {playing && playable && (
@@ -119,10 +128,10 @@ function PinRow({ msg, showRoom, onJump, onUnpin, mentionNames, myName }) {
       {files.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
           {files.map(f => (
-            <a key={f.url} href={f.url} target="_blank" rel="noopener noreferrer" style={{ ...smallBtn, height: 26, fontSize: 12 }}>
+            <button key={f.url} type="button" onClick={() => openFile(msg, f)} style={{ ...smallBtn, height: 26, fontSize: 12 }}>
               {kindOf(f) === 'image' ? <ImageIcon size={12} /> : kindOf(f) === 'video' ? <Video size={12} /> : kindOf(f) === 'audio' ? <Mic size={12} /> : <FileText size={12} />}
               <span style={{ maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
-            </a>
+            </button>
           ))}
         </div>
       )}

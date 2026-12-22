@@ -3,10 +3,12 @@ from django.urls import path, include, re_path
 from django.conf import settings
 from django.views.static import serve as _static_serve
 from django.http import FileResponse, HttpResponse, JsonResponse
+from django.utils.http import content_disposition_header
 from apps.workspaces.search import GlobalSearchView, SearchAskView
 from apps.auth.health import HealthCheckView
 from apps.health.urls import health as health_check
 import os
+import re
 
 
 def serve_media(request, path):
@@ -23,8 +25,20 @@ def serve_media(request, path):
     top-level navigation (a clicked link) honors it.
     """
     response = _static_serve(request, path, document_root=settings.MEDIA_ROOT)
-    response['Content-Disposition'] = f'attachment; filename="{os.path.basename(path)}"'
+    response['Content-Disposition'] = content_disposition_header(True, download_name(request, path))
     return response
+
+
+def download_name(request, path):
+    """The name a download is saved under. Storage adds a random part to a
+    repeated name (plan_x8Fq2.pdf), so links can ask for the name the file
+    was shared with (?name=plan.pdf), as long as it keeps the stored file's
+    extension: a .exe can't be saved as a .pdf."""
+    stored = os.path.basename(path)
+    wanted = re.sub(r'[\x00-\x1f\x7f/\\:*?"<>|]+', '_', str(request.GET.get('name') or ''))[:150].strip(' .')
+    if wanted and os.path.splitext(wanted)[1].lower() == os.path.splitext(stored)[1].lower():
+        return wanted
+    return stored
 
 
 # ── JSON error handlers ───────────────────────────────────────────────────────

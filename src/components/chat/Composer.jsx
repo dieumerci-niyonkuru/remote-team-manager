@@ -14,6 +14,7 @@ import ClipRecorder, { canRecord, canRecordScreen } from './ClipRecorder';
 import { BLUE, DARK, RED, SOFT, SOFT_2, bytesText, fileExt, markLines, mentionToken, nameOf, wrapSelection } from './chatUtils';
 
 const MAX_FILE = 10 * 1024 * 1024;
+const MAX_FILES = 10; // per message, the same limit as the server
 const draftKey = key => `rtm-chat-draft-${key}`;
 const readDraft = key => { try { return localStorage.getItem(draftKey(key)) || ''; } catch { return ''; } };
 const writeDraft = (key, text) => { try { if (text) localStorage.setItem(draftKey(key), text); else localStorage.removeItem(draftKey(key)); } catch { /* private window */ } };
@@ -55,6 +56,10 @@ const Composer = forwardRef(function Composer({
 }, ref) {
   const [text, setText] = useState(() => readDraft(roomKey));
   const [files, setFiles] = useState([]); // {key, name, size, type, status, id, preview, error}
+  const [limitNote, setLimitNote] = useState('');
+  const countRef = useRef(0); // files in the tray, counted at once (state updates later)
+  countRef.current = files.length;
+  useEffect(() => { if (!files.length) setLimitNote(''); }, [files.length]);
   const [mention, setMention] = useState(null); // {query, start, index}
   const [emojiAt, setEmojiAt] = useState(null);
   const [focused, setFocused] = useState(false);
@@ -105,7 +110,13 @@ const Composer = forwardRef(function Composer({
   });
 
   const addFiles = useCallback(list => {
-    const picked = Array.from(list || []).slice(0, 10);
+    const all = Array.from(list || []);
+    const picked = all.slice(0, Math.max(0, MAX_FILES - countRef.current));
+    countRef.current += picked.length;
+    if (picked.length < all.length) {
+      const left = all.length - picked.length;
+      setLimitNote(`A message can carry up to ${MAX_FILES} files, so ${left === 1 ? '1 file wasn\u2019t' : `${left} files weren\u2019t`} added. Send these, then add the rest.`);
+    }
     picked.forEach(file => {
       const key = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       const preview = /^image\//.test(file.type) ? URL.createObjectURL(file) : null;
@@ -127,11 +138,14 @@ const Composer = forwardRef(function Composer({
     record: kind => setClip(kind),
   }), [addFiles]);
 
-  const removeFile = key => setFiles(fs => {
-    const gone = fs.find(f => f.key === key);
-    if (gone?.preview) URL.revokeObjectURL(gone.preview);
-    return fs.filter(f => f.key !== key);
-  });
+  const removeFile = key => {
+    setLimitNote('');
+    setFiles(fs => {
+      const gone = fs.find(f => f.key === key);
+      if (gone?.preview) URL.revokeObjectURL(gone.preview);
+      return fs.filter(f => f.key !== key);
+    });
+  };
 
   const uploading = files.some(f => f.status === 'uploading');
   const ready = files.filter(f => f.status === 'done');
@@ -224,7 +238,7 @@ const Composer = forwardRef(function Composer({
 
   // ── shortcuts: the + menu and the / menu ──
   const ACTIONS = [
-    { id: 'upload', icon: Paperclip, label: 'Upload from your computer', hint: 'Files up to 10 MB', run: () => fileRef.current?.click() },
+    { id: 'upload', icon: Paperclip, label: 'Upload from your computer', hint: 'Up to 10 files, 10 MB each', run: () => fileRef.current?.click() },
     ...(recordable ? [
       { id: 'video', icon: Video, label: 'Record a video clip', hint: 'Up to 2 minutes from your camera', run: () => setClip('camera') },
       ...(canRecordScreen() ? [{ id: 'screen', icon: Monitor, label: 'Record your screen', hint: 'Show a screen, window or tab', run: () => setClip('screen') }] : []),
@@ -421,7 +435,7 @@ const Composer = forwardRef(function Composer({
         )}
 
         {files.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '10px 10px 0' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '10px 10px 0' }} data-file-tray>
             {files.map(f => (
               <div key={f.key} data-pending-file={f.name}
                 style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8, padding: f.preview ? 0 : '6px 28px 6px 6px', border: `1px solid ${f.status === 'failed' ? RED : 'var(--border)'}`, borderRadius: 9, background: 'var(--bg)', maxWidth: 240 }}>
@@ -447,6 +461,10 @@ const Composer = forwardRef(function Composer({
                 </button>
               </div>
             ))}
+            <div style={{ flexBasis: '100%', fontSize: 11.5, color: 'var(--text3)' }} data-file-limit>
+              {files.length} of {MAX_FILES} files · up to 10 MB each
+            </div>
+            {limitNote && <div role="status" style={{ flexBasis: '100%', fontSize: 12, color: DARK, fontWeight: 600 }} data-file-limit-note>{limitNote}</div>}
           </div>
         )}
 

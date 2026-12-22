@@ -12,7 +12,9 @@ import { Avatar } from '../common/Avatar';
 import EmojiPicker from './EmojiPicker';
 import { ClipPlayer } from './ClipRecorder';
 import { PersonHover } from './PersonCard';
-import { BLUE, DARK, RED, RichText, SOFT, SOFT_2, bytesText, fileExt, fullTime, isAudio, isImage, isVideo, nameOf, timeText } from './chatUtils';
+import LinkPreviews from './LinkPreview';
+import { viewFiles, viewKind } from './FileViewer';
+import { BLUE, DARK, RED, RichText, SOFT, SOFT_2, bytesText, downloadHref, fileExt, fullTime, isAudio, isImage, isVideo, nameOf, timeText } from './chatUtils';
 
 const DONE = '✅';
 
@@ -50,7 +52,7 @@ const asMsg = f => ({ file_url: f.url, file_name: f.name, file_type: f.type, fil
 
 function FileLine({ file }) {
   return (
-    <a href={file.url} target="_blank" rel="noopener noreferrer" download={file.name || true}
+    <a href={downloadHref(file)} download={file.name || true}
       style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 4, fontSize: 11.5, color: 'var(--text3)', textDecoration: 'none', maxWidth: '100%' }}>
       <Download size={11} />
       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file.name || 'Download'}{file.size ? ` · ${bytesText(file.size)}` : ''}</span>
@@ -58,23 +60,37 @@ function FileLine({ file }) {
   );
 }
 
-function FileCard({ file }) {
+const KIND_LABEL = { pdf: 'PDF', table: 'Spreadsheet', text: 'Text' };
+
+// A document: click to read it here (PDF, text, CSV), or download it.
+function FileCard({ file, onOpen }) {
   const m = asMsg(file);
   const icon = isVideo(m) ? <Video size={17} /> : isAudio(m) ? <Mic size={17} /> : fileExt(file.name) === 'FILE' ? <FileText size={18} /> : fileExt(file.name);
+  const kind = viewKind(file);
+  const label = KIND_LABEL[kind] || `${fileExt(file.name) === 'FILE' ? 'File' : fileExt(file.name)} file`;
   return (
-    <a href={file.url} target="_blank" rel="noopener noreferrer" data-file={file.name}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '8px 12px 8px 8px', border: '1px solid var(--border)', borderRadius: 10, background: 'var(--bg2)', textDecoration: 'none', maxWidth: '100%' }}>
-      <span style={{ width: 38, height: 38, borderRadius: 8, background: SOFT_2, color: DARK, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 10, fontWeight: 800 }}>{icon}</span>
-      <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 240 }}>{file.name || 'File'}</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, color: 'var(--text3)' }}><Download size={11} /> Download{file.size ? ` · ${bytesText(file.size)}` : ''}</span>
-      </span>
-    </a>
+    <span data-file={file.name}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: 4, border: '1px solid var(--border)', borderRadius: 10, background: 'var(--bg2)', maxWidth: '100%' }}>
+      <button type="button" onClick={e => { e.stopPropagation(); onOpen?.(); }} title={kind === 'other' ? `Details of ${file.name || 'this file'}` : `Open ${file.name || 'this file'}`} data-file-open
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '4px 8px 4px 4px', border: 'none', borderRadius: 8, background: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', minWidth: 0 }}>
+        <span style={{ width: 38, height: 38, borderRadius: 8, background: SOFT_2, color: DARK, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 10, fontWeight: 800 }}>{icon}</span>
+        <span style={{ minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 220 }}>{file.name || 'File'}</span>
+          <span style={{ display: 'block', fontSize: 11.5, color: 'var(--text3)' }}>{label}{file.size ? ` · ${bytesText(file.size)}` : ''}</span>
+        </span>
+      </button>
+      <a href={downloadHref(file)} download={file.name || true} onClick={e => e.stopPropagation()} title={`Download ${file.name || 'file'}`} aria-label={`Download ${file.name || 'file'}`} data-file-download
+        style={{ width: 32, height: 32, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text2)', flexShrink: 0 }}
+        onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg3)'; }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}>
+        <Download size={16} />
+      </a>
+    </span>
   );
 }
 
-// One file: pictures show, clips and sounds play, anything else downloads.
-function OneFile({ file, compact = false }) {
+// One file: pictures show (click for full size), clips and sounds play,
+// documents open in the viewer or download.
+function OneFile({ file, compact = false, onOpen }) {
   const m = asMsg(file);
   if (isVideo(m)) {
     return (
@@ -94,21 +110,22 @@ function OneFile({ file, compact = false }) {
   }
   if (isImage(m)) {
     return (
-      <a href={file.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', maxWidth: '100%' }} title={`Open ${file.name || 'image'}`} data-image={file.name}>
+      <button type="button" onClick={e => { e.stopPropagation(); onOpen?.(); }} title={`Open ${file.name || 'picture'}`} data-image={file.name}
+        style={{ display: 'inline-block', maxWidth: '100%', padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', borderRadius: 10 }}>
         <img src={file.url} alt={file.name || 'Image'} loading="lazy"
           style={compact
             ? { display: 'block', height: 210, width: 'auto', maxWidth: 'min(300px, 100%)', borderRadius: 10, border: '1px solid var(--border)', objectFit: 'cover', background: 'var(--bg3)' }
             : { display: 'block', maxWidth: 'min(360px, 100%)', maxHeight: 280, borderRadius: 10, border: '1px solid var(--border)', objectFit: 'cover', background: 'var(--bg3)' }} />
-      </a>
+      </button>
     );
   }
-  return <FileCard file={file} />;
+  return <FileCard file={file} onOpen={onOpen} />;
 }
 
 function downloadAll(files) {
   files.forEach((f, i) => setTimeout(() => {
     const a = document.createElement('a');
-    a.href = f.url;
+    a.href = downloadHref(f);
     a.download = f.name || '';
     a.rel = 'noopener';
     document.body.appendChild(a);
@@ -121,7 +138,8 @@ function Attachments({ msg }) {
   const files = filesOf(msg);
   const [open, setOpen] = useState(true);
   if (!files.length) return null;
-  if (files.length === 1) return <div style={{ marginTop: 6 }}><OneFile file={files[0]} /></div>;
+  const openAt = f => () => viewFiles(files, files.indexOf(f), { sender: nameOf(msg.sender), when: fullTime(msg.created_at) });
+  if (files.length === 1) return <div style={{ marginTop: 6 }}><OneFile file={files[0]} onOpen={openAt(files[0])} /></div>;
   const pictures = files.filter(f => isImage(asMsg(f)));
   const others = files.filter(f => !isImage(asMsg(f)));
   return (
@@ -141,12 +159,12 @@ function Attachments({ msg }) {
         <>
           {pictures.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {pictures.map(f => <OneFile key={f.url} file={f} compact />)}
+              {pictures.map(f => <OneFile key={f.url} file={f} compact onOpen={openAt(f)} />)}
             </div>
           )}
           {others.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: pictures.length ? 8 : 0 }}>
-              {others.map(f => <OneFile key={f.url} file={f} compact />)}
+              {others.map(f => <OneFile key={f.url} file={f} compact onOpen={openAt(f)} />)}
             </div>
           )}
         </>
@@ -319,6 +337,7 @@ function MessageItem({
                 {msg.is_edited && <span style={{ fontSize: 11, color: 'var(--text3)', marginLeft: 6 }}>(edited)</span>}
               </div>
             )}
+            {msg.content && typeof msg.id === 'number' && <LinkPreviews messageId={msg.id} text={msg.content} />}
             <Attachments msg={msg} />
           </>
         )}
