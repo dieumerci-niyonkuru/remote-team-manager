@@ -11,6 +11,29 @@ from django.conf import settings
 import uuid
 from datetime import timedelta
 
+# Role names people see (Admin, Member, Guest) and the stored ones.
+ROLE_NAMES = {'admin': 'manager', 'member': 'developer', 'guest': 'viewer', 'limited_member': 'viewer',
+              'manager': 'manager', 'developer': 'developer', 'viewer': 'viewer'}
+CHOOSE_ROLE = 'Choose a role: Admin, Member or Guest.'
+
+
+def _bad(message, code=status.HTTP_400_BAD_REQUEST):
+    return Response({'error': message, 'detail': message}, status=code)
+
+
+def _manager_loop(workspace, member, manager_id):
+    """True when making member report to manager_id would make a loop:
+    the new manager already reports to member, directly or through others."""
+    chain = dict(WorkspaceMember.objects.filter(workspace=workspace).values_list('user_id', 'reports_to_id'))
+    seen, at = set(), manager_id
+    while at and at not in seen:
+        if at == member.user_id:
+            return True
+        seen.add(at)
+        at = chain.get(at)
+    return False
+
+
 class WorkspaceViewSet(viewsets.ModelViewSet):
     serializer_class = WorkspaceSerializer
 
@@ -19,9 +42,11 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
             return [permissions.IsAuthenticated(), HasWorkspaceRole(['owner'])]
         if self.action in ['update', 'partial_update']:
             return [permissions.IsAuthenticated(), HasWorkspaceRole(['owner', 'manager'])]
-        if getattr(self, 'action', None) in ['members', 'add_member', 'invite', 'remove_member'] and self.request.method in ['POST', 'DELETE', 'PATCH']:
-            # Only workspace owners may add, invite, remove, or change the role of members.
+        if getattr(self, 'action', None) in ['members', 'add_member', 'invite'] and self.request.method in ['POST', 'DELETE', 'PATCH']:
+            # Only workspace owners may add or invite people directly.
             return [permissions.IsAuthenticated(), HasWorkspaceRole(['owner'])]
+        # remove_member (PATCH / DELETE one person) checks roles itself: owners and
+        # admins arrange people, and anyone can set their own job title.
         return [permissions.IsAuthenticated()]
 
     def get_queryset(self):
@@ -144,17 +169,18 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
             return Response({'data': serializer.data})
         
         # Logic for POST (adding/inviting member)
-        email = request.data.get('email')
-        role = request.data.get('role', 'viewer')
-        try:
-            from apps.accounts.models import User
-            user = User.objects.get(email=email)
-            member, created = WorkspaceMember.objects.get_or_create(workspace=workspace, user=user, defaults={'role': role})
-            if not created:
-                return Response({'error': 'User is already a member.'}, status=status.HTTP_400_BAD_REQUEST)
-            return Response({'data': {'email': email, 'role': role}, 'message': 'Member added successfully.'}, status=status.HTTP_201_CREATED)
-        except User.DoesNotExist:
-            return Response({'error': 'User not found. Please invite them instead.'}, status=status.HTTP_400_BAD_REQUEST)
+        email = str(request.data.get('email') or '').strip()
+        role = ROLE_NAMES.get(str(request.data.get('role') or 'viewer').strip().lower())
+        if not role:
+            return _bad(CHOOSE_ROLE)
+        from apps.accounts.models import User
+        user = User.objects.filter(email__iexact=email).first() if email else None
+        if user is None:
+            return _bad('No one has a RemoTeam account with that email. Send them an invitation instead.')
+        member, created = WorkspaceMember.objects.get_or_create(workspace=workspace, user=user, defaults={'role': role})
+        if not created:
+            return _bad('They are already in this workspace.')
+        return Response({'data': {'email': email, 'role': role}, 'message': 'Member added successfully.'}, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['post'])
     def add_member(self, request, pk=None):
@@ -205,35 +231,101 @@ class WorkspaceViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['delete', 'patch'], url_path='members/(?P<user_id>[^/.]+)')
     def remove_member(self, request, pk=None, user_id=None):
-        workspace = self.get_object()
-        # Check that the requesting user is a workspace owner (by membership role, not global role)
-        try:
-            requester_membership = workspace.workspacemember_set.get(user=request.user)
-        except WorkspaceMember.DoesNotExist:
-            return Response({'detail': 'Permission denied'}, status=status.HTTP_403_FORBIDDEN)
-        if requester_membership.role not in ('owner', 'admin', 'super_admin', 'workspace_owner'):
-            return Response({'detail': 'Permission denied'}, status=status.HTTP_403_FORBIDDEN)
+        """PATCH: someone's place on the Team Structure page (job title,
+        department, who they report to) and, for owners, their role.
+        DELETE: remove them from the workspace.
 
-        try:
-            member = workspace.workspacemember_set.get(user_id=user_id)
-        except WorkspaceMember.DoesNotExist:
-            return Response({'error': 'Member not found.'}, status=status.HTTP_404_NOT_FOUND)
+        Owners and admins arrange everyone; anyone can set their own job
+        title. Only owners change roles. Owners remove anyone but an owner;
+        admins remove members and guests."""
+        workspace = self.get_object()  # 404 unless you belong to it
+        mine = workspace.workspacemember_set.filter(user=request.user).first()
+        if mine is None:
+            return _bad('Permission denied.', status.HTTP_403_FORBIDDEN)
+        arranger = mine.role in ('owner', 'manager')
+        member = workspace.workspacemember_set.select_related('user').filter(user_id=user_id).first() \
+            if str(user_id).isdigit() else None
+        if member is None:
+            return _bad('Member not found.', status.HTTP_404_NOT_FOUND)
+        is_me = member.user_id == request.user.id
 
         if request.method == 'PATCH':
-            if member.role == 'owner':
-                return Response({'error': "Cannot change the owner's role."}, status=status.HTTP_400_BAD_REQUEST)
-            # Normalize UI-friendly role names to valid WorkspaceMember roles (same mapping as invite()).
-            role_map = {'member': 'developer', 'admin': 'manager', 'owner': 'owner',
-                        'manager': 'manager', 'developer': 'developer', 'viewer': 'viewer'}
-            member.role = role_map.get(request.data.get('role'), 'viewer')
-            member.save()
+            data = request.data
+            changes = {}
+            if 'job_title' in data:
+                title = ' '.join(str(data.get('job_title') or '').split())
+                if len(title) > 120:
+                    return _bad('Keep the job title under 120 characters.')
+                changes['job_title'] = title
+            if 'department' in data:
+                dept = ' '.join(str(data.get('department') or '').split())
+                if len(dept) > 80:
+                    return _bad('Keep the department name under 80 characters.')
+                changes['department'] = dept
+            if 'reports_to' in data:
+                raw = data.get('reports_to')
+                if raw in (None, '', 0, '0'):
+                    changes['reports_to_id'] = None
+                else:
+                    try:
+                        boss = int(raw)
+                    except (TypeError, ValueError):
+                        return _bad('Choose who they report to from the list.')
+                    if boss == member.user_id:
+                        return _bad('Someone can’t report to themselves.')
+                    if not workspace.workspacemember_set.filter(user_id=boss).exists():
+                        return _bad('They can only report to someone in this workspace.')
+                    if _manager_loop(workspace, member, boss):
+                        return _bad('That would make a loop: that person already reports to them, directly or through others.')
+                    changes['reports_to_id'] = boss
+            role = None
+            if 'role' in data:
+                role = ROLE_NAMES.get(str(data.get('role') or '').strip().lower())
+                if member.role == 'owner':
+                    if role != 'owner' and str(data.get('role') or '').strip().lower() != 'owner':
+                        return _bad("Cannot change the owner's role.")
+                    role = None  # unchanged
+                elif not role:
+                    return _bad(CHOOSE_ROLE)
+                elif role == member.role:
+                    role = None
+            if not changes and role is None and not any(k in data for k in ('job_title', 'department', 'reports_to', 'role')):
+                return _bad('Nothing to change.')
+
+            # Who may change what.
+            if not arranger:
+                if not is_me:
+                    return _bad('Only owners and admins can change other people’s places.', status.HTTP_403_FORBIDDEN)
+                touched = {k for k, v in changes.items() if k != 'job_title' and getattr(member, k) != v}
+                if touched or role is not None:
+                    return _bad('You can set your own job title. Owners and admins arrange the rest.', status.HTTP_403_FORBIDDEN)
+            if role is not None:
+                if mine.role != 'owner':
+                    return _bad('Only an owner can change someone’s role.', status.HTTP_403_FORBIDDEN)
+                if is_me:
+                    return _bad('You can’t change your own role.')
+                changes['role'] = role
+
+            for field, value in changes.items():
+                setattr(member, field, value)
+            if changes:
+                member.save(update_fields=[f for f in changes])
             return Response({
                 'data': WorkspaceMemberSerializer(member).data,
-                'message': 'Member role updated successfully.'
+                'message': 'Saved.',
             })
 
         # DELETE
         if member.role == 'owner':
-            return Response({'error': 'Cannot remove owner.'}, status=status.HTTP_400_BAD_REQUEST)
+            return _bad('Cannot remove owner.')
+        if is_me:
+            return _bad('To leave this workspace, ask an owner to remove you.')
+        if mine.role == 'manager' and member.role == 'manager':
+            return _bad('Only an owner can remove an admin.', status.HTTP_403_FORBIDDEN)
+        if not arranger:
+            return _bad('Only owners and admins can remove people.', status.HTTP_403_FORBIDDEN)
+        # The people who reported to them now report to their manager.
+        up = member.reports_to_id if member.reports_to_id and workspace.workspacemember_set.filter(user_id=member.reports_to_id).exists() else None
+        workspace.workspacemember_set.filter(reports_to_id=member.user_id).update(reports_to_id=up)
         member.delete()
         return Response({'message': 'Member removed successfully.'}, status=status.HTTP_200_OK)

@@ -22,7 +22,7 @@ class Workspace(models.Model):
     purposes = models.JSONField(default=list, blank=True)
     template = models.CharField(max_length=40, blank=True, default='')
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='owned_workspaces')
-    members = models.ManyToManyField(settings.AUTH_USER_MODEL, through='WorkspaceMember', related_name='workspaces')
+    members = models.ManyToManyField(settings.AUTH_USER_MODEL, through='WorkspaceMember', through_fields=('workspace', 'user'), related_name='workspaces')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -40,6 +40,11 @@ class WorkspaceMember(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='viewer')
     joined_at = models.DateTimeField(auto_now_add=True)
+    # Their place on the Team Structure page. reports_to is another member of
+    # the same workspace (checked in the view, which also stops loops).
+    job_title = models.CharField(max_length=120, blank=True, default='')
+    department = models.CharField(max_length=80, blank=True, default='')
+    reports_to = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
 
     class Meta:
         unique_together = ('workspace', 'user')

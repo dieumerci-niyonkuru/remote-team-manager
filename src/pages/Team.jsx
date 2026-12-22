@@ -1,649 +1,423 @@
-import { useState, useEffect, useMemo } from 'react';
-import * as tokens from '../styles/tokens';
+// Team Members: everyone in the workspace, from the server. Titles and
+// departments come from Team Structure; headline, bio, place and local time
+// come from each person's own profile; task counts from the task list.
+// Owners and admins manage people here; anyone can set their own job title.
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import {
+  AlertTriangle, Building2, CheckCircle2, Clock, LayoutGrid, LayoutList, Mail, MapPin, MessageSquare,
+  Network, Pencil, RefreshCw, Search, Trash2, UserPlus, Users, X,
+} from 'lucide-react';
 import { useStore } from '../store';
 import useLinkParam from '../hooks/useLinkParam';
-import { ws, task, proj, unwrapData } from '../services/api';
-import toast from 'react-hot-toast';
-import { getT } from '../i18n';
-import {
-  Users, Plus, Search, Crown, Mail, Shield, Globe, Clock, Briefcase, Award,
-  TrendingUp, AlertTriangle, Heart, Star, ChevronDown, ChevronUp, Zap,
-  CheckCircle2, BarChart2, Target, Code, Palette, MessageSquare, Settings, Trash2
-} from 'lucide-react';
-import LoadingSpinner from '../components/common/LoadingSpinner';
-import { EmptyState } from '../components/common/EmptyState';
-import { Button } from '../components/common/Button';
+import { ws, task, unwrapData } from '../services/api';
 import { Avatar } from '../components/common/Avatar';
-import { Badge } from '../components/common/Badge';
-import InviteMemberModal from '../components/team/InviteMemberModal';
+import { Modal } from '../components/common/Modal';
+import { nameOf } from '../components/chat/chatUtils';
+import { localTime } from '../components/chat/PersonCard';
 
-const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: tokens.radius.lg, padding: 'clamp(16px,2vw,20px)' };
-const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius: tokens.radius.md, border: '1px solid var(--border)' };
-const pillStyle = (color, bg) => ({ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, color, background: bg });
+const BLUE = '#1976D2';
+const DARK = '#0D47A1';
+const SOFT = 'rgba(25,118,210,0.08)';
+const SOFT_2 = 'rgba(25,118,210,0.14)';
+const RED = '#C62828';
+const GREEN = '#2E7D32';
 
-const ROLE_VARIANT = { owner: 'primary', admin: 'warning', member: 'secondary' };
+const ROLE_LABEL = { owner: 'Owner', manager: 'Admin', developer: 'Member', viewer: 'Guest' };
+const ROLE_ABOUT = {
+  owner: 'Can do everything, including deleting the workspace.',
+  manager: 'Manages people, projects and settings.',
+  developer: 'Creates and edits projects, tasks and documents.',
+  viewer: 'Sees the work and comments, but can’t change it.',
+};
+const ROLE_ORDER = { owner: 0, manager: 1, developer: 2, viewer: 3 };
+const DONE = new Set(['done', 'completed']);
 
-const SKILLS_POOL = [
-  'React', 'Python', 'TypeScript', 'Node.js', 'Django', 'AWS', 'Docker', 'Figma',
-  'PostgreSQL', 'GraphQL', 'Go', 'Rust', 'Kubernetes', 'TailwindCSS', 'Next.js',
-  'Vue.js', 'Swift', 'Kotlin', 'DevOps', 'UI/UX', 'Machine Learning', 'Data Science',
-  'Product Management', 'Agile/Scrum', 'Technical Writing', 'QA Testing', 'Security',
-  'Mobile Dev', 'System Design', 'Communication',
-];
+const errText = (err, fallback) => {
+  const d = err?.response?.data;
+  if (d?.detail) return d.detail;
+  if (d?.error) return d.error;
+  return err?.friendlyMessage || fallback;
+};
 
-const TIMEZONE_OPTIONS = [
-  'UTC-8 (PST)', 'UTC-7 (MST)', 'UTC-6 (CST)', 'UTC-5 (EST)', 'UTC-3 (BRT)',
-  'UTC+0 (GMT)', 'UTC+1 (CET)', 'UTC+2 (EET)', 'UTC+3 (EAT)', 'UTC+5:30 (IST)',
-  'UTC+8 (CST)', 'UTC+9 (JST)', 'UTC+10 (AEST)',
-];
+const CSS = `
+.tm-page { padding: clamp(16px, 2.4vw, 28px); max-width: 1400px; margin: 0 auto; }
+.tm-btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 10px; border: none; background: ${BLUE}; color: #fff; font-size: 13.5px; font-weight: 700; font-family: inherit; cursor: pointer; text-decoration: none; }
+.tm-btn.ghost { background: var(--bg2); color: var(--text); border: 1px solid var(--border); }
+.tm-btn.small { height: 34px; padding: 0 12px; font-size: 13px; }
+.tm-btn:disabled { opacity: 0.6; cursor: default; }
+.tm-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 18px 0 14px; }
+.tm-search { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg2); }
+.tm-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--text); font-size: 13.5px; font-family: inherit; }
+.tm-select { height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg2); color: var(--text); font-size: 13.5px; font-family: inherit; padding: 0 10px; cursor: pointer; }
+.tm-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--bg3); gap: 2px; }
+.tm-seg button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; border: none; background: transparent; color: var(--text2); font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.tm-seg button.on { background: var(--bg2); color: ${DARK}; box-shadow: 0 1px 3px rgba(13,71,161,0.15); }
+.tm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tm-stat { border: 1px solid var(--border); border-radius: 14px; background: var(--bg2); padding: 14px 16px; }
+.tm-stat b { display: block; font-size: 22px; font-weight: 800; color: var(--text); line-height: 1.1; }
+.tm-stat span { font-size: 12.5px; color: var(--text3); font-weight: 600; }
+.tm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+.tm-card { text-align: left; border: 1px solid var(--border); border-radius: 14px; background: var(--bg2); padding: 16px; cursor: pointer; font-family: inherit; color: inherit; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.tm-card:hover, .tm-card:focus-visible { border-color: rgba(25,118,210,0.45); box-shadow: 0 8px 22px rgba(13,71,161,0.12); transform: translateY(-1px); outline: none; }
+.tm-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: 11.5px; font-weight: 700; color: ${DARK}; background: ${SOFT_2}; padding: 2px 8px; border-radius: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-chip.plain { color: var(--text2); background: var(--bg3); }
+.tm-bar { height: 5px; border-radius: 3px; background: var(--bg3); overflow: hidden; }
+.tm-bar > i { display: block; height: 100%; border-radius: 3px; background: ${BLUE}; }
+.tm-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tm-table th { text-align: left; font-size: 11.5px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--text3); padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tm-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+.tm-table tr { cursor: pointer; }
+.tm-table tr:hover td { background: ${SOFT}; }
+.tm-field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text2); margin-bottom: 6px; }
+.tm-field input, .tm-field select { width: 100%; box-sizing: border-box; height: 40px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); padding: 0 11px; font-size: 13.5px; font-family: inherit; outline: none; }
+.tm-field input:focus, .tm-field select:focus { border-color: ${BLUE}; }
+.tm-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text2); }
+.tm-row svg { flex-shrink: 0; color: var(--text3); }
+@media (max-width: 860px) { .tm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .tm-hide-phone { display: none; } .tm-seg button span { display: none; } }
+`;
 
-function getStoredProfiles() {
-  try { return JSON.parse(localStorage.getItem('rtm-team-profiles') || '{}'); } catch { return {}; }
+function PersonFace({ p, size = 44 }) {
+  return <Avatar user={p.user} size={size} status={p.online ? 'online' : 'offline'} />;
 }
-function saveProfiles(profiles) {
-  try { localStorage.setItem('rtm-team-profiles', JSON.stringify(profiles)); } catch {}
-}
 
-// WorkspaceMember.role on the backend is one of owner/manager/developer/viewer;
-// the UI offers a richer, friendlier vocabulary. Keep both directions in sync.
-const UI_TO_BACKEND_ROLE = { owner: 'owner', admin: 'manager', member: 'developer', limited_member: 'viewer', guest: 'viewer' };
-const BACKEND_TO_UI_ROLE = { owner: 'owner', manager: 'admin', developer: 'member', viewer: 'guest' };
-
-const ROLE_TYPES = [
-  { key: 'owner', label: 'Owner', desc: 'Full access. Can manage billing, delete workspace.', color: '#7c3aed', icon: Crown },
-  { key: 'admin', label: 'Admin', desc: 'Can manage members, channels, and all settings.', color: '#f59e0b', icon: Shield },
-  { key: 'member', label: 'Member', desc: 'Can create tasks, channels, and use all features.', color: '#1976D2', icon: Users },
-  { key: 'limited_member', label: 'Limited Member', desc: 'Can view and comment, but cannot create or delete.', color: '#6b7280', icon: Globe },
-  { key: 'guest', label: 'Guest', desc: 'View-only access to shared items. Cannot edit.', color: '#9ca3af', icon: Mail },
-];
-
-function MemberDetailModal({ member, tasks, workspaceId, onClose, onSave, onRoleChanged }) {
-  const u = member.user || {};
-  const uid = member.id || u.id;
-  const stored = getStoredProfiles();
-  const profile = stored[uid] || {};
-
-  const [skills, setSkills] = useState(profile.skills || []);
-  const [timezone, setTimezone] = useState(profile.timezone || '');
-  const [title, setTitle] = useState(profile.title || '');
-  const [bio, setBio] = useState(profile.bio || '');
-  const [addSkill, setAddSkill] = useState('');
-  const [showSkillPicker, setShowSkillPicker] = useState(false);
-  const [memberRole, setMemberRole] = useState(BACKEND_TO_UI_ROLE[member.role] || 'member');
-  const [showRolePicker, setShowRolePicker] = useState(false);
-  const [changingRole, setChangingRole] = useState(false);
-
-  // member.id is the membership row, not the person: tasks point at user ids.
-  const memberTasks = tasks.filter(t => (t.assigned_to || t.assignee) === u.id);
-  const completed = memberTasks.filter(t => t.status === 'done' || t.status === 'completed').length;
-  const inProgress = memberTasks.filter(t => t.status === 'in_progress' || t.status === 'active').length;
-  const overdue = memberTasks.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'completed').length;
-  const completionRate = memberTasks.length > 0 ? Math.round((completed / memberTasks.length) * 100) : 0;
-
-  const handleRoleChange = async (newRole) => {
-    if (!u.id || !workspaceId || changingRole) return;
-    const previousRole = memberRole;
-    setMemberRole(newRole);
-    setShowRolePicker(false);
-    setChangingRole(true);
-    try {
-      await ws.updateMember(workspaceId, u.id, { role: UI_TO_BACKEND_ROLE[newRole] || 'viewer' });
-      const profiles = getStoredProfiles();
-      profiles[uid] = { ...profiles[uid], role: newRole };
-      saveProfiles(profiles);
-      onRoleChanged?.();
-      toast.success(`Role changed to ${ROLE_TYPES.find(r => r.key === newRole)?.label || newRole}`);
-    } catch (err) {
-      setMemberRole(previousRole);
-      toast.error(err.friendlyMessage || 'Could not change role');
-    } finally {
-      setChangingRole(false);
-    }
-  };
-
-  const handleSave = () => {
-    const profiles = getStoredProfiles();
-    profiles[uid] = { skills, timezone, title, bio, role: memberRole };
-    saveProfiles(profiles);
-    onSave?.();
-    toast.success('Profile updated');
-  };
-
+function TaskLine({ p }) {
+  if (!p.tasks) return <span style={{ fontSize: 12.5, color: 'var(--text3)' }}>No tasks yet</span>;
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
-      onClick={onClose}>
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }} />
-      <div style={{ position: 'relative', width: '100%', maxWidth: 600, maxHeight: '90vh', overflow: 'auto', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 16, padding: 24 }}
-        onClick={e => e.stopPropagation()}>
-        <button onClick={onClose} style={{ position: 'absolute', top: 12, right: 12, background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', fontSize: 18 }}>&times;</button>
-
-        {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
-          <Avatar user={u} size={56} status={member.is_online ? 'online' : 'offline'} />
-          <div>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: 0 }}>
-              {u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || 'Unknown'}
-            </h2>
-            <p style={{ fontSize: 12, color: 'var(--text3)', margin: '2px 0' }}>{u.email}</p>
-            <div style={{ position: 'relative', display: 'inline-block' }}>
-              <button onClick={() => setShowRolePicker(!showRolePicker)}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, color: ROLE_TYPES.find(r => r.key === memberRole)?.color || 'var(--brand)', background: `${ROLE_TYPES.find(r => r.key === memberRole)?.color || 'var(--brand)'}15`, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
-                {memberRole === 'owner' && <Crown size={9} />}
-                {memberRole === 'admin' && <Shield size={9} />}
-                {ROLE_TYPES.find(r => r.key === memberRole)?.label || memberRole}
-                <ChevronDown size={10} />
-              </button>
-              {showRolePicker && (
-                <div style={{ position: 'absolute', top: '100%', left: 0, marginTop: 4, background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 12px 32px rgba(0,0,0,0.25)', zIndex: 20, width: 280, padding: 6, overflow: 'hidden' }}>
-                  <div style={{ padding: '6px 10px 8px', borderBottom: '1px solid var(--border)', marginBottom: 4 }}>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Change Role</span>
-                  </div>
-                  {ROLE_TYPES.map(role => (
-                    <button key={role.key} onClick={() => handleRoleChange(role.key)}
-                      style={{ display: 'flex', alignItems: 'flex-start', gap: 10, width: '100%', padding: '8px 10px', border: 'none', background: memberRole === role.key ? 'rgba(25,118,210,0.08)' : 'transparent', borderRadius: 6, cursor: 'pointer', textAlign: 'left', transition: 'background 0.12s' }}
-                      onMouseEnter={e => { if (memberRole !== role.key) e.currentTarget.style.background = 'var(--bg3)'; }}
-                      onMouseLeave={e => { if (memberRole !== role.key) e.currentTarget.style.background = 'transparent'; }}>
-                      <div style={{ width: 28, height: 28, borderRadius: 8, background: `${role.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>
-                        <role.icon size={14} style={{ color: role.color }} />
-                      </div>
-                      <div>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: memberRole === role.key ? 'var(--brand)' : 'var(--text)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                          {role.label}
-                          {memberRole === role.key && <CheckCircle2 size={12} style={{ color: 'var(--brand)' }} />}
-                        </div>
-                        <div style={{ fontSize: 10, color: 'var(--text3)', lineHeight: 1.4, marginTop: 1 }}>{role.desc}</div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: 8, marginBottom: 20 }}>
-          {[
-            { label: 'Tasks', value: memberTasks.length, color: 'var(--brand)' },
-            { label: 'Done', value: completed, color: '#10b981' },
-            { label: 'Active', value: inProgress, color: '#f59e0b' },
-            { label: 'Overdue', value: overdue, color: '#ef4444' },
-          ].map((s, i) => (
-            <div key={i} style={{ textAlign: 'center', padding: 10, background: 'var(--bg3)', borderRadius: 8 }}>
-              <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.value}</div>
-              <div style={{ fontSize: 10, color: 'var(--text3)' }}>{s.label}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Completion Rate */}
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
-            <span style={{ color: 'var(--text3)' }}>Completion Rate</span>
-            <span style={{ fontWeight: 700, color: 'var(--text)' }}>{completionRate}%</span>
-          </div>
-          <div style={{ height: 8, background: 'var(--bg3)', borderRadius: 4, overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${completionRate}%`, background: completionRate >= 70 ? '#10b981' : completionRate >= 40 ? '#f59e0b' : '#ef4444', borderRadius: 4, transition: 'width 0.3s' }} />
-          </div>
-        </div>
-
-        {/* Editable Fields */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div>
-            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4, display: 'block' }}>Job Title</label>
-            <input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Senior Engineer"
-              style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-          </div>
-          <div>
-            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4, display: 'block' }}>Timezone</label>
-            <select value={timezone} onChange={e => setTimezone(e.target.value)}
-              style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit' }}>
-              <option value="">Select timezone...</option>
-              {TIMEZONE_OPTIONS.map(tz => <option key={tz} value={tz}>{tz}</option>)}
-            </select>
-          </div>
-          <div>
-            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4, display: 'block' }}>Bio</label>
-            <textarea value={bio} onChange={e => setBio(e.target.value)} placeholder="Short bio..." rows={2}
-              style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 12px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }} />
-          </div>
-          <div>
-            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6, display: 'block' }}>Skills</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
-              {skills.map((s, i) => (
-                <span key={i} style={{ ...pillStyle('var(--brand)', 'rgba(25,118,210,0.1)'), cursor: 'pointer' }}
-                  onClick={() => setSkills(skills.filter((_, j) => j !== i))} title="Click to remove">
-                  {s} &times;
-                </span>
-              ))}
-              {skills.length === 0 && <span style={{ fontSize: 11, color: 'var(--text3)' }}>No skills added yet</span>}
-            </div>
-            <div style={{ position: 'relative' }}>
-              <button onClick={() => setShowSkillPicker(!showSkillPicker)}
-                style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg3)', color: 'var(--text3)', fontSize: 11, cursor: 'pointer', fontWeight: 600 }}>
-                <Plus size={12} /> Add Skill
-              </button>
-              {showSkillPicker && (
-                <div style={{ position: 'absolute', top: '100%', left: 0, marginTop: 4, maxHeight: 200, overflow: 'auto', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.3)', zIndex: 10, width: 220, padding: 4 }}>
-                  {SKILLS_POOL.filter(s => !skills.includes(s)).map(s => (
-                    <button key={s} onClick={() => { setSkills([...skills, s]); setShowSkillPicker(false); }}
-                      style={{ display: 'block', width: '100%', padding: '6px 10px', border: 'none', background: 'transparent', color: 'var(--text)', fontSize: 12, cursor: 'pointer', textAlign: 'left', borderRadius: 4 }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
-                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
-          <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
-          <Button variant="primary" size="sm" onClick={handleSave}>Save Profile</Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const ONE_ON_ONE_LS = 'rtm-1on1-notes';
-function getOneOnOneNotes() { try { return JSON.parse(localStorage.getItem(ONE_ON_ONE_LS) || '{}'); } catch { return {}; } }
-function saveOneOnOneNotes(d) { try { localStorage.setItem(ONE_ON_ONE_LS, JSON.stringify(d)); } catch {} }
-
-function OneOnOneNotes({ members }) {
-  const [notes, setNotes] = useState(getOneOnOneNotes);
-  const [activeNote, setActiveNote] = useState(null);
-  const [newNote, setNewNote] = useState('');
-
-  const addNote = (uid) => {
-    if (!newNote.trim()) return;
-    const existing = notes[uid] || [];
-    const updated = { ...notes, [uid]: [{ id: Date.now(), text: newNote.trim(), date: new Date().toISOString() }, ...existing] };
-    setNotes(updated); saveOneOnOneNotes(updated); setNewNote('');
-  };
-
-  const deleteNote = (uid, nid) => {
-    const updated = { ...notes, [uid]: (notes[uid] || []).filter(n => n.id !== nid) };
-    setNotes(updated); saveOneOnOneNotes(updated);
-  };
-
-  return (
-    <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: tokens.radius.lg, padding: 'clamp(16px,2vw,20px)' }}>
-      <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
-        <MessageSquare size={14} style={{ color: '#8b5cf6' }} /> 1:1 Meeting Notes
-      </h3>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-        {members.map((m, i) => {
-          const u = m.user || {};
-          const uid = m.id || u.id;
-          const noteCount = (notes[uid] || []).length;
-          const isActive = activeNote === uid;
-          return (
-            <button key={i} onClick={() => setActiveNote(isActive ? null : uid)}
-              style={{ padding: '5px 10px', borderRadius: 8, border: isActive ? '1px solid #8b5cf6' : '1px solid var(--border)', background: isActive ? 'rgba(139,92,246,0.08)' : 'var(--bg3)', cursor: 'pointer', fontSize: 11, fontWeight: 600, color: isActive ? '#8b5cf6' : 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4, fontFamily: 'inherit' }}>
-              {(u.first_name || u.username || 'U').charAt(0)}. {u.last_name?.charAt(0) || ''}
-              {noteCount > 0 && <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 5px', borderRadius: 10, background: 'rgba(139,92,246,0.15)', color: '#8b5cf6' }}>{noteCount}</span>}
-            </button>
-          );
-        })}
-      </div>
-      {activeNote && (() => {
-        const memberNotes = notes[activeNote] || [];
-        const m = members.find(m => (m.id || m.user?.id) === activeNote);
-        const u = m?.user || {};
-        return (
-          <div style={{ background: 'var(--bg3)', borderRadius: 10, padding: 12, border: '1px solid var(--border)' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#8b5cf6', marginBottom: 10 }}>
-              Notes with {u.first_name || u.username || 'Unknown'}
-            </div>
-            <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-              <input value={newNote} onChange={e => setNewNote(e.target.value)} placeholder="Add a note..."
-                onKeyDown={e => { if (e.key === 'Enter') addNote(activeNote); }}
-                style={{ flex: 1, background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-              <button onClick={() => addNote(activeNote)} disabled={!newNote.trim()}
-                style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: newNote.trim() ? '#8b5cf6' : 'var(--bg)', color: newNote.trim() ? '#fff' : 'var(--text3)', cursor: newNote.trim() ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>
-                Add
-              </button>
-            </div>
-            {memberNotes.length === 0 ? (
-              <p style={{ fontSize: 11, color: 'var(--text3)', textAlign: 'center', margin: 0 }}>No notes yet</p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 200, overflowY: 'auto' }}>
-                {memberNotes.map(n => (
-                  <div key={n.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '6px 8px', background: 'var(--bg)', borderRadius: 6, border: '1px solid var(--border)' }}>
-                    <p style={{ flex: 1, fontSize: 11, color: 'var(--text2)', margin: 0, lineHeight: 1.4 }}>{n.text}</p>
-                    <span style={{ fontSize: 9, color: 'var(--text3)', whiteSpace: 'nowrap', flexShrink: 0 }}>{new Date(n.date).toLocaleDateString()}</span>
-                    <button onClick={() => deleteNote(activeNote, n.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', flexShrink: 0 }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
-                      onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
-                      <Trash2 size={10} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })()}
-    </div>
+    <span style={{ fontSize: 12.5, color: 'var(--text2)' }}>
+      {p.open} open · {p.done} done{p.overdue > 0 && <span style={{ color: RED, fontWeight: 700 }}> · {p.overdue} overdue</span>}
+    </span>
   );
 }
 
 export default function Team() {
-  const { activeWorkspace, lang = 'en' } = useStore();
-  const t = getT(lang || 'en');
+  const { activeWorkspace, user: me } = useStore();
+  const navigate = useNavigate();
+  const wid = activeWorkspace?.id;
   const [members, setMembers] = useState([]);
-  const [allTasks, setAllTasks] = useState([]);
+  const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [showInvite, setShowInvite] = useState(false);
-  const [selectedMember, setSelectedMember] = useState(null);
-  const [viewMode, setViewMode] = useState('grid');
-  const [profileVer, setProfileVer] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [q, setQ] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [dept, setDept] = useState('all');
+  const [view, setView] = useState(() => { try { return localStorage.getItem('rtm-team-view') || 'grid'; } catch { return 'grid'; } });
+  const [viewingId, setViewingId] = useState(null);
+  const [editing, setEditing] = useState(null); // {person, title, department, role}
+  const [removing, setRemoving] = useState(null);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (activeWorkspace) load();
-    else setLoading(false);
-  }, [activeWorkspace]);
-
-  const load = async () => {
+  const load = useCallback(async () => {
+    if (!wid) { setLoading(false); return; }
     setLoading(true);
+    setFailed(false);
+    const [memRes, taskRes] = await Promise.allSettled([ws.members(wid), task.list(wid, undefined, {})]);
+    if (memRes.status === 'fulfilled') setMembers(unwrapData(memRes.value) || []);
+    else setFailed(true);
+    if (taskRes.status === 'fulfilled') { const list = unwrapData(taskRes.value); setTasks(Array.isArray(list) ? list : []); }
+    setLoading(false);
+  }, [wid]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { try { localStorage.setItem('rtm-team-view', view); } catch { /* private mode */ } }, [view]);
+
+  const myRole = members.find(m => m.user?.id === me?.id)?.role;
+  const isArranger = myRole === 'owner' || myRole === 'manager';
+
+  const people = useMemo(() => {
+    const now = Date.now();
+    return members.filter(m => m.user).map(m => {
+      const mine = tasks.filter(t => (t.assigned_to ?? t.assignee) === m.user.id);
+      const done = mine.filter(t => DONE.has(t.status)).length;
+      const overdue = mine.filter(t => !DONE.has(t.status) && t.due_date && new Date(t.due_date).getTime() < now).length;
+      return {
+        id: m.user.id, user: m.user, name: nameOf(m.user), role: m.role, online: !!m.is_online,
+        title: m.job_title || '', department: m.department || '', managerId: m.reports_to || null,
+        tasks: mine.length, done, open: mine.length - done, overdue,
+        rate: mine.length ? Math.round((done / mine.length) * 100) : 0,
+      };
+    }).sort((a, b) => (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9) || a.name.localeCompare(b.name));
+  }, [members, tasks]);
+  const byId = useMemo(() => new Map(people.map(p => [p.id, p])), [people]);
+  const departments = useMemo(() => [...new Set(people.map(p => p.department).filter(Boolean))].sort(), [people]);
+  const viewing = viewingId ? byId.get(viewingId) : null;
+
+  // /team?member=7 (links from search) opens that person.
+  const [linked, setLinked] = useState(null);
+  useLinkParam('member', v => setLinked(Number(v)));
+  useEffect(() => {
+    if (!linked || loading) return;
+    if (byId.has(linked)) setViewingId(linked);
+    else toast.error('That person isn’t in this workspace any more.');
+    setLinked(null);
+  }, [linked, loading, byId]);
+
+  const words = q.trim().toLowerCase();
+  const shown = people.filter(p =>
+    (!words || [p.name, p.title, p.department, p.user.headline, p.user.location, ROLE_LABEL[p.role]].some(v => (v || '').toLowerCase().includes(words)))
+    && (roleFilter === 'all' || p.role === roleFilter)
+    && (dept === 'all' || (dept === 'none' ? !p.department : p.department === dept)));
+
+  const onlineCount = people.filter(p => p.online).length;
+  const openCount = people.reduce((n, p) => n + p.open, 0);
+  const overdueCount = people.reduce((n, p) => n + p.overdue, 0);
+
+  const canEdit = p => isArranger || p.id === me?.id;
+  const canChangeRole = p => myRole === 'owner' && p.role !== 'owner' && p.id !== me?.id;
+  const canRemove = p => p.id !== me?.id && p.role !== 'owner'
+    && (myRole === 'owner' || (myRole === 'manager' && (p.role === 'developer' || p.role === 'viewer')));
+
+  const startEdit = p => { setViewingId(null); setEditing({ person: p, title: p.title, department: p.department, role: p.role }); };
+
+  const saveEdit = async () => {
+    const { person, title, department, role } = editing;
+    const body = { job_title: title.trim() };
+    if (isArranger) body.department = department.trim();
+    if (canChangeRole(person) && role !== person.role) body.role = role;
+    setBusy(true);
     try {
-      const wid = activeWorkspace.id;
-      const [memRes, taskRes] = await Promise.allSettled([
-        ws.members(wid),
-        task.list(wid, undefined, {}),
-      ]);
-      if (memRes.status === 'fulfilled') setMembers(Array.isArray(unwrapData(memRes.value)) ? unwrapData(memRes.value) : []);
-      if (taskRes.status === 'fulfilled') setAllTasks(Array.isArray(unwrapData(taskRes.value)) ? unwrapData(taskRes.value) : []);
-    } catch { toast.error('Failed to load team'); }
-    finally { setLoading(false); }
+      await ws.updateMember(wid, person.id, body);
+      toast.success(person.id === me?.id ? 'Your details are saved.' : `${person.name}'s details are saved.`);
+      setEditing(null);
+      load();
+    } catch (err) { toast.error(errText(err, 'Couldn’t save that.')); }
+    finally { setBusy(false); }
   };
 
-  const profiles = useMemo(() => getStoredProfiles(), [profileVer]);
+  const remove = async () => {
+    const p = removing;
+    setBusy(true);
+    try {
+      await ws.removeMember(wid, p.id);
+      toast.success(`${p.name} was removed from ${activeWorkspace?.name || 'the workspace'}.`);
+      setRemoving(null);
+      setViewingId(null);
+      load();
+    } catch (err) { toast.error(errText(err, 'Couldn’t remove them.')); }
+    finally { setBusy(false); }
+  };
 
-  const enrichedMembers = useMemo(() => {
-    return members.map(m => {
-      const u = m.user || {};
-      const uid = m.id || u.id;
-      const profile = profiles[uid] || {};
-      // uid (membership id) only keys locally saved profiles; tasks are
-      // assigned to user ids, so match those or every count reads zero.
-      const memberTasks = allTasks.filter(t => (t.assigned_to || t.assignee) === u.id);
-      const completed = memberTasks.filter(t => t.status === 'done' || t.status === 'completed').length;
-      const overdue = memberTasks.filter(t => t.due_date && new Date(t.due_date) < new Date() && t.status !== 'done' && t.status !== 'completed').length;
-      const workload = memberTasks.length > 8 ? 'high' : memberTasks.length > 4 ? 'medium' : memberTasks.length > 0 ? 'low' : 'none';
-      return { ...m, profile, taskCount: memberTasks.length, completed, overdue, workload, completionRate: memberTasks.length > 0 ? Math.round((completed / memberTasks.length) * 100) : 0 };
-    });
-  }, [members, allTasks, profiles]);
+  if (!wid) {
+    return <div className="tm-page"><style>{CSS}</style><h1 style={{ fontSize: 24, fontWeight: 800, color: 'var(--text)' }}>Team Members</h1><p style={{ color: 'var(--text2)' }}>Choose or create a workspace to see its people.</p></div>;
+  }
 
-  // /team?member=7 (links from search) opens that person's profile.
-  const [linkedMember, setLinkedMember] = useState(null);
-  useLinkParam('member', v => setLinkedMember(Number(v)));
-  useEffect(() => {
-    if (!linkedMember || loading) return;
-    const m = enrichedMembers.find(x => (x.user?.id ?? x.user_id) === linkedMember);
-    if (!m) return;
-    setLinkedMember(null);
-    setSelectedMember(m);
-  }, [linkedMember, enrichedMembers, loading]);
-  useEffect(() => {
-    if (!linkedMember) return undefined;
-    const t = setTimeout(() => { setLinkedMember(null); toast.error('That person isn’t in this workspace any more.'); }, 8000);
-    return () => clearTimeout(t);
-  }, [linkedMember]);
-
-  const filtered = enrichedMembers.filter(m => {
-    const u = m.user || {};
-    const p = m.profile || {};
-    const q = search.toLowerCase();
-    return u.first_name?.toLowerCase().includes(q) || u.last_name?.toLowerCase().includes(q) ||
-      u.email?.toLowerCase().includes(q) || p.title?.toLowerCase().includes(q) ||
-      p.skills?.some(s => s.toLowerCase().includes(q));
-  });
-
-  const workloadColors = { high: '#ef4444', medium: '#f59e0b', low: '#10b981', none: '#6b7280' };
-  const workloadLabels = { high: 'Heavy', medium: 'Moderate', low: 'Light', none: 'No tasks' };
+  const filtering = !!words || roleFilter !== 'all' || dept !== 'all';
 
   return (
-    <div className="p-4 md:p-6 space-y-5" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{t('team.title', 'Team')}</h1>
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{members.length} {members.length === 1 ? 'person' : 'people'} &middot; Click anyone to see their tasks, role and skills</p>
+    <div className="tm-page" data-team-page>
+      <style>{CSS}</style>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: 240 }}>
+          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ width: 38, height: 38, borderRadius: 10, background: SOFT_2, color: DARK, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Users size={20} /></span>
+            Team Members
+          </h1>
+          <p style={{ margin: '8px 0 0', color: 'var(--text2)', fontSize: 14, lineHeight: 1.5, maxWidth: 680 }}>
+            Everyone in {activeWorkspace?.name || 'this workspace'}: what they do, when they’re around, and what they’re working on. Open anyone to message them or see more.
+          </p>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <div style={{ display: 'flex', borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border)' }}>
-            {['grid', 'list'].map(mode => (
-              <button key={mode} onClick={() => setViewMode(mode)}
-                style={{ padding: '6px 12px', border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600, background: viewMode === mode ? 'var(--brand)' : 'var(--bg2)', color: viewMode === mode ? '#fff' : 'var(--text3)' }}>
-                {mode === 'grid' ? 'Grid' : 'List'}
-              </button>
-            ))}
-          </div>
-          <Button variant="primary" leftIcon={<Plus size={14} />} onClick={() => setShowInvite(true)}>Invite Member</Button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" className="tm-btn ghost" onClick={load} title="Refresh" aria-label="Refresh"><RefreshCw size={15} /></button>
+          <button type="button" className="tm-btn ghost" onClick={() => navigate('/org-chart')} data-team-structure><Network size={15} /> Team Structure</button>
+          {isArranger && <button type="button" className="tm-btn" onClick={() => navigate('/invitations')} data-team-invite><UserPlus size={16} /> Invite people</button>}
         </div>
       </div>
 
-      <div style={{ position: 'relative', maxWidth: 320 }}>
-        <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name, skill, or role..."
-          style={{ width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px 8px 30px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', transition: 'border-color 0.2s, box-shadow 0.2s', boxSizing: 'border-box' }}
-          onFocus={e => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(25,118,210,0.1)'; }}
-          onBlur={e => { e.target.style.borderColor = 'var(--border)'; e.target.style.boxShadow = 'none'; }}
-        />
-      </div>
-
-      {/* Team Stats Bar */}
-      {!loading && members.length > 0 && (
-        <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 4 }}>
-          {[
-            { label: 'Total', value: members.length, icon: <Users size={12} />, color: 'var(--brand)' },
-            { label: 'Online', value: members.filter(m => m.is_online).length, icon: <CheckCircle2 size={12} />, color: '#10b981' },
-            { label: 'Heavy Load', value: enrichedMembers.filter(m => m.workload === 'high').length, icon: <AlertTriangle size={12} />, color: '#ef4444' },
-            { label: 'With Skills', value: enrichedMembers.filter(m => m.profile?.skills?.length > 0).length, icon: <Star size={12} />, color: '#f59e0b' },
-          ].map((s, i) => (
-            <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
-              <span style={{ color: s.color }}>{s.icon}</span>
-              <span style={{ fontSize: 11, color: 'var(--text3)' }}>{s.label}</span>
-              <span style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</span>
-            </div>
-          ))}
+      {!loading && !failed && people.length > 0 && (
+        <div className="tm-stats" style={{ marginTop: 18 }} data-team-stats>
+          <div className="tm-stat"><b>{people.length}</b><span>{people.length === 1 ? 'Person' : 'People'}</span></div>
+          <div className="tm-stat"><b style={{ color: onlineCount ? GREEN : 'var(--text)' }}>{onlineCount}</b><span>Online now</span></div>
+          <div className="tm-stat"><b>{openCount}</b><span>Open tasks</span></div>
+          <div className="tm-stat"><b style={{ color: overdueCount ? RED : 'var(--text)' }}>{overdueCount}</b><span>Overdue tasks</span></div>
         </div>
       )}
 
+      <div className="tm-tools">
+        <label className="tm-search"><Search size={15} style={{ color: 'var(--text3)' }} />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search by name, title, department or place" aria-label="Search people" data-team-search />
+          {q && <button type="button" onClick={() => setQ('')} aria-label="Clear search" style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', display: 'flex' }}><X size={15} /></button>}
+        </label>
+        <select className="tm-select" value={roleFilter} onChange={e => setRoleFilter(e.target.value)} aria-label="Role" data-team-role-filter>
+          <option value="all">All roles</option>
+          {Object.entries(ROLE_LABEL).map(([k, label]) => <option key={k} value={k}>{label}s</option>)}
+        </select>
+        {departments.length > 0 && (
+          <select className="tm-select" value={dept} onChange={e => setDept(e.target.value)} aria-label="Department" data-team-dept>
+            <option value="all">All departments</option>
+            {departments.map(d => <option key={d} value={d}>{d}</option>)}
+            <option value="none">No department</option>
+          </select>
+        )}
+        <div className="tm-seg" role="tablist" aria-label="View">
+          {[['grid', 'Cards', LayoutGrid], ['list', 'List', LayoutList]].map(([k, label, Icon]) => (
+            <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => setView(k)} data-team-view={k}><Icon size={15} /> <span>{label}</span></button>
+          ))}
+        </div>
+      </div>
+
       {loading ? (
-        <div className="flex items-center justify-center py-20"><LoadingSpinner size={28} /></div>
-      ) : filtered.length === 0 ? (
-        <EmptyState icon={<Users size={32} />} title="No team members" description="Invite your team to start collaborating." actionLabel="Invite Member" onAction={() => setShowInvite(true)} />
-      ) : viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filtered.map((m, i) => {
-            const u = m.user || {};
-            // m.role is the raw backend value (owner/manager/developer/viewer);
-            // translate to the friendlier label ROLE_VARIANT/badges below expect.
-            const role = BACKEND_TO_UI_ROLE[m.role] || m.role || 'member';
-            const p = m.profile || {};
+        <div style={{ padding: 40, textAlign: 'center', color: 'var(--text3)' }}>Loading the team…</div>
+      ) : failed ? (
+        <div style={{ padding: 30, textAlign: 'center', color: 'var(--text2)' }}>Couldn’t load the team. <button type="button" className="tm-btn ghost small" onClick={load} style={{ marginLeft: 8 }}>Try again</button></div>
+      ) : !shown.length ? (
+        <div style={{ padding: 40, textAlign: 'center', color: 'var(--text2)', border: '1px dashed var(--border)', borderRadius: 14, marginTop: 16 }} data-team-empty>
+          {filtering ? 'No one matches that.' : 'No one here yet.'}
+          {filtering && <div><button type="button" className="tm-btn ghost small" style={{ marginTop: 12 }} onClick={() => { setQ(''); setRoleFilter('all'); setDept('all'); }}>Show everyone</button></div>}
+        </div>
+      ) : view === 'grid' ? (
+        <div className="tm-grid" data-team-grid>
+          {shown.map(p => {
+            const when = localTime(p.user.timezone);
             return (
-              <div key={m.id || i}
-                style={{ ...cardBase, transition: 'border-color 0.25s, box-shadow 0.25s, transform 0.25s', cursor: 'pointer' }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 16px 40px -8px rgba(0,0,0,0.25)'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}
-                onClick={() => setSelectedMember(m)}>
-                <div className="flex justify-center mb-3">
-                  <Avatar user={u} size={48} status={m.is_online ? 'online' : 'offline'} />
-                </div>
-                <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0, textAlign: 'center' }}>
-                  {u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || 'Unknown'}
-                </h3>
-                {p.title && <p style={{ fontSize: 11, color: 'var(--brand)', textAlign: 'center', margin: '2px 0 0', fontWeight: 600 }}>{p.title}</p>}
-                <p style={{ fontSize: 10, color: 'var(--text3)', margin: '3px 0 8px', textAlign: 'center' }}>{u.email}</p>
-
-                {/* Workload Indicator */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 8 }}>
-                  <Badge variant={ROLE_VARIANT[role] || 'secondary'} size="xs">
-                    {role === 'owner' && <Crown size={9} className="mr-1" />}{role}
-                  </Badge>
-                  <span style={pillStyle(workloadColors[m.workload], `${workloadColors[m.workload]}15`)}>
-                    {workloadLabels[m.workload]}
-                  </span>
-                </div>
-
-                {/* Timezone */}
-                {p.timezone && (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, marginBottom: 8, fontSize: 10, color: 'var(--text3)' }}>
-                    <Globe size={10} /> {p.timezone}
+              <button key={p.id} type="button" className="tm-card" onClick={() => setViewingId(p.id)} data-team-card={p.name}>
+                <div style={{ display: 'flex', gap: 12, alignItems: 'center', width: '100%' }}>
+                  <PersonFace p={p} />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontWeight: 800, fontSize: 14.5, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}{p.id === me?.id ? ' (you)' : ''}</div>
+                    <div style={{ fontSize: 12.5, color: p.title || p.user.headline ? 'var(--text2)' : 'var(--text3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title || p.user.headline || 'No job title yet'}</div>
                   </div>
-                )}
-
-                {/* Task Stats Mini */}
-                <div style={{ display: 'flex', justifyContent: 'center', gap: 12, fontSize: 10, color: 'var(--text3)', marginBottom: 8 }}>
-                  <span>{m.taskCount} tasks</span>
-                  <span style={{ color: '#10b981' }}>{m.completed} done</span>
-                  {m.overdue > 0 && <span style={{ color: '#ef4444' }}>{m.overdue} late</span>}
                 </div>
-
-                {/* Skills */}
-                {p.skills?.length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'center' }}>
-                    {p.skills.slice(0, 4).map((s, j) => (
-                      <span key={j} style={pillStyle('var(--brand)', 'rgba(25,118,210,0.08)')}>{s}</span>
-                    ))}
-                    {p.skills.length > 4 && <span style={pillStyle('var(--text3)', 'var(--bg3)')}>+{p.skills.length - 4}</span>}
-                  </div>
-                )}
-
-                {/* Completion bar */}
-                <div style={{ marginTop: 10, height: 3, background: 'var(--bg3)', borderRadius: 2, overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: `${m.completionRate}%`, background: m.completionRate >= 70 ? '#10b981' : m.completionRate >= 40 ? '#f59e0b' : 'var(--brand)', borderRadius: 2, transition: 'width 0.3s' }} />
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <span className={`tm-chip${p.role === 'owner' || p.role === 'manager' ? '' : ' plain'}`}>{ROLE_LABEL[p.role] || 'Member'}</span>
+                  {p.department && <span className="tm-chip plain"><Building2 size={11} /> {p.department}</span>}
                 </div>
-              </div>
+                <div className="tm-row" style={{ fontSize: 12.5 }}>
+                  <Clock size={13} />
+                  <span style={{ color: p.online ? GREEN : 'var(--text3)', fontWeight: 700 }}>{p.online ? 'Online' : 'Offline'}</span>
+                  {when && <span>· {when.time} their time</span>}
+                </div>
+                <div>
+                  <TaskLine p={p} />
+                  {p.tasks > 0 && <div className="tm-bar" style={{ marginTop: 6 }} title={`${p.rate}% of their tasks are done`}><i style={{ width: `${p.rate}%` }} /></div>}
+                </div>
+              </button>
             );
           })}
         </div>
       ) : (
-        /* List View */
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {filtered.map((m, i) => {
-            const u = m.user || {};
-            const role = BACKEND_TO_UI_ROLE[m.role] || m.role || 'member';
-            const p = m.profile || {};
-            return (
-              <div key={m.id || i}
-                style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer', transition: 'border-color 0.2s, background 0.2s' }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.background = 'var(--bg2)'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'var(--bg3)'; }}
-                onClick={() => setSelectedMember(m)}>
-                <Avatar user={u} size={36} status={m.is_online ? 'online' : 'offline'} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>
-                      {u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || 'Unknown'}
-                    </span>
-                    <Badge variant={ROLE_VARIANT[role] || 'secondary'} size="xs">{role}</Badge>
-                    <span style={pillStyle(workloadColors[m.workload], `${workloadColors[m.workload]}15`)}>{workloadLabels[m.workload]}</span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>
-                    {p.title && <span style={{ fontWeight: 600, color: 'var(--brand)' }}>{p.title}</span>}
-                    {p.timezone && <span><Globe size={9} /> {p.timezone}</span>}
-                    <span>{m.taskCount} tasks</span>
-                    <span style={{ color: '#10b981' }}>{m.completed} done</span>
-                  </div>
-                </div>
-                {p.skills?.length > 0 && (
-                  <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                    {p.skills.slice(0, 3).map((s, j) => (
-                      <span key={j} style={pillStyle('var(--brand)', 'rgba(25,118,210,0.08)')}>{s}</span>
-                    ))}
-                  </div>
-                )}
-                <div style={{ textAlign: 'right', flexShrink: 0, minWidth: 50 }}>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: m.completionRate >= 70 ? '#10b981' : m.completionRate >= 40 ? '#f59e0b' : 'var(--text3)' }}>{m.completionRate}%</div>
-                </div>
-              </div>
-            );
-          })}
+        <div style={{ overflowX: 'auto', border: '1px solid var(--border)', borderRadius: 14, background: 'var(--bg2)', marginTop: 16 }}>
+          <table className="tm-table" data-team-list>
+            <thead><tr><th>Person</th><th>Job title</th><th className="tm-hide-phone">Department</th><th>Role</th><th className="tm-hide-phone">Local time</th><th className="tm-hide-phone">Tasks</th></tr></thead>
+            <tbody>
+              {shown.map(p => {
+                const when = localTime(p.user.timezone);
+                return (
+                  <tr key={p.id} onClick={() => setViewingId(p.id)} data-team-row={p.name}>
+                    <td>
+                      <button type="button" onClick={e => { e.stopPropagation(); setViewingId(p.id); }} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)', textAlign: 'left' }}>
+                        <PersonFace p={p} size={32} />
+                        <span style={{ fontWeight: 700 }}>{p.name}{p.id === me?.id ? ' (you)' : ''}</span>
+                      </button>
+                    </td>
+                    <td style={{ color: p.title ? 'var(--text)' : 'var(--text3)' }}>{p.title || '—'}</td>
+                    <td className="tm-hide-phone">{p.department ? <span className="tm-chip plain">{p.department}</span> : <span style={{ color: 'var(--text3)' }}>—</span>}</td>
+                    <td>{ROLE_LABEL[p.role] || 'Member'}</td>
+                    <td className="tm-hide-phone" style={{ color: 'var(--text2)' }}>{when ? when.time : '—'}</td>
+                    <td className="tm-hide-phone"><TaskLine p={p} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 
-      {/* ── Skill Matrix ── */}
-      {!loading && enrichedMembers.length > 0 && (() => {
-        const allSkills = [...new Set(enrichedMembers.flatMap(m => m.profile?.skills || []))].sort();
-        if (allSkills.length === 0) return null;
-        return (
-          <div style={{ ...cardBase, overflowX: 'auto' }}>
-            <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Code size={14} style={{ color: 'var(--brand)' }} /> Team Skill Matrix
-            </h3>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
-              <thead>
-                <tr>
-                  <th style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '1px solid var(--border)', color: 'var(--text3)', fontWeight: 600, whiteSpace: 'nowrap' }}>Member</th>
-                  {allSkills.map(s => (
-                    <th key={s} style={{ textAlign: 'center', padding: '6px 4px', borderBottom: '1px solid var(--border)', color: 'var(--text3)', fontWeight: 600, fontSize: 9, minWidth: 50, whiteSpace: 'nowrap' }}>{s}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {enrichedMembers.filter(m => m.profile?.skills?.length > 0).map((m, i) => {
-                  const u = m.user || {};
-                  return (
-                    <tr key={i}>
-                      <td style={{ padding: '6px 8px', borderBottom: '1px solid var(--border)', fontWeight: 600, color: 'var(--text)', whiteSpace: 'nowrap' }}>
-                        {u.first_name ? `${u.first_name} ${(u.last_name || '').charAt(0)}.` : u.username || 'Unknown'}
-                      </td>
-                      {allSkills.map(s => {
-                        const has = (m.profile?.skills || []).includes(s);
-                        return (
-                          <td key={s} style={{ textAlign: 'center', padding: '4px', borderBottom: '1px solid var(--border)' }}>
-                            {has ? (
-                              <span style={{ display: 'inline-block', width: 16, height: 16, borderRadius: 4, background: 'rgba(25,118,210,0.15)', color: 'var(--brand)', lineHeight: '16px', fontSize: 10, fontWeight: 800 }}>✓</span>
-                            ) : (
-                              <span style={{ color: 'var(--bg3)' }}>·</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td style={{ padding: '6px 8px', fontWeight: 700, color: 'var(--text3)', fontSize: 10 }}>Coverage</td>
-                  {allSkills.map(s => {
-                    const count = enrichedMembers.filter(m => (m.profile?.skills || []).includes(s)).length;
-                    const ratio = members.length > 0 ? count / members.length : 0;
-                    return (
-                      <td key={s} style={{ textAlign: 'center', padding: '4px', fontSize: 10, fontWeight: 700, color: ratio >= 0.5 ? '#10b981' : ratio >= 0.25 ? '#f59e0b' : '#ef4444' }}>
-                        {count}
-                      </td>
-                    );
-                  })}
-                </tr>
-              </tfoot>
-            </table>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 10, fontSize: 9, color: 'var(--text3)' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: '#10b981' }} /> 50%+ coverage</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: '#f59e0b' }} /> 25-49%</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 3 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: '#ef4444' }} /> Under 25%</span>
+      {/* Someone's details */}
+      <Modal isOpen={!!viewing} onClose={() => setViewingId(null)} title={viewing?.name || ''} size="sm">
+        {viewing && (() => {
+          const p = viewing;
+          const when = localTime(p.user.timezone);
+          const manager = byId.get(p.managerId);
+          return (
+            <div data-team-details={p.name}>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                <PersonFace p={p} size={56} />
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 800, fontSize: 16, color: 'var(--text)' }}>{p.name}</div>
+                  <div style={{ fontSize: 13.5, color: 'var(--text2)' }}>{p.title || 'No job title yet'}</div>
+                  <div style={{ fontSize: 12.5, color: p.online ? GREEN : 'var(--text3)', fontWeight: 700 }}>{p.online ? 'Online now' : 'Offline'}</div>
+                </div>
+              </div>
+              {p.user.headline && <p style={{ margin: '12px 0 0', fontSize: 13.5, color: 'var(--text)' }}>{p.user.headline}</p>}
+              {p.user.bio && <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--text2)', whiteSpace: 'pre-line' }}>{p.user.bio}</p>}
+              <div style={{ display: 'grid', gap: 8, marginTop: 14 }}>
+                <div className="tm-row"><Users size={14} /> <span><strong style={{ color: 'var(--text)' }}>{ROLE_LABEL[p.role]}</strong> · {ROLE_ABOUT[p.role]}</span></div>
+                <div className="tm-row"><Building2 size={14} /> {p.department || 'No department'}</div>
+                <div className="tm-row"><Network size={14} /> Reports to {manager ? <strong style={{ color: 'var(--text)' }}>{manager.name}</strong> : 'nobody'}</div>
+                {p.user.location && <div className="tm-row"><MapPin size={14} /> {p.user.location}</div>}
+                {when && <div className="tm-row"><Clock size={14} /> {when.time} their time{when.gap ? ` · ${when.gap}` : ''}</div>}
+                {p.user.email && <div className="tm-row"><Mail size={14} /> <a href={`mailto:${p.user.email}`} style={{ color: BLUE, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.user.email}</a></div>}
+              </div>
+              <div style={{ marginTop: 14, padding: 12, borderRadius: 12, background: 'var(--bg3)', display: 'flex', alignItems: 'center', gap: 10 }}>
+                {p.overdue > 0 ? <AlertTriangle size={16} style={{ color: RED }} /> : <CheckCircle2 size={16} style={{ color: BLUE }} />}
+                <div style={{ flex: 1 }}>
+                  <TaskLine p={p} />
+                  {p.tasks > 0 && <div className="tm-bar" style={{ marginTop: 6 }}><i style={{ width: `${p.rate}%` }} /></div>}
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
+                {p.id !== me?.id && <button type="button" className="tm-btn" onClick={() => navigate(`/chat?dm=${p.id}`)} data-team-message><MessageSquare size={15} /> Message</button>}
+                {p.id === me?.id && <button type="button" className="tm-btn ghost" onClick={() => navigate('/settings')} data-team-profile>Edit my profile</button>}
+                {canEdit(p) && <button type="button" className="tm-btn ghost" onClick={() => startEdit(p)} data-team-edit><Pencil size={15} /> {isArranger ? 'Edit' : 'Edit my title'}</button>}
+                {canRemove(p) && <button type="button" className="tm-btn ghost" style={{ color: RED }} onClick={() => { setViewingId(null); setRemoving(p); }} data-team-remove><Trash2 size={15} /> Remove</button>}
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
+
+      {/* Edit title, department and role */}
+      <Modal isOpen={!!editing} onClose={() => setEditing(null)} title={editing ? (editing.person.id === me?.id ? 'Your details' : `${editing.person.name}'s details`) : ''} size="sm">
+        {editing && (
+          <form onSubmit={e => { e.preventDefault(); saveEdit(); }} style={{ display: 'grid', gap: 14 }} data-team-form>
+            <div className="tm-field">
+              <label htmlFor="tm-title">Job title</label>
+              <input id="tm-title" value={editing.title} maxLength={120} onChange={e => setEditing(s => ({ ...s, title: e.target.value }))} placeholder="Like Product designer" autoFocus />
+            </div>
+            {isArranger && (
+              <div className="tm-field">
+                <label htmlFor="tm-dept">Department</label>
+                <input id="tm-dept" list="tm-dept-list" value={editing.department} maxLength={80} onChange={e => setEditing(s => ({ ...s, department: e.target.value }))} placeholder="Like Engineering" />
+                <datalist id="tm-dept-list">{departments.map(d => <option key={d} value={d} />)}</datalist>
+              </div>
+            )}
+            {canChangeRole(editing.person) && (
+              <div className="tm-field">
+                <label htmlFor="tm-role">Role in the workspace</label>
+                <select id="tm-role" value={editing.role} onChange={e => setEditing(s => ({ ...s, role: e.target.value }))}>
+                  <option value="manager">Admin: manages people, projects and settings</option>
+                  <option value="developer">Member: creates and edits the work</option>
+                  <option value="viewer">Guest: sees the work and comments</option>
+                </select>
+              </div>
+            )}
+            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--text3)' }}>
+              {isArranger ? 'Choose who they report to on the Team Structure page.' : 'Your headline, bio and time zone are in your profile.'}
+            </p>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <button type="button" className="tm-btn ghost" onClick={() => setEditing(null)}>Cancel</button>
+              <button type="submit" className="tm-btn" disabled={busy} data-team-save>{busy ? 'Saving…' : 'Save'}</button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      {/* Remove from the workspace */}
+      <Modal isOpen={!!removing} onClose={() => setRemoving(null)} title={removing ? `Remove ${removing.name}?` : ''} size="sm">
+        {removing && (
+          <div data-team-confirm>
+            <p style={{ margin: 0, fontSize: 14, color: 'var(--text)', lineHeight: 1.55 }}>
+              {removing.name} will lose access to {activeWorkspace?.name || 'this workspace'}: its projects, chats and files. Anyone who reports to them will report to their manager instead.
+            </p>
+            <p style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--text3)' }}>Their account stays; you can invite them again later.</p>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 18 }}>
+              <button type="button" className="tm-btn ghost" onClick={() => setRemoving(null)}>Cancel</button>
+              <button type="button" className="tm-btn" style={{ background: RED }} disabled={busy} onClick={remove} data-team-confirm-remove>{busy ? 'Removing…' : 'Remove'}</button>
             </div>
           </div>
-        );
-      })()}
-
-      {/* ── 1:1 Meeting Notes ── */}
-      {!loading && enrichedMembers.length > 0 && (
-        <OneOnOneNotes members={enrichedMembers} />
-      )}
-
-      <InviteMemberModal isOpen={showInvite} onClose={() => setShowInvite(false)} onInvited={load} />
-      {selectedMember && (
-        <MemberDetailModal member={selectedMember} tasks={allTasks} workspaceId={activeWorkspace?.id}
-          onClose={() => setSelectedMember(null)} onSave={() => setProfileVer(v => v + 1)} onRoleChanged={load} />
-      )}
+        )}
+      </Modal>
     </div>
   );
 }

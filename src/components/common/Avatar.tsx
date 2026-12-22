@@ -52,10 +52,11 @@ export const Avatar: React.FC<AvatarProps> = ({
   const key = user?.username || user?.email || name || 'user';
   
   const statusColors: Record<string, string> = {
-    online: '#10b981',
-    offline: '#6b7280',
-    away: '#f59e0b',
-    busy: '#ef4444',
+    // The palette: green only for "online", red only for danger.
+    online: '#2E7D32',
+    offline: '#9E9E9E',
+    away: '#90CAF9',
+    busy: '#C62828',
   };
 
   const fontSize = Math.max(Math.round(size * 0.38), 9);
@@ -93,7 +94,7 @@ export const Avatar: React.FC<AvatarProps> = ({
             width: size > 24 ? 12 : 8, height: size > 24 ? 12 : 8,
             borderRadius: '50%', background: statusColors[status] || '#6b7280',
             border: `2px solid var(--bg2, #0d1425)`,
-            boxShadow: status === 'online' ? '0 0 6px rgba(16,185,129,0.6)' : 'none',
+            boxShadow: status === 'online' ? '0 0 6px rgba(46,125,50,0.5)' : 'none',
           }}
           title={status}
         />

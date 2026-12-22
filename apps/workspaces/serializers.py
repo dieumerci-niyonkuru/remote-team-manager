@@ -11,7 +11,7 @@ class WorkspaceMemberSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = WorkspaceMember
-        fields = ('id', 'user', 'role', 'joined_at', 'is_online')
+        fields = ('id', 'user', 'role', 'joined_at', 'is_online', 'job_title', 'department', 'reports_to')
 
     def get_is_online(self, obj):
         try:

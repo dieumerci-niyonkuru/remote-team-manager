@@ -321,6 +321,15 @@ export default function Chat() {
     if (!roomsReady) return;
     const params = new URLSearchParams(location.search);
     if (params.has('ws')) return; // Layout switches workspace first
+    // /chat?dm=7 (the Message button on Team Members) opens a direct message with person 7.
+    const dmParam = Number(params.get('dm'));
+    if (dmParam && linkKey.current !== location.key) {
+      linkKey.current = location.key;
+      params.delete('dm');
+      const rest = params.toString();
+      navigate({ pathname: location.pathname, search: rest ? `?${rest}` : '' }, { replace: true });
+      if (dmParam !== me?.id) { openDm({ id: dmParam }); return; } // eslint-disable-line no-use-before-define
+    }
     const channelParam = params.get('channel');
     if (channelParam && linkKey.current !== location.key) {
       linkKey.current = location.key;
