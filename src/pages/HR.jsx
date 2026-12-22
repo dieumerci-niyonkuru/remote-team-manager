@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as tokens from '../styles/tokens';
-import { useStore } from '../store';
+import { useStore, usePresenceStore } from '../store';
 import { hr, ws, timeOff, unwrapData } from '../services/api';
 import { TimeOffBoard } from './LeaveTracker';
 import toast from 'react-hot-toast';
@@ -11,7 +11,7 @@ import {
   Users, Briefcase, Clock, TrendingUp, Award, UserCheck, Building2, Plus,
   DollarSign, Calendar, FileText, Search, ChevronDown, Mail, MapPin,
   Heart, Shield, Star, Eye, Trash2, Edit2, CheckCircle2, XCircle, AlertTriangle,
-  ExternalLink, Tag, ShieldCheck
+  ExternalLink, Tag, ShieldCheck, MessageSquare, X
 } from 'lucide-react';
 import { Modal } from '../components/common/Modal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -19,6 +19,8 @@ import { EmptyState } from '../components/common/EmptyState';
 import { Button } from '../components/common/Button';
 import Avatar from '../components/common/Avatar';
 import { Badge } from '../components/common/Badge';
+import { AWAY, GREEN, nameOf } from '../components/chat/chatUtils';
+import { PRESENCE_LABEL, mergePresence, statusIcon } from '../utils/status';
 
 const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: tokens.radius.lg, padding: 'clamp(16px,2vw,20px)' };
 const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius: tokens.radius.md, border: '1px solid var(--border)' };
@@ -43,11 +45,29 @@ const jobPill = (open) => (open
   ? pillStyle('#1565C0', 'rgba(21,101,192,0.1)')
   : pillStyle('#78909C', 'rgba(120,144,156,0.12)'));
 
+// The dot beside a name: green here now, light blue away, an empty ring offline.
+function PresenceDot({ state, size = 8 }) {
+  const color = state === 'online' ? GREEN : state === 'away' ? AWAY : null;
+  return (
+    <span aria-hidden="true" style={{ width: size, height: size, borderRadius: '50%', flexShrink: 0, display: 'inline-block', boxSizing: 'border-box',
+      background: color || 'transparent', border: color ? 'none' : '1.5px solid var(--text3)' }} />
+  );
+}
+
+const PRESENCE_FILTERS = [['all', 'Everyone'], ['online', 'Active'], ['away', 'Away'], ['offline', 'Offline']];
+
+const chipStyle = (on) => ({
+  display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 11px', borderRadius: 8, cursor: 'pointer', whiteSpace: 'nowrap',
+  border: `1px solid ${on ? 'var(--brand)' : 'var(--border)'}`, background: on ? 'rgba(25,118,210,0.08)' : 'var(--bg2)',
+  color: on ? 'var(--brand)' : 'var(--text2)', fontSize: 12, fontWeight: 700, fontFamily: 'inherit',
+});
+
 const DEPARTMENTS = ['Engineering', 'Product', 'Design', 'Marketing', 'Sales', 'HR', 'Finance', 'Operations', 'Support', 'Legal'];
 const JOB_TYPES = ['Full-time', 'Part-time', 'Contract', 'Internship'];
 
 export default function HR() {
-  const { activeWorkspace, lang = 'en' } = useStore();
+  const { activeWorkspace, user: me, lang = 'en' } = useStore();
+  const presenceUsers = usePresenceStore(s => s.onlineUsers);
   const t = getT(lang || 'en');
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -63,6 +83,8 @@ export default function HR() {
     navigate(to, { replace: true });
   };
   const [search, setSearch] = useState('');
+  const [deptFilter, setDeptFilter] = useState('all');
+  const [presenceFilter, setPresenceFilter] = useState('all');
 
   const [members, setMembers] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -166,17 +188,34 @@ export default function HR() {
     }
   };
 
-  const filtered = employees.filter(e => {
-    const u = e.user || {};
-    const q = search.toLowerCase();
-    return !q || (u.first_name || '').toLowerCase().includes(q) || (u.last_name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (e.department || '').toLowerCase().includes(q) || (e.position || e.job_title || '').toLowerCase().includes(q);
-  });
+  // Employee records don't carry presence; the workspace member list does,
+  // and the live roster says who is here right now.
+  const presenceById = useMemo(() => {
+    const live = new Map((presenceUsers || []).map(u => [u.id, u]));
+    return new Map(members.filter(m => m.user?.id).map(m => [m.user.id, mergePresence(m, live)]));
+  }, [members, presenceUsers]);
+  const presenceOf = (emp) => presenceById.get(emp.user?.id) || { status: 'offline' };
+  const stateOf = (emp) => presenceOf(emp).status || 'offline';
+  const isOnline = (emp) => stateOf(emp) !== 'offline';
 
-  // Employee records don't carry presence; the workspace member list does.
-  const onlineUserIds = useMemo(
-    () => new Set(members.filter(m => m.is_online).map(m => m.user?.id)),
-    [members]);
-  const isOnline = (emp) => onlineUserIds.has(emp.user?.id);
+  const departments = useMemo(
+    () => [...new Set(employees.map(e => e.department).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [employees]);
+  const query = search.trim().toLowerCase();
+  const matchesText = (e) => {
+    if (!query) return true;
+    const u = e.user || {};
+    return [nameOf(u), u.email, e.department, e.position, e.job_title, e.employee_id]
+      .some(v => (v || '').toLowerCase().includes(query));
+  };
+  const inDept = (e) => deptFilter === 'all' || (e.department || '') === deptFilter;
+  // The counts on the presence chips follow the search and department.
+  const beforePresence = employees.filter(e => matchesText(e) && inDept(e));
+  const presenceCounts = beforePresence.reduce((acc, e) => { acc[stateOf(e)] = (acc[stateOf(e)] || 0) + 1; return acc; }, { all: beforePresence.length });
+  const filtered = beforePresence.filter(e => presenceFilter === 'all' || stateOf(e) === presenceFilter);
+  const filtering = Boolean(query) || deptFilter !== 'all' || presenceFilter !== 'all';
+  const clearFilters = () => { setSearch(''); setDeptFilter('all'); setPresenceFilter('all'); };
+  const messagePerson = (u) => navigate(`/chat?dm=${u.id}`);
   const deptCount = new Set(employees.map(e => e.department).filter(Boolean)).size;
   const onlineCount = employees.filter(isOnline).length;
   const deptGroups = useMemo(() => {
@@ -259,11 +298,40 @@ export default function HR() {
           {/* ===== DIRECTORY TAB ===== */}
           {activeTab === 'directory' && (
             <div className="space-y-4">
-              <div style={{ position: 'relative', maxWidth: 320 }}>
-                <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
-                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search employees..."
-                  style={{ ...inputStyle, paddingLeft: 30, maxWidth: 320 }} />
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }} data-hr-filters>
+                <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: 340 }}>
+                  <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text3)' }} />
+                  <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name, role or department"
+                    aria-label="Search employees" data-hr-search style={{ ...inputStyle, paddingLeft: 30 }} />
+                </div>
+                <select value={deptFilter} onChange={e => setDeptFilter(e.target.value)} aria-label="Department" data-hr-dept
+                  style={{ ...inputStyle, width: 'auto', minWidth: 170, cursor: 'pointer' }}>
+                  <option value="all">All departments</option>
+                  {departments.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+                <div role="group" aria-label="Show people who are" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                  {PRESENCE_FILTERS.map(([id, label]) => (
+                    <button key={id} type="button" aria-pressed={presenceFilter === id} onClick={() => setPresenceFilter(id)}
+                      data-hr-presence-filter={id} style={chipStyle(presenceFilter === id)}>
+                      {id !== 'all' && <PresenceDot state={id} size={7} />}
+                      {label}
+                      <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text3)' }}>{presenceCounts[id] || 0}</span>
+                    </button>
+                  ))}
+                </div>
+                {filtering && (
+                  <button type="button" onClick={clearFilters} data-hr-clear
+                    style={{ ...chipStyle(false), border: 'none', background: 'none', color: 'var(--text3)' }}>
+                    <X size={13} /> Clear
+                  </button>
+                )}
               </div>
+              {!loadError && employees.length > 0 && (
+                <p style={{ fontSize: 12, color: 'var(--text3)', margin: 0 }} data-hr-count>
+                  {filtering ? `${filtered.length} of ${employees.length} people` : `${employees.length} ${employees.length === 1 ? 'person' : 'people'}`}
+                  {' '}&middot; Message anyone straight from their row.
+                </p>
+              )}
               {loadError ? (
                 <div style={{ ...cardBase, textAlign: 'center', padding: 28 }}>
                   <p style={{ color: 'var(--text2)', fontSize: 13, margin: '0 0 12px' }}>Couldn't load the employee list. Check your connection and try again.</p>
@@ -271,49 +339,97 @@ export default function HR() {
                 </div>
               ) : filtered.length === 0 ? (
                 <EmptyState icon={<Users size={24} />}
-                  title={search ? 'No one matches that search' : 'No employee records yet'}
-                  description={search ? 'Try a name, email, department or role.'
+                  title={filtering ? 'No one matches those filters' : 'No employee records yet'}
+                  description={filtering ? 'Try another name or role, or clear the filters.'
                     : isHRAdmin ? 'Add a record for each person on your team: their role, department and start date.'
                       : 'Workspace owners and admins add employee records here.'}
-                  actionLabel={!search && isHRAdmin ? 'Add Employee' : undefined}
-                  onAction={!search && isHRAdmin ? () => setShowAddModal(true) : undefined} />
+                  actionLabel={filtering ? 'Clear filters' : isHRAdmin ? 'Add Employee' : undefined}
+                  onAction={filtering ? clearFilters : isHRAdmin ? () => setShowAddModal(true) : undefined} />
               ) : (
-                <div style={cardBase}>
+                <>
+                {/* Phones: one card per person, the Message button in reach */}
+                <div className="sm:hidden" style={{ display: 'flex', flexDirection: 'column', gap: 8 }} data-hr-cards>
+                  {filtered.map((emp, i) => {
+                    const u = emp.user || {};
+                    const name = nameOf(u);
+                    const state = stateOf(emp);
+                    const isMe = u.id === me?.id;
+                    return (
+                      <div key={emp.id || i} data-hr-card={u.id} style={{ ...cardBase, padding: 12, display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <Avatar user={u} size={36} />
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}{isMe && <span style={{ fontWeight: 600, color: 'var(--text3)' }}> (you)</span>}</div>
+                          <div style={{ fontSize: 11.5, color: 'var(--text3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{[emp.position || emp.job_title, emp.department].filter(Boolean).join(' \u00b7 ') || '\u2014'}</div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 3, fontSize: 11.5, fontWeight: 600, color: state === 'offline' ? 'var(--text3)' : 'var(--text2)' }}>
+                            <PresenceDot state={state} size={7} /> {PRESENCE_LABEL[state] || 'Offline'}
+                          </div>
+                        </div>
+                        {!isMe && u.id && (
+                          <button type="button" onClick={() => messagePerson(u)} aria-label={`Message ${name}`} data-hr-card-message={u.id}
+                            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, borderRadius: 10, border: '1px solid var(--brand)', background: 'transparent', color: 'var(--brand)', cursor: 'pointer', flexShrink: 0 }}>
+                            <MessageSquare size={16} />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="hidden sm:block" style={cardBase}>
                   <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-                    <table style={{ width: '100%', minWidth: 700, borderCollapse: 'collapse', fontSize: 13 }}>
+                    <table style={{ width: '100%', minWidth: 820, borderCollapse: 'collapse', fontSize: 13 }}>
                       <thead>
                         <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                          {['Employee', 'Role', 'Department', 'Status', 'Started'].map(h => (
-                            <th key={h} style={{ textAlign: 'left', padding: '8px 12px', fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{h}</th>
+                          {['Employee', 'Role', 'Department', 'Status', 'Started', ''].map((h, hi) => (
+                            <th key={h || hi} style={{ textAlign: h ? 'left' : 'right', padding: '8px 12px', fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{h}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {filtered.map((emp, i) => {
                           const u = emp.user || {};
-                          const name = u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || emp.name || '—';
+                          const name = nameOf(u);
+                          const presence = presenceOf(emp);
+                          const state = presence.status || 'offline';
+                          const StatusIcon = presence.status_text ? statusIcon(presence.status_icon) : null;
+                          const isMe = u.id === me?.id;
                           return (
-                            <tr key={emp.id || i} style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.15s' }}
+                            <tr key={emp.id || i} data-hr-row={u.id} style={{ borderBottom: '1px solid var(--border)', transition: 'background 0.15s' }}
                               onMouseEnter={e => e.currentTarget.style.background = 'var(--bg3)'}
                               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                               <td style={{ padding: '10px 12px' }}>
                                 <div className="flex items-center gap-3">
                                   <Avatar user={u} size={28} />
-                                  <div>
-                                    <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{name}</p>
+                                  <div style={{ minWidth: 0 }}>
+                                    <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{name}{isMe && <span style={{ fontWeight: 600, color: 'var(--text3)' }}> (you)</span>}</p>
                                     <p style={{ fontSize: 11, color: 'var(--text3)', margin: 0 }}>{u.email || emp.email}</p>
                                   </div>
                                 </div>
                               </td>
                               <td style={{ padding: '10px 12px' }}><Badge variant="secondary">{emp.position || emp.job_title || emp.role || '—'}</Badge></td>
                               <td style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text3)' }}>{emp.department || '—'}</td>
-                              <td style={{ padding: '10px 12px' }}>
-                                <div className="flex items-center gap-1">
-                                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: isOnline(emp) ? '#10b981' : 'var(--text3)' }} />
-                                  <span style={{ fontSize: 11, color: isOnline(emp) ? 'var(--text2)' : 'var(--text3)', fontWeight: 600 }}>{isOnline(emp) ? 'Online' : 'Offline'}</span>
+                              <td style={{ padding: '10px 12px', maxWidth: 220 }}>
+                                <div className="flex items-center gap-2" data-hr-presence={state}>
+                                  <PresenceDot state={state} size={7} />
+                                  <span style={{ fontSize: 12, color: state === 'offline' ? 'var(--text3)' : 'var(--text2)', fontWeight: 600 }}>{PRESENCE_LABEL[state] || 'Offline'}</span>
                                 </div>
+                                {StatusIcon && (
+                                  <div title={presence.status_text} data-hr-status style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3, fontSize: 11, color: 'var(--text3)', overflow: 'hidden' }}>
+                                    <StatusIcon size={11} style={{ flexShrink: 0, color: 'var(--brand)' }} />
+                                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{presence.status_text}</span>
+                                  </div>
+                                )}
                               </td>
                               <td style={{ padding: '10px 12px', fontSize: 12, color: 'var(--text3)' }}>{emp.hire_date ? format(new Date(`${emp.hire_date}T00:00:00`), 'MMM d, yyyy') : '—'}</td>
+                              <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                                {!isMe && u.id && (
+                                  <button type="button" onClick={() => messagePerson(u)} aria-label={`Message ${name}`} title={`Send ${name} a direct message`} data-hr-message={u.id}
+                                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, border: '1px solid var(--brand)', background: 'transparent', color: 'var(--brand)', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', transition: 'background 0.15s, color 0.15s' }}
+                                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--brand)'; e.currentTarget.style.color = '#fff'; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--brand)'; }}>
+                                    <MessageSquare size={13} /> Message
+                                  </button>
+                                )}
+                              </td>
                             </tr>
                           );
                         })}
@@ -321,6 +437,7 @@ export default function HR() {
                     </table>
                   </div>
                 </div>
+                </>
               )}
             </div>
           )}
@@ -424,7 +541,8 @@ export default function HR() {
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                         {members.map((emp, i) => {
                           const u = emp.user || {};
-                          const name = u.first_name ? `${u.first_name} ${u.last_name || ''}` : u.username || '—';
+                          const name = nameOf(u);
+                          const state = stateOf(emp);
                           return (
                             <div key={emp.id || i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0' }}>
                               <Avatar user={u} size={28} />
@@ -432,7 +550,15 @@ export default function HR() {
                                 <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{name}</div>
                                 <div style={{ fontSize: 10, color: 'var(--text3)' }}>{emp.position || emp.job_title || emp.role || '—'}</div>
                               </div>
-                              <div style={{ width: 6, height: 6, borderRadius: '50%', background: isOnline(emp) ? '#10b981' : 'var(--text3)', flexShrink: 0 }} title={isOnline(emp) ? 'Online' : 'Offline'} />
+                              <span title={PRESENCE_LABEL[state] || 'Offline'} style={{ display: 'inline-flex' }}><PresenceDot state={state} size={7} /></span>
+                              {u.id && u.id !== me?.id && (
+                                <button type="button" onClick={() => messagePerson(u)} aria-label={`Message ${name}`} title="Message"
+                                  style={{ background: 'none', border: 'none', width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text3)', cursor: 'pointer' }}
+                                  onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; e.currentTarget.style.background = 'var(--bg3)'; }}
+                                  onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; e.currentTarget.style.background = 'none'; }}>
+                                  <MessageSquare size={14} />
+                                </button>
+                              )}
                             </div>
                           );
                         })}
