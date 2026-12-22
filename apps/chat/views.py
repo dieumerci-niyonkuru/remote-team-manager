@@ -1,321 +1,723 @@
+"""Chat: channels, direct messages, messages and threads.
+
+Everything here is scoped to the conversations a person is in. A change to a
+message (new, edited, deleted, reacted to, pinned) is pushed to every open chat
+window in that conversation over /ws/chat/<room id>/, so nobody has to reload
+to see it.
+"""
+import logging
+import mimetypes
+import os
 import uuid
-from rest_framework import generics, viewsets, permissions, status
+from datetime import timedelta
+
+from django.db.models import Count, Max, Q
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.shortcuts import get_object_or_404
-from django.db.models import Q
-from .models import ChatRoom, Message, MessageReaction, ReadReceipt
-from .serializers import ChatRoomSerializer, MessageSerializer
+
 from apps.accounts.models import User
+from apps.workspaces.models import WorkspaceMember
+from .models import ChatRoom, Message, MessageReaction, RoomRead, SavedMessage
+from .serializers import ChatRoomSerializer, MessageSerializer, channel_admin, display_name
+
+log = logging.getLogger(__name__)
+
+CHANNEL_TYPES = ('group', 'workspace')
+MAX_NAME = 80
+MAX_DESCRIPTION = 500
+MAX_GUIDELINES = 4000
+MAX_MESSAGE = 10000
+PAGE = 50
+MAX_PAGE = 100
+DM_NOTICE_GAP = timedelta(minutes=10)
+# What open chat windows hear when a channel's settings change.
+ROOM_LIVE_FIELDS = ('id', 'name', 'description', 'guidelines', 'kind', 'is_private', 'posting', 'is_archived', 'project', 'project_name')
+
+
+def as_id(value):
+    """A whole number from a query or body value, or None."""
+    try:
+        number = int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+    return number if number > 0 else None
+
+
+def bad(text, code=status.HTTP_400_BAD_REQUEST):
+    return Response({'detail': text}, status=code)
+
+
+def broadcast(room_id, event):
+    """Tell every open chat window in the room. Best effort: a missing channel
+    layer must never fail the request that changed the message."""
+    try:
+        from channels.layers import get_channel_layer
+        from asgiref.sync import async_to_sync
+        layer = get_channel_layer()
+        if layer is not None:
+            async_to_sync(layer.group_send)(f'chat_{room_id}', event)
+    except Exception:
+        log.debug('chat broadcast skipped', exc_info=True)
+
+
+def is_manager(user, workspace_id):
+    if not workspace_id:
+        return False
+    return WorkspaceMember.objects.filter(
+        workspace_id=workspace_id, user=user, role__in=('owner', 'manager'),
+    ).exists()
+
+
+def role_in(user, workspace_id):
+    return WorkspaceMember.objects.filter(workspace_id=workspace_id, user=user).values_list('role', flat=True).first()
+
+
+def room_for(request, pk):
+    """Any conversation the person is in, channel or direct message."""
+    return get_object_or_404(ChatRoom.objects.distinct(), pk=as_id(pk) or 0, participants=request.user)
+
+
+def message_queryset():
+    return (Message.objects
+            .select_related('sender', 'room', 'reply_to', 'reply_to__sender')
+            .prefetch_related('reactions__user', 'read_receipts')
+            .annotate(n_replies=Count('replies', filter=Q(replies__is_deleted=False), distinct=True)))
+
+
+def public(data):
+    """A message as everyone may see it: whether it is saved is per person."""
+    out = dict(data)
+    out.pop('is_saved', None)
+    return out
+
+
+def push_update(msg, request):
+    """Re-read the message, send it to the room, and return it for the caller."""
+    fresh = message_queryset().get(pk=msg.pk)
+    data = MessageSerializer(fresh, context={'request': request}).data
+    broadcast(msg.room_id, {'type': 'message_update', 'message': public(data)})
+    return data
+
+
+def clean_channel_name(raw):
+    return ' '.join(str(raw or '').replace('#', ' ').split())
+
+
+def name_taken(workspace_id, name, exclude=None):
+    qs = ChatRoom.objects.filter(workspace_id=workspace_id, room_type__in=CHANNEL_TYPES, name__iexact=name)
+    if exclude:
+        qs = qs.exclude(pk=exclude)
+    return qs.exists()
+
+
+def reads_for(user):
+    return dict(RoomRead.objects.filter(user=user).values_list('room_id', 'last_read_id'))
+
+
+def mark_read(room, user, upto=None):
+    last = room.messages.aggregate(m=Max('id'))['m'] or 0
+    if upto:
+        last = min(last, upto)
+    read, _ = RoomRead.objects.get_or_create(room=room, user=user)
+    if last > read.last_read_id:
+        read.last_read_id = last
+        read.save(update_fields=['last_read_id', 'updated_at'])
+    return read.last_read_id
+
+
+def room_link(room):
+    return f'/chat?channel={room.id}' + (f'&ws={room.workspace_id}' if room.workspace_id else '')
+
+
+def notify_thread(room, msg):
+    """A reply in a channel thread tells the person who started the thread
+    and everyone who replied before (not those it already mentions), at most
+    once every ten minutes per thread while they haven't looked."""
+    parent = msg.reply_to
+    if not parent or room.room_type == 'private':
+        return
+    from apps.notifications.models import Notification, create_and_push_notification
+    from .signals import mentioned_ids, message_link
+    people = {parent.sender_id} | set(parent.replies.exclude(id=msg.id).values_list('sender_id', flat=True))
+    people -= {msg.sender_id} | mentioned_ids(msg)
+    people &= set(room.participants.values_list('id', flat=True))
+    if not people:
+        return
+    link = message_link(msg)
+    since = timezone.now() - DM_NOTICE_GAP
+    text = msg.content[:120] if msg.content else f'Sent a file: {msg.file_name}'
+    for user in User.objects.filter(id__in=people):
+        if Notification.objects.filter(recipient=user, category='message', unread=True, timestamp__gte=since,
+                                       deep_link__startswith=f'/chat?channel={room.id}&message={parent.id}&').exists():
+            continue
+        try:
+            create_and_push_notification(recipient=user, actor=msg.sender, verb=f'replied in a thread in #{room.name}',
+                                         description=text, category='message', deep_link=link)
+        except Exception:
+            log.warning('thread reply notice failed', exc_info=True)
+
+
+def notify_direct_message(room, msg):
+    """A direct message tells the other person, at most once every ten minutes
+    while they haven't looked, so a quick back-and-forth isn't a flood."""
+    if room.room_type != 'private':
+        return
+    from apps.notifications.models import Notification, create_and_push_notification
+    link = room_link(room)
+    since = timezone.now() - DM_NOTICE_GAP
+    for other in room.participants.exclude(id=msg.sender_id):
+        if Notification.objects.filter(recipient=other, actor=msg.sender, category='message', unread=True,
+                                       deep_link=link, timestamp__gte=since).exists():
+            continue
+        text = msg.content[:120] if msg.content else f'Sent a file: {msg.file_name}'
+        try:
+            create_and_push_notification(recipient=other, actor=msg.sender, verb='sent you a message',
+                                         description=text, category='message', deep_link=link)
+        except Exception:
+            log.warning('direct message notice failed', exc_info=True)
 
 
 class ChannelViewSet(viewsets.ModelViewSet):
+    """Channels in a workspace.
+
+    Anyone in the workspace except guests can make a channel. The person who
+    made it and the workspace's owners and managers are its admins: they
+    change its settings, archive it and delete it. Only owners and managers
+    make everyone channels (General, Announcements), which the whole
+    workspace is in. Private channels can't be found or joined; a member adds
+    people. An archived channel stays readable, but nobody can post in it.
+    """
     serializer_class = ChatRoomSerializer
     permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
 
     def get_queryset(self):
         user = self.request.user
-        workspace_id = self.request.query_params.get('workspace')
-        show_all = str(self.request.query_params.get('all', '')).lower() in ('1', 'true')
-        qs = ChatRoom.objects.filter(room_type__in=['group', 'workspace'])
-        if workspace_id:
+        qs = (ChatRoom.objects.filter(room_type__in=CHANNEL_TYPES)
+              .select_related('created_by', 'project').prefetch_related('participants'))
+        raw_workspace = self.request.query_params.get('workspace')
+        if raw_workspace:
+            workspace_id = as_id(raw_workspace)
+            if not workspace_id:
+                return qs.none()
             qs = qs.filter(workspace_id=workspace_id)
+        show_all = str(self.request.query_params.get('all', '')).lower() in ('1', 'true')
         if show_all:
-            # Browsing channels to find one to join — scope to workspaces the user
-            # belongs to (not just ones they've already joined), never beyond that.
-            qs = qs.filter(workspace__members=user)
+            # Browsing: every channel in the person's workspaces, except
+            # private ones they aren't in.
+            qs = qs.filter(workspace__members=user).filter(Q(is_private=False) | Q(participants=user))
         else:
             qs = qs.filter(participants=user)
-        return qs.distinct()
+        return qs.distinct().order_by('name', 'id')
+
+    def get_serializer_context(self):
+        ctx = super().get_serializer_context()
+        if getattr(self, 'action', None) == 'list' and self.request.user.is_authenticated:
+            ctx['reads'] = reads_for(self.request.user)
+        return ctx
+
+    def list(self, request, *args, **kwargs):
+        workspace_id = as_id(request.query_params.get('workspace'))
+        if workspace_id and role_in(request.user, workspace_id):
+            # Everyone channels include people who joined the workspace later.
+            for room in (ChatRoom.objects.filter(workspace_id=workspace_id, room_type='workspace', is_archived=False)
+                         .exclude(participants=request.user)):
+                room.participants.add(request.user)
+        data = self.get_serializer(self.get_queryset(), many=True).data
+        return Response({'data': data, 'message': ''})
+
+    def _room(self, request, pk, member=True):
+        qs = ChatRoom.objects.filter(room_type__in=CHANNEL_TYPES).distinct()
+        qs = qs.filter(participants=request.user) if member else qs.filter(workspace__members=request.user)
+        return get_object_or_404(qs, pk=as_id(pk) or 0)
+
+    def _settings(self, request, room, workspace_id, creating):
+        """Read and check the settings in the request. Returns (fields, error)."""
+        data, out = request.data, {}
+        if creating or 'name' in data:
+            name = clean_channel_name(data.get('name'))
+            if not name:
+                return None, 'Give the channel a name.'
+            if len(name) > MAX_NAME:
+                return None, f'Channel names can be up to {MAX_NAME} characters.'
+            if name_taken(workspace_id, name, exclude=None if creating else room.pk):
+                return None, f'There is already a channel called #{name}.'
+            out['name'] = name
+        for key, limit, words in (('description', MAX_DESCRIPTION, 'The description'), ('guidelines', MAX_GUIDELINES, 'The guidelines')):
+            if key in data:
+                text = str(data.get(key) or '').strip()
+                if len(text) > limit:
+                    return None, f'{words} can be up to {limit} characters.'
+                out[key] = text
+        if 'kind' in data:
+            kind = str(data.get('kind') or '')
+            if kind not in dict(ChatRoom.KINDS):
+                return None, 'Choose what kind of channel this is.'
+            out['kind'] = kind
+        if 'posting' in data:
+            posting = str(data.get('posting') or '')
+            if posting not in dict(ChatRoom.POSTING):
+                return None, 'Choose who can post.'
+            out['posting'] = posting
+        if 'is_private' in data:
+            out['is_private'] = str(data.get('is_private')).lower() in ('true', '1')
+        if 'project' in data:
+            project_id = as_id(data.get('project'))
+            if project_id:
+                from apps.projects.models import Project
+                if not Project.objects.filter(id=project_id, workspace_id=workspace_id).exists():
+                    return None, 'That project is not in this workspace.'
+            out['project_id'] = project_id
+        return out, None
 
     def create(self, request, *args, **kwargs):
-        import logging
-        log = logging.getLogger(__name__)
+        workspace_id = as_id(request.data.get('workspace'))
+        role = role_in(request.user, workspace_id) if workspace_id else None
+        if not role:
+            return bad('Workspace not found.')
+        if role == 'viewer':
+            return bad("Guests can't create channels. Ask someone in the workspace to make one.", status.HTTP_403_FORBIDDEN)
+        fields, error = self._settings(request, None, workspace_id, creating=True)
+        if error:
+            return bad(error)
+        room_type = 'workspace' if str(request.data.get('room_type')) == 'workspace' else 'group'
+        if room_type == 'workspace':
+            if role not in ('owner', 'manager'):
+                return bad('Only workspace owners and managers can make a channel for everyone.', status.HTTP_403_FORBIDDEN)
+            fields['is_private'] = False
+        fields.setdefault('kind', 'project' if fields.get('project_id') else 'topic')
+        if fields['kind'] in ('general', 'announcements') and room_type != 'workspace':
+            fields['kind'] = 'topic'
+        if fields['kind'] == 'announcements':
+            fields.setdefault('posting', 'admins')
+        room = ChatRoom.objects.create(room_type=room_type, workspace_id=workspace_id, created_by=request.user, **fields)
+        if room_type == 'workspace':
+            room.participants.add(*WorkspaceMember.objects.filter(workspace_id=workspace_id).values_list('user_id', flat=True))
+        room.participants.add(request.user)
+        data = ChatRoomSerializer(room, context={'request': request}).data
+        return Response({'data': data, 'message': f'#{room.name} is ready.'}, status=status.HTTP_201_CREATED)
 
-        name = str(request.data.get('name') or '').strip()
-        if not name:
-            return Response({'detail': 'Channel name is required.'}, status=status.HTTP_400_BAD_REQUEST)
+    @action(detail=False, methods=['post'])
+    def starter(self, request):
+        """Set up the two channels every workspace needs: #general, where
+        everyone talks, and #announcements, where only admins post."""
+        workspace_id = as_id(request.data.get('workspace'))
+        if not workspace_id or role_in(request.user, workspace_id) not in ('owner', 'manager'):
+            return bad('Only workspace owners and managers can set up channels for everyone.', status.HTTP_403_FORBIDDEN)
+        made = []
+        people = list(WorkspaceMember.objects.filter(workspace_id=workspace_id).values_list('user_id', flat=True))
+        for name, kind, posting, description in (
+            ('general', 'general', 'everyone', 'For everyone in the workspace: news, questions and hellos.'),
+            ('announcements', 'announcements', 'admins', 'Official news. Only admins post here; everyone can reply in threads.'),
+        ):
+            if ChatRoom.objects.filter(workspace_id=workspace_id, room_type__in=CHANNEL_TYPES, kind=kind).exists() or name_taken(workspace_id, name):
+                continue
+            room = ChatRoom.objects.create(name=name, kind=kind, posting=posting, description=description,
+                                           room_type='workspace', workspace_id=workspace_id, created_by=request.user)
+            room.participants.add(*people)
+            made.append(room)
+        data = ChatRoomSerializer(made, many=True, context={'request': request}).data
+        n = len(made)
+        text = 'Your workspace already has these channels.' if not n else f'Set up {" and ".join("#" + r.name for r in made)}.'
+        return Response({'data': data, 'message': text}, status=status.HTTP_201_CREATED if n else status.HTTP_200_OK)
 
-        room_type = str(request.data.get('room_type') or 'group').strip()
-        if room_type not in ('group', 'private', 'workspace'):
-            room_type = 'group'
+    def update(self, request, *args, **kwargs):
+        room = self._room(request, kwargs.get('pk'))
+        if not channel_admin(request.user, room):
+            return bad('Only channel admins can change its settings: the person who made it and workspace owners and managers.', status.HTTP_403_FORBIDDEN)
+        fields, error = self._settings(request, room, room.workspace_id, creating=False)
+        if error:
+            return bad(error)
+        if room.room_type == 'workspace':
+            fields.pop('is_private', None)
+        if not fields:
+            return bad('Nothing to change.')
+        for key, value in fields.items():
+            setattr(room, key, value)
+        room.save(update_fields=list(fields))
+        data = ChatRoomSerializer(room, context={'request': request}).data
+        broadcast(room.id, {'type': 'room_update', 'room': {k: data[k] for k in ROOM_LIVE_FIELDS}})
+        return Response({'data': data, 'message': 'Channel settings saved.'})
 
-        # Resolve workspace by ID — skip the serializer write path to avoid
-        # DRF's raise_errors_on_nested_writes assertion on nested fields.
-        workspace_id = request.data.get('workspace')
-        workspace = None
-        if workspace_id:
-            from apps.workspaces.models import Workspace
-            try:
-                # members=request.user: creating a channel requires actually
-                # belonging to its workspace, not just knowing its id.
-                workspace = Workspace.objects.get(id=workspace_id, members=request.user)
-            except (Workspace.DoesNotExist, ValueError, TypeError):
-                return Response(
-                    {'detail': 'Workspace not found.'},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
+    def partial_update(self, request, *args, **kwargs):
+        return self.update(request, *args, **kwargs)
 
-        try:
-            room = ChatRoom.objects.create(
-                name=name,
-                room_type=room_type,
-                workspace=workspace,
-            )
-            room.participants.add(request.user)
-        except Exception as exc:
-            log.exception('ChatRoom creation failed: %s', exc)
-            return Response(
-                {'detail': 'Could not create channel. Please try again.'},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
+    def destroy(self, request, *args, **kwargs):
+        room = self._room(request, kwargs.get('pk'), member=False)
+        if not channel_admin(request.user, room):
+            return bad('Only channel admins can delete it: the person who made it and workspace owners and managers.', status.HTTP_403_FORBIDDEN)
+        room_id, name = room.id, room.name
+        room.delete()
+        broadcast(room_id, {'type': 'room_deleted', 'room_id': room_id})
+        return Response({'data': {'id': room_id}, 'message': f'#{name} was deleted.'})
 
-        # Serialize for response — fall back to a minimal payload on error
-        try:
-            out = ChatRoomSerializer(room, context={'request': request})
-            return Response({'data': out.data, 'message': 'Channel created.'}, status=status.HTTP_201_CREATED)
-        except Exception as exc:
-            log.exception('ChatRoom response serialization failed: %s', exc)
-            return Response({
-                'data': {
-                    'id': room.id,
-                    'name': room.name,
-                    'room_type': room.room_type,
-                    'workspace': workspace.id if workspace else None,
-                    'participants': [],
-                    'created_at': room.created_at.isoformat(),
-                    'last_message': None,
-                    'unread_count': 0,
-                    'pinned_messages': [],
-                },
-                'message': 'Channel created.',
-            }, status=status.HTTP_201_CREATED)
+    def _set_archived(self, request, pk, archived):
+        room = self._room(request, pk, member=False)
+        if not channel_admin(request.user, room):
+            return bad('Only channel admins can archive a channel.', status.HTTP_403_FORBIDDEN)
+        room.is_archived = archived
+        room.archived_at = timezone.now() if archived else None
+        room.save(update_fields=['is_archived', 'archived_at'])
+        data = ChatRoomSerializer(room, context={'request': request}).data
+        broadcast(room.id, {'type': 'room_update', 'room': {k: data[k] for k in ROOM_LIVE_FIELDS}})
+        text = f'#{room.name} is archived. Its messages stay here to read.' if archived else f'#{room.name} is open again.'
+        return Response({'data': data, 'message': text})
+
+    @action(detail=True, methods=['post'])
+    def archive(self, request, pk=None):
+        return self._set_archived(request, pk, True)
+
+    @action(detail=True, methods=['post'])
+    def unarchive(self, request, pk=None):
+        return self._set_archived(request, pk, False)
 
     @action(detail=True, methods=['post'])
     def join(self, request, pk=None):
-        # Deliberately not self.get_object(): the default queryset only returns
-        # rooms the user has already joined, so a not-yet-joined channel would
-        # always 404 here. Joining only requires being a member of the room's
-        # workspace, never prior participation.
+        # Not self.get_object(): the default list only has channels the person
+        # is already in. Joining needs membership of the channel's workspace.
         room = get_object_or_404(
-            ChatRoom.objects.filter(room_type__in=['group', 'workspace'], workspace__members=request.user),
-            pk=pk,
+            ChatRoom.objects.filter(room_type__in=CHANNEL_TYPES, workspace__members=request.user).distinct(),
+            pk=as_id(pk) or 0,
         )
+        if room.is_private and not room.participants.filter(id=request.user.id).exists():
+            return bad('That channel could not be found.', status.HTTP_404_NOT_FOUND)
+        if room.is_archived:
+            return bad(f'#{room.name} is archived, so nobody can join it.')
         room.participants.add(request.user)
+        mark_read(room, request.user)
         data = ChatRoomSerializer(room, context={'request': request}).data
-        return Response({'message': 'Joined channel.', 'data': data})
+        return Response({'message': f'You joined #{room.name}.', 'data': data})
 
     @action(detail=True, methods=['post'])
     def leave(self, request, pk=None):
-        room = self.get_object()
+        room = self._room(request, pk)
+        if room.room_type == 'workspace':
+            return bad(f'Everyone in the workspace is in #{room.name}, so it can\u2019t be left.')
         room.participants.remove(request.user)
-        return Response({'message': 'Left channel.'})
+        return Response({'message': f'You left #{room.name}.', 'data': {'id': room.id}})
+
+    @action(detail=True, methods=['post'])
+    def add(self, request, pk=None):
+        """Add people from the workspace to a channel."""
+        room = self._room(request, pk)
+        if room.is_archived:
+            return bad(f'#{room.name} is archived.')
+        ids = [as_id(v) for v in (request.data.get('user_ids') or [])]
+        ids = [i for i in ids if i]
+        if not ids:
+            return bad('Choose who to add.')
+        members = set(WorkspaceMember.objects.filter(workspace_id=room.workspace_id, user_id__in=ids)
+                      .values_list('user_id', flat=True))
+        if len(members) != len(set(ids)):
+            return bad('You can only add people from this workspace.')
+        room.participants.add(*members)
+        data = ChatRoomSerializer(room, context={'request': request}).data
+        n = len(members)
+        return Response({'data': data, 'message': f'Added {n} {"person" if n == 1 else "people"} to #{room.name}.'})
 
     @action(detail=True, methods=['post'])
     def read(self, request, pk=None):
-        room = self.get_object()
-        unread = Message.objects.filter(room=room, is_deleted=False).exclude(sender=request.user)
-        for msg in unread:
-            ReadReceipt.objects.get_or_create(message=msg, user=request.user)
-        unread.update(is_read=True)
-        return Response({'message': 'Marked as read.'})
+        room = room_for(request, pk)
+        last = mark_read(room, request.user, as_id(request.data.get('message_id')))
+        return Response({'message': 'Marked as read.', 'data': {'last_read_id': last}})
 
     @action(detail=True, methods=['get'])
     def pinned(self, request, pk=None):
-        room = self.get_object()
-        msgs = room.messages.filter(is_pinned=True, is_deleted=False).order_by('-created_at')
+        room = room_for(request, pk)
+        msgs = message_queryset().filter(room=room, is_pinned=True, is_deleted=False).order_by('-id')
+        return Response({'data': MessageSerializer(msgs, many=True, context={'request': request}).data})
+
+    @action(detail=True, methods=['get'])
+    def files(self, request, pk=None):
+        """Files shared in the conversation, newest first."""
+        room = room_for(request, pk)
+        msgs = message_queryset().filter(room=room, is_deleted=False, file_url__isnull=False).exclude(file_url='').order_by('-id')[:100]
         return Response({'data': MessageSerializer(msgs, many=True, context={'request': request}).data})
 
     @action(detail=True, methods=['get'])
     def search(self, request, pk=None):
-        room = self.get_object()
+        room = room_for(request, pk)
         q = request.query_params.get('q', '').strip()
         if not q:
             return Response({'data': []})
-        msgs = room.messages.filter(content__icontains=q, is_deleted=False).order_by('-created_at')[:50]
+        msgs = (message_queryset().filter(room=room, is_deleted=False)
+                .filter(Q(content__icontains=q) | Q(file_name__icontains=q)).order_by('-id')[:50])
         return Response({'data': MessageSerializer(msgs, many=True, context={'request': request}).data})
 
 
 class DirectMessageViewSet(viewsets.ModelViewSet):
     serializer_class = ChatRoomSerializer
     permission_classes = [permissions.IsAuthenticated]
+    # A direct message is never deleted as a whole: that would take the other
+    # person's copy of the conversation with it.
+    http_method_names = ['get', 'post', 'head', 'options']
 
     def get_queryset(self):
-        return ChatRoom.objects.filter(
-            room_type='private',
-            participants=self.request.user,
-        ).distinct()
+        return (ChatRoom.objects.filter(room_type='private', participants=self.request.user)
+                .prefetch_related('participants').distinct())
+
+    def list(self, request, *args, **kwargs):
+        rooms = list(self.get_queryset())
+        workspace_id = as_id(request.query_params.get('workspace'))
+        if request.query_params.get('workspace') and not workspace_id:
+            rooms = []
+        elif workspace_id:
+            # This workspace's conversations, plus older ones (made before
+            # direct messages belonged to a workspace) with people in it.
+            member_ids = set(WorkspaceMember.objects.filter(workspace_id=workspace_id).values_list('user_id', flat=True))
+            rooms = [r for r in rooms if r.workspace_id == workspace_id or (
+                r.workspace_id is None and all(p.id in member_ids for p in r.participants.all()))]
+        ctx = {'request': request, 'reads': reads_for(request.user)}
+        data = ChatRoomSerializer(rooms, many=True, context=ctx).data
+        data = sorted(data, key=lambda r: (r['last_message'] or {}).get('created_at') or r['created_at'], reverse=True)
+        return Response({'data': data, 'message': ''})
 
     def create(self, request, *args, **kwargs):
-        other_user_id = request.data.get('user_id') or request.data.get('recipient')
-        if not other_user_id:
-            return Response({'error': 'user_id is required.'}, status=status.HTTP_400_BAD_REQUEST)
-        try:
-            other_user = User.objects.get(id=other_user_id)
-        except User.DoesNotExist:
-            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+        other_id = as_id(request.data.get('user_id') or request.data.get('recipient'))
+        if not other_id:
+            return bad('Choose who to message.')
+        other = User.objects.filter(id=other_id).first()
+        if not other:
+            return bad('That person could not be found.', status.HTTP_404_NOT_FOUND)
+        me = request.user
+        workspace_id = as_id(request.data.get('workspace'))
+        if workspace_id:
+            in_workspace = set(WorkspaceMember.objects.filter(workspace_id=workspace_id, user_id__in={me.id, other.id})
+                               .values_list('user_id', flat=True))
+            if in_workspace != {me.id, other.id}:
+                return bad('You can only message people in your workspace.', status.HTTP_403_FORBIDDEN)
+        elif other.id != me.id and not WorkspaceMember.objects.filter(user=other, workspace__members=me).exists():
+            return bad('You can only message people in your workspace.', status.HTTP_403_FORBIDDEN)
 
-        existing = ChatRoom.objects.filter(
-            room_type='private',
-            participants=request.user,
-        ).filter(participants=other_user).first()
-
-        if existing:
-            serializer = self.get_serializer(existing, context={'request': request})
-            return Response({'data': serializer.data})
-
-        room = ChatRoom.objects.create(
-            room_type='private',
-            name=f"DM: {request.user.username} & {other_user.username}",
-        )
-        room.participants.add(request.user, other_user)
-        serializer = self.get_serializer(room, context={'request': request})
-        return Response({'data': serializer.data}, status=status.HTTP_201_CREATED)
+        size = 1 if other.id == me.id else 2
+        # Count everyone in the room before narrowing to these two people:
+        # counted after, it would only count the rows that matched.
+        existing = (ChatRoom.objects.filter(room_type='private')
+                    .annotate(n=Count('participants', distinct=True)).filter(n=size)
+                    .filter(participants=me).filter(participants=other))
+        if workspace_id:
+            existing = existing.filter(Q(workspace_id=workspace_id) | Q(workspace__isnull=True))
+        room = existing.order_by('id').first()
+        created = room is None
+        if created:
+            room = ChatRoom.objects.create(room_type='private', workspace_id=workspace_id, created_by=me)
+            room.participants.add(me, other)
+        data = ChatRoomSerializer(room, context={'request': request}).data
+        return Response({'data': data, 'message': ''}, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
 
 class MessageViewSet(viewsets.ModelViewSet):
     serializer_class = MessageSerializer
     permission_classes = [permissions.IsAuthenticated]
+    http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
 
     def get_queryset(self):
-        user = self.request.user
-        qs = Message.objects.filter(
-            room__participants=user,
-        ).select_related('sender', 'room', 'reply_to', 'reply_to__sender').prefetch_related(
-            'reactions__user', 'read_receipts__user', 'replies',
-        )
-        channel_id = self.request.query_params.get('channel') or self.request.query_params.get('thread')
-        if channel_id:
-            qs = qs.filter(room_id=channel_id)
-        return qs.order_by('-created_at')
+        return message_queryset().filter(room__participants=self.request.user).order_by('-id')
 
     def list(self, request, *args, **kwargs):
-        # Thread replies live in the same table as top-level messages, but
-        # should only show up inside their own thread panel (via the `thread`
-        # action), not as separate entries in the main channel feed — the
-        # parent's reply_count already summarizes them there. get_queryset()
-        # itself can't exclude replies, since react/pin/edit/delete/thread all
-        # look up a single message (including replies) through that same method.
-        queryset = self.filter_queryset(self.get_queryset()).filter(reply_to__isnull=True)
-        page = self.paginate_queryset(queryset)
-        if page is not None:
-            serializer = self.get_serializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        """The newest messages in a conversation, oldest first, a page at a
+        time. `before=<message id>` gives the page before that message.
+        Thread replies only show in their thread, not in the conversation."""
+        room = room_for(request, request.query_params.get('channel') or request.query_params.get('thread'))
+        try:
+            limit = min(max(int(request.query_params.get('limit', PAGE)), 1), MAX_PAGE)
+        except (TypeError, ValueError):
+            limit = PAGE
+        qs = message_queryset().filter(room=room, reply_to__isnull=True)
+        before = as_id(request.query_params.get('before'))
+        if before:
+            qs = qs.filter(id__lt=before)
+        rows = list(qs.order_by('-id')[:limit + 1])
+        has_more = len(rows) > limit
+        rows = list(reversed(rows[:limit]))
+        saved = set(SavedMessage.objects.filter(user=request.user, message_id__in=[m.id for m in rows])
+                    .values_list('message_id', flat=True))
+        data = MessageSerializer(rows, many=True, context={'request': request, 'saved_ids': saved}).data
+        last_read = RoomRead.objects.filter(room=room, user=request.user).values_list('last_read_id', flat=True).first() or 0
+        return Response({'data': data, 'has_more': has_more, 'last_read_id': last_read, 'message': ''})
 
     def create(self, request, *args, **kwargs):
-        room_id = request.data.get('room') or request.data.get('channel')
-        content = request.data.get('content', '').strip()
-        if not room_id or not content:
-            return Response({'error': 'room and content are required.'}, status=status.HTTP_400_BAD_REQUEST)
-        try:
-            room = ChatRoom.objects.get(id=room_id, participants=request.user)
-        except ChatRoom.DoesNotExist:
-            return Response({'error': 'Room not found or access denied.'}, status=status.HTTP_404_NOT_FOUND)
+        room_id = as_id(request.data.get('room') or request.data.get('channel'))
+        room = ChatRoom.objects.filter(id=room_id or 0, participants=request.user).first()
+        if not room:
+            return bad('That conversation could not be found.', status.HTTP_404_NOT_FOUND)
+        if room.is_archived:
+            return bad(f'#{room.name} is archived, so nobody can post in it.')
+        content = str(request.data.get('content') or '').strip()
+        if len(content) > MAX_MESSAGE:
+            return bad(f'Messages can be up to {MAX_MESSAGE:,} characters.')
 
-        # Accept both 'reply_to' and 'reply_to_id' for backwards compat with thread sidebar
-        raw_reply_id = request.data.get('reply_to') or request.data.get('reply_to_id')
+        file_url = file_name = file_type = None
+        attachment_id = as_id(request.data.get('attachment'))
+        if attachment_id:
+            from apps.communications.models import FileAttachment
+            attachment = FileAttachment.objects.filter(id=attachment_id, uploaded_by=request.user).first()
+            if not attachment or not attachment.file:
+                return bad('That file could not be found. Try attaching it again.')
+            url = attachment.file.url
+            file_url = url if url.startswith('http') else request.build_absolute_uri(url)
+            file_name = (attachment.filename or os.path.basename(attachment.file.name))[:255]
+            file_type = (mimetypes.guess_type(file_name)[0] or 'application/octet-stream')[:50]
+        if not content and not file_url:
+            return bad('Write a message or attach a file.')
+
         reply_to = None
-        if raw_reply_id:
-            try:
-                reply_to = Message.objects.get(id=raw_reply_id, room=room)
-            except Message.DoesNotExist:
-                pass
+        raw_reply = as_id(request.data.get('reply_to') or request.data.get('reply_to_id'))
+        if raw_reply:
+            reply_to = Message.objects.filter(id=raw_reply, room=room).first()
+            if reply_to is None:
+                return bad('The message you are replying to is gone.')
+            if reply_to.reply_to_id:
+                # Threads are one level deep: a reply to a reply joins the same thread.
+                reply_to = reply_to.reply_to
+        if not reply_to and room.posting == 'admins' and not channel_admin(request.user, room):
+            return bad(f'Only channel admins can post in #{room.name}. You can reply in threads.', status.HTTP_403_FORBIDDEN)
 
-        message = Message.objects.create(
-            room=room,
-            sender=request.user,
-            content=content,
-            reply_to=reply_to,
-            file_url=request.data.get('file_url'),
-            file_name=request.data.get('file_name'),
-            file_type=request.data.get('file_type'),
-        )
-        serializer = self.get_serializer(message, context={'request': request})
-        msg_data = serializer.data
-
-        # Messages are created over this REST endpoint (the frontend never sends
-        # chat messages over the websocket itself), so this is the only place a
-        # live push to other open Chat windows in the room can come from. Without
-        # it, a plain top-level message only reaches other participants the next
-        # time something else happens to reload the message list.
-        try:
-            from channels.layers import get_channel_layer
-            from asgiref.sync import async_to_sync
-            channel_layer = get_channel_layer()
-            async_to_sync(channel_layer.group_send)(
-                f'chat_{room_id}',
-                {'type': 'chat_message', 'message': dict(msg_data)},
-            )
-        except Exception:
-            pass  # channel layer unavailable (e.g. in-memory, or WS not connected)
-
-        return Response({'data': msg_data}, status=status.HTTP_201_CREATED)
+        msg = Message.objects.create(room=room, sender=request.user, content=content, reply_to=reply_to,
+                                     file_url=file_url, file_name=file_name, file_type=file_type)
+        fresh = message_queryset().get(pk=msg.pk)
+        data = MessageSerializer(fresh, context={'request': request, 'saved_ids': set()}).data
+        broadcast(room.id, {'type': 'chat_message', 'message': public(data)})
+        if reply_to:
+            # The thread's starting message now has one more reply.
+            push_update(reply_to, request)
+        mark_read(room, request.user, msg.id)
+        notify_direct_message(room, msg)
+        notify_thread(room, msg)
+        return Response({'data': data, 'message': ''}, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['post'])
     def react(self, request, pk=None):
         msg = self.get_object()
-        emoji = request.data.get('emoji', '').strip()
-        if not emoji:
-            return Response({'error': 'emoji is required.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        reaction, created = MessageReaction.objects.get_or_create(
-            message=msg, user=request.user, emoji=emoji,
-        )
+        if msg.is_deleted:
+            return bad("You can't react to a deleted message.")
+        if msg.room.is_archived:
+            return bad(f'#{msg.room.name} is archived.')
+        emoji = str(request.data.get('emoji') or '').strip()
+        if not emoji or len(emoji) > 32:
+            return bad('Choose an emoji.')
+        reaction, created = MessageReaction.objects.get_or_create(message=msg, user=request.user, emoji=emoji)
         if not created:
             reaction.delete()
-            action_taken = 'removed'
-        else:
-            action_taken = 'added'
-
-        serializer = self.get_serializer(msg, context={'request': request})
-        return Response({'data': serializer.data, 'action': action_taken})
+        data = push_update(msg, request)
+        return Response({'data': data, 'action': 'added' if created else 'removed', 'message': ''})
 
     @action(detail=True, methods=['post'])
     def pin(self, request, pk=None):
         msg = self.get_object()
+        if msg.is_deleted:
+            return bad("A deleted message can't be pinned.")
+        if msg.room.is_archived:
+            return bad(f'#{msg.room.name} is archived.')
+        if msg.room.posting == 'admins' and not channel_admin(request.user, msg.room):
+            return bad(f'Only channel admins can pin messages in #{msg.room.name}.', status.HTTP_403_FORBIDDEN)
+        if msg.reply_to_id and not msg.is_pinned:
+            return bad('Only messages in the conversation can be pinned, not replies in a thread.')
         msg.is_pinned = not msg.is_pinned
         msg.save(update_fields=['is_pinned'])
-        state = 'pinned' if msg.is_pinned else 'unpinned'
-        return Response({'message': f'Message {state}.', 'is_pinned': msg.is_pinned})
+        data = push_update(msg, request)
+        return Response({'message': 'Message pinned.' if msg.is_pinned else 'Message unpinned.',
+                         'is_pinned': msg.is_pinned, 'data': data})
 
-    @action(detail=True, methods=['post'])
-    def mark_read(self, request, pk=None):
+    @action(detail=True, methods=['post'], url_path='save')
+    def save_for_later(self, request, pk=None):
         msg = self.get_object()
-        ReadReceipt.objects.get_or_create(message=msg, user=request.user)
-        msg.is_read = True
-        msg.save(update_fields=['is_read'])
-        return Response({'message': 'Marked as read.'})
+        saved = SavedMessage.objects.filter(user=request.user, message=msg).first()
+        if saved:
+            saved.delete()
+        elif msg.is_deleted:
+            return bad("A deleted message can't be saved.")
+        else:
+            SavedMessage.objects.create(user=request.user, message=msg)
+        return Response({'data': {'id': msg.id, 'is_saved': not saved},
+                         'message': 'Removed from saved items.' if saved else 'Saved for later.'})
+
+    @action(detail=False, methods=['get'])
+    def saved(self, request):
+        """The person's saved messages, newest first, in conversations they're still in."""
+        rows = (SavedMessage.objects.filter(user=request.user, message__is_deleted=False,
+                                            message__room__participants=request.user)
+                .select_related('message__room').distinct())
+        raw_workspace = request.query_params.get('workspace')
+        if raw_workspace:
+            workspace_id = as_id(raw_workspace) or 0
+            rows = rows.filter(Q(message__room__workspace_id=workspace_id) | Q(message__room__workspace__isnull=True))
+        rows = list(rows.order_by('-created_at')[:200])
+        msgs = {m.id: m for m in message_queryset().filter(id__in=[r.message_id for r in rows])}
+        rooms = {r.message.room_id: r.message.room for r in rows}
+        people = {room.id: [p for p in room.participants.all() if p.id != request.user.id]
+                  for room in rooms.values() if room.room_type == 'private'}
+        out = []
+        for row in rows:
+            msg = msgs.get(row.message_id)
+            if not msg:
+                continue
+            room = rooms[msg.room_id]
+            data = MessageSerializer(msg, context={'request': request, 'saved_ids': {msg.id}}).data
+            if room.room_type == 'private':
+                others = people.get(room.id) or []
+                label = ', '.join(display_name(p) for p in others) or 'You'
+            else:
+                label = f'#{room.name}'
+            data.update({'saved_at': row.created_at.isoformat(), 'room_id': room.id, 'room_label': label,
+                         'room_type': room.room_type, 'workspace': room.workspace_id})
+            out.append(data)
+        return Response({'data': out, 'message': ''})
 
     @action(detail=True, methods=['get'])
     def thread(self, request, pk=None):
         msg = self.get_object()
-        replies = msg.replies.filter(is_deleted=False).select_related(
-            'sender', 'reply_to',
-        ).prefetch_related('reactions__user')
-        return Response({'data': MessageSerializer(replies, many=True, context={'request': request}).data})
+        replies = list(message_queryset().filter(reply_to=msg, is_deleted=False).order_by('id'))
+        saved = set(SavedMessage.objects.filter(user=request.user, message_id__in=[r.id for r in replies])
+                    .values_list('message_id', flat=True))
+        ctx = {'request': request, 'saved_ids': saved}
+        return Response({'data': MessageSerializer(replies, many=True, context=ctx).data,
+                         'parent': MessageSerializer(msg, context={'request': request}).data, 'message': ''})
 
     def partial_update(self, request, *args, **kwargs):
         msg = self.get_object()
-        if msg.sender != request.user:
-            return Response({'error': "Cannot edit others' messages."}, status=status.HTTP_403_FORBIDDEN)
-        new_content = request.data.get('content', '').strip()
-        if not new_content:
-            return Response({'error': 'Content cannot be empty.'}, status=status.HTTP_400_BAD_REQUEST)
-        msg.content = new_content
-        msg.is_edited = True
-        msg.save(update_fields=['content', 'is_edited', 'updated_at'])
-        return Response({'data': self.get_serializer(msg, context={'request': request}).data})
+        if msg.sender_id != request.user.id:
+            return bad('You can only edit your own messages.', status.HTTP_403_FORBIDDEN)
+        if msg.is_deleted:
+            return bad("A deleted message can't be edited.")
+        if msg.room.is_archived:
+            return bad(f'#{msg.room.name} is archived.')
+        content = str(request.data.get('content') or '').strip()
+        if not content and not msg.file_url:
+            return bad("A message can't be empty. Delete it instead.")
+        if len(content) > MAX_MESSAGE:
+            return bad(f'Messages can be up to {MAX_MESSAGE:,} characters.')
+        if content != msg.content:
+            msg.content = content
+            msg.is_edited = True
+            msg.save(update_fields=['content', 'is_edited', 'updated_at'])
+        data = push_update(msg, request)
+        return Response({'data': data, 'message': 'Message edited.'})
 
     def destroy(self, request, *args, **kwargs):
         msg = self.get_object()
-        if msg.sender != request.user:
-            return Response({'error': "Cannot delete others' messages."}, status=status.HTTP_403_FORBIDDEN)
-        msg.is_deleted = True
-        msg.content = '[This message was deleted]'
-        msg.save(update_fields=['is_deleted', 'content', 'updated_at'])
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        if msg.room.is_archived:
+            return bad(f'#{msg.room.name} is archived.')
+        if msg.sender_id != request.user.id:
+            # Workspace owners and managers can remove messages from channels,
+            # never from someone else's direct messages.
+            if msg.room.room_type == 'private' or not is_manager(request.user, msg.room.workspace_id):
+                return bad('You can only delete your own messages.', status.HTTP_403_FORBIDDEN)
+        if not msg.is_deleted:
+            msg.is_deleted = True
+            msg.is_pinned = False
+            msg.content = ''
+            msg.file_url = msg.file_name = msg.file_type = None
+            msg.save(update_fields=['is_deleted', 'is_pinned', 'content', 'file_url', 'file_name', 'file_type', 'updated_at'])
+            msg.reactions.all().delete()
+            SavedMessage.objects.filter(message=msg).delete()
+            push_update(msg, request)
+            if msg.reply_to_id:
+                push_update(msg.reply_to, request)
+        return Response({'data': {'id': msg.id}, 'message': 'Message deleted.'})
 
 
 class CallRoomViewSet(viewsets.GenericViewSet):

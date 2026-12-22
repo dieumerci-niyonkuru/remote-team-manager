@@ -4,10 +4,24 @@ from apps.workspaces.models import Workspace
 
 
 class ChatRoom(models.Model):
+    # 'private' is a direct message; 'group' a channel people join; 'workspace'
+    # a channel everyone in the workspace is in.
     ROOM_TYPES = (
         ('private', 'Private'),
         ('group', 'Group'),
         ('workspace', 'Workspace'),
+    )
+    # What a channel is for, which also decides where it sits in the list.
+    KINDS = (
+        ('general', 'General'),
+        ('announcements', 'Announcements'),
+        ('department', 'Department'),
+        ('project', 'Project'),
+        ('topic', 'Topic'),
+    )
+    POSTING = (
+        ('everyone', 'Everyone in the channel'),
+        ('admins', 'Channel admins only'),
     )
 
     name = models.CharField(max_length=255, blank=True, null=True)
@@ -23,6 +37,32 @@ class ChatRoom(models.Model):
         settings.AUTH_USER_MODEL,
         related_name='chat_rooms',
         blank=True,
+    )
+    # What the channel is for, and how people should use it. Shown to
+    # everyone in the channel; any member can change them.
+    description = models.TextField(blank=True, default='')
+    guidelines = models.TextField(blank=True, default='')
+    kind = models.CharField(max_length=20, choices=KINDS, default='topic')
+    # Private channels can't be found or joined; people are added by a member.
+    is_private = models.BooleanField(default=False)
+    # Who can start new messages. Everyone in the channel can still reply in threads.
+    posting = models.CharField(max_length=10, choices=POSTING, default='everyone')
+    # An archived channel is kept to read, but nobody can post in it.
+    is_archived = models.BooleanField(default=False)
+    archived_at = models.DateTimeField(blank=True, null=True)
+    project = models.ForeignKey(
+        'projects.Project',
+        on_delete=models.SET_NULL,
+        related_name='chat_channels',
+        blank=True,
+        null=True,
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='created_chat_rooms',
+        blank=True,
+        null=True,
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -49,7 +89,7 @@ class Message(models.Model):
     is_edited = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
     is_pinned = models.BooleanField(default=False)
-    file_url = models.URLField(blank=True, null=True)
+    file_url = models.URLField(max_length=500, blank=True, null=True)
     file_name = models.CharField(max_length=255, blank=True, null=True)
     file_type = models.CharField(max_length=50, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -73,6 +113,29 @@ class MessageReaction(models.Model):
 
     def __str__(self):
         return f"{self.user} reacted {self.emoji} to message {self.message_id}"
+
+
+class RoomRead(models.Model):
+    """How far one person has read in one conversation: the id of the last
+    message they have seen. Unread counts and the "New" line come from this."""
+    room = models.ForeignKey(ChatRoom, on_delete=models.CASCADE, related_name='reads')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='chat_reads')
+    last_read_id = models.PositiveBigIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('room', 'user')
+
+
+class SavedMessage(models.Model):
+    """A message someone kept to come back to. Only they can see it."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saved_chat_messages')
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name='saved_by')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'message')
+        ordering = ['-created_at']
 
 
 class ReadReceipt(models.Model):
