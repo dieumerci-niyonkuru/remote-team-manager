@@ -11,7 +11,7 @@ import {
   Users, Briefcase, Clock, TrendingUp, Award, UserCheck, Building2, Plus,
   DollarSign, Calendar, FileText, Search, ChevronDown, Mail, MapPin,
   Heart, Shield, Star, Eye, Trash2, Edit2, CheckCircle2, XCircle, AlertTriangle,
-  ExternalLink, Tag
+  ExternalLink, Tag, ShieldCheck
 } from 'lucide-react';
 import { Modal } from '../components/common/Modal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -355,6 +355,7 @@ export default function HR() {
                               {isOpen ? 'Open' : deadlinePassed ? 'Deadline passed' : 'Closed'}
                             </span>
                             <Badge variant="secondary">{job.job_type}</Badge>
+                            {job.screening && <span style={pillStyle('var(--brand)', 'rgba(25,118,210,0.08)')} title="Applicants apply on RemoTeam and are checked by AI Candidate Screening"><ShieldCheck size={10} /> AI screening</span>}
                           </div>
                           <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--text3)', marginBottom: 6, flexWrap: 'wrap' }}>
                             {job.department && <span className="flex items-center gap-1"><Building2 size={10} /> {job.department}</span>}
@@ -370,12 +371,20 @@ export default function HR() {
                               ))}
                             </div>
                           )}
-                          {job.apply_url && (
-                            <a href={job.apply_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-                              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'var(--brand)', textDecoration: 'none' }}>
-                              Apply on official form <ExternalLink size={12} />
-                            </a>
-                          )}
+                          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+                            {job.apply_url && (
+                              <a href={job.apply_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'var(--brand)', textDecoration: 'none' }}>
+                                {job.screening ? 'Apply on RemoTeam' : 'Apply on official form'} <ExternalLink size={12} />
+                              </a>
+                            )}
+                            {job.screening && canManageJobs && (
+                              <button onClick={e => { e.stopPropagation(); navigate(`/recruitment/vacancies/${job.screening.vacancy}`); }}
+                                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: 'var(--text2)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', minHeight: 0, fontFamily: 'inherit' }}>
+                                <Users size={12} /> See applicants
+                              </button>
+                            )}
+                          </div>
                         </div>
                         {canManageJobs && (
                           <button onClick={e => { e.stopPropagation(); removeJob(job.id); }} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, flexShrink: 0 }} title="Remove">
@@ -568,7 +577,13 @@ export default function HR() {
             <div><label style={labelStyle}>Application Deadline *</label><input type="date" value={jobForm.deadline} onChange={e => setJobForm({...jobForm, deadline: e.target.value})} style={inputStyle} /></div>
           </div>
           <div><label style={labelStyle}>Skills Required</label><input value={jobForm.skills} onChange={e => setJobForm({...jobForm, skills: e.target.value})} placeholder="e.g. React, Python, SQL (comma-separated)" style={inputStyle} /></div>
-          <div><label style={labelStyle}>Application Link</label><input type="url" value={jobForm.apply_url} onChange={e => setJobForm({...jobForm, apply_url: e.target.value})} placeholder="https://... — where applicants click to apply" style={inputStyle} /></div>
+          <div><label style={labelStyle}>Application Link</label><input type="url" value={jobForm.apply_url} onChange={e => setJobForm({...jobForm, apply_url: e.target.value})} placeholder="https://... — where applicants click to apply" style={inputStyle} />
+            <p style={{ fontSize: 12, color: 'var(--text3)', margin: '6px 0 0', lineHeight: 1.5 }}>
+              Want people to apply on RemoTeam, with AI checking each applicant against your criteria? Create the job in{' '}
+              <button type="button" onClick={() => { setShowJobModal(false); navigate('/recruitment'); }} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--brand)', fontWeight: 700, cursor: 'pointer', fontSize: 12, minHeight: 0, fontFamily: 'inherit' }}>AI Candidate Screening</button>
+              {' '}and show it here in one click.
+            </p>
+          </div>
           <div><label style={labelStyle}>Description</label><textarea value={jobForm.description} onChange={e => setJobForm({...jobForm, description: e.target.value})} placeholder="Job description..." rows={3} style={{ ...inputStyle, resize: 'vertical' }} /></div>
           <div><label style={labelStyle}>Requirements</label><textarea value={jobForm.requirements} onChange={e => setJobForm({...jobForm, requirements: e.target.value})} placeholder="Experience, qualifications..." rows={2} style={{ ...inputStyle, resize: 'vertical' }} /></div>
         </div>
@@ -583,7 +598,7 @@ export default function HR() {
           <Modal isOpen={!!selectedJob} onClose={() => setSelectedJob(null)} title={selectedJob.title}
             footer={selectedJob.apply_url ? (
               <a href={selectedJob.apply_url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
-                <Button variant="primary" rightIcon={<ExternalLink size={14} />}>Apply on official form</Button>
+                <Button variant="primary" rightIcon={<ExternalLink size={14} />}>{selectedJob.screening ? 'Apply on RemoTeam' : 'Apply on official form'}</Button>
               </a>
             ) : null}>
             <div className="space-y-4">

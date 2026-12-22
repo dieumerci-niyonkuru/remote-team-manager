@@ -50,7 +50,7 @@ api.interceptors.response.use(
           localStorage.removeItem('rtm_refresh');
           // An invitation page handles signing in itself; sending it to
           // /login would lose the invitation.
-          if (!window.location.pathname.startsWith('/join/')) window.location.href = '/login';
+          if (!/^\/(join|apply)\//.test(window.location.pathname)) window.location.href = '/login';
         }
       }
     }
@@ -250,6 +250,57 @@ export const games = {
   submit: (wid, game, detail) => api.post('/games/scores/', { workspace: wid, game, detail }),
   setEnabled: (wid, enabled) => api.patch('/games/settings/', { workspace: wid, enabled }),
   setPrefs: (wid, prefs) => api.patch('/games/prefs/', { workspace: wid, ...prefs }),
+};
+
+// AI Candidate Screening: vacancies, approved criteria, application channels and candidates.
+const R = '/recruitment';
+export const recruitment = {
+  team: wid => api.get(`${R}/team/`, { params: { workspace: wid } }),
+  addMember: (wid, user, role) => api.post(`${R}/team/`, { workspace: wid, user, role }),
+  removeMember: id => api.delete(`${R}/team/${id}/`),
+  vacancies: wid => api.get(`${R}/vacancies/`, { params: { workspace: wid } }),
+  createVacancy: d => api.post(`${R}/vacancies/`, d),
+  vacancy: id => api.get(`${R}/vacancies/${id}/`),
+  updateVacancy: (id, d) => api.patch(`${R}/vacancies/${id}/`, d),
+  deleteVacancy: id => api.delete(`${R}/vacancies/${id}/`),
+  saveRequirements: (id, requirements) => api.put(`${R}/vacancies/${id}/requirements/`, { requirements }),
+  suggestRequirements: id => api.post(`${R}/vacancies/${id}/suggest-requirements/`),
+  approveCriteria: (id, note) => api.post(`${R}/vacancies/${id}/criteria/approve/`, { note }),
+  criteriaVersions: id => api.get(`${R}/vacancies/${id}/criteria/versions/`),
+  discardDraft: id => api.post(`${R}/vacancies/${id}/criteria/discard/`),
+  saveForm: (id, fields) => api.put(`${R}/vacancies/${id}/form/`, { fields }),
+  upload: (id, form, onUploadProgress) => api.post(`${R}/vacancies/${id}/upload/`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' }, onUploadProgress, timeout: 0 }),
+  importJob: id => api.get(`${R}/imports/${id}/`),
+  confirmImport: (id, groups) => api.post(`${R}/imports/${id}/confirm/`, { groups }),
+  processImport: id => api.post(`${R}/imports/${id}/process/`, { limit: 6 }, { timeout: 0 }),
+  readPending: id => api.post(`${R}/vacancies/${id}/read-pending/`, { limit: 4 }, { timeout: 0 }),
+  responses: id => api.get(`${R}/vacancies/${id}/responses/`),
+  showOnJobPostings: (id, applyUrl) => api.post(`${R}/vacancies/${id}/job-posting/`, { apply_url: applyUrl }),
+  removeFromJobPostings: id => api.delete(`${R}/vacancies/${id}/job-posting/`),
+  sheet: (id, body) => api.post(`${R}/vacancies/${id}/sheet/`, body,
+    body instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined),
+  syncSheet: id => api.post(`${R}/vacancies/${id}/sheet-sync/`),
+  candidates: (id, params) => api.get(`${R}/vacancies/${id}/candidates/`, { params }),
+  bulkMove: (id, d) => api.post(`${R}/vacancies/${id}/move/`, d),
+  vacancyVerifications: id => api.get(`${R}/vacancies/${id}/verifications/`),
+  events: id => api.get(`${R}/vacancies/${id}/events/`),
+  exportCsv: id => api.get(`${R}/vacancies/${id}/export/`, { responseType: 'blob' }),
+  candidate: id => api.get(`${R}/candidates/${id}/`),
+  updateCandidate: (id, d) => api.patch(`${R}/candidates/${id}/`, d),
+  setStage: (id, stage, reason) => api.post(`${R}/candidates/${id}/stage/`, { stage, reason }),
+  addNote: (id, text) => api.post(`${R}/candidates/${id}/notes/`, { text }),
+  explain: id => api.post(`${R}/candidates/${id}/explain/`, null, { timeout: 0 }),
+  review: (id, d) => api.post(`${R}/candidates/${id}/reviews/`, d),
+  interviewQuestions: id => api.post(`${R}/candidates/${id}/interview-questions/`, null, { timeout: 0 }),
+  requestVerification: (id, d) => api.post(`${R}/candidates/${id}/verifications/`, d),
+  recordVerification: (id, d) => api.patch(`${R}/verifications/${id}/`, d),
+  downloadDocument: id => api.get(`${R}/documents/${id}/download/`, { responseType: 'blob' }),
+  moveDocument: (id, candidate) => api.post(`${R}/documents/${id}/move/`, { candidate }),
+  rereadDocument: id => api.post(`${R}/documents/${id}/reread/`, null, { timeout: 0 }),
+  // The public application page: no sign-in.
+  publicJob: token => axios.get(`${BASE}${R}/apply/${token}/`),
+  apply: (token, form) => axios.post(`${BASE}${R}/apply/${token}/`, form),
 };
 
 export const integrations = {

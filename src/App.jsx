@@ -37,6 +37,10 @@ const Onboarding    = React.lazy(() => import('./pages/Onboarding'))
 const VideoCall     = React.lazy(() => import('./pages/VideoCall'))
 const ForgotPassword  = React.lazy(() => import('./pages/ForgotPassword'))
 const JoinWorkspace   = React.lazy(() => import('./pages/JoinWorkspace'))
+const Recruitment     = React.lazy(() => import('./pages/Recruitment'))
+const RecruitmentVacancy   = React.lazy(() => import('./pages/RecruitmentVacancy'))
+const RecruitmentCandidate = React.lazy(() => import('./pages/RecruitmentCandidate'))
+const ApplyJob        = React.lazy(() => import('./pages/ApplyJob'))
 const Schedule        = React.lazy(() => import('./pages/Schedule'))
 const OKR             = React.lazy(() => import('./pages/OKR'))
 const Whiteboard      = React.lazy(() => import('./pages/Whiteboard'))
@@ -212,6 +216,9 @@ function RouterContent() {
             <Route path="/proposals" element={<Protected><ProposalBuilder /></Protected>} />
             <Route path="/sla" element={<Protected><SLAMonitor /></Protected>} />
             <Route path="/interviews" element={<Protected><InterviewPipeline /></Protected>} />
+            <Route path="/recruitment" element={<Protected><Recruitment /></Protected>} />
+            <Route path="/recruitment/vacancies/:id" element={<Protected><RecruitmentVacancy /></Protected>} />
+            <Route path="/recruitment/candidates/:id" element={<Protected><RecruitmentCandidate /></Protected>} />
             <Route path="/form-builder" element={<Protected><FormBuilder /></Protected>} />
             <Route path="/service-desk" element={<Protected><ServiceDesk /></Protected>} />
             <Route path="/benefits" element={<Protected><BenefitsDashboard /></Protected>} />
@@ -228,6 +235,7 @@ function RouterContent() {
           </Route>
           <Route path="/call/:roomId" element={<Protected><VideoCall /></Protected>} />
           <Route path="/join/:token" element={<JoinWorkspace />} />
+          <Route path="/apply/:token" element={<ApplyJob />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </React.Suspense>

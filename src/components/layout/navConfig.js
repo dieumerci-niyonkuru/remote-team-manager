@@ -7,7 +7,7 @@ import {
   BookOpen, FolderOpen, Brain, NotebookPen, StickyNote,
   Building2, Store, LifeBuoy, Timer, Siren, Laptop,
   Target, Map, Clock, Zap, Workflow, Sparkles, PieChart, Blocks,
-  Briefcase, LayoutTemplate, BarChart3, ClipboardList, Flag, Search, Gamepad2,
+  Briefcase, LayoutTemplate, BarChart3, ClipboardList, Flag, Search, Gamepad2, ShieldCheck,
 } from 'lucide-react';
 
 // Every sidebar link lives here once: the name people see, a one-line plain
@@ -72,6 +72,8 @@ export const NAV_SECTIONS = [
     links: [
       { to: '/hr', i18n: 'nav.hr', label: 'Employees', icon: IdCard,
         desc: 'Staff records, departments and payroll' },
+      { to: '/recruitment', label: 'AI Candidate Screening', icon: ShieldCheck,
+        desc: 'Applicants apply on RemoTeam or anywhere; AI checks each one against your own criteria, with evidence' },
       { to: '/jobs', label: 'Job Postings', icon: Megaphone,
         desc: 'Post open roles and share how to apply' },
       { to: '/leaves', label: 'Time Off', icon: CalendarOff,
