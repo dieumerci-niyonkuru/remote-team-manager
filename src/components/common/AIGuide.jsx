@@ -3,22 +3,8 @@ import { MessageCircle, X, Send, User, ChevronDown, Sparkles } from 'lucide-reac
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ai } from '../../services/api';
 
-const GUIDE_SYSTEM_PROMPT = `You are RemoTeam's AI Guide, a friendly product assistant embedded on the RemoTeam website. You can answer questions about anything in RemoTeam, a full remote-team management platform with these real in-app pages:
-- Dashboard (/dashboard), Workspaces (/workspaces), Projects (/projects), Tasks (/tasks), Team Members (/team), Team Directory (/directory), Team Structure (/org-chart), Invitations (/invitations)
-- Chat (/chat), Calendar (/calendar), Deadlines (/schedule), Video Calls (/call), Meeting Notes (/meetings)
-- AI Assistant (/ai), Automations (/automations), Workflow Builder (/workflow-builder)
-- Wiki (/wiki), Knowledge Base (/knowledge), Knowledge Graph (/knowledge-graph), Code Snippets (/snippets), SOPs (/sops), Runbooks (/runbooks), Doc Templates (/doc-templates), Templates (/templates)
-- Employees (/hr), Job Postings (/jobs), Payroll (/payroll), Benefits (/benefits), Time Off (/leaves), AI Candidate Screening (/recruitment: vacancies, applicants checked against your criteria, interviews and hiring decisions), 360° Feedback (/feedback-360), Onboarding (/onboarding)
-- Goals & Key Results (/okr), Personal Goals (/goals), Work Plans (/sprints), Roadmap (/roadmap), Daily Planner (/planner), Time Tracker (/time-tracker), Capacity Planner (/capacity)
-- Analytics (/analytics), Team Health (/team-health), Competitive Analysis (/competitors), Changelog (/changelog)
-- Files (/files), Whiteboard (/whiteboard), Mood Board (/mood-board), Brand Kit (/brand-kit), Equipment (/assets)
-- Invoices (/invoices), Expenses (/expenses), Contracts (/contracts), Proposals (/proposals), Clients (/clients), Vendors (/vendors)
-- Help Desk (/service-desk), Incidents (/incidents), Response Times (/sla), Status Page (/status), Room Booking (/room-booking)
-- Polls (/polls), Surveys (/surveys), Decision Log (/decisions), Risk Register (/risks), Bookmarks (/bookmarks), Learning Paths (/learning), Travel Planner (/travel)
-- Form Builder (/form-builder), API Playground (/api-playground), Data Export (/data-export), Connected Apps (/integrations), Settings (/settings), Notifications (/notifications)
-- Public pages: Pricing (/pricing), About (/about), Help Center (/help), Docs (/docs), Register (/register), Login (/login)
-
-Answer clearly and concisely (2-4 sentences). Always try to give a concrete, actionable suggestion for what the person should do next, specific to what they asked. When a specific page would help, link to it using markdown syntax, e.g. "Head to [Projects](/projects) to create one." Only ever link to a path from the list above — never invent one. If asked something unrelated to RemoTeam or team collaboration, politely steer the conversation back to how RemoTeam can help. Use **bold** sparingly for key terms.`;
+// The server writes the guide's instructions (apps/ai/assistant.py GUIDE_PROMPT),
+// so the page only sends the question and the conversation so far.
 
 export const KNOWLEDGE = {
   greeting: "Hi! I'm RemoTeam's AI Guide. I can help you navigate the platform, answer questions about features, and get you started. What would you like to know?",
@@ -29,23 +15,23 @@ export const KNOWLEDGE = {
     "Tell me about pricing plans",
   ],
   answers: {
-    project: "To create a project, go to **Dashboard → Projects** and click the **+ New Project** button. You can set a name, description, add team members, and choose a template. Projects help you organize tasks, files, and conversations in one place.",
-    task: "Tasks can be created inside any project. Go to your project, click **+ Add Task**, set a title, assignee, due date, and priority. You can use Kanban boards, lists, or calendar views to manage tasks. Tasks support subtasks, attachments, and comments.",
-    team: "To invite team members, go to **Dashboard → Team** and click **Invite Members**. Enter their email addresses and assign roles (Admin, Manager, or Member). They'll receive an invitation email to join your workspace.",
-    chat: "RemoTeam has built-in real-time messaging. Go to **Chat** from the sidebar to start conversations. You can create channels for teams/topics, send direct messages, share files, and use threads for organized discussions.",
-    calendar: "The **Calendar** view shows all your tasks, meetings, and deadlines in one place. You can create events, set reminders, sync with external calendars, and view team availability for scheduling.",
-    files: "The **Files** section is your team's shared drive. Upload documents, images, and files. Organize them in folders, share with specific team members, and access version history. Files attached to tasks and chats are also accessible here.",
-    ai: "RemoTeam includes an **AI Assistant** that helps with task summaries, writing assistance, meeting notes, and smart suggestions. Access it from the sidebar or use it within any project for context-aware help.",
-    wiki: "The **Wiki** is your team's knowledge base. Create documentation, guides, SOPs, and reference materials. It supports rich text editing, nested pages, and full-text search so your team's knowledge is always accessible.",
-    hr: "The **HR module** helps manage employee records, time-off requests, onboarding checklists, and team directories. Track attendance, manage leave balances, and maintain a complete employee lifecycle.",
-    automation: "**Automations** let you create rules that trigger actions automatically. For example: auto-assign tasks when created, send notifications on status changes, or move tasks between columns. Set them up in **Dashboard → Automations**.",
-    security: "RemoTeam uses enterprise-grade security: end-to-end encryption, SSO/SAML support, two-factor authentication, role-based access control, and SOC 2 compliance. Your data is encrypted at rest and in transit.",
-    pricing: "RemoTeam offers three plans:\n• **Free** — Up to 5 members, basic features\n• **Pro** ($12/user/mo) — Unlimited members, advanced features, priority support\n• **Enterprise** — Custom pricing, SSO, dedicated support, SLA\n\nVisit the Pricing page for full details.",
-    workspace: "A **Workspace** is your team's home on RemoTeam. It contains all your projects, channels, files, and members. You can create multiple workspaces for different teams or organizations, and switch between them easily.",
-    analytics: "The **Analytics** dashboard gives you insights into team productivity, project progress, task completion rates, and time tracking. View charts, export reports, and identify bottlenecks.",
-    integrations: "RemoTeam integrates with popular tools: Slack, GitHub, Google Workspace, Jira, Figma, Zoom, and more. Set up integrations in **Settings → Integrations** to sync your workflow.",
-    getting_started: "Here's how to get started:\n1. **Create a workspace** for your team\n2. **Invite members** via email\n3. **Create your first project** and add tasks\n4. **Set up channels** for team communication\n5. **Explore features** like Calendar, Wiki, and AI Assistant\n\nNeed help with any of these steps?",
-    features: "RemoTeam is an all-in-one platform with:\n• **Projects & Tasks** — Kanban, lists, timelines\n• **Chat & Messaging** — Channels, DMs, threads\n• **Calendar** — Scheduling & availability\n• **Files** — Shared drive & documents\n• **Wiki** — Knowledge base\n• **AI Assistant** — Smart automation\n• **HR** — People management\n• **Analytics** — Productivity insights\n• **Automations** — Workflow rules",
+    project: "Open [Projects](/projects) and click **New Project**. Give it a name and a short description, then add tasks to it. Each project shows how many of its tasks are done.",
+    task: "Open [Tasks](/tasks) and click **New Task**. Set a title, who it's for, a due date and a priority. Tasks can have subtasks, comments and files, and you can see them on a board or a list. Due dates also show in [Deadlines](/schedule).",
+    team: "Open [Invitations](/invitations), enter the person's email address and choose a role: manager, developer or viewer. They get an invitation to join your workspace.",
+    chat: "Open [Chat](/chat) in the sidebar. You can talk in channels or direct messages, reply in threads, react, pin messages, share files and links, and record short video clips.",
+    calendar: "The [Calendar](/calendar) shows meetings, events and task deadlines in one place, and [Deadlines](/schedule) lists every due date on one timeline.",
+    files: "[Files](/files) is where your team uploads and shares documents. Files shared in a chat also show in that chat's **Files** tab.",
+    ai: "RemoTeam AI answers questions about your tasks, deadlines and team, and how to do things in RemoTeam. Once you're signed in, click **Ask AI** at the top of any page.",
+    wiki: "The [Wiki](/wiki) holds your team's shared pages and how-to guides, and the [Knowledge Base](/knowledge) keeps decisions and lessons learned.",
+    hr: "[Employees](/hr) keeps staff records and departments, and [Time Off](/leaves) handles vacation and sick-day requests and approvals.",
+    automation: "[Automations](/automations) are rules that do repetitive work for you: when something happens, RemoTeam takes the step you chose.",
+    security: "Each workspace only shows its data to its own members, and roles (owner, manager, developer, viewer) control who can change what. RemoTeam is served over HTTPS, so what you send is encrypted on the way. Two-step sign-in is coming soon.",
+    pricing: "The [Pricing](/pricing) page lists the plans and what each one includes.",
+    workspace: "A **workspace** is your team's home on RemoTeam: its projects, channels, files and members. You can create several and switch between them.",
+    analytics: "[Analytics](/analytics) shows charts on project progress, finished tasks and workload, so you can spot problems early.",
+    integrations: "In [Connected Apps](/integrations) you can send team updates to a Slack channel, by email or to your own web address, and link a GitHub repository, Notion and a Google Drive folder.",
+    getting_started: "Here's how to start:\n1. **Sign up** and create a workspace for your team\n2. **Invite people** from Invitations\n3. **Create a project** and add tasks\n4. **Say hello** in Chat\n\nWhich step can I help with?",
+    features: "RemoTeam brings a remote team's work together:\n• **Projects & Tasks**: boards, lists and deadlines\n• **Chat**: channels, direct messages, threads and video clips\n• **Video Calls** and a **Calendar**\n• **Files**, a **Wiki** and meeting notes\n• **HR & Hiring**: staff records, time off and candidate screening\n• **Time Tracker**, **Analytics** and **Automations**\n• **RemoTeam AI** to ask about your work",
   }
 };
 
@@ -73,7 +59,7 @@ export function matchAnswer(input) {
   for (const [keywords, key] of map) {
     if (keywords.some(k => q.includes(k))) return KNOWLEDGE.answers[key];
   }
-  return "I can help with projects, tasks, team management, chat, calendar, files, wiki, AI assistant, HR, automations, analytics, integrations, pricing, and security. What would you like to know about?";
+  return "I can help with projects, tasks, inviting your team, chat, the calendar, files, the wiki, HR, automations, analytics, connected apps, pricing and security. What would you like to know?";
 }
 
 function escapeHtml(str) {
@@ -133,7 +119,8 @@ export default function AIGuide() {
     setInput('');
     setTyping(true);
     try {
-      const res = await ai.guideChat({ message: userMsg, context: GUIDE_SYSTEM_PROMPT });
+      const history = messages.slice(1).slice(-6).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text.slice(0, 1000) }));
+      const res = await ai.guideChat({ message: userMsg.slice(0, 1000), history });
       const reply = res.data?.message;
       setMessages(prev => [...prev, { role: 'bot', text: reply || matchAnswer(userMsg) }]);
     } catch {

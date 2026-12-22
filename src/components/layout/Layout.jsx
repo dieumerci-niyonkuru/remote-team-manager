@@ -11,6 +11,8 @@ import CreateWorkspaceModal from '../workspaces/CreateWorkspaceModal'
 import Avatar from '../common/Avatar'
 import NotificationBadge from './NotificationBadge'
 import TimerChip from './TimerChip'
+import HistoryNav from './HistoryNav'
+import { AILauncher } from './AIPanel'
 
 import ErrorBoundary from '../ErrorBoundary'
 import ScrollToTopButton from '../common/ScrollToTopButton'
@@ -70,20 +72,25 @@ function TopBar({ onReplayTour }) {
         <Menu size={20} />
       </button>
 
-      {/* Left: Search */}
-      <button
-        onClick={() => openQuickSearch()}
-        className="topbar-search"
-        data-tour="search"
-        aria-label={`Search or ask a question (${MOD_KEY}K)`}
-      >
-        <Search size={14} />
-        <span className="topbar-search-text">Search or ask…</span>
-        <span className="topbar-search-kbd">{MOD_KEY}K</span>
-      </button>
+      {/* Left: back / forward, then search */}
+      <div className="topbar-left">
+        <HistoryNav />
+        <button
+          onClick={() => openQuickSearch()}
+          className="topbar-search"
+          data-tour="search"
+          aria-label={`Search or ask a question (${MOD_KEY}K)`}
+        >
+          <Search size={14} />
+          <span className="topbar-search-text">Search or ask…</span>
+          <span className="topbar-search-kbd">{MOD_KEY}K</span>
+        </button>
+      </div>
 
-      {/* Right: Region, Language, Notifications, User */}
+      {/* Right: RemoTeam AI, Region, timer, Notifications, User */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <AILauncher />
+
         <div className="topbar-hide-mobile">
           <RegionSwitcher />
         </div>
@@ -321,7 +328,11 @@ export default function Layout({ showFooter = true }) {
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+        @keyframes rtm-spin { to { transform: rotate(360deg); } }
+        .rtm-spin { animation: rtm-spin 1s linear infinite; }
+
         /* ── TopBar responsive ── */
+        .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
         .topbar-root {
           display: flex; align-items: center; justify-content: space-between;
           height: 52px; padding: 0 20px; flex-shrink: 0;
@@ -356,6 +367,44 @@ export default function Layout({ showFooter = true }) {
           color: var(--text); cursor: pointer; flex-shrink: 0;
         }
         .topbar-hide-mobile {}
+
+        /* RemoTeam AI: the button and its panel */
+        .topbar-ai {
+          display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 6px;
+          border-radius: 999px; border: none; cursor: pointer; font-family: inherit;
+          background: linear-gradient(135deg, #0D47A1 0%, #1976D2 55%, #42A5F5 100%);
+          color: #fff; font-size: 13px; font-weight: 800; letter-spacing: 0.1px;
+          box-shadow: 0 4px 14px rgba(25,118,210,0.35); transition: transform 0.15s, box-shadow 0.15s;
+          position: relative; isolation: isolate;
+        }
+        .topbar-ai::after {
+          content: ''; position: absolute; inset: -3px; border-radius: inherit; z-index: -1;
+          background: linear-gradient(135deg, rgba(66,165,245,0.55), rgba(13,71,161,0.15));
+          filter: blur(6px); opacity: 0.7; animation: ai-glow 3.2s ease-in-out infinite;
+        }
+        .topbar-ai:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(25,118,210,0.45); }
+        .topbar-ai:focus-visible { outline: 2px solid #42A5F5; outline-offset: 2px; }
+        .topbar-ai-mark { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.16); display: inline-flex; align-items: center; justify-content: center; }
+        @keyframes ai-glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.9; } }
+        @media (prefers-reduced-motion: reduce) { .topbar-ai::after { animation: none; } }
+        .ai-panel-scrim { position: fixed; inset: 0; z-index: 900; background: rgba(13,27,52,0.18); }
+        .ai-panel {
+          position: fixed; top: 0; right: 0; bottom: 0; width: 420px; max-width: 100vw; z-index: 901;
+          background: var(--bg2); border-left: 1px solid var(--border); box-shadow: -18px 0 48px rgba(13,71,161,0.18);
+          display: flex; flex-direction: column; animation: ai-in 0.2s ease-out;
+        }
+        @keyframes ai-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+        .ai-icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .ai-icon-btn:hover { background: var(--bg3); color: var(--text); }
+        .ai-hero-mark { width: 84px; height: 84px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 25%, rgba(66,165,245,0.22), rgba(25,118,210,0.06) 70%); border: 1px solid rgba(25,118,210,0.18); }
+        .ai-suggestion { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; font-weight: 600; font-family: inherit; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+        .ai-suggestion:hover { border-color: rgba(25,118,210,0.5); background: rgba(25,118,210,0.06); }
+        .ai-rules-toggle { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; padding: 0 0 8px; color: var(--text2); font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer; }
+        .ai-composer { display: flex; align-items: flex-end; gap: 8px; border: 1.5px solid var(--border); border-radius: 12px; padding: 8px 8px 8px 12px; background: var(--bg); }
+        .ai-composer:focus-within { border-color: #1976D2; box-shadow: 0 0 0 3px rgba(25,118,210,0.12); }
+        .ai-composer textarea { flex: 1; resize: none; border: none; outline: none; background: transparent !important; color: var(--text); font-family: inherit; font-size: 13.5px; line-height: 1.5; max-height: 140px; min-height: 22px; field-sizing: content; }
+        .ai-composer button { width: 32px; height: 32px; border-radius: 9px; border: none; background: #1976D2; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .ai-composer button:disabled { background: var(--bg3); color: var(--text3); cursor: default; }
         /* The region button is styled for the dark marketing header (white
            text); on the light app top bar that made it nearly invisible. */
         .topbar-root .gt-trigger { border: 1px solid var(--border); color: var(--text2); background: var(--bg2); }
@@ -371,6 +420,15 @@ export default function Layout({ showFooter = true }) {
           .topbar-user-btn { padding: 4px; gap: 0; }
           .topbar-user-menu { right: -8px; min-width: 200px; }
           .topbar-hide-mobile { display: none; }
+          .topbar-history [data-history="forward"] { display: none !important; }
+          .topbar-ai { padding: 0 5px; height: 34px; }
+          .topbar-ai-text { display: none; }
+          .ai-panel { width: 100vw; }
+        }
+        /* On phones the bell menu spans the screen under the top bar. */
+        @media (max-width: 560px) {
+          .bell-menu { position: fixed !important; top: 54px !important; left: 8px !important; right: 8px !important; width: auto !important; }
+          .bell-menu > div:nth-child(3) { max-height: calc(100vh - 210px) !important; }
         }
 
         /* ── Global page responsive overrides ── */

@@ -4,7 +4,7 @@ import * as tokens from '../styles/tokens';
 import { useStore } from '../store';
 import { ai, task, proj, ws, unwrapData } from '../services/api';
 import errorText from '../utils/errorText';
-import { NAV_SECTIONS } from '../components/layout/navConfig';
+import { Answer } from '../components/layout/AIPanel';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
 import {
@@ -377,73 +377,8 @@ export default function AIAssistant() {
     }
   }, [aiLocation]);
 
-  // The assistant's briefing: the workspace's real tasks, projects and people,
-  // so it can answer "what should I work on next?" with actual task names
-  // instead of generic advice. Plus the last few turns, so follow-up
-  // questions ("and after that?") make sense.
-  const buildSystemPrompt = (history) => {
-    // Friendly dates ("Wed, Dec 16") so replies read naturally.
-    const day = (d) => (d ? new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : null);
-    const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-    const due = (tk) => (tk.due_date ? new Date(tk.due_date).getTime() : Number.MAX_SAFE_INTEGER);
-    const projectName = Object.fromEntries(allProjects.map(p => [String(p.id), p.name]));
-    const personName = {};
-    allMembers.forEach(m => {
-      const u = m.user || {};
-      personName[String(u.id)] = [u.first_name, u.last_name].filter(Boolean).join(' ') || (u.email || '').split('@')[0] || 'Someone';
-    });
-    const me = user ? ([user.first_name, user.last_name].filter(Boolean).join(' ') || 'the user') : 'the user';
-    const who = (tk) => !tk.assignee ? 'unassigned'
-      : String(tk.assignee) === String(user?.id) ? `${me} (the person asking)`
-      : personName[String(tk.assignee)] || 'a teammate';
-    const line = (tk) => {
-      const late = tk.status !== 'done' && tk.due_date && new Date(tk.due_date) < new Date();
-      return `- "${tk.title}" | ${(tk.status || 'todo').replace('_', ' ')} | ${tk.priority || 'medium'} priority | `
-        + `${tk.due_date ? `due ${day(tk.due_date)}${late ? ' (OVERDUE)' : ''}` : 'no due date'} | `
-        + `${who(tk)} | project: ${projectName[String(tk.project)] || 'unknown'}`;
-    };
-    const open = allTasks.filter(tk => tk.status !== 'done').sort((a, b) => due(a) - due(b)).slice(0, 40);
-    const done = allTasks.filter(tk => tk.status === 'done')
-      .sort((a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0)).slice(0, 10);
-    const people = allMembers.map(m => {
-      const u = m.user || {};
-      return `- ${personName[String(u.id)]} (${m.role || 'member'}${m.is_online ? ', online now' : ''})`;
-    });
-    const projects = allProjects.map(p => {
-      const tks = allTasks.filter(tk => String(tk.project) === String(p.id));
-      return `- ${p.name}: ${tks.filter(tk => tk.status === 'done').length} of ${tks.length} tasks done`;
-    });
-    const features = NAV_SECTIONS.map(s => `${s.title}: ${s.links.map(l => `${l.label} (${l.desc})`).join('; ')}`);
-    const convo = history.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${String(m.content).slice(0, 600)}`);
-
-    return [
-      `You are the AI assistant inside RemoTeam, an app where remote teams plan work, chat and meet.`,
-      `Today is ${today}. You are talking to ${me} in the workspace "${activeWorkspace?.name || 'none'}".`,
-      `Answer from the workspace data below. If the data does not answer the question, say so plainly.`,
-      `Never invent tasks, people, dates or numbers. Keep answers short and practical: a few sentences or a short list.`,
-      `Use plain text only, no markdown: no ** or #. For lists, start each line with "• ".`,
-      `Write dates the way they appear below (e.g. "Wed, Dec 16"), never as 2026-12-16.`,
-      `When pointing people somewhere in the app, name the sidebar link, e.g. "open Tasks in the sidebar".`,
-      `The sidebar links, grouped by section:`,
-      features.join('\n'),
-      ``,
-      `PROJECTS (${allProjects.length}):`, projects.join('\n') || '- none yet',
-      ``,
-      `PEOPLE (${allMembers.length}):`, people.join('\n') || '- none',
-      ``,
-      `OPEN TASKS (${allTasks.filter(tk => tk.status !== 'done').length}, soonest due first${open.length < allTasks.filter(tk => tk.status !== 'done').length ? ', first 40 shown' : ''}):`,
-      open.map(line).join('\n') || '- none',
-      ``,
-      `RECENTLY FINISHED:`, done.map(line).join('\n') || '- none',
-      ...(convo.length ? [``, `CONVERSATION SO FAR:`, convo.join('\n')] : []),
-    ].join('\n');
-  };
-
-  // Gemini sometimes slips into markdown anyway; the chat shows plain text.
-  const tidyReply = (s) => s
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/^\s*[*-]\s+/gm, '• ');
+  // Answers may use **bold**, lists and [links](/page); headings are dropped.
+  const tidyReply = (s) => s.replace(/^#{1,6}\s+/gm, '');
 
   const sendChatMessage = async (preset) => {
     const text = (typeof preset === 'string' ? preset : chatInput).trim();
@@ -465,7 +400,14 @@ export default function AIAssistant() {
         overdueTasks: teamHealth.overdueTasks,
       };
 
-      const res = await ai.chat({ message: text, context: buildSystemPrompt(history) });
+      // The server adds the rules and this workspace's tasks, projects and
+      // people (apps/ai/assistant.py); the page sends the conversation so far.
+      const res = await ai.chat({
+        message: text,
+        history: history.map(m => ({ role: m.role, content: String(m.content).slice(0, 1500) })),
+        page: '/ai',
+        workspace: activeWorkspace?.id || undefined,
+      });
       const data = unwrapData(res);
       let reply = '';
       if (typeof data === 'string') reply = data;
@@ -613,7 +555,7 @@ export default function AIAssistant() {
                       <AlertTriangle size={11} /> AI unavailable &mdash; quick answer
                     </div>
                   )}
-                  {msg.content}
+                  {msg.role === 'user' || msg.offline ? msg.content : <Answer text={msg.content} onGo={to => navigate(to)} />}
                   <div style={{ fontSize: 9, color: msg.role === 'user' ? 'rgba(255,255,255,0.6)' : 'var(--text3)', marginTop: 4, textAlign: msg.role === 'user' ? 'right' : 'left' }}>
                     {new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </div>

@@ -1,10 +1,13 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import permissions, status
+from rest_framework.exceptions import Throttled
+from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
 from django.conf import settings
 from django.utils import timezone
 from apps.projects.models import Task, Project
 from apps.workspaces.models import Workspace
+from . import assistant
 import json
 import logging
 import time
@@ -13,13 +16,14 @@ import requests
 logger = logging.getLogger(__name__)
 
 
-def call_gemini(message, system_prompt, json_mode=False, files=None):
+def call_gemini(message, system_prompt, json_mode=False, files=None, history=None):
     """Ask Gemini. `files` = [(mime type, bytes)] sent with the message, for
-    reading scanned documents and photos."""
+    reading scanned documents and photos. `history` = earlier turns, as
+    [{'role': 'user' | 'model', 'parts': [{'text': ...}]}]."""
     import base64
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent'
     parts = [{'inline_data': {'mime_type': mime, 'data': base64.b64encode(data).decode()}} for mime, data in (files or [])]
-    payload = {'contents': [{'parts': parts + [{'text': message}]}]}
+    payload = {'contents': list(history or []) + [{'role': 'user', 'parts': parts + [{'text': message}]}]}
     timeout = 60 if files else 20
     if system_prompt:
         payload['systemInstruction'] = {'parts': [{'text': system_prompt}]}
@@ -296,25 +300,63 @@ class AIWorkspaceInsightsView(APIView):
         }})
 
 
-class AIChatView(APIView):
-    """Real LLM-backed chat for the AI Assistant chatbot tab, via Gemini.
+class AIChatThrottle(UserRateThrottle):
+    scope = 'ai_chat'
+    rate = '20/min'
 
-    Frontend sends {message, context}: `context` is actually a full system
-    prompt string (see AIAssistant.jsx's sendChatMessage), not raw data.
+
+class AIGuideThrottle(SimpleRateThrottle):
+    """The public guide: a few questions a minute from each address..."""
+    scope = 'ai_guide'
+    rate = '8/min'
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {'scope': self.scope, 'ident': self.get_ident(request)}
+
+
+class AIGuideHourlyThrottle(SimpleRateThrottle):
+    """...and a ceiling for everyone together, so the AI key's quota can't be
+    used up from outside. Past it, the guide answers from its own notes."""
+    scope = 'ai_guide_all'
+    rate = '300/hour'
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {'scope': self.scope, 'ident': 'everyone'}
+
+
+def _too_fast(wait):
+    seconds = max(1, int(wait or 1))
+    raise Throttled(detail=f'That\u2019s a lot of questions in a short time. Try again in {seconds} seconds.')
+
+
+class AIChatView(APIView):
+    """RemoTeam AI: the "Ask AI" panel in the top bar and the AI Assistant page.
+
+    The browser sends {message, history, page, workspace}. The instructions,
+    the rules and the workspace facts are put together here on the server
+    (apps/ai/assistant.py); anything else the browser sends is ignored.
     """
     permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [AIChatThrottle]
+
+    def throttled(self, request, wait):
+        _too_fast(wait)
 
     def post(self, request):
-        message = (request.data.get('message') or '').strip()
-        system_prompt = request.data.get('context') or ''
+        message = str(request.data.get('message') or '').strip()
         if not message:
-            return Response({'error': 'message is required'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'Type a question first.'}, status=status.HTTP_400_BAD_REQUEST)
+        if len(message) > assistant.MAX_QUESTION:
+            return Response({'error': f'Keep questions under {assistant.MAX_QUESTION:,} characters.'}, status=status.HTTP_400_BAD_REQUEST)
 
         if not settings.GEMINI_API_KEY:
             return Response({'error': 'AI is not configured'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
+        workspace = assistant.member_workspace(request.user, request.data.get('workspace'))
+        prompt = assistant.system_prompt(request.user, workspace, str(request.data.get('page') or '')[:200])
+        history = assistant.clean_history(request.data.get('history'))
         try:
-            reply = call_gemini(message, system_prompt)
+            reply = call_gemini(message, prompt, history=history)
         except Exception:
             logger.exception('Gemini chat request failed')
             return Response({'error': 'AI request failed'}, status=status.HTTP_502_BAD_GATEWAY)
@@ -323,25 +365,31 @@ class AIChatView(APIView):
 
 
 class AIGuideChatView(APIView):
-    """Real LLM-backed chat for the floating AI Guide widget.
-
-    Unlike AIChatView, this is public — the AI Guide widget also appears on
-    logged-out marketing pages (About, Pricing, Help, ...), so it can't
-    require authentication. Frontend sends {message, context} the same way.
+    """The guide on the public website (About, Pricing, Help, ...), so it
+    can't require signing in. It only knows what RemoTeam does: its
+    instructions are fixed here, and it never sees account data.
     """
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [AIGuideThrottle, AIGuideHourlyThrottle]
+
+    def throttled(self, request, wait):
+        _too_fast(wait)
 
     def post(self, request):
-        message = (request.data.get('message') or '').strip()
-        system_prompt = request.data.get('context') or ''
+        message = str(request.data.get('message') or '').strip()
         if not message:
-            return Response({'error': 'message is required'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'Type a question first.'}, status=status.HTTP_400_BAD_REQUEST)
+        if len(message) > 1000:
+            return Response({'error': 'Keep questions under 1,000 characters.'}, status=status.HTTP_400_BAD_REQUEST)
 
         if not settings.GEMINI_API_KEY:
             return Response({'error': 'AI is not configured'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
+        history = assistant.clean_history(request.data.get('history'))[-6:]
+        while history and history[0]['role'] != 'user':
+            history.pop(0)
         try:
-            reply = call_gemini(message, system_prompt)
+            reply = call_gemini(message, assistant.GUIDE_PROMPT, history=history)
         except Exception:
             logger.exception('Gemini guide-chat request failed')
             return Response({'error': 'AI request failed'}, status=status.HTTP_502_BAD_GATEWAY)
