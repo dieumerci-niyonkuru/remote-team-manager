@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { getT } from '../i18n';
 import { Video, VideoOff, Mic, MicOff, PhoneOff, Hand, MessageSquare, Users, X, Monitor, MonitorOff, Grid, Maximize2, Clock, Copy, CheckCheck } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { pageBeforeCall } from '../utils/callReturn';
 
 const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }];
 
@@ -214,8 +215,10 @@ export default function VideoCall() {
     setHandRaised(false);
     setReconnecting(false);
     setJoined(false);
-    navigate('/dashboard');
-  }, [navigate]);
+    // Back to where you started or joined the call (the chat, a DM...),
+    // replacing the call in the history so Back doesn't reopen it.
+    navigate(pageBeforeCall(location.state), { replace: true });
+  }, [navigate, location.state]);
 
   useEffect(() => {
     if (!joined) return;
@@ -533,6 +536,10 @@ export default function VideoCall() {
               style={{ padding: '12px 20px', borderRadius: 12, background: 'rgba(255,255,255,0.08)', color: copied ? '#10b981' : 'rgba(255,255,255,0.7)', border: '1px solid rgba(255,255,255,0.1)', fontWeight: 600, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontFamily: 'inherit', transition: 'all 0.15s' }}>
               {copied ? <><CheckCheck size={14} /> Copied!</> : <><Copy size={14} /> Copy link</>}
             </button>
+            <button type="button" onClick={() => navigate(pageBeforeCall(location.state), { replace: true })} data-call-back
+              style={{ padding: '12px 18px', borderRadius: 12, background: 'transparent', color: 'rgba(255,255,255,0.7)', border: '1px solid rgba(255,255,255,0.1)', fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }}>
+              Not now
+            </button>
           </div>
           <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', margin: 0 }}>
             {user?.first_name || user?.username || 'You'} &middot; {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -642,7 +649,7 @@ export default function VideoCall() {
               </span>
             )}
           </button>
-          <button onClick={handleLeave}
+          <button type="button" onClick={handleLeave} aria-label="Leave call" title="Leave call" data-call-leave
             style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--danger)', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#fff' }}>
             <PhoneOff size={16} />
           </button>

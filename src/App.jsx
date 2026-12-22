@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { rememberPage } from './utils/callReturn'
 import { Toaster } from 'react-hot-toast'
 import { useStore } from './store'
 import ProtectedRoute from './components/ProtectedRoute';
@@ -121,11 +122,19 @@ const Public = ({ children }) => {
   return !isAuth ? children : <Navigate to="/dashboard" replace />
 }
 
+// Remembers the page you're on, so ending a call takes you back to it.
+function RouteMemory() {
+  const location = useLocation()
+  React.useEffect(() => { rememberPage(location) }, [location])
+  return null
+}
+
 // RouterContent lives inside BrowserRouter so useNavigate is available
 // Quick search (Ctrl+K) lives in Layout, so it's only there when signed in.
 function RouterContent() {
   return (
     <>
+      <RouteMemory />
       <React.Suspense fallback={<div className="min-h-screen bg-[#060b18] flex items-center justify-center"><div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin" /></div>}>
         <Routes>
           <Route element={<Layout />}>
