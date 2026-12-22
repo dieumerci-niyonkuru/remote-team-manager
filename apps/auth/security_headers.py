@@ -35,8 +35,9 @@ _CSP_DIRECTIVES = {
     "img-src":      "'self' data: blob: https:",
     # WebSocket connections (ws/wss self) + Google STUN (WebRTC) + Railway
     "connect-src":  "'self' wss: ws: blob: https://fonts.googleapis.com https://fonts.gstatic.com",
-    # Media: blob: for WebRTC local stream previews
-    "media-src":    "'self' blob:",
+    # Media: blob: for WebRTC previews and recorded clips; https: for chat
+    # videos and voice clips kept in cloud storage (S3), like img-src
+    "media-src":    "'self' blob: https:",
     # Workers: blob: for MediaRecorder / service workers
     "worker-src":   "'self' blob:",
     # Object/embed: deny entirely

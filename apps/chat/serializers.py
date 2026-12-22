@@ -30,13 +30,25 @@ def display_name(user):
     return user.get_full_name() or user.first_name or user.username.split('@')[0]
 
 
+def headline_of(user):
+    """The short line under a name on a profile card: the person's headline,
+    or else the first line of their bio."""
+    text = (user.headline or '').strip()
+    if not text:
+        text = next((line.strip() for line in (user.bio or '').splitlines() if line.strip()), '')
+        if len(text) > 120:
+            text = text[:117].rstrip() + '…'
+    return text
+
+
 class UserMiniSerializer(serializers.ModelSerializer):
     avatar_url = serializers.SerializerMethodField()
     full_name = serializers.SerializerMethodField()
+    headline = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ('id', 'username', 'first_name', 'last_name', 'full_name', 'avatar_url')
+        fields = ('id', 'username', 'first_name', 'last_name', 'full_name', 'avatar_url', 'headline', 'timezone', 'location')
 
     def get_avatar_url(self, obj):
         request = self.context.get('request')
@@ -46,6 +58,9 @@ class UserMiniSerializer(serializers.ModelSerializer):
 
     def get_full_name(self, obj):
         return display_name(obj)
+
+    def get_headline(self, obj):
+        return headline_of(obj)
 
 
 class MessageReactionSerializer(serializers.ModelSerializer):
@@ -88,7 +103,7 @@ class MessageSerializer(serializers.ModelSerializer):
             'id', 'room', 'sender', 'sender_id', 'content',
             'reply_to', 'reply_to_id',
             'is_read', 'is_edited', 'is_deleted', 'is_pinned',
-            'file_url', 'file_name', 'file_type',
+            'file_url', 'file_name', 'file_type', 'file_size', 'extra_files',
             'reactions', 'reaction_summary', 'read_by_count', 'reply_count', 'is_saved',
             'created_at', 'updated_at',
         )
@@ -132,7 +147,8 @@ class MessageSerializer(serializers.ModelSerializer):
         data = super().to_representation(obj)
         if obj.is_deleted:
             # Nothing of a deleted message is sent on: not its words, not its file.
-            data.update({'content': '', 'file_url': None, 'file_name': None, 'file_type': None, 'is_pinned': False})
+            data.update({'content': '', 'file_url': None, 'file_name': None, 'file_type': None, 'file_size': None,
+                         'extra_files': [], 'is_pinned': False})
         return data
 
 

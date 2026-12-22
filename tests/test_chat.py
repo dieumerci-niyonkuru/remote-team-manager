@@ -303,6 +303,149 @@ class TestChat:
         files = self.client_for(self.dev).get(f"/api/channels/{room['id']}/files/").json()['data']
         assert [f['file_name'] for f in files] == ['notes.txt']
 
+    def upload(self, user, room_id, name, data, content_type):
+        upload = SimpleUploadedFile(name, data, content_type=content_type)
+        res = self.client_for(user).post('/api/file-attachments/', {'file': upload, 'workspace': self.ws.id,
+                                                                    'content_type': 'chat_message', 'object_id': room_id})
+        assert res.status_code == 201, res.content
+        return res.json()['data']['id'] if 'data' in res.json() else res.json()['id']
+
+    def test_links_and_files_by_kind(self):
+        room = self.channel()
+        self.send(self.dev, room['id'], 'See https://example.com/spec and [the board](https://example.com/board)')
+        self.send(self.dev, room['id'], 'No address here')
+        clip = self.upload(self.dev, room['id'], 'Voice clip 2026-12-22 10.00.weba', b'voice', 'audio/webm')
+        self.send(self.dev, room['id'], '', attachment=clip)
+        video = self.upload(self.dev, room['id'], 'Video clip.webm', b'video', 'video/webm')
+        self.send(self.dev, room['id'], 'Demo', attachment=video)
+        doc = self.upload(self.dev, room['id'], 'plan.pdf', b'%PDF-1.4', 'application/pdf')
+        self.send(self.dev, room['id'], '', attachment=doc)
+        dev = self.client_for(self.dev)
+        links = dev.get(f"/api/channels/{room['id']}/links/").json()['data']
+        assert [m['content'][:3] for m in links] == ['See']
+        files = dev.get(f"/api/channels/{room['id']}/files/").json()['data']
+        assert [f['file_name'] for f in files] == ['plan.pdf', 'Video clip.webm', 'Voice clip 2026-12-22 10.00.weba']
+        assert files[2]['file_type'] == 'audio/webm' and files[1]['file_type'] == 'video/webm'
+        assert [f['file_name'] for f in dev.get(f"/api/channels/{room['id']}/files/", {'type': 'audio'}).json()['data']] == ['Voice clip 2026-12-22 10.00.weba']
+        assert [f['file_name'] for f in dev.get(f"/api/channels/{room['id']}/files/", {'type': 'document'}).json()['data']] == ['plan.pdf']
+        # Someone outside the conversation sees nothing.
+        assert self.client_for(self.outsider).get(f"/api/channels/{room['id']}/links/").status_code == 404
+
+    def test_files_links_and_pins_across_conversations(self):
+        launch = self.channel(name='launch')
+        design = self.channel(name='design')
+        secret = self.channel(self.owner, name='secret', is_private=True)
+        self.send(self.dev, launch['id'], 'Spec at https://example.com/spec')
+        pinned = self.send(self.dev, design['id'], 'Pin me')
+        self.client_for(self.dev).post(f"/api/messages/{pinned['id']}/pin/")
+        self.send(self.owner, secret['id'], 'Private https://example.com/secret')
+        doc = self.upload(self.dev, design['id'], 'mockup.png', b'png', 'image/png')
+        self.send(self.dev, design['id'], '', attachment=doc)
+        dm = self.client_for(self.dev).post('/api/direct-messages/', {'user_id': self.dev2.id, 'workspace': self.ws.id}, format='json').json()['data']
+        self.send(self.dev, dm['id'], 'Our notes https://example.com/notes')
+        dev = self.client_for(self.dev)
+        links = dev.get('/api/messages/shared/', {'kind': 'links', 'workspace': self.ws.id}).json()['data']
+        assert [(m['content'], m['room_label']) for m in links] == [
+            ('Our notes https://example.com/notes', 'Devtwo Chatter'), ('Spec at https://example.com/spec', '#launch')]
+        files = dev.get('/api/messages/shared/', {'kind': 'files', 'workspace': self.ws.id, 'type': 'image'}).json()['data']
+        assert [(f['file_name'], f['room_label']) for f in files] == [('mockup.png', '#design')]
+        pins = dev.get('/api/messages/shared/', {'kind': 'pins', 'workspace': self.ws.id}).json()['data']
+        assert [p['content'] for p in pins] == ['Pin me']
+        assert [m['content'] for m in dev.get('/api/messages/shared/', {'kind': 'links', 'q': 'spec'}).json()['data']] == ['Spec at https://example.com/spec']
+        assert dev.get('/api/messages/shared/', {'kind': 'links', 'workspace': self.other.id}).json()['data'] == []
+        # The other person in the direct message sees it; someone else doesn't.
+        assert len(self.client_for(self.dev2).get('/api/messages/shared/', {'kind': 'links'}).json()['data']) == 1
+        assert self.client_for(self.guest).get('/api/messages/shared/', {'kind': 'links'}).json()['data'] == []
+        assert dev.get('/api/messages/shared/', {'kind': 'everything'}).status_code == 400
+
+    def test_forwarding_a_message(self):
+        launch = self.channel(name='launch')
+        design = self.channel(name='design')
+        self.join(self.dev2, design['id'])
+        doc = self.upload(self.dev, launch['id'], 'plan.pdf', b'%PDF-1.4', 'application/pdf')
+        original = self.send(self.dev, launch['id'], 'Plan is ready @everyone and @Devtwo', attachment=doc)
+        before = Notification.objects.filter(recipient=self.dev2).count()
+        res = self.client_for(self.dev).post(f"/api/messages/{original['id']}/forward/", {'room': design['id'], 'comment': 'FYI'}, format='json')
+        assert res.status_code == 201, res.content
+        copy = res.json()['data']
+        assert copy['content'].startswith('FYI\n\n> Plan is ready') and '_Forwarded from Dev Chatter in #launch_' in copy['content']
+        assert copy['file_name'] == 'plan.pdf' and copy['file_url'] == original['file_url']
+        # A mention inside the quote doesn't notify people a second time.
+        assert Notification.objects.filter(recipient=self.dev2).count() == before
+        # Only into conversations you're in, open, where you may post, in the same workspace.
+        secret = self.channel(self.owner, name='secret', is_private=True)
+        assert self.client_for(self.dev).post(f"/api/messages/{original['id']}/forward/", {'room': secret['id']}, format='json').status_code == 404
+        news = self.channel(self.owner, name='news', posting='admins')
+        self.join(self.dev, news['id'])
+        assert self.client_for(self.dev).post(f"/api/messages/{original['id']}/forward/", {'room': news['id']}, format='json').status_code == 403
+        self.client_for(self.dev).post(f"/api/channels/{design['id']}/archive/")
+        assert self.client_for(self.dev).post(f"/api/messages/{original['id']}/forward/", {'room': design['id']}, format='json').status_code == 400
+        elsewhere = ChatRoom.objects.create(name='other', room_type='group', workspace=self.other, created_by=self.outsider)
+        elsewhere.participants.add(self.dev)
+        assert self.client_for(self.dev).post(f"/api/messages/{original['id']}/forward/", {'room': elsewhere.id}, format='json').status_code == 400
+        # Someone who can't see the message can't forward it.
+        assert self.client_for(self.guest).post(f"/api/messages/{original['id']}/forward/", {'room': launch['id']}, format='json').status_code == 404
+
+    def test_a_message_can_carry_several_files(self):
+        room = self.channel()
+        design = self.channel(name='design')
+        photo = self.upload(self.dev, room['id'], 'photo.png', b'png-bytes', 'image/png')
+        clip = self.upload(self.dev, room['id'], 'Video clip.webm', b'webm-bytes!', 'video/webm')
+        plan = self.upload(self.dev, room['id'], 'plan.pdf', b'%PDF-1.4', 'application/pdf')
+        res = self.client_for(self.dev).post('/api/messages/', {'channel': room['id'], 'content': 'Three files',
+                                                                'attachments': [plan, photo, clip]}, format='json')
+        assert res.status_code == 201, res.content
+        msg = res.json()['data']
+        assert (msg['file_name'], msg['file_type'], msg['file_size']) == ('plan.pdf', 'application/pdf', 8)
+        assert [(f['name'], f['type'], f['size']) for f in msg['extra_files']] == [('photo.png', 'image/png', 9), ('Video clip.webm', 'video/webm', 11)]
+        # A file of any kind in the message counts, not only the first one.
+        dev = self.client_for(self.dev)
+        assert [m['id'] for m in dev.get(f"/api/channels/{room['id']}/files/", {'type': 'video'}).json()['data']] == [msg['id']]
+        assert [m['id'] for m in dev.get('/api/messages/shared/', {'kind': 'files', 'type': 'image', 'workspace': self.ws.id}).json()['data']] == [msg['id']]
+        assert dev.get(f"/api/channels/{room['id']}/files/", {'type': 'audio'}).json()['data'] == []
+        assert [m['id'] for m in dev.get('/api/messages/shared/', {'kind': 'files', 'q': 'clip'}).json()['data']] == [msg['id']]
+        # Forwarding takes every file along; deleting removes them all.
+        copy = dev.post(f"/api/messages/{msg['id']}/forward/", {'room': design['id']}, format='json').json()['data']
+        assert copy['file_name'] == 'plan.pdf' and len(copy['extra_files']) == 2
+        assert dev.delete(f"/api/messages/{msg['id']}/").status_code == 200
+        gone = Message.objects.get(id=msg['id'])
+        assert gone.extra_files == [] and gone.file_url is None and gone.file_size is None
+        # Only your own uploads, and at most ten.
+        self.join(self.dev2, room['id'])
+        theirs = self.client_for(self.dev2).post('/api/messages/', {'channel': room['id'], 'attachments': [photo]}, format='json')
+        assert theirs.status_code == 400
+        many = [self.upload(self.dev, room['id'], f'f{i}.txt', b'x', 'text/plain') for i in range(11)]
+        assert dev.post('/api/messages/', {'channel': room['id'], 'attachments': many}, format='json').status_code == 400
+        assert dev.post('/api/messages/', {'channel': room['id'], 'attachments': ['nope']}, format='json').status_code == 400
+
+    def test_names_open_a_profile_card(self):
+        room = self.channel()
+        me = self.client_for(self.dev)
+        res = me.patch('/api/auth/me/', {'headline': '  Product   designer ', 'location': 'Kigali', 'timezone': 'Africa/Kigali'}, format='json')
+        assert res.status_code == 200, res.content
+        assert me.patch('/api/auth/me/', {'timezone': 'Mars/Olympus'}, format='json').status_code == 400
+        sender = self.send(self.dev, room['id'], 'Hello')['sender']
+        assert (sender['headline'], sender['location'], sender['timezone']) == ('Product designer', 'Kigali', 'Africa/Kigali')
+        # Without a headline, the first line of the bio stands in.
+        self.dev2.bio = '\nBuilds the mobile app.\nLoves football.'
+        self.dev2.save()
+        self.join(self.dev2, room['id'])
+        assert self.send(self.dev2, room['id'], 'Hi')['sender']['headline'] == 'Builds the mobile app.'
+
+    def test_marking_a_conversation_unread(self):
+        room = self.channel()
+        self.join(self.dev2, room['id'])
+        first = self.send(self.dev, room['id'], 'One')
+        self.send(self.dev, room['id'], 'Two')
+        reader = self.client_for(self.dev2)
+        reader.post(f"/api/channels/{room['id']}/read/")
+        unread = lambda: next(c for c in reader.get('/api/channels/', {'workspace': self.ws.id}).json()['data'] if c['id'] == room['id'])['unread_count']
+        assert unread() == 0
+        res = reader.post(f"/api/channels/{room['id']}/unread/", {'message_id': first['id']}, format='json')
+        assert res.status_code == 200 and res.json()['data']['last_read_id'] == first['id'] - 1
+        assert unread() == 2
+        assert reader.post(f"/api/channels/{room['id']}/unread/", {'message_id': 999999}, format='json').status_code == 404
+
     # ── live updates ────────────────────────────────────────────────────
 
     def test_changes_reach_open_chat_windows(self):

@@ -117,6 +117,68 @@ def reads_for(user):
     return dict(RoomRead.objects.filter(user=user).values_list('room_id', 'last_read_id'))
 
 
+# A message with a web address in it.
+HAS_LINK = Q(content__icontains='http://') | Q(content__icontains='https://')
+FILE_KINDS = ('image', 'video', 'audio')
+
+
+MAX_FILES = 10
+
+
+def kind_of(file_type):
+    head = (file_type or '').split('/')[0]
+    return head if head in FILE_KINDS else 'document'
+
+
+def files_of(msg):
+    """Every file a message carries, first one first."""
+    first = [{'url': msg.file_url, 'name': msg.file_name, 'type': msg.file_type, 'size': msg.file_size}] if msg.file_url else []
+    return first + [f for f in (msg.extra_files or []) if isinstance(f, dict)]
+
+
+def with_files(qs, kind=None, limit=100):
+    """The newest messages carrying files; `kind` keeps those with at least
+    one image, video, sound or other document."""
+    qs = qs.exclude(file_url__isnull=True).exclude(file_url='').order_by('-id')
+    if kind not in (*FILE_KINDS, 'document'):
+        return list(qs[:limit])
+    out = []
+    for msg in qs[:limit * 5]:
+        if any(kind_of(f.get('type')) == kind for f in files_of(msg)):
+            out.append(msg)
+            if len(out) == limit:
+                break
+    return out
+
+
+def room_labels(room_ids, user):
+    """'#name' for channels, the other people's names for direct messages."""
+    labels = {}
+    for room in ChatRoom.objects.filter(id__in=set(room_ids)).prefetch_related('participants'):
+        if room.room_type == 'private':
+            others = [p for p in room.participants.all() if p.id != user.id]
+            labels[room.id] = (', '.join(display_name(p) for p in others) or 'You', room.room_type, room.workspace_id)
+        else:
+            labels[room.id] = (f'#{room.name}', room.room_type, room.workspace_id)
+    return labels
+
+
+def publish(request, room, **fields):
+    """Post a message as the person, tell every open chat window, and send
+    the notifications a new message brings."""
+    msg = Message.objects.create(room=room, sender=request.user, **fields)
+    fresh = message_queryset().get(pk=msg.pk)
+    data = MessageSerializer(fresh, context={'request': request, 'saved_ids': set()}).data
+    broadcast(room.id, {'type': 'chat_message', 'message': public(data)})
+    if msg.reply_to_id:
+        # The thread's starting message now has one more reply.
+        push_update(msg.reply_to, request)
+    mark_read(room, request.user, msg.id)
+    notify_direct_message(room, msg)
+    notify_thread(room, msg)
+    return data
+
+
 def mark_read(room, user, upto=None):
     last = room.messages.aggregate(m=Max('id'))['m'] or 0
     if upto:
@@ -432,10 +494,28 @@ class ChannelViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['get'])
     def files(self, request, pk=None):
-        """Files shared in the conversation, newest first."""
+        """Files shared in the conversation, newest first (`type`: image,
+        video, audio or document)."""
         room = room_for(request, pk)
-        msgs = message_queryset().filter(room=room, is_deleted=False, file_url__isnull=False).exclude(file_url='').order_by('-id')[:100]
+        msgs = with_files(message_queryset().filter(room=room, is_deleted=False), request.query_params.get('type'))
         return Response({'data': MessageSerializer(msgs, many=True, context={'request': request}).data})
+
+    @action(detail=True, methods=['get'])
+    def links(self, request, pk=None):
+        """Messages with web links in the conversation, newest first."""
+        room = room_for(request, pk)
+        msgs = message_queryset().filter(room=room, is_deleted=False).filter(HAS_LINK).order_by('-id')[:100]
+        return Response({'data': MessageSerializer(msgs, many=True, context={'request': request}).data})
+
+    @action(detail=True, methods=['post'])
+    def unread(self, request, pk=None):
+        """Mark the conversation unread from a message on, to come back to later."""
+        room = room_for(request, pk)
+        msg_id = as_id(request.data.get('message_id'))
+        if not msg_id or not room.messages.filter(id=msg_id).exists():
+            return bad('That message could not be found.', status.HTTP_404_NOT_FOUND)
+        RoomRead.objects.update_or_create(room=room, user=request.user, defaults={'last_read_id': msg_id - 1})
+        return Response({'data': {'last_read_id': msg_id - 1}, 'message': 'Marked as unread.'})
 
     @action(detail=True, methods=['get'])
     def search(self, request, pk=None):
@@ -550,18 +630,33 @@ class MessageViewSet(viewsets.ModelViewSet):
         if len(content) > MAX_MESSAGE:
             return bad(f'Messages can be up to {MAX_MESSAGE:,} characters.')
 
-        file_url = file_name = file_type = None
-        attachment_id = as_id(request.data.get('attachment'))
-        if attachment_id:
+        # One file (`attachment`) or several (`attachments`), all uploaded by
+        # the person sending the message.
+        raw = request.data.get('attachments')
+        raw = raw if isinstance(raw, list) else [request.data.get('attachment')] if request.data.get('attachment') else []
+        ids = [as_id(v) for v in raw]
+        if any(i is None for i in ids):
+            return bad('That file could not be found. Try attaching it again.')
+        ids = list(dict.fromkeys(ids))
+        if len(ids) > MAX_FILES:
+            return bad(f'A message can carry up to {MAX_FILES} files.')
+        files = []
+        if ids:
             from apps.communications.models import FileAttachment
-            attachment = FileAttachment.objects.filter(id=attachment_id, uploaded_by=request.user).first()
-            if not attachment or not attachment.file:
-                return bad('That file could not be found. Try attaching it again.')
-            url = attachment.file.url
-            file_url = url if url.startswith('http') else request.build_absolute_uri(url)
-            file_name = (attachment.filename or os.path.basename(attachment.file.name))[:255]
-            file_type = (mimetypes.guess_type(file_name)[0] or 'application/octet-stream')[:50]
-        if not content and not file_url:
+            found = {a.id: a for a in FileAttachment.objects.filter(id__in=ids, uploaded_by=request.user)}
+            for attachment_id in ids:
+                attachment = found.get(attachment_id)
+                if not attachment or not attachment.file:
+                    return bad('That file could not be found. Try attaching it again.')
+                url = attachment.file.url
+                name = (attachment.filename or os.path.basename(attachment.file.name))[:255]
+                files.append({
+                    'url': url if url.startswith('http') else request.build_absolute_uri(url),
+                    'name': name,
+                    'type': (mimetypes.guess_type(name)[0] or 'application/octet-stream')[:50],
+                    'size': attachment.file_size or None,
+                })
+        if not content and not files:
             return bad('Write a message or attach a file.')
 
         reply_to = None
@@ -576,18 +671,76 @@ class MessageViewSet(viewsets.ModelViewSet):
         if not reply_to and room.posting == 'admins' and not channel_admin(request.user, room):
             return bad(f'Only channel admins can post in #{room.name}. You can reply in threads.', status.HTTP_403_FORBIDDEN)
 
-        msg = Message.objects.create(room=room, sender=request.user, content=content, reply_to=reply_to,
-                                     file_url=file_url, file_name=file_name, file_type=file_type)
-        fresh = message_queryset().get(pk=msg.pk)
-        data = MessageSerializer(fresh, context={'request': request, 'saved_ids': set()}).data
-        broadcast(room.id, {'type': 'chat_message', 'message': public(data)})
-        if reply_to:
-            # The thread's starting message now has one more reply.
-            push_update(reply_to, request)
-        mark_read(room, request.user, msg.id)
-        notify_direct_message(room, msg)
-        notify_thread(room, msg)
+        first = files[0] if files else {}
+        data = publish(request, room, content=content, reply_to=reply_to,
+                       file_url=first.get('url'), file_name=first.get('name'), file_type=first.get('type'),
+                       file_size=first.get('size'), extra_files=files[1:])
         return Response({'data': data, 'message': ''}, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['post'])
+    def forward(self, request, pk=None):
+        """Share a message in another conversation of the same workspace, with
+        an optional note. The copy quotes the message and says who wrote it
+        and where; any file comes along. Mentions inside the quote don't
+        notify anyone again."""
+        msg = self.get_object()
+        if msg.is_deleted:
+            return bad("A deleted message can't be forwarded.")
+        target = ChatRoom.objects.filter(id=as_id(request.data.get('room')) or 0, participants=request.user).first()
+        if not target:
+            return bad('Choose a conversation you are in.', status.HTTP_404_NOT_FOUND)
+        source = msg.room
+        if source.workspace_id and target.workspace_id and source.workspace_id != target.workspace_id:
+            return bad('Messages can only be forwarded inside the same workspace.')
+        if target.is_archived:
+            return bad(f'#{target.name} is archived, so nobody can post in it.')
+        if target.posting == 'admins' and not channel_admin(request.user, target):
+            return bad(f'Only channel admins can post in #{target.name}.', status.HTTP_403_FORBIDDEN)
+        note = str(request.data.get('comment') or '').strip()
+        where = f'#{source.name}' if source.room_type != 'private' else 'a direct message'
+        quote = (msg.content or '').replace('@', '@\u200b')
+        room_left = MAX_MESSAGE - len(note) - 200
+        if room_left < 0:
+            return bad(f'Messages can be up to {MAX_MESSAGE:,} characters.')
+        if len(quote) > room_left:
+            quote = quote[:room_left].rstrip() + '…'
+        lines = [f'> {line}' if line.strip() else '>' for line in quote.splitlines()] if quote else []
+        lines.append(f'> _Forwarded from {display_name(msg.sender)} in {where}_')
+        content = (f'{note}\n\n' if note else '') + '\n'.join(lines)
+        data = publish(request, target, content=content, file_url=msg.file_url, file_name=msg.file_name,
+                       file_type=msg.file_type, file_size=msg.file_size, extra_files=list(msg.extra_files or []))
+        return Response({'data': data, 'message': 'Message forwarded.'}, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['get'])
+    def shared(self, request):
+        """Files, links or pinned messages from every conversation the person
+        is in, newest first: `kind` is files, links or pins; `type` narrows
+        files to image, video, audio or document; `q` searches text and file
+        names; `workspace` keeps to one workspace."""
+        kind = request.query_params.get('kind', 'files')
+        if kind not in ('files', 'links', 'pins'):
+            return bad('Choose files, links or pins.')
+        qs = message_queryset().filter(room__participants=request.user, is_deleted=False)
+        raw_workspace = request.query_params.get('workspace')
+        if raw_workspace:
+            workspace_id = as_id(raw_workspace) or 0
+            qs = qs.filter(Q(room__workspace_id=workspace_id) | Q(room__workspace__isnull=True))
+        q = request.query_params.get('q', '').strip()[:100]
+        if q:
+            qs = qs.filter(Q(content__icontains=q) | Q(file_name__icontains=q) | Q(extra_files__icontains=q))
+        if kind == 'files':
+            rows = with_files(qs, request.query_params.get('type'))
+        else:
+            rows = list((qs.filter(HAS_LINK) if kind == 'links' else qs.filter(is_pinned=True)).order_by('-id')[:100])
+        saved = set(SavedMessage.objects.filter(user=request.user, message_id__in=[m.id for m in rows])
+                    .values_list('message_id', flat=True))
+        labels = room_labels([m.room_id for m in rows], request.user)
+        out = []
+        for msg, data in zip(rows, MessageSerializer(rows, many=True, context={'request': request, 'saved_ids': saved}).data):
+            label, room_type, workspace = labels.get(msg.room_id, ('', '', None))
+            data.update({'room_id': msg.room_id, 'room_label': label, 'room_type': room_type, 'workspace': workspace})
+            out.append(data)
+        return Response({'data': out, 'message': ''})
 
     @action(detail=True, methods=['post'])
     def react(self, request, pk=None):
@@ -710,8 +863,10 @@ class MessageViewSet(viewsets.ModelViewSet):
             msg.is_deleted = True
             msg.is_pinned = False
             msg.content = ''
-            msg.file_url = msg.file_name = msg.file_type = None
-            msg.save(update_fields=['is_deleted', 'is_pinned', 'content', 'file_url', 'file_name', 'file_type', 'updated_at'])
+            msg.file_url = msg.file_name = msg.file_type = msg.file_size = None
+            msg.extra_files = []
+            msg.save(update_fields=['is_deleted', 'is_pinned', 'content', 'file_url', 'file_name', 'file_type',
+                                    'file_size', 'extra_files', 'updated_at'])
             msg.reactions.all().delete()
             SavedMessage.objects.filter(message=msg).delete()
             push_update(msg, request)

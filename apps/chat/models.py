@@ -92,6 +92,10 @@ class Message(models.Model):
     file_url = models.URLField(max_length=500, blank=True, null=True)
     file_name = models.CharField(max_length=255, blank=True, null=True)
     file_type = models.CharField(max_length=50, blank=True, null=True)
+    file_size = models.PositiveBigIntegerField(blank=True, null=True)
+    # A message can carry up to ten files: the first one is in the file_*
+    # fields above, the rest here as [{"url", "name", "type", "size"}].
+    extra_files = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
