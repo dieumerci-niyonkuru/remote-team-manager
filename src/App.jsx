@@ -89,7 +89,6 @@ const DocTemplates    = React.lazy(() => import('./pages/DocTemplates'))
 const Templates       = React.lazy(() => import('./pages/Templates'))
 const ProposalBuilder = React.lazy(() => import('./pages/ProposalBuilder'))
 const SLAMonitor      = React.lazy(() => import('./pages/SLAMonitor'))
-const InterviewPipeline = React.lazy(() => import('./pages/InterviewPipeline'))
 const FormBuilder     = React.lazy(() => import('./pages/FormBuilder'))
 const ServiceDesk     = React.lazy(() => import('./pages/ServiceDesk'))
 const BenefitsDashboard = React.lazy(() => import('./pages/BenefitsDashboard'))
@@ -215,7 +214,8 @@ function RouterContent() {
             <Route path="/doc-templates" element={<Protected><DocTemplates /></Protected>} />
             <Route path="/proposals" element={<Protected><ProposalBuilder /></Protected>} />
             <Route path="/sla" element={<Protected><SLAMonitor /></Protected>} />
-            <Route path="/interviews" element={<Protected><InterviewPipeline /></Protected>} />
+            {/* The old Candidates page: interviews now live in AI Candidate Screening. */}
+            <Route path="/interviews" element={<Navigate to="/recruitment" replace />} />
             <Route path="/recruitment" element={<Protected><Recruitment /></Protected>} />
             <Route path="/recruitment/vacancies/:id" element={<Protected><RecruitmentVacancy /></Protected>} />
             <Route path="/recruitment/candidates/:id" element={<Protected><RecruitmentCandidate /></Protected>} />

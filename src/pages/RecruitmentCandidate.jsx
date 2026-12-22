@@ -9,6 +9,7 @@ import {
   MessageSquare, MessagesSquare, Phone, RefreshCw, ShieldCheck, Sparkles, StickyNote, History,
 } from 'lucide-react';
 import { recruitment as rApi } from '../services/api';
+import { useStore } from '../store';
 import errorText from '../utils/errorText';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import {
@@ -16,6 +17,7 @@ import {
   RECORDED, RESULT_LABEL, ResultChip, SOFT, STAGES, STAGE_LABEL, ScoreBar, SectionTitle, card, ghostBtn, input, muted,
   primaryBtn, saveBlob, sizeText, smallBtn, type, usePageTitle, when,
 } from '../components/recruitment/kit';
+import { InterviewsPanel } from '../components/recruitment/Interviews';
 
 const METHODS = [['institution', 'University or school'], ['employer', 'Previous employer'], ['certification_body', 'Certification body'],
   ['identity_provider', 'Identity verification provider'], ['other', 'Other']];
@@ -75,6 +77,7 @@ function Requirement({ r, c, onReview, onVerify }) {
 
 export default function RecruitmentCandidate() {
   const { id } = useParams();
+  const { user } = useStore();
   const [c, setC] = useState(null);
   const [stage, setStage] = useState({ stage: '', reason: '' });
   const [review, setReview] = useState(null);
@@ -280,6 +283,8 @@ export default function RecruitmentCandidate() {
             ) : <span style={{ fontSize: 13.5 }}>{STAGE_LABEL[c.stage]}</span>}
             {c.decision_reason && <div style={{ fontSize: 13, lineHeight: 1.55 }}><b>Last decision reason:</b> {c.decision_reason}</div>}
           </section>
+
+          <InterviewsPanel c={c} reload={load} meId={user?.id} />
 
           <section style={{ ...panel, display: 'grid', gap: 10 }}>
             <SectionTitle icon={FileText}>What the documents say</SectionTitle>

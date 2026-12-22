@@ -8,7 +8,7 @@ const GUIDE_SYSTEM_PROMPT = `You are RemoTeam's AI Guide, a friendly product ass
 - Chat (/chat), Calendar (/calendar), Deadlines (/schedule), Video Calls (/call), Meeting Notes (/meetings)
 - AI Assistant (/ai), Automations (/automations), Workflow Builder (/workflow-builder)
 - Wiki (/wiki), Knowledge Base (/knowledge), Knowledge Graph (/knowledge-graph), Code Snippets (/snippets), SOPs (/sops), Runbooks (/runbooks), Doc Templates (/doc-templates), Templates (/templates)
-- Employees (/hr), Job Postings (/jobs), Payroll (/payroll), Benefits (/benefits), Time Off (/leaves), Candidates (/interviews), 360° Feedback (/feedback-360), Onboarding (/onboarding)
+- Employees (/hr), Job Postings (/jobs), Payroll (/payroll), Benefits (/benefits), Time Off (/leaves), AI Candidate Screening (/recruitment: vacancies, applicants checked against your criteria, interviews and hiring decisions), 360° Feedback (/feedback-360), Onboarding (/onboarding)
 - Goals & Key Results (/okr), Personal Goals (/goals), Work Plans (/sprints), Roadmap (/roadmap), Daily Planner (/planner), Time Tracker (/time-tracker), Capacity Planner (/capacity)
 - Analytics (/analytics), Team Health (/team-health), Competitive Analysis (/competitors), Changelog (/changelog)
 - Files (/files), Whiteboard (/whiteboard), Mood Board (/mood-board), Brand Kit (/brand-kit), Equipment (/assets)

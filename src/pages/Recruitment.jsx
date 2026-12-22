@@ -3,17 +3,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  BadgeCheck, Briefcase, CalendarDays, ClipboardCheck, FileSearch, Lock, Megaphone, Plus, ShieldCheck, Trash2, UserPlus,
-  Users, UsersRound,
+  BadgeCheck, Briefcase, CalendarDays, ClipboardCheck, Download, FileSearch, History, Lock, Megaphone, Plus, ShieldCheck,
+  Trash2, UserPlus, Users, UsersRound,
 } from 'lucide-react';
 import { useStore } from '../store';
 import { recruitment as rApi } from '../services/api';
 import errorText from '../utils/errorText';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import {
-  BLUE, CHANNELS, Chip, DARK, Dialog, Field, IconTile, PageHeader, SectionTitle, StatTile, card, ghostBtn, input, muted,
-  plural, primaryBtn, smallBtn, type, usePageTitle,
+  BLUE, CHANNELS, Chip, DARK, Dialog, Field, IconTile, Notice, PageHeader, SectionTitle, StatTile, card, ghostBtn, input,
+  muted, plural, primaryBtn, smallBtn, type, usePageTitle,
 } from '../components/recruitment/kit';
+import { UpcomingInterviews } from '../components/recruitment/Interviews';
 
 const ROLES = [
   ['hr_manager', 'HR manager', 'Everything: vacancies, criteria, decisions'],
@@ -28,6 +29,62 @@ const STEPS = [
   [FileSearch, 'Check every applicant', 'AI reads each document and shows the evidence for every requirement.'],
   [BadgeCheck, 'You decide', 'Nobody is rejected by a score. Your team reviews, verifies and decides.'],
 ];
+
+// The old Candidates page kept applicants in this browser only. It started
+// with five made-up people; anyone else was typed in by someone here.
+const OLD_KEY = 'rtm-interviews';
+const OLD_SAMPLES = new Set(['alex.r@email.com', 'priya.p@email.com', 'marcus.t@email.com', 'emma.w@email.com', 'yuki.t@email.com']);
+
+function oldCandidates() {
+  try {
+    const data = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+    return (data?.candidates || []).filter(c => c && c.name && !OLD_SAMPLES.has(String(c.email || '').toLowerCase()));
+  } catch {
+    return [];
+  }
+}
+
+function csvCell(value) {
+  let s = String(value ?? '');
+  // A spreadsheet runs a cell that starts with = + - @ as a formula; phone numbers stay as they are.
+  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d\s().-]+$/.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
+function OldCandidates() {
+  const [list, setList] = useState(oldCandidates);
+  if (!list.length) return null;
+  const download = () => {
+    const header = ['Name', 'Email', 'Phone', 'Role applied for', 'Department', 'Location', 'Source', 'Applied on', 'Stage', 'Rating',
+      'Salary expectation', 'Notes', 'Interviews'];
+    const rows = list.map(c => [c.name, c.email, c.phone, c.role, c.department, c.location, c.source, c.appliedDate, c.stage,
+      c.rating || '', c.salary, c.notes, (c.interviews || []).map(i => `${i.type} on ${i.date} with ${i.interviewer} (${i.status}${i.rating ? `, ${i.rating}/5` : ''})${i.feedback ? `: ${i.feedback}` : ''}`).join('; ')]);
+    const csv = [header, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'candidates-from-this-browser.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const remove = () => {
+    if (!window.confirm('Remove these candidates from this browser? Download them first if you still need them.')) return;
+    localStorage.removeItem(OLD_KEY);
+    setList([]);
+  };
+  return (
+    <div style={{ marginBottom: 18 }}>
+      <Notice icon={History} action={<span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <button style={smallBtn} onClick={download}><Download size={13} /> Download spreadsheet</button>
+        <button style={smallBtn} onClick={remove}>Remove from this browser</button>
+      </span>}>
+        <b>{plural(list.length, 'candidate')} from the old Candidates page {list.length === 1 ? 'is' : 'are'} saved only in this browser.</b> Your
+        hiring team cannot see them. Download the spreadsheet, then add it to a vacancy under Add candidates
+        (Google Forms answers or a spreadsheet).
+      </Notice>
+    </div>
+  );
+}
 
 function VacancyCard({ v }) {
   const channels = CHANNELS.filter(c => v.channels.includes(c.key));
@@ -238,6 +295,7 @@ export default function Recruitment() {
   return (
     <div style={{ padding: '24px clamp(14px, 3vw, 32px)', maxWidth: 1280, margin: '0 auto' }}>
       {header}
+      <OldCandidates />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 26 }}>
         <StatTile icon={Briefcase} label="Open vacancies" value={all.filter(v => v.status === 'open').length} />
         <StatTile icon={Users} label="Candidates" value={total('candidates')} />
@@ -275,7 +333,10 @@ export default function Recruitment() {
             </div>
           )}
         </section>
-        <aside><HiringTeam wid={wid} team={team} reload={load} /></aside>
+        <aside style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
+          <UpcomingInterviews wid={wid} />
+          <HiringTeam wid={wid} team={team} reload={load} />
+        </aside>
       </div>
       {creating && <NewVacancy wid={wid} onClose={() => setCreating(false)} onCreated={v => navigate(`/recruitment/vacancies/${v.id}?tab=criteria`)} />}
     </div>

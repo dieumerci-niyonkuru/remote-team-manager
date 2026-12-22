@@ -738,16 +738,16 @@ const FEATURES = {
       'Multi-tier SLA configuration',
     ],
   },
-  '/interviews': {
-    name: 'Interview Pipeline',
+  '/recruitment': {
+    name: 'AI Candidate Screening',
     icon: UserCheck,
-    tagline: 'Hire the best, efficiently',
-    desc: 'Manage your hiring pipeline from application to offer. Track candidates, schedule interviews, collect feedback, and make great hires.',
+    tagline: 'Every applicant checked against your criteria, with evidence',
+    desc: 'Candidates apply on RemoTeam or wherever you already collect applications. AI reads their documents and shows the evidence for each requirement; your team interviews and makes every decision.',
     capabilities: [
-      'Visual pipeline with stage tracking',
-      'Interview scheduling and calendar sync',
-      'Structured feedback and scorecards',
-      'Offer management and onboarding handoff',
+      'Your own criteria, approved and versioned',
+      'An application page with your own questions',
+      'Evidence for every requirement, never an automatic rejection',
+      'Interviews booked with your hiring team, with feedback kept',
     ],
   },
   '/form-builder': {

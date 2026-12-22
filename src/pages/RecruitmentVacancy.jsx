@@ -4,16 +4,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  AlertTriangle, ArrowLeft, BadgeCheck, Briefcase, CalendarDays, Download, ExternalLink, Flag, MapPin, Megaphone, Pencil,
-  Search, ShieldCheck, Trash2,
+  AlertTriangle, ArrowLeft, BadgeCheck, Briefcase, CalendarClock, CalendarDays, Download, ExternalLink, Flag, MapPin, Megaphone,
+  Pencil, Search, ShieldCheck, SquareKanban, Table2, Trash2,
 } from 'lucide-react';
 import { recruitment as rApi } from '../services/api';
 import errorText from '../utils/errorText';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import {
-  BANDS, BLUE, BandChip, Chip, Dialog, Field, MustHaves, Notice, SOURCES, STAGES, STAGE_LABEL, ScoreBar, Tabs,
+  BANDS, BLUE, BandChip, Chip, DARK, Dialog, Field, MustHaves, Notice, SOFT, SOURCES, STAGES, STAGE_LABEL, ScoreBar, Tabs,
   card, ghostBtn, input, muted, plural, primaryBtn, saveBlob, smallBtn, type, usePageTitle, when,
 } from '../components/recruitment/kit';
+import { shortTime } from '../components/recruitment/Interviews';
 import CriteriaBuilder from '../components/recruitment/CriteriaBuilder';
 import FormDesigner from '../components/recruitment/FormDesigner';
 import ChannelsPanel from '../components/recruitment/ChannelsPanel';
@@ -25,8 +26,45 @@ const VERIFY_STATUS = [['verified', 'Confirmed genuine'], ['not_verified', 'Not 
 const th = { textAlign: 'left', padding: '11px 12px', fontSize: 11, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid var(--border)', whiteSpace: 'nowrap' };
 const td = { padding: '12px', borderBottom: '1px solid var(--border)', fontSize: 13.5, verticalAlign: 'middle' };
 
+// Every candidate as a card in their stage's column: where everyone stands at a glance.
+function Board({ rows }) {
+  const columns = STAGES.filter(([k]) => k !== 'processing' || rows.some(r => r.stage === k));
+  return (
+    <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 8, alignItems: 'flex-start' }}>
+      <style>{`.tv-card { transition: border-color .15s, box-shadow .15s; } .tv-card:hover { border-color: ${BLUE} !important; box-shadow: 0 4px 14px rgba(13,71,161,0.10); }
+        .tv-card:focus-visible { outline: 2px solid ${BLUE}; outline-offset: 2px; }`}</style>
+      {columns.map(([k, label]) => {
+        const items = rows.filter(r => r.stage === k);
+        return (
+          <section key={k} aria-label={`${label}: ${plural(items.length, 'candidate')}`}
+            style={{ flex: '0 0 236px', background: 'var(--bg3)', borderRadius: 12, padding: 10, display: 'grid', gap: 8, alignContent: 'start' }}>
+            <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '2px 2px 0' }}>
+              <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text2)' }}>{label}</span>
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '1px 7px', borderRadius: 999, background: SOFT, color: DARK, fontVariantNumeric: 'tabular-nums' }}>{items.length}</span>
+            </header>
+            {items.map(c => (
+              <Link key={c.id} to={`/recruitment/candidates/${c.id}`} className="tv-card"
+                style={{ ...card, padding: 11, textDecoration: 'none', color: 'var(--text)', display: 'grid', gap: 7 }}>
+                <b style={{ fontSize: 13.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</b>
+                <ScoreBar score={c.score} />
+                <span style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                  <BandChip band={c.band} label={c.band_label} />
+                  {c.flags ? <Chip tone="outline" icon={Flag} title="Things to check">{c.flags}</Chip> : null}
+                </span>
+                {c.next_interview && <span style={{ ...muted, fontSize: 12, display: 'flex', gap: 5, alignItems: 'center' }}><CalendarClock size={13} /> Interview {shortTime(c.next_interview)}</span>}
+              </Link>
+            ))}
+            {items.length === 0 && <span style={{ ...muted, fontSize: 12, textAlign: 'center', padding: '12px 0', border: '1px dashed var(--border)', borderRadius: 8 }}>Nobody</span>}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 function Candidates({ vacancy, version }) {
   const navigate = useNavigate();
+  const [layout, setLayout] = useState(() => (localStorage.getItem('tv-candidates-layout') === 'board' ? 'board' : 'table'));
   const [filters, setFilters] = useState({ q: '', band: '', stage: '', source: '', mandatory: '', flagged: '' });
   const [rows, setRows] = useState(null);
   const [picked, setPicked] = useState([]);
@@ -57,6 +95,7 @@ function Candidates({ vacancy, version }) {
     }
   };
   const set = (k, v) => setFilters(f => ({ ...f, [k]: v }));
+  const pickLayout = l => { setLayout(l); localStorage.setItem('tv-candidates-layout', l); };
   const all = rows || [];
   return (
     <div style={{ display: 'grid', gap: 12 }}>
@@ -70,6 +109,13 @@ function Candidates({ vacancy, version }) {
         <select style={{ ...input, width: 'auto' }} value={filters.source} onChange={e => set('source', e.target.value)} aria-label="Source"><option value="">Any source</option>{SOURCES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12.5 }}><input type="checkbox" checked={filters.mandatory === 'yes'} onChange={e => set('mandatory', e.target.checked ? 'yes' : '')} /> Meets every must-have</label>
         <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12.5 }}><input type="checkbox" checked={filters.flagged === 'yes'} onChange={e => set('flagged', e.target.checked ? 'yes' : '')} /> Has something to check</label>
+        <span role="radiogroup" aria-label="Show as" style={{ display: 'inline-flex', marginLeft: 'auto', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+          {[['table', 'Table', Table2], ['board', 'Board', SquareKanban]].map(([k, l, Icon]) => (
+            <button key={k} type="button" role="radio" aria-checked={layout === k} onClick={() => pickLayout(k)}
+              style={{ border: 'none', padding: '7px 12px', fontSize: 12.5, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', display: 'inline-flex', gap: 6, alignItems: 'center', minHeight: 0,
+                background: layout === k ? SOFT : 'transparent', color: layout === k ? DARK : 'var(--text2)' }}><Icon size={14} /> {l}</button>
+          ))}
+        </span>
       </div>
       <p style={{ ...muted, margin: 0 }}>Scores show how well the documents match the approved criteria; they don't predict how well someone will do the job. The AI never moves or rejects anyone on its own.</p>
       {picked.length > 0 && vacancy.can?.move && (
@@ -80,6 +126,7 @@ function Candidates({ vacancy, version }) {
           <button style={{ ...smallBtn, marginLeft: 'auto' }} onClick={() => setPicked([])}>Clear</button>
         </div>
       )}
+      {layout === 'board' && rows !== null && all.length > 0 ? <Board rows={all} /> : (
       <div style={{ ...card, overflowX: 'auto' }}>
         <style>{'.tv-row:hover td { background: rgba(25,118,210,0.05); }'}</style>
         {rows === null ? <div style={{ padding: 30, display: 'flex', justifyContent: 'center' }}><LoadingSpinner /></div> : all.length === 0 ? (
@@ -99,7 +146,8 @@ function Candidates({ vacancy, version }) {
                   <td style={td}><BandChip band={c.band} label={c.band_label} /></td>
                   <td style={td}><MustHaves value={c.meets_mandatory} awaiting={c.awaiting} /></td>
                   <td style={td}>{c.flags ? <Chip tone="outline" icon={Flag}>{c.flags}</Chip> : <span style={muted}>Nothing</span>}</td>
-                  <td style={td}><Chip tone={['selected', 'hired', 'shortlisted'].includes(c.stage) ? 'solid' : c.stage === 'rejected' ? 'muted' : 'soft'}>{c.stage_label}</Chip></td>
+                  <td style={td}><Chip tone={['selected', 'hired', 'shortlisted'].includes(c.stage) ? 'solid' : c.stage === 'rejected' ? 'muted' : 'soft'}>{c.stage_label}</Chip>
+                    {c.next_interview && <div style={{ ...muted, fontSize: 12, marginTop: 4, display: 'flex', gap: 4, alignItems: 'center', whiteSpace: 'nowrap' }}><CalendarClock size={12} /> {shortTime(c.next_interview)}</div>}</td>
                   <td style={{ ...td, ...muted, fontSize: 12 }}>{c.source_label}</td>
                 </tr>
               ))}
@@ -107,6 +155,7 @@ function Candidates({ vacancy, version }) {
           </table>
         )}
       </div>
+      )}
       {moving && (
         <Dialog title={`Move ${plural(picked.length, 'candidate')} to ${STAGE_LABEL[moving]}`} onClose={() => setMoving(null)}
           footer={<><button style={ghostBtn} onClick={() => setMoving(null)}>Cancel</button><button style={primaryBtn} onClick={move}>Move</button></>}>
