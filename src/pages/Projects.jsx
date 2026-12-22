@@ -11,38 +11,96 @@ import {
   FolderKanban, Plus, Trash2, Pencil, ChevronDown, ChevronRight, Search,
   LayoutGrid, List, BarChart3, Clock, Users, CheckSquare, AlertTriangle,
   Star, Archive, Pause, Play, Filter, ArrowUpDown, Calendar, Target,
-  TrendingUp, Eye, Copy, MoreHorizontal, Zap
+  TrendingUp, Eye, Copy, MoreHorizontal, Zap, Rocket, Megaphone, Palette, Handshake, Bug, RotateCw, ListChecks
 } from 'lucide-react';
+import { Avatar } from '../components/common/Avatar';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
 import { Button } from '../components/common/Button';
-import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
 
 const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' };
 const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius: 10, border: '1px solid var(--border)' };
 
+// The brand blues, plus red for what's late.
+const BLUE = '#1976D2';
+const MID = '#1565C0';
+const DARK = '#0D47A1';
+const LIGHT = '#42A5F5';
+const PALE = '#90CAF9';
+const RED = '#C62828';
+
 const STATUS_CONFIG = {
-  active: { label: 'Active', variant: 'success', color: '#10b981', icon: Play },
-  completed: { label: 'Completed', variant: 'primary', color: 'var(--brand)', icon: CheckSquare },
-  on_hold: { label: 'On Hold', variant: 'warning', color: '#f59e0b', icon: Pause },
-  archived: { label: 'Archived', variant: 'ghost', color: 'var(--text3)', icon: Archive },
+  active: { label: 'Active', color: BLUE, bg: 'rgba(25,118,210,0.10)', icon: Play },
+  on_hold: { label: 'On hold', color: MID, bg: 'rgba(144,202,249,0.28)', icon: Pause },
+  completed: { label: 'Completed', color: DARK, bg: 'rgba(13,71,161,0.10)', icon: CheckSquare },
+  archived: { label: 'Archived', color: 'var(--text3)', bg: 'var(--bg3)', icon: Archive },
 };
 
-const TASK_STATUS_VARIANT = { todo: 'secondary', in_progress: 'primary', review: 'warning', done: 'success' };
-const TASK_STATUS_LABEL = { todo: 'To Do', in_progress: 'In Progress', review: 'Review', done: 'Done' };
+const TASK_STATUS_LABEL = { todo: 'To do', in_progress: 'In progress', review: 'Review', done: 'Done' };
+const TASK_STATUS_COLOR = { todo: '#90A4AE', in_progress: BLUE, review: LIGHT, done: DARK };
 const TASK_STATUS_CYCLE = ['todo', 'in_progress', 'review', 'done'];
 
-const PRIORITY_COLORS = { urgent: '#ef4444', high: '#f59e0b', medium: 'var(--brand)', low: 'var(--text3)' };
+const PRIORITY_COLORS = { urgent: RED, high: DARK, medium: BLUE, low: PALE };
 
 const TEMPLATES = [
-  { name: 'Software Development', desc: 'Agile project with sprints, backlog, and releases', icon: '🚀', status: 'active' },
-  { name: 'Marketing Campaign', desc: 'Campaign planning with content calendar and analytics', icon: '📢', status: 'active' },
-  { name: 'Product Launch', desc: 'End-to-end product launch with go-to-market strategy', icon: '🎯', status: 'active' },
-  { name: 'Design Sprint', desc: '5-day design sprint framework for rapid prototyping', icon: '🎨', status: 'active' },
-  { name: 'Client Onboarding', desc: 'Structured onboarding flow for new clients', icon: '🤝', status: 'active' },
-  { name: 'Bug Bash', desc: 'Organized bug hunting and fixing sprint', icon: '🐛', status: 'active' },
+  { name: 'Software Development', desc: 'Sprints, a backlog and releases', Icon: Rocket, status: 'active' },
+  { name: 'Marketing Campaign', desc: 'Plan the campaign, its content calendar and results', Icon: Megaphone, status: 'active' },
+  { name: 'Product Launch', desc: 'Everything from the plan to launch day', Icon: Target, status: 'active' },
+  { name: 'Design Sprint', desc: 'Five days from a problem to a tested prototype', Icon: Palette, status: 'active' },
+  { name: 'Client Onboarding', desc: 'The steps to welcome a new client', Icon: Handshake, status: 'active' },
+  { name: 'Bug Bash', desc: 'Find and fix bugs together', Icon: Bug, status: 'active' },
 ];
+
+// A project's status as a small chip; a button when it can be changed.
+function StatusChip({ status, onClick }) {
+  const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.active;
+  const Icon = cfg.icon;
+  const chip = (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 9px', borderRadius: 20, fontSize: 11, fontWeight: 700, color: cfg.color, background: cfg.bg, whiteSpace: 'nowrap' }}>
+      <Icon size={11} /> {cfg.label}
+    </span>
+  );
+  if (!onClick) return chip;
+  return (
+    <button type="button" onClick={onClick} title="Change status" data-project-status={status}
+      style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex' }}>
+      {chip}
+    </button>
+  );
+}
+
+// A task's status, in the same blues. Clicking moves it to the next one.
+function TaskChip({ status, onClick }) {
+  return (
+    <button type="button" onClick={onClick} title="Move to the next status"
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '2px 8px', borderRadius: 20, border: '1px solid var(--border)', background: 'var(--bg2)', color: 'var(--text2)', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
+      <span style={{ width: 7, height: 7, borderRadius: '50%', background: TASK_STATUS_COLOR[status] || '#90A4AE' }} />
+      {TASK_STATUS_LABEL[status] || status}
+    </button>
+  );
+}
+
+// The people working on a project: overlapping faces, then "+3".
+function PeopleStack({ people = [], total = 0, max = 4 }) {
+  if (!people.length) return <span style={{ fontSize: 12, color: 'var(--text3)' }}>Nobody assigned yet</span>;
+  const shown = people.slice(0, max);
+  const more = Math.max(total, people.length) - shown.length;
+  const names = people.map(u => [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Someone').join(', ');
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center' }} title={`Working on it: ${names}`} aria-label={`Working on it: ${names}`} data-project-people={Math.max(total, people.length)}>
+      {shown.map((u, i) => (
+        <span key={u.id} title={`${[u.first_name, u.last_name].filter(Boolean).join(' ')}: ${u.tasks} ${u.tasks === 1 ? 'task' : 'tasks'}`}
+          style={{ marginLeft: i ? -6 : 0, borderRadius: '50%', boxShadow: '0 0 0 2px var(--bg2)', display: 'inline-flex', position: 'relative', zIndex: max - i }}>
+          <Avatar user={u} size={28} round />
+        </span>
+      ))}
+      {more > 0 && (
+        <span style={{ marginLeft: -6, width: 28, height: 28, borderRadius: '50%', boxShadow: '0 0 0 2px var(--bg2)', background: 'rgba(25,118,210,0.12)', color: DARK, fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>+{more}</span>
+      )}
+    </span>
+  );
+}
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest First' },
@@ -55,7 +113,7 @@ function ProgressBar({ value, size = 'md', color }) {
   const h = size === 'sm' ? 4 : 6;
   return (
     <div style={{ width: '100%', height: h, background: 'var(--bg3)', borderRadius: h, overflow: 'hidden' }}>
-      <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, value))}%`, background: color || 'var(--brand)', borderRadius: h, transition: 'width 0.5s ease' }} />
+      <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, value))}%`, background: color || BLUE, borderRadius: h, transition: 'width 0.5s ease' }} />
     </div>
   );
 }
@@ -112,25 +170,16 @@ export default function Projects() {
     return () => clearTimeout(t);
   }, [linkedProject]);
 
-  const DEMO_PROJECTS = [
-    { id: 'p1', name: 'Platform', description: 'Main product platform development', status: 'active', created_at: new Date(Date.now() - 30*86400000).toISOString(), task_count: 12, completed_count: 5 },
-    { id: 'p2', name: 'Backend API', description: 'REST API and microservices', status: 'active', created_at: new Date(Date.now() - 20*86400000).toISOString(), task_count: 8, completed_count: 3 },
-    { id: 'p3', name: 'DevOps', description: 'CI/CD, infrastructure, and monitoring', status: 'active', created_at: new Date(Date.now() - 15*86400000).toISOString(), task_count: 6, completed_count: 4 },
-    { id: 'p4', name: 'Mobile App', description: 'iOS and Android companion app', status: 'planning', created_at: new Date(Date.now() - 5*86400000).toISOString(), task_count: 3, completed_count: 0 },
-    { id: 'p5', name: 'Documentation', description: 'User guides and API docs', status: 'active', created_at: new Date(Date.now() - 10*86400000).toISOString(), task_count: 4, completed_count: 2 },
-  ];
-
-  const [demoMode, setDemoMode] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   const loadProjects = async () => {
     setLoading(true);
     try {
       const res = await proj.list(activeWorkspace.id);
-      setProjects(unwrapData(res));
-      setDemoMode(false);
+      setProjects(unwrapData(res) || []);
+      setLoadError('');
     } catch {
-      setProjects(DEMO_PROJECTS);
-      setDemoMode(true);
+      setLoadError('Couldn’t load your projects. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -279,10 +328,14 @@ export default function Projects() {
     totalTasks: projects.reduce((sum, p) => sum + (p.task_count || 0), 0),
   }), [projects]);
 
+  // Done tasks out of all of them: from the server's counts, or from the
+  // tasks once they're open (they may have changed since).
   const getProgress = (p) => {
     const tasks = projectTasks[p.id];
-    if (!tasks || tasks.length === 0) return p.status === 'completed' ? 100 : 0;
-    return Math.round((tasks.filter(t => t.status === 'done').length / tasks.length) * 100);
+    const total = tasks ? tasks.length : (p.task_count || 0);
+    const done = tasks ? tasks.filter(t => t.status === 'done').length : (p.done_count || 0);
+    if (!total) return p.status === 'completed' ? 100 : 0;
+    return Math.round((done / total) * 100);
   };
 
   return (
@@ -302,16 +355,16 @@ export default function Projects() {
       {/* Stats */}
       <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
         {[
-          { label: 'Total', value: stats.total, icon: <FolderKanban size={12} />, color: 'var(--brand)' },
-          { label: 'Active', value: stats.active, icon: <Play size={12} />, color: '#10b981' },
-          { label: 'Completed', value: stats.completed, icon: <CheckSquare size={12} />, color: 'var(--brand)' },
-          { label: 'On Hold', value: stats.onHold, icon: <Pause size={12} />, color: '#f59e0b' },
-          { label: 'Tasks', value: stats.totalTasks, icon: <Target size={12} />, color: '#8b5cf6' },
+          { label: 'Projects', value: stats.total, icon: <FolderKanban size={12} />, color: BLUE },
+          { label: 'Active', value: stats.active, icon: <Play size={12} />, color: BLUE },
+          { label: 'On hold', value: stats.onHold, icon: <Pause size={12} />, color: MID },
+          { label: 'Completed', value: stats.completed, icon: <CheckSquare size={12} />, color: DARK },
+          { label: 'Tasks', value: stats.totalTasks, icon: <ListChecks size={12} />, color: DARK },
         ].map((s, i) => (
-          <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
-            <span style={{ color: s.color }}>{s.icon}</span>
+          <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }} data-project-stat={s.label}>
+            <span style={{ color: s.color, display: 'inline-flex' }}>{s.icon}</span>
             <span style={{ fontSize: 11, color: 'var(--text3)' }}>{s.label}</span>
-            <span style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</span>
+            <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>{s.value}</span>
           </div>
         ))}
       </div>
@@ -342,8 +395,8 @@ export default function Projects() {
           {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <div style={{ display: 'flex', gap: 2, background: 'var(--bg3)', borderRadius: 8, padding: 2, border: '1px solid var(--border)' }}>
-          {[{ mode: 'grid', icon: LayoutGrid }, { mode: 'list', icon: List }, { mode: 'board', icon: FolderKanban }].map(({ mode, icon: Icon }) => (
-            <button key={mode} onClick={() => setViewMode(mode)}
+          {[{ mode: 'grid', icon: LayoutGrid, label: 'Cards' }, { mode: 'list', icon: List, label: 'List' }, { mode: 'board', icon: FolderKanban, label: 'Board' }].map(({ mode, icon: Icon, label }) => (
+            <button key={mode} type="button" onClick={() => setViewMode(mode)} aria-label={`${label} view`} title={`${label} view`} aria-pressed={viewMode === mode} data-project-view={mode}
               style={{
                 padding: '5px 8px', borderRadius: 6, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center',
                 background: viewMode === mode ? 'var(--bg2)' : 'transparent',
@@ -359,6 +412,12 @@ export default function Projects() {
       {/* Content */}
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: '60px 0' }}><LoadingSpinner size={28} /></div>
+      ) : loadError ? (
+        <div role="alert" data-projects-error style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <AlertTriangle size={18} style={{ color: RED }} />
+          <span style={{ flex: 1, minWidth: 200, fontSize: 13.5, color: 'var(--text)' }}>{loadError}</span>
+          <Button variant="primary" size="sm" leftIcon={<RotateCw size={13} />} onClick={loadProjects}>Try again</Button>
+        </div>
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<FolderKanban size={24} />}
@@ -396,7 +455,7 @@ export default function Projects() {
 
       {showTemplates && (
         <Modal isOpen onClose={() => setShowTemplates(false)} title="Project Templates" size="lg">
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '0 0 16px' }}>Start with a pre-built template to save time</p>
+          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '0 0 16px' }}>Pick one to make a project with its name and description. You can change both later.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {TEMPLATES.map((tmpl, i) => (
               <div key={i} style={{ ...cardBase, cursor: 'pointer', display: 'flex', gap: 12, alignItems: 'flex-start', transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s' }}
@@ -410,7 +469,7 @@ export default function Projects() {
                     loadProjects();
                   } catch { toast.error('Failed to create from template'); }
                 }}>
-                <span style={{ fontSize: 28 }}>{tmpl.icon}</span>
+                <span style={{ width: 40, height: 40, borderRadius: 11, background: 'rgba(25,118,210,0.10)', color: BLUE, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><tmpl.Icon size={19} /></span>
                 <div>
                   <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 4px' }}>{tmpl.name}</h3>
                   <p style={{ fontSize: 12, color: 'var(--text3)', margin: 0, lineHeight: 1.5 }}>{tmpl.desc}</p>
@@ -424,40 +483,94 @@ export default function Projects() {
   );
 }
 
+// The numbers on a card: tasks, done, overdue.
+function Count({ value, label, danger = false }) {
+  return (
+    <div style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--bg3)', minWidth: 0 }}>
+      <div style={{ fontSize: 18, fontWeight: 800, color: danger ? RED : 'var(--text)', lineHeight: 1.15 }}>{value}</div>
+      <div style={{ fontSize: 11, fontWeight: 600, color: danger ? RED : 'var(--text3)' }}>{label}</div>
+    </div>
+  );
+}
+
+// Counts from the open task list when it's loaded (it may have changed),
+// otherwise from the server's numbers.
+function projectCounts(p, projectTasks) {
+  const tasks = projectTasks[p.id];
+  if (!tasks) return { total: p.task_count || 0, done: p.done_count || 0, overdue: p.overdue_count || 0 };
+  return {
+    total: tasks.length,
+    done: tasks.filter(t => t.status === 'done').length,
+    overdue: tasks.filter(t => t.status !== 'done' && t.due_date && isPast(new Date(t.due_date))).length,
+  };
+}
+
+function startedText(createdAt) {
+  const days = differenceInDays(new Date(), new Date(createdAt));
+  if (days <= 0) return 'Started today';
+  if (days === 1) return 'Started yesterday';
+  if (days < 30) return `Started ${days} days ago`;
+  return `Started ${format(new Date(createdAt), 'MMM d, yyyy')}`;
+}
+
+function TaskRows({ tasks, loading, cycleTaskStatus, limit }) {
+  if (loading) return <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0' }}><LoadingSpinner size={16} /></div>;
+  if (!tasks.length) return <p style={{ fontSize: 12.5, color: 'var(--text3)', textAlign: 'center', padding: '8px 0', margin: 0 }}>No tasks yet. Add them on the Tasks page or the board.</p>;
+  const shown = limit ? tasks.slice(0, limit) : tasks;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      {shown.map(t => {
+        const late = t.due_date && t.status !== 'done' && isPast(new Date(t.due_date));
+        return (
+          <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 9px', background: 'var(--bg3)', borderRadius: 8 }} data-project-task={t.id}>
+            <span title={`${t.priority} priority`} style={{ width: 7, height: 7, borderRadius: 2, background: PRIORITY_COLORS[t.priority] || PALE, flexShrink: 0 }} />
+            <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</span>
+            {t.due_date && <span style={{ fontSize: 11, fontWeight: late ? 700 : 500, color: late ? RED : 'var(--text3)', flexShrink: 0 }}>{format(new Date(t.due_date), 'MMM d')}</span>}
+            <TaskChip status={t.status} onClick={() => cycleTaskStatus(t)} />
+          </div>
+        );
+      })}
+      {limit && tasks.length > limit && <span style={{ fontSize: 11.5, color: 'var(--text3)', textAlign: 'center' }}>and {tasks.length - limit} more</span>}
+    </div>
+  );
+}
+
+const lift = {
+  onMouseEnter: e => { e.currentTarget.style.borderColor = BLUE; e.currentTarget.style.boxShadow = '0 10px 26px -12px rgba(13,71,161,0.35)'; },
+  onMouseLeave: e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = ''; },
+};
+
 function ProjectCard({ project: p, starred, onToggleStar, onEdit, onDelete, onCycleStatus, onDuplicate, onExpand, expandedId, projectTasks, loadingTasks, cycleTaskStatus, getProgress }) {
   const [showMenu, setShowMenu] = useState(false);
-  const cfg = STATUS_CONFIG[p.status] || STATUS_CONFIG.active;
   const progress = getProgress(p);
   const tasks = projectTasks[p.id] || [];
   const isStarred = starred.includes(p.id);
   const isExpanded = expandedId === p.id;
-  const daysAgo = differenceInDays(new Date(), new Date(p.created_at));
+  const { total, done, overdue } = projectCounts(p, projectTasks);
 
   return (
-    <div data-project-id={p.id} style={{ ...cardBase, display: 'flex', flexDirection: 'column', gap: 12, transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s', position: 'relative' }}
-      onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 24px -8px rgba(0,0,0,0.25)'; }}
-      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; setShowMenu(false); }}>
-      {/* Top row */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-        <div style={{ width: 38, height: 38, borderRadius: 10, background: `${cfg.color}15`, border: `1px solid ${cfg.color}25`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: cfg.color, flexShrink: 0, fontSize: 15, fontWeight: 800 }}>
-          {p.name.charAt(0).toUpperCase()}
+    <div data-project-id={p.id} data-project-card style={{ ...cardBase, display: 'flex', flexDirection: 'column', gap: 14, position: 'relative', transition: 'border-color 0.2s, box-shadow 0.2s' }}
+      onMouseEnter={lift.onMouseEnter} onMouseLeave={e => { lift.onMouseLeave(e); setShowMenu(false); }}>
+      {/* Name, status and the menu */}
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+        <div aria-hidden="true" style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg, #1565C0, #42A5F5)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, fontWeight: 800, flexShrink: 0 }}>
+          {(p.name || '?').charAt(0).toUpperCase()}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</h3>
-            {isStarred && <Star size={11} style={{ color: '#f59e0b', fill: '#f59e0b', flexShrink: 0 }} />}
+            <h3 title={p.name} style={{ fontSize: 15, fontWeight: 800, color: 'var(--text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</h3>
+            {isStarred && <Star size={12} aria-label="Starred" style={{ color: BLUE, fill: BLUE, flexShrink: 0 }} />}
           </div>
-          {p.description && (
-            <p style={{ fontSize: 12, color: 'var(--text3)', margin: '2px 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.description}</p>
-          )}
+          <div style={{ marginTop: 6 }}><StatusChip status={p.status} onClick={() => onCycleStatus(p)} /></div>
         </div>
         <div style={{ position: 'relative' }}>
-          <button type="button" onClick={() => setShowMenu(!showMenu)} aria-label={`More for ${p.name}`} aria-expanded={showMenu} data-project-menu={p.id} style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', display: 'flex', borderRadius: 6 }}
-            onMouseEnter={e => { e.currentTarget.style.color = 'var(--text)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
-            <MoreHorizontal size={16} />
+          <button type="button" onClick={() => setShowMenu(!showMenu)} aria-label={`More for ${p.name}`} aria-expanded={showMenu} data-project-menu={p.id}
+            style={{ background: 'none', border: 'none', width: 30, height: 30, cursor: 'pointer', color: 'var(--text3)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 8 }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg3)'; e.currentTarget.style.color = 'var(--text)'; }} onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--text3)'; }}>
+            <MoreHorizontal size={17} />
           </button>
           {showMenu && (
-            <div style={{ position: 'absolute', right: 0, top: '100%', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: 4, minWidth: 160, zIndex: 50, boxShadow: '0 12px 32px -8px rgba(0,0,0,0.3)' }}>
+            <div role="menu" style={{ position: 'absolute', right: 0, top: '100%', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: 4, minWidth: 170, zIndex: 50, boxShadow: '0 12px 32px -8px rgba(13,71,161,0.3)' }}>
               {[
                 { label: isStarred ? 'Unstar' : 'Star', icon: Star, action: () => onToggleStar(p.id) },
                 { label: 'Edit', icon: Pencil, action: () => onEdit(p) },
@@ -465,11 +578,11 @@ function ProjectCard({ project: p, starred, onToggleStar, onEdit, onDelete, onCy
                 { label: 'Change Status', icon: Play, action: () => onCycleStatus(p) },
                 { label: 'Move to Trash', icon: Trash2, action: () => onDelete(p), danger: true },
               ].map((item, i) => (
-                <button key={i} type="button" onClick={() => { item.action(); setShowMenu(false); }} data-project-action={item.label}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px', background: 'none', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 600, color: item.danger ? '#C62828' : 'var(--text)', transition: '0.15s', textAlign: 'left' }}
+                <button key={i} type="button" role="menuitem" onClick={() => { item.action(); setShowMenu(false); }} data-project-action={item.label}
+                  style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 10px', background: 'none', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, color: item.danger ? RED : 'var(--text)', transition: '0.15s', textAlign: 'left', fontFamily: 'inherit' }}
                   onMouseEnter={e => { e.currentTarget.style.background = item.danger ? 'rgba(198,40,40,0.08)' : 'var(--bg3)'; }}
                   onMouseLeave={e => { e.currentTarget.style.background = 'none'; }}>
-                  <item.icon size={13} /> {item.label}
+                  <item.icon size={13} /> {item.label === 'Change Status' ? 'Change status' : item.label}
                 </button>
               ))}
             </div>
@@ -477,56 +590,44 @@ function ProjectCard({ project: p, starred, onToggleStar, onEdit, onDelete, onCy
         </div>
       </div>
 
-      {/* Status + meta */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <button onClick={() => onCycleStatus(p)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
-          <Badge variant={cfg.variant} size="xs">{cfg.label}</Badge>
-        </button>
-        <span style={{ fontSize: 11, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 3 }}>
-          <CheckSquare size={10} /> {p.task_count ?? 0} tasks
-        </span>
-        <span style={{ fontSize: 11, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 3 }}>
-          <Calendar size={10} /> {daysAgo === 0 ? 'Today' : `${daysAgo}d ago`}
-        </span>
+      {/* What it's about */}
+      <p title={p.description || undefined} style={{ fontSize: 12.5, color: p.description ? 'var(--text2)' : 'var(--text3)', margin: 0, lineHeight: 1.5, minHeight: 37, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+        {p.description || 'No description yet.'}
+      </p>
+
+      {/* Task numbers */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }} data-project-counts={`${total}/${done}/${overdue}`}>
+        <Count value={total} label={total === 1 ? 'task' : 'tasks'} />
+        <Count value={done} label="done" />
+        <Count value={overdue} label="overdue" danger={overdue > 0} />
       </div>
 
       {/* Progress */}
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-          <span style={{ fontSize: 11, color: 'var(--text3)' }}>Progress</span>
-          <span style={{ fontSize: 11, fontWeight: 700, color: progress === 100 ? '#10b981' : 'var(--brand)' }}>{progress}%</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+          <span style={{ fontSize: 11.5, color: 'var(--text3)' }}>{total ? `${done} of ${total} done` : 'No tasks yet'}</span>
+          <span style={{ fontSize: 12, fontWeight: 800, color: progress === 100 ? DARK : BLUE }}>{progress}%</span>
         </div>
-        <ProgressBar value={progress} size="sm" color={progress === 100 ? '#10b981' : 'var(--brand)'} />
+        <ProgressBar value={progress} size="sm" color={progress === 100 ? DARK : BLUE} />
       </div>
 
-      {/* Expand tasks */}
-      <button onClick={() => onExpand(p)}
-        style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', padding: '6px 0 0', color: 'var(--brand)', fontSize: 12, fontWeight: 600 }}>
+      {/* Who's on it, and when it started */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderTop: '1px solid var(--border)', paddingTop: 12, minHeight: 30 }}>
+        <PeopleStack people={p.people || []} total={p.people_count || 0} />
+        <span style={{ fontSize: 11.5, color: 'var(--text3)', display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }} title={format(new Date(p.created_at), 'PPP')}>
+          <Calendar size={11} /> {startedText(p.created_at)}
+        </span>
+      </div>
+
+      <button type="button" onClick={() => onExpand(p)} aria-expanded={isExpanded} data-project-expand={p.id}
+        style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: BLUE, fontSize: 12.5, fontWeight: 700, fontFamily: 'inherit', alignSelf: 'flex-start' }}>
         {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        {isExpanded ? 'Hide Tasks' : 'View Tasks'}
+        {isExpanded ? 'Hide tasks' : `Show tasks${total ? ` (${total})` : ''}`}
       </button>
 
       {isExpanded && (
         <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
-          {loadingTasks[p.id] ? (
-            <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0' }}><LoadingSpinner size={16} /></div>
-          ) : tasks.length === 0 ? (
-            <p style={{ fontSize: 12, color: 'var(--text3)', textAlign: 'center', padding: '8px 0', margin: 0 }}>No tasks yet</p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {tasks.slice(0, 5).map(t => (
-                <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', background: 'var(--bg3)', borderRadius: 8 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: 2, background: PRIORITY_COLORS[t.priority] || 'var(--text3)', flexShrink: 0 }} />
-                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</span>
-                  {t.due_date && <span style={{ fontSize: 10, color: isPast(new Date(t.due_date)) && t.status !== 'done' ? '#ef4444' : 'var(--text3)', flexShrink: 0 }}>{format(new Date(t.due_date), 'MMM d')}</span>}
-                  <button onClick={() => cycleTaskStatus(t)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
-                    <Badge variant={TASK_STATUS_VARIANT[t.status] || 'secondary'} size="xs">{TASK_STATUS_LABEL[t.status] || t.status}</Badge>
-                  </button>
-                </div>
-              ))}
-              {tasks.length > 5 && <span style={{ fontSize: 11, color: 'var(--text3)', textAlign: 'center' }}>+{tasks.length - 5} more</span>}
-            </div>
-          )}
+          <TaskRows tasks={tasks} loading={loadingTasks[p.id]} cycleTaskStatus={cycleTaskStatus} limit={6} />
         </div>
       )}
     </div>
@@ -534,38 +635,40 @@ function ProjectCard({ project: p, starred, onToggleStar, onEdit, onDelete, onCy
 }
 
 function ProjectListItem({ project: p, starred, onToggleStar, onEdit, onDelete, onCycleStatus, onExpand, expandedId, projectTasks, loadingTasks, cycleTaskStatus, getProgress }) {
-  const cfg = STATUS_CONFIG[p.status] || STATUS_CONFIG.active;
   const progress = getProgress(p);
   const tasks = projectTasks[p.id] || [];
   const isStarred = starred.includes(p.id);
   const isExpanded = expandedId === p.id;
+  const { total, overdue } = projectCounts(p, projectTasks);
+  const iconBtn = { background: 'none', border: 'none', width: 30, height: 30, cursor: 'pointer', color: 'var(--text3)', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 8, transition: 'color 0.15s, background 0.15s', flexShrink: 0 };
 
   return (
-    <div data-project-id={p.id} style={{ ...cardBase, transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.2s' }}
-      onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 6px 16px -6px rgba(0,0,0,0.25)'; }}
-      onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
+    <div data-project-id={p.id} data-project-row style={{ ...cardBase, padding: '12px 14px', transition: 'border-color 0.2s, box-shadow 0.2s' }} {...lift}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }} onClick={() => onExpand(p)}>
-        <button onClick={e => { e.stopPropagation(); onToggleStar(p.id); }} style={{ background: 'none', border: 'none', padding: 2, cursor: 'pointer', color: isStarred ? '#f59e0b' : 'var(--text3)', display: 'flex' }}>
-          <Star size={14} style={isStarred ? { fill: '#f59e0b' } : {}} />
+        <button type="button" onClick={e => { e.stopPropagation(); onToggleStar(p.id); }} aria-label={isStarred ? `Unstar ${p.name}` : `Star ${p.name}`} aria-pressed={isStarred} style={{ ...iconBtn, width: 24, color: isStarred ? BLUE : 'var(--text3)' }}>
+          <Star size={14} style={isStarred ? { fill: BLUE } : {}} />
         </button>
-        <div style={{ width: 10, height: 10, borderRadius: '50%', background: cfg.color, flexShrink: 0 }} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{p.name}</span>
-            <Badge variant={cfg.variant} size="xs">{cfg.label}</Badge>
-          </div>
-          {p.description && <p style={{ fontSize: 12, color: 'var(--text3)', margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.description}</p>}
+        <div aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 9, background: 'linear-gradient(135deg, #1565C0, #42A5F5)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0 }}>
+          {(p.name || '?').charAt(0).toUpperCase()}
         </div>
-        <div style={{ width: 80 }}><ProgressBar value={progress} size="sm" color={progress === 100 ? '#10b981' : 'var(--brand)'} /></div>
-        <span style={{ fontSize: 11, fontWeight: 700, color: progress === 100 ? '#10b981' : 'var(--text3)', minWidth: 32, textAlign: 'right' }}>{progress}%</span>
-        <span className="hidden sm:inline" style={{ fontSize: 11, color: 'var(--text3)', flexShrink: 0 }}>{p.task_count ?? 0} tasks</span>
-        <span className="hidden md:inline" style={{ fontSize: 11, color: 'var(--text3)', flexShrink: 0 }}>{format(new Date(p.created_at), 'MMM d, yyyy')}</span>
-        <button type="button" onClick={e => { e.stopPropagation(); onEdit(p); }} aria-label={`Edit ${p.name}`} title="Edit" style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', display: 'flex', borderRadius: 6, transition: 'color 0.15s' }}
-          onMouseEnter={e => { e.currentTarget.style.color = 'var(--brand)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
+            <span onClick={e => e.stopPropagation()} style={{ display: 'inline-flex' }}><StatusChip status={p.status} onClick={() => onCycleStatus(p)} /></span>
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {total} {total === 1 ? 'task' : 'tasks'}{overdue > 0 && <span style={{ color: RED, fontWeight: 700 }}> · {overdue} overdue</span>}{p.description ? ` · ${p.description}` : ''}
+          </div>
+        </div>
+        <span className="hidden md:inline-flex"><PeopleStack people={p.people || []} total={p.people_count || 0} max={3} /></span>
+        <div className="hidden sm:block" style={{ width: 90 }}><ProgressBar value={progress} size="sm" color={progress === 100 ? DARK : BLUE} /></div>
+        <span style={{ fontSize: 12, fontWeight: 800, color: progress === 100 ? DARK : 'var(--text2)', minWidth: 34, textAlign: 'right' }}>{progress}%</span>
+        <button type="button" onClick={e => { e.stopPropagation(); onEdit(p); }} aria-label={`Edit ${p.name}`} title="Edit" style={iconBtn}
+          onMouseEnter={e => { e.currentTarget.style.color = BLUE; e.currentTarget.style.background = 'var(--bg3)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; e.currentTarget.style.background = 'none'; }}>
           <Pencil size={14} />
         </button>
-        <button type="button" onClick={e => { e.stopPropagation(); onDelete(p); }} aria-label={`Delete ${p.name}`} title="Move to Trash" style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', color: 'var(--text3)', display: 'flex', borderRadius: 6, transition: 'color 0.15s' }}
-          onMouseEnter={e => { e.currentTarget.style.color = '#C62828'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
+        <button type="button" onClick={e => { e.stopPropagation(); onDelete(p); }} aria-label={`Delete ${p.name}`} title="Move to Trash" style={iconBtn}
+          onMouseEnter={e => { e.currentTarget.style.color = RED; e.currentTarget.style.background = 'rgba(198,40,40,0.08)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; e.currentTarget.style.background = 'none'; }}>
           <Trash2 size={14} />
         </button>
         {isExpanded ? <ChevronDown size={14} style={{ color: 'var(--text3)', flexShrink: 0 }} /> : <ChevronRight size={14} style={{ color: 'var(--text3)', flexShrink: 0 }} />}
@@ -573,25 +676,7 @@ function ProjectListItem({ project: p, starred, onToggleStar, onEdit, onDelete, 
 
       {isExpanded && (
         <div style={{ borderTop: '1px solid var(--border)', marginTop: 12, paddingTop: 12 }}>
-          {loadingTasks[p.id] ? (
-            <div style={{ display: 'flex', justifyContent: 'center', padding: '16px 0' }}><LoadingSpinner size={18} /></div>
-          ) : tasks.length === 0 ? (
-            <p style={{ fontSize: 12, color: 'var(--text3)', textAlign: 'center', padding: '12px 0', margin: 0 }}>No tasks</p>
-          ) : (
-            <div className="space-y-2">
-              {tasks.map(t => (
-                <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: 'var(--bg3)', borderRadius: 8 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: 2, background: PRIORITY_COLORS[t.priority] || 'var(--text3)', flexShrink: 0 }} />
-                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</span>
-                  <Badge variant={t.priority === 'urgent' ? 'danger' : t.priority === 'high' ? 'warning' : t.priority === 'medium' ? 'primary' : 'ghost'} size="xs">{t.priority}</Badge>
-                  {t.due_date && <span style={{ fontSize: 11, color: 'var(--text3)', flexShrink: 0 }}>{format(new Date(t.due_date), 'MMM d')}</span>}
-                  <button onClick={() => cycleTaskStatus(t)} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
-                    <Badge variant={TASK_STATUS_VARIANT[t.status] || 'secondary'} size="xs">{TASK_STATUS_LABEL[t.status] || t.status}</Badge>
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+          <TaskRows tasks={tasks} loading={loadingTasks[p.id]} cycleTaskStatus={cycleTaskStatus} />
         </div>
       )}
     </div>
@@ -609,7 +694,7 @@ function KanbanBoard({ tasks, projects, onStatusChange, onAddTask, loading }) {
     status,
     label: TASK_STATUS_LABEL[status],
     tasks: tasks.filter(t => t.status === status),
-    color: status === 'todo' ? '#6b7280' : status === 'in_progress' ? '#1976D2' : status === 'review' ? '#f59e0b' : '#10b981',
+    color: TASK_STATUS_COLOR[status],
   }));
 
   const handleDragStart = (e, t) => {
@@ -697,7 +782,7 @@ function KanbanBoard({ tasks, projects, onStatusChange, onAddTask, loading }) {
                   <div title={t.priority} style={{ width: 16, height: 5, borderRadius: 3, background: PRIORITY_COLORS[t.priority] || 'var(--text3)' }} />
                   {/* Due date */}
                   {t.due_date && (
-                    <span style={{ fontSize: 10, fontWeight: 600, color: isPast(new Date(t.due_date)) && t.status !== 'done' ? '#ef4444' : 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <span style={{ fontSize: 10, fontWeight: 600, color: isPast(new Date(t.due_date)) && t.status !== 'done' ? RED : 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}>
                       <Calendar size={9} /> {format(new Date(t.due_date), 'MMM d')}
                     </span>
                   )}

@@ -14,6 +14,8 @@ interface AvatarProps {
   };
   size?: number;
   status?: 'online' | 'offline' | 'away' | 'busy' | 'none';
+  // A circle instead of a rounded square, e.g. for a row of overlapping faces.
+  round?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -41,6 +43,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   user,
   size = 40,
   status = 'none',
+  round = false,
   className = '',
   style,
 }) => {
@@ -72,7 +75,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         <img 
           src={avatarSrc} 
           alt={name || user?.username || 'User'} 
-          style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)' }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: round ? '50%' : 8, border: '1px solid rgba(255,255,255,0.1)' }}
           onError={() => setBroken(true)}
         />
       ) : (
@@ -80,7 +83,7 @@ export const Avatar: React.FC<AvatarProps> = ({
           style={{ 
             width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
             background: `linear-gradient(135deg, ${color1}, ${color2})`,
-            color: '#fff', fontWeight: 800, fontSize, borderRadius: 8,
+            color: '#fff', fontWeight: 800, fontSize, borderRadius: round ? '50%' : 8,
             border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 2px 8px rgba(13,71,161,0.18)',
           }}
         >

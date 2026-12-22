@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
@@ -43,7 +44,10 @@ class ProjectViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        qs = Project.objects.filter(workspace__members=user).prefetch_related('tasks')
+        # The tasks come along (with who they're assigned to) for the counts
+        # and faces on each project card.
+        qs = Project.objects.filter(workspace__members=user).prefetch_related(
+            Prefetch('tasks', queryset=Task.objects.select_related('assignee')))
         workspace_id = self.request.query_params.get('workspace')
         if workspace_id:
             qs = qs.filter(workspace_id=workspace_id)
