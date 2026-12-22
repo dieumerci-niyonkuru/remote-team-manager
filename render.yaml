@@ -1,0 +1,53 @@
+# Render Blueprint: Render dashboard > New > Blueprint > choose this repository.
+# One web service runs the Docker image (website, API and live connections),
+# with a PostgreSQL database and a Redis-compatible store for live updates.
+# Render sets RENDER_EXTERNAL_HOSTNAME, which the app trusts on its own.
+services:
+  - type: web
+    name: remoteam
+    runtime: docker
+    dockerfilePath: ./Dockerfile.prod
+    plan: starter            # "free" works for a trial but sleeps when idle
+    healthCheckPath: /api/health/
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: SEED_DEMO_DATA
+        value: "false"       # "true" adds demo accounts with a public password
+      - key: DATABASE_URL
+        fromDatabase:
+          name: remoteam-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: remoteam-redis
+          property: connectionString
+      # Filled in on the dashboard (sync: false keeps them out of this file)
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: AWS_STORAGE_BUCKET_NAME   # uploads survive redeploys only in a bucket
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_S3_ENDPOINT_URL
+        sync: false
+
+  - type: keyvalue
+    name: remoteam-redis
+    plan: free
+    ipAllowList: []          # only reachable from your Render services
+
+databases:
+  - name: remoteam-db
+    plan: basic-256mb
+    databaseName: remoteam
+    user: remoteam

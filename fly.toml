@@ -1,0 +1,36 @@
+# Fly.io. First time:
+#   fly launch --no-deploy --copy-config --name <your-app-name>
+#   fly postgres create, then: fly postgres attach <db-name>   (sets DATABASE_URL)
+#   fly redis create, then: fly secrets set REDIS_URL=<its URL>
+#   fly secrets set SECRET_KEY=<long random value>
+#   fly deploy
+# Fly sets FLY_APP_NAME, so <app>.fly.dev is trusted without extra settings.
+app = "remoteam"
+primary_region = "jnb"   # Johannesburg, the closest region to East Africa
+
+[build]
+  dockerfile = "Dockerfile.prod"
+
+[env]
+  DEBUG = "False"
+  PORT = "8080"
+  SEED_DEMO_DATA = "false"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "90s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/health/"
+    timeout = "10s"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "1gb"

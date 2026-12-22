@@ -1,0 +1,12 @@
+# Heroku (container stack):
+#   heroku create <app-name> && heroku stack:set container
+#   heroku addons:create heroku-postgresql:essential-0
+#   heroku addons:create heroku-redis:mini
+#   heroku config:set SECRET_KEY=<long random value> SEED_DEMO_DATA=false
+#   git push heroku main
+# Heroku sets DYNO, so *.herokuapp.com is trusted; set FRONTEND_URL to your address.
+build:
+  docker:
+    web: Dockerfile.prod
+run:
+  web: /app/start.sh

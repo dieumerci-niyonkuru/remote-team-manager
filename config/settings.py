@@ -32,20 +32,38 @@ GEMINI_MODEL = config('GEMINI_MODEL', default='gemini-3.5-flash-lite')
 # CORE SETTINGS
 # =========================
 
-SECRET_KEY = config(
-    'SECRET_KEY',
-    default='django-insecure-9!@#$%^&*()_+abcdefghijklmnopqrstuvwxyz123456'
-)
+# Hosting platforms announce themselves (and the app's public address) in the
+# environment. On one of them, debug mode is off unless DEBUG says otherwise,
+# and the platform's address is trusted without extra configuration.
+_FLY_APP = config('FLY_APP_NAME', default='')
+PLATFORM_HOSTS = [h for h in (
+    config('RAILWAY_PUBLIC_DOMAIN', default=''),
+    config('RENDER_EXTERNAL_HOSTNAME', default=''),
+    f'{_FLY_APP}.fly.dev' if _FLY_APP else '',
+) if h]
+ON_PLATFORM = bool(PLATFORM_HOSTS or config('RAILWAY_ENVIRONMENT', default='')
+                   or config('RENDER', default='') or config('DYNO', default=''))
 
-DEBUG = config('DEBUG', default=True, cast=bool)
+DEBUG = config('DEBUG', default=not ON_PLATFORM, cast=bool)
+
+_INSECURE_KEY = 'django-insecure-9!@#$%^&*()_+abcdefghijklmnopqrstuvwxyz123456'
+SECRET_KEY = config('SECRET_KEY', default=_INSECURE_KEY)
+if not DEBUG and SECRET_KEY in ('', _INSECURE_KEY):
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        'SECRET_KEY must be set to a long random value when DEBUG is off. '
+        'Generate one with: python -c "import secrets; print(secrets.token_urlsafe(50))"'
+    )
 
 ALLOWED_HOSTS = config(
     'ALLOWED_HOSTS',
     default='localhost,127.0.0.1,testserver,remote-team-manager-production.up.railway.app'
 ).split(',')
 
-# Allow all Railway subdomains automatically
-ALLOWED_HOSTS += ['.railway.app', '.up.railway.app']
+# Allow all Railway subdomains automatically, and the platform's own address
+ALLOWED_HOSTS += ['.railway.app', '.up.railway.app', *PLATFORM_HOSTS]
+if config('DYNO', default=''):
+    ALLOWED_HOSTS.append('.herokuapp.com')
 # Remove duplicates
 ALLOWED_HOSTS = list(set(h.strip() for h in ALLOWED_HOSTS if h.strip()))
 
@@ -329,8 +347,8 @@ _csrf_raw = config(
     default='https://*.railway.app,https://*.up.railway.app,https://*.netlify.app'
 )
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_raw.split(',') if o.strip()]
-if _railway_domain:
-    _origin = f'https://{_railway_domain}'
+for _host in {_railway_domain, *PLATFORM_HOSTS} - {''}:
+    _origin = f'https://{_host}'
     if _origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(_origin)
 
@@ -445,7 +463,9 @@ LOGGING = {
 }
 
 # Frontend and Email settings
-FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173')
+# Links in emails (invitations, password resets) point here. On a platform the
+# combined image serves the site itself, so its own address is the default.
+FRONTEND_URL = config('FRONTEND_URL', default=f'https://{PLATFORM_HOSTS[0]}' if PLATFORM_HOSTS else 'http://localhost:5173')
 # Connected apps (Slack, webhooks, email) get team events on a background
 # thread; tests send them inline so they can be checked.
 INTEGRATIONS_SEND_INLINE = 'pytest' in sys.modules

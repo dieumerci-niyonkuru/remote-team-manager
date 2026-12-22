@@ -73,3 +73,6 @@ npm-debug.log*
 __pycache__/
 *.pyc
 .env
+
+# Production settings for docker-compose.prod.yml (the example stays tracked)
+.env.production

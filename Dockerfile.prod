@@ -73,7 +73,7 @@ COPY --from=frontend --chown=appuser:appgroup /frontend/dist ./dist
 # Create all directories that need to be writable at runtime, then collect
 # Django static files (admin, DRF browsable API — separate from the React dist/).
 # Both steps run as root so they can write freely.
-RUN mkdir -p staticfiles media && \
+RUN mkdir -p staticfiles media private_media && \
     SECRET_KEY=dummy-build-key \
     DEBUG=False \
     DATABASE_URL="" \

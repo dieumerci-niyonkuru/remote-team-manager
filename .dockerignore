@@ -1,0 +1,46 @@
+# What never goes into a Docker image. The image is built from this folder
+# with `COPY . .`, so anything not listed here ends up inside it.
+
+# Secrets: set them as environment variables on the host instead.
+.env
+.env.*
+!.env.example
+
+# Local data: the database, uploads and candidate documents.
+db.sqlite3
+db.sqlite3-journal
+media/
+private_media/
+staticfiles/
+
+# Built or installed again inside the image.
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Version control, editors, tests output and logs.
+.git/
+.github/
+.claude/
+.vscode/
+.idea/
+.pytest_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.log
+.netlify/
+.cache/
+
+# Personal files and scratch work kept in the project folder.
+scratch/
+*.pdf
+*.jpeg
+/eb718d79-*.png
+Thumbs.db
+.DS_Store
