@@ -6,16 +6,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  AlertTriangle, Building2, CheckCircle2, Clock, LayoutGrid, LayoutList, Mail, MapPin, MessageSquare,
+  AlertTriangle, BellOff, Building2, CalendarDays, CheckCircle2, Clock, LayoutGrid, LayoutList, Mail, MapPin, MessageSquare,
   Network, Pencil, RefreshCw, Search, Trash2, UserPlus, Users, X,
 } from 'lucide-react';
-import { useStore } from '../store';
+import { useStore, usePresenceStore } from '../store';
 import useLinkParam from '../hooks/useLinkParam';
 import { ws, task, unwrapData } from '../services/api';
 import { Avatar } from '../components/common/Avatar';
 import { Modal } from '../components/common/Modal';
 import { nameOf } from '../components/chat/chatUtils';
 import { localTime } from '../components/chat/PersonCard';
+import { PRESENCE_LABEL, hoursText, mergePresence, statusIcon, whenText } from '../utils/status';
 
 const BLUE = '#1976D2';
 const DARK = '#0D47A1';
@@ -23,6 +24,7 @@ const SOFT = 'rgba(25,118,210,0.08)';
 const SOFT_2 = 'rgba(25,118,210,0.14)';
 const RED = '#C62828';
 const GREEN = '#2E7D32';
+const presenceColor = state => (state === 'online' ? GREEN : state === 'away' ? 'var(--text2)' : 'var(--text3)');
 
 const ROLE_LABEL = { owner: 'Owner', manager: 'Admin', developer: 'Member', viewer: 'Guest' };
 const ROLE_ABOUT = {
@@ -80,7 +82,19 @@ const CSS = `
 `;
 
 function PersonFace({ p, size = 44 }) {
-  return <Avatar user={p.user} size={size} status={p.online ? 'online' : 'offline'} />;
+  return <Avatar user={p.user} size={size} status={p.state === 'away' ? 'away' : p.online ? 'online' : 'offline'} />;
+}
+
+// "In a meeting · until 3:30 PM", with its icon.
+function StatusLine({ presence, big = false }) {
+  const Icon = statusIcon(presence.status_icon);
+  return (
+    <div className="tm-row" data-team-status style={{ fontSize: big ? 13.5 : 12.5, color: 'var(--text)', minWidth: 0 }}>
+      <Icon size={big ? 15 : 13} style={{ color: BLUE }} />
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: big ? 'normal' : 'nowrap', fontWeight: 600 }}>{presence.status_text}</span>
+      {big && presence.status_expires_at && <span style={{ color: 'var(--text3)', whiteSpace: 'nowrap' }}>· until {whenText(presence.status_expires_at)}</span>}
+    </div>
+  );
 }
 
 function TaskLine({ p }) {
@@ -94,6 +108,7 @@ function TaskLine({ p }) {
 
 export default function Team() {
   const { activeWorkspace, user: me } = useStore();
+  const presenceUsers = usePresenceStore(s => s.onlineUsers);
   const navigate = useNavigate();
   const wid = activeWorkspace?.id;
   const [members, setMembers] = useState([]);
@@ -127,18 +142,21 @@ export default function Team() {
 
   const people = useMemo(() => {
     const now = Date.now();
+    const live = new Map((presenceUsers || []).map(u => [u.id, u]));
     return members.filter(m => m.user).map(m => {
+      const presence = mergePresence(m, live);
+      const state = presence.status || 'offline';
       const mine = tasks.filter(t => (t.assigned_to ?? t.assignee) === m.user.id);
       const done = mine.filter(t => DONE.has(t.status)).length;
       const overdue = mine.filter(t => !DONE.has(t.status) && t.due_date && new Date(t.due_date).getTime() < now).length;
       return {
-        id: m.user.id, user: m.user, name: nameOf(m.user), role: m.role, online: !!m.is_online,
+        id: m.user.id, user: m.user, name: nameOf(m.user), role: m.role, presence, state, online: state !== 'offline',
         title: m.job_title || '', department: m.department || '', managerId: m.reports_to || null,
         tasks: mine.length, done, open: mine.length - done, overdue,
         rate: mine.length ? Math.round((done / mine.length) * 100) : 0,
       };
     }).sort((a, b) => (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9) || a.name.localeCompare(b.name));
-  }, [members, tasks]);
+  }, [members, tasks, presenceUsers]);
   const byId = useMemo(() => new Map(people.map(p => [p.id, p])), [people]);
   const departments = useMemo(() => [...new Set(people.map(p => p.department).filter(Boolean))].sort(), [people]);
   const viewing = viewingId ? byId.get(viewingId) : null;
@@ -282,9 +300,10 @@ export default function Team() {
                   <span className={`tm-chip${p.role === 'owner' || p.role === 'manager' ? '' : ' plain'}`}>{ROLE_LABEL[p.role] || 'Member'}</span>
                   {p.department && <span className="tm-chip plain"><Building2 size={11} /> {p.department}</span>}
                 </div>
+                {p.presence?.status_text && <StatusLine presence={p.presence} />}
                 <div className="tm-row" style={{ fontSize: 12.5 }}>
                   <Clock size={13} />
-                  <span style={{ color: p.online ? GREEN : 'var(--text3)', fontWeight: 700 }}>{p.online ? 'Online' : 'Offline'}</span>
+                  <span style={{ color: presenceColor(p.state), fontWeight: 700 }} data-team-presence={p.state}>{PRESENCE_LABEL[p.state]}</span>
                   {when && <span>· {when.time} their time</span>}
                 </div>
                 <div>
@@ -336,9 +355,14 @@ export default function Team() {
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 800, fontSize: 16, color: 'var(--text)' }}>{p.name}</div>
                   <div style={{ fontSize: 13.5, color: 'var(--text2)' }}>{p.title || 'No job title yet'}</div>
-                  <div style={{ fontSize: 12.5, color: p.online ? GREEN : 'var(--text3)', fontWeight: 700 }}>{p.online ? 'Online now' : 'Offline'}</div>
+                  <div style={{ fontSize: 12.5, color: presenceColor(p.state), fontWeight: 700 }} data-team-details-presence={p.state}>{PRESENCE_LABEL[p.state]}</div>
                 </div>
               </div>
+              {p.presence?.status_text && (
+                <div style={{ marginTop: 12, padding: '8px 10px', borderRadius: 10, background: 'rgba(25,118,210,0.08)' }}>
+                  <StatusLine presence={p.presence} big />
+                </div>
+              )}
               {p.user.headline && <p style={{ margin: '12px 0 0', fontSize: 13.5, color: 'var(--text)' }}>{p.user.headline}</p>}
               {p.user.bio && <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--text2)', whiteSpace: 'pre-line' }}>{p.user.bio}</p>}
               <div style={{ display: 'grid', gap: 8, marginTop: 14 }}>
@@ -347,6 +371,12 @@ export default function Team() {
                 <div className="tm-row"><Network size={14} /> Reports to {manager ? <strong style={{ color: 'var(--text)' }}>{manager.name}</strong> : 'nobody'}</div>
                 {p.user.location && <div className="tm-row"><MapPin size={14} /> {p.user.location}</div>}
                 {when && <div className="tm-row"><Clock size={14} /> {when.time} their time{when.gap ? ` · ${when.gap}` : ''}</div>}
+                {hoursText(p.presence?.work) && (
+                  <div className="tm-row" data-team-hours><CalendarDays size={14} /> <span>Works {hoursText(p.presence.work)}{p.presence.working_now === false ? <span style={{ color: 'var(--text3)' }}> · outside working hours now</span> : null}</span></div>
+                )}
+                {p.presence?.paused && (
+                  <div className="tm-row" data-team-paused><BellOff size={14} /> Notifications paused{p.presence.notifications_paused_until ? ` until ${whenText(p.presence.notifications_paused_until)}` : ''}</div>
+                )}
                 {p.user.email && <div className="tm-row"><Mail size={14} /> <a href={`mailto:${p.user.email}`} style={{ color: BLUE, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.user.email}</a></div>}
               </div>
               <div style={{ marginTop: 14, padding: 12, borderRadius: 12, background: 'var(--bg3)', display: 'flex', alignItems: 'center', gap: 10 }}>

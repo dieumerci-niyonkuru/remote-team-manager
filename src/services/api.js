@@ -382,11 +382,15 @@ export const calls = {
   initiate: (room_id, user_ids = []) => api.post('/calls/initiate/', { room_id, user_ids }),
 };
 
+// Who's online in your workspaces, and your own status: away, a status
+// line that can clear itself, paused notifications and working hours.
 export const presence = {
   onlineUsers: () => api.get('/presence/online_users/'),
   heartbeat: () => api.post('/presence/heartbeat/'),
-  setStatus: status => api.post('/presence/set_status/', { status }),
-  myStatus: () => api.get('/presence/my_status/'),
+  me: () => api.get('/presence/me/'),
+  // Any of: away, status_text, status_icon, status_expires_at,
+  // notifications_paused_until, work {start, end, days, timezone, pause_outside_hours}.
+  updateMe: d => api.patch('/presence/me/', d),
 };
 
 // Invitations: links to share, email invitations, and joining with either.

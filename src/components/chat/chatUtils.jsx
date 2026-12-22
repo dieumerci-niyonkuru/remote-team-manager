@@ -8,6 +8,11 @@ export const SOFT = 'rgba(25,118,210,0.08)';
 export const SOFT_2 = 'rgba(25,118,210,0.14)';
 export const RED = '#C62828';
 export const GREEN = '#2E7D32';
+// Away: the light brand blue, so it reads as "here, but not now".
+export const AWAY = '#90CAF9';
+// The dot on someone's picture: green when active, light blue when away,
+// none when offline.
+export const dotFor = (id, onlineIds, awayIds) => (awayIds?.has(id) ? 'away' : onlineIds?.has(id) ? 'online' : 'none');
 
 export const QUICK_REACTIONS = ['👍', '✅', '👀'];
 

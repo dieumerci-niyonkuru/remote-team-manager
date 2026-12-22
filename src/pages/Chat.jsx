@@ -20,9 +20,10 @@ import { PersonCardContext } from '../components/chat/PersonCard';
 import { FileViewerHost } from '../components/chat/FileViewer';
 import ResizeHandle, { usePanelWidth } from '../components/common/ResizeHandle';
 import {
-  BLUE, DARK, KINDS, SOFT, SOFT_2, channelIcon, continues, dayLabel, dmPerson, firstNameOf, mentionToken,
+  AWAY, BLUE, DARK, GREEN, KINDS, SOFT, SOFT_2, channelIcon, continues, dayLabel, dmPerson, firstNameOf, mentionToken,
   messageLink, nameOf, newDay, roomTitle,
 } from '../components/chat/chatUtils';
+import { availabilityText, mergePresence, statusIcon } from '../utils/status';
 
 const PAGE = 50;
 
@@ -213,10 +214,16 @@ export default function Chat() {
   const active = useMemo(() => rooms.find(r => r.id === activeId) || null, [rooms, activeId]);
   const isDm = active?.room_type === 'private';
   const people = useMemo(() => members.map(m => ({ ...m.user, role: m.role })), [members]);
-  const onlineIds = useMemo(() => new Set([
-    ...(presenceUsers || []).map(u => u.id),
-    ...members.filter(m => m.is_online).map(m => m.user?.id),
-  ].filter(Boolean)), [presenceUsers, members]);
+  // Each member's presence: active, away or offline, their status line and
+  // working hours. The member list has all of it as it was when it loaded;
+  // the live roster (which always includes you once it has arrived) says who
+  // is here now.
+  const presenceById = useMemo(() => {
+    const live = new Map((presenceUsers || []).map(u => [u.id, u]));
+    return new Map(members.filter(m => m.user?.id).map(m => [m.user.id, mergePresence(m, live)]));
+  }, [presenceUsers, members]);
+  const onlineIds = useMemo(() => new Set([...presenceById].filter(([, p]) => p.status && p.status !== 'offline').map(([id]) => id)), [presenceById]);
+  const awayIds = useMemo(() => new Set([...presenceById].filter(([, p]) => p.status === 'away').map(([id]) => id)), [presenceById]);
   const mentionNames = useMemo(() => new Set(people.map(p => mentionToken(p).toLowerCase()).filter(Boolean)), [people]);
   const myFirstName = mentionToken(me || {});
   const label = active ? (isDm ? roomTitle(active, me) : `#${active.name}`) : '';
@@ -1005,11 +1012,12 @@ export default function Chat() {
   const personCtx = useMemo(() => ({
     me,
     onlineIds,
+    presenceOf: id => presenceById.get(id),
     profileOf: id => peopleById.get(id),
     onMessage: person => cardActions.current.openDm(person),
     onCall: person => cardActions.current.callPerson(person),
     onEditProfile: () => navigate('/settings'),
-  }), [me, onlineIds, peopleById, navigate]);
+  }), [me, onlineIds, presenceById, peopleById, navigate]);
 
   // ── drag and drop ──
 
@@ -1081,6 +1089,7 @@ export default function Chat() {
       view={view}
       me={me}
       onlineIds={onlineIds}
+      awayIds={awayIds}
       savedCount={saved.items.length}
       loading={roomsLoading && !roomsReady}
       error={roomsError}
@@ -1099,6 +1108,9 @@ export default function Chat() {
   const showSidebar = !isMobile || showList;
   const showMain = !isMobile || !showList;
   const otherPerson = isDm ? dmPerson(active, me) : null;
+  const otherPresence = otherPerson ? presenceById.get(otherPerson.id) : null;
+  const otherState = otherPresence?.status || (onlineIds.has(otherPerson?.id) ? 'online' : 'offline');
+  const OtherStatusIcon = statusIcon(otherPresence?.status_icon);
   const ChannelIcon = active ? channelIcon(active) : Hash;
 
   const header = active && (
@@ -1112,11 +1124,24 @@ export default function Chat() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <Avatar user={otherPerson} size={32} />
-            <span style={{ position: 'absolute', right: -1, bottom: -1, width: 10, height: 10, borderRadius: '50%', border: '2px solid var(--bg2)', background: onlineIds.has(otherPerson?.id) ? '#2E7D32' : 'var(--text3)' }} />
+            <span title={otherState === 'online' ? 'Active' : otherState === 'away' ? 'Away' : 'Offline'} style={{ position: 'absolute', right: -1, bottom: -1, width: 10, height: 10, borderRadius: '50%', border: '2px solid var(--bg2)', background: otherState === 'online' ? GREEN : otherState === 'away' ? AWAY : 'var(--text3)' }} />
           </div>
           <div style={{ minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</h1>
-            <div style={{ fontSize: 12, color: 'var(--text3)' }}>{otherPerson?.id === me?.id ? 'Notes to yourself' : onlineIds.has(otherPerson?.id) ? 'Online' : 'Away'}</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--text3)', minWidth: 0 }} data-dm-presence={otherState}>
+              {otherPerson?.id === me?.id ? 'Notes to yourself' : (
+                <>
+                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{availabilityText({ ...otherPresence, status: otherState })}</span>
+                  {otherPresence?.status_text && (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0, color: 'var(--text2)' }} data-dm-status>
+                      <span aria-hidden="true">·</span>
+                      <OtherStatusIcon size={13} style={{ flexShrink: 0, color: BLUE }} />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{otherPresence.status_text}</span>
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
       ) : (
@@ -1400,6 +1425,8 @@ export default function Chat() {
         me={me}
         mobile={isMobile}
         onlineIds={onlineIds}
+        awayIds={awayIds}
+        presenceOf={personCtx.presenceOf}
         files={files}
         projects={projects}
         initialTab={panel.tab || 'about'}
@@ -1461,9 +1488,9 @@ export default function Chat() {
       <CreateChannelModal open={modal?.type === 'create'} onClose={() => setModal(null)} onCreate={createChannel} isManager={isManager} projects={projects} />
       <BrowseChannelsModal open={modal?.type === 'browse'} onClose={() => setModal(null)} channels={browse.items} loading={browse.loading}
         joinedIds={new Set(channels.map(c => c.id))} onJoin={joinChannel} onOpen={c => { setModal(null); openRoom(c.id); }} />
-      <PeopleModal open={modal?.type === 'new-message'} onClose={() => setModal(null)} title="New message" people={people} onlineIds={onlineIds}
+      <PeopleModal open={modal?.type === 'new-message'} onClose={() => setModal(null)} title="New message" people={people} onlineIds={onlineIds} awayIds={awayIds}
         actionText="Message" onPick={list => openDm(list[0])} note="Direct messages are private to the people in them." />
-      <PeopleModal open={modal?.type === 'add-people'} onClose={() => setModal(null)} title={`Add people to ${label}`} people={notInRoom} onlineIds={onlineIds}
+      <PeopleModal open={modal?.type === 'add-people'} onClose={() => setModal(null)} title={`Add people to ${label}`} people={notInRoom} onlineIds={onlineIds} awayIds={awayIds}
         multi actionText="Add" onPick={addPeople} />
       <ConfirmModal open={modal?.type === 'delete-message'} onClose={() => setModal(null)} title="Delete this message?"
         text="It will be removed for everyone. This can't be undone." confirmText="Delete" onConfirm={() => confirmDeleteMessage(modal.msg)} />

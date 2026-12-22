@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Bell, CheckCheck, PhoneCall, X } from 'lucide-react';
+import { Bell, BellOff, CheckCheck, PhoneCall, X } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import toast from 'react-hot-toast';
 import * as tokens from '../../styles/tokens';
 import api from '../../services/api';
 import { useStore } from '../../store';
+import { usePresenceStore } from '../../store/presenceStore';
+import { whenText } from '../../utils/status';
 import { Link, useNavigate } from 'react-router-dom';
 import useWebSocket from '../../hooks/useWebSocket';
 import Avatar from '../common/Avatar';
@@ -76,6 +78,9 @@ export default function NotificationBadge() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
+  const me = usePresenceStore(s => s.me);
+  const paused = !!me?.paused;
+  const pausedText = paused ? (me.notifications_paused_until ? `Paused until ${whenText(me.notifications_paused_until)}` : 'Paused outside your working hours') : '';
   const [onlyUnread, setOnlyUnread] = useState(false);
   const boxRef = useRef(null);
 
@@ -144,7 +149,9 @@ export default function NotificationBadge() {
       }
       setUnreadCount(prev => prev + 1);
       if (notification.id) setItems(list => [{ unread: true, ...notification }, ...list.filter(x => x.id !== notification.id)].slice(0, 40));
-      if (notification.id) {
+      // quiet: the person paused notifications (or it's outside their working
+      // hours), so it goes in the list without popping up.
+      if (notification.id && !notification.quiet) {
         toast.custom(t => (
           <LiveNotificationToast t={t} notification={notification} onDismiss={() => toast.dismiss(t.id)} navigate={navigate} />
         ), { id: `notification-${notification.id}`, duration: 7000, position: 'top-right' });
@@ -157,8 +164,8 @@ export default function NotificationBadge() {
     <button
       type="button"
       onClick={() => { setOpen(o => !o); if (!open) fetchUnreadCount(); }}
-      title="Notifications"
-      aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+      title={paused ? `Notifications: ${pausedText.toLowerCase()}` : 'Notifications'}
+      aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}${paused ? `, ${pausedText.toLowerCase()}` : ''}`}
       aria-expanded={open}
       data-tour="notifications"
       data-bell
@@ -168,7 +175,7 @@ export default function NotificationBadge() {
         color:'var(--text2)', fontFamily: 'inherit'
       }}
     >
-      <Bell size={19} />
+      {paused ? <BellOff size={19} /> : <Bell size={19} />}
       {unreadCount > 0 && (
         <span style={{
           position:'absolute', top:-4, right:-4, minWidth:18, height:18,
@@ -185,7 +192,10 @@ export default function NotificationBadge() {
       <div role="dialog" aria-label="Notifications" data-bell-menu className="bell-menu no-sheet"
         style={{ position: 'absolute', top: 'calc(100% + 8px)', right: -60, width: 380, maxWidth: 'calc(100vw - 16px)', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14, boxShadow: '0 18px 48px rgba(13,71,161,0.2)', zIndex: 300, overflow: 'hidden' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px 8px' }}>
-          <span style={{ fontWeight: 800, fontSize: 15, color: 'var(--text)', flex: 1 }}>Notifications</span>
+          <span style={{ fontWeight: 800, fontSize: 15, color: 'var(--text)', flex: 1 }}>
+            Notifications
+            {paused && <span data-bell-paused style={{ display: 'block', fontSize: 11.5, fontWeight: 600, color: 'var(--text3)', marginTop: 1 }}>{pausedText}. No pop-ups.</span>}
+          </span>
           {unreadCount > 0 && (
             <button type="button" onClick={markAll} data-bell-read-all
               style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', color: '#1976D2', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>

@@ -1,12 +1,15 @@
 // The card that opens over a person's name or picture in chat: their
-// picture, whether they're online, their headline and bio, where they are and
-// their local time, with buttons to message or call them. Email addresses are
-// never shown (sign-in names are email addresses here).
+// picture, whether they're active, away or offline, their status ("In a
+// meeting"), their headline and bio, where they are, their local time and
+// working hours, and whether their notifications are paused, with buttons to
+// message or call them. Email addresses are never shown (sign-in names are
+// email addresses here).
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Clock, MapPin, MessageCircle, MessageSquare, UserRound, Video } from 'lucide-react';
+import { BellOff, CalendarDays, Clock, MapPin, MessageCircle, MessageSquare, UserRound, Video } from 'lucide-react';
 import { Avatar } from '../common/Avatar';
-import { BLUE, DARK, GREEN, nameOf } from './chatUtils';
+import { AWAY, BLUE, DARK, GREEN, SOFT, nameOf } from './chatUtils';
+import { PRESENCE_LABEL, hoursText, statusIcon, whenText } from '../../utils/status';
 
 // What every card needs from the chat page: who's looking, who's online, the
 // full profiles of the workspace's people (for bios), and what the buttons do.
@@ -31,7 +34,7 @@ export function localTime(tz, now = new Date()) {
   }
 }
 
-function Card({ user: mini, profile, me, online, rect, onEnter, onLeave, onMessage, onCall, onEditProfile, onClose }) {
+function Card({ user: mini, profile, me, online, presence, rect, onEnter, onLeave, onMessage, onCall, onEditProfile, onClose }) {
   const ref = useRef(null);
   const [pos, setPos] = useState({ top: -9999, left: -9999 });
   const [now, setNow] = useState(() => new Date());
@@ -44,6 +47,10 @@ function Card({ user: mini, profile, me, online, rect, onEnter, onLeave, onMessa
   const bio = (profile?.bio || '').trim();
   const headline = (profile ? profile.headline : mini.headline) || '';
   const showHeadline = headline && !(bio && bio.startsWith(headline));
+  const state = presence?.status || (online ? 'online' : 'offline');
+  const statusText = presence?.status_text || '';
+  const StatusIcon = statusIcon(presence?.status_icon);
+  const hours = hoursText(presence?.work);
 
   // Below the name when there's room, above it otherwise; never off-screen.
   useLayoutEffect(() => {
@@ -79,13 +86,22 @@ function Card({ user: mini, profile, me, online, rect, onEnter, onLeave, onMessa
           <div style={{ borderRadius: 16, border: '3px solid var(--bg2)', overflow: 'hidden', width: 64, height: 64, background: 'var(--bg2)' }}>
             <Avatar user={user} size={64} />
           </div>
-          <span title={online ? 'Online' : 'Offline'} style={{ position: 'absolute', right: -1, bottom: 1, width: 14, height: 14, borderRadius: '50%', border: '3px solid var(--bg2)', background: online ? GREEN : 'var(--bg2)', boxShadow: online ? 'none' : 'inset 0 0 0 2px var(--text3)', boxSizing: 'border-box' }} />
+          <span title={PRESENCE_LABEL[state]} style={{ position: 'absolute', right: -1, bottom: 1, width: 14, height: 14, borderRadius: '50%', border: '3px solid var(--bg2)', background: state === 'online' ? GREEN : state === 'away' ? AWAY : 'var(--bg2)', boxShadow: state === 'offline' ? 'inset 0 0 0 2px var(--text3)' : 'none', boxSizing: 'border-box' }} />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, minWidth: 0 }}>
           <span style={{ fontSize: 17, fontWeight: 800, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
           {isMe && <span style={{ fontSize: 11, fontWeight: 700, color: DARK, background: 'rgba(25,118,210,0.12)', padding: '2px 7px', borderRadius: 10 }}>You</span>}
         </div>
-        <div style={{ fontSize: 12.5, color: online ? GREEN : 'var(--text3)', fontWeight: 600, marginTop: 1 }} data-card-presence={online ? 'online' : 'offline'}>{online ? 'Online now' : 'Offline'}</div>
+        <div style={{ fontSize: 12.5, color: state === 'online' ? GREEN : state === 'away' ? 'var(--text2)' : 'var(--text3)', fontWeight: 600, marginTop: 1 }} data-card-presence={state}>{PRESENCE_LABEL[state]}</div>
+        {statusText && (
+          <div data-card-status style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, padding: '7px 10px', borderRadius: 9, background: SOFT, color: 'var(--text)' }}>
+            <StatusIcon size={16} style={{ flexShrink: 0, color: BLUE }} />
+            <span style={{ minWidth: 0, fontSize: 13, fontWeight: 600, lineHeight: 1.4, wordBreak: 'break-word' }}>
+              {statusText}
+              {presence.status_expires_at && <span style={{ fontWeight: 500, color: 'var(--text3)' }}> · until {whenText(presence.status_expires_at, now)}</span>}
+            </span>
+          </div>
+        )}
 
         <div style={{ display: 'grid', gap: 7, marginTop: 12, fontSize: 13, color: 'var(--text2)' }}>
           {showHeadline ? (
@@ -113,6 +129,21 @@ function Card({ user: mini, profile, me, online, rect, onEnter, onLeave, onMessa
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }} data-card-time>
               <Clock size={15} style={{ flexShrink: 0, color: 'var(--text3)' }} />
               <span>{when.time} local time{when.gap && !isMe ? <span style={{ color: 'var(--text3)' }}> · {when.gap}</span> : null}</span>
+            </div>
+          )}
+          {hours && (
+            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }} data-card-hours>
+              <CalendarDays size={15} style={{ flexShrink: 0, marginTop: 2, color: 'var(--text3)' }} />
+              <span style={{ lineHeight: 1.45 }}>
+                Works {hours}{when?.gap && !isMe ? ' their time' : ''}
+                {presence.working_now === false && <span style={{ color: 'var(--text3)' }} data-card-outside> · outside working hours now</span>}
+              </span>
+            </div>
+          )}
+          {presence?.paused && (
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }} data-card-paused>
+              <BellOff size={15} style={{ flexShrink: 0, color: 'var(--text3)' }} />
+              <span>Notifications paused{presence.notifications_paused_until ? ` until ${whenText(presence.notifications_paused_until, now)}` : ''}</span>
             </div>
           )}
         </div>
@@ -153,10 +184,14 @@ export function PersonHover({ user, children, style, testId }) {
 
   useEffect(() => () => { clearTimeout(openTimer.current); clearTimeout(closeTimer.current); }, []);
 
-  // Scrolling the conversation moves the name away, so the card goes too.
+  // Scrolling the list the name is in moves it away, so the card goes too.
+  // Other parts of the page scrolling (new messages arriving) leave it open.
   useEffect(() => {
     if (!rect) return undefined;
-    const onScroll = () => close();
+    const onScroll = e => {
+      const t = e.target;
+      if (!(t instanceof Node) || t === document || t.contains(anchor.current)) close();
+    };
     window.addEventListener('scroll', onScroll, true);
     return () => window.removeEventListener('scroll', onScroll, true);
   }, [rect, close]);
@@ -174,7 +209,7 @@ export function PersonHover({ user, children, style, testId }) {
         {children}
       </span>
       {rect && (
-        <Card user={user} profile={ctx.profileOf?.(user.id)} me={ctx.me} online={ctx.onlineIds?.has(user.id)} rect={rect}
+        <Card user={user} profile={ctx.profileOf?.(user.id)} me={ctx.me} online={ctx.onlineIds?.has(user.id)} presence={ctx.presenceOf?.(user.id)} rect={rect}
           onEnter={stay} onLeave={later} onClose={close}
           onMessage={ctx.onMessage} onCall={ctx.onCall} onEditProfile={ctx.onEditProfile} />
       )}

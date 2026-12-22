@@ -1,19 +1,23 @@
 import json
-from channels.generic.websocket import AsyncWebsocketConsumer
+import time
+
 from channels.db import database_sync_to_async
+from channels.generic.websocket import AsyncWebsocketConsumer
 from django.utils.timezone import now
 
 
 class PresenceConsumer(AsyncWebsocketConsumer):
-    """Broadcasts the live online-users roster to every connected client.
+    """Sends each open app who's online, limited to the people who share a
+    workspace with whoever is signed in.
 
-    Global in scope — matches PresenceViewSet.online_users (REST), which has
-    never been workspace-scoped either. Every connect/disconnect/heartbeat
-    re-sends the full roster rather than a delta, matching what
-    PresenceHandler.jsx already expects (`setOnlineUsers(data.users)` replaces
-    its state outright, it doesn't merge).
+    Every connect, disconnect and heartbeat sends the full roster to the
+    group, and each connection keeps only the people its user may see. That
+    list is refreshed every minute, so someone who joins a workspace appears
+    without a reload. PresenceHandler.jsx replaces its roster with each one it
+    receives (it doesn't merge).
     """
     GROUP_NAME = 'presence_global'
+    VISIBLE_FOR = 60  # seconds
 
     async def connect(self):
         self.user = await self._authenticate()
@@ -31,10 +35,9 @@ class PresenceConsumer(AsyncWebsocketConsumer):
         if not getattr(self, 'user', None):
             return
         await self.channel_layer.group_discard(self.GROUP_NAME, self.channel_name)
-        # Simplification: a second open tab/connection for the same user will
-        # flip them back to "online" on its own next heartbeat/reconnect, but
-        # this doesn't track per-user connection counts, so closing one of two
-        # simultaneous connections marks them offline until that happens.
+        # A second open tab for the same person turns them back online with
+        # its next heartbeat (every minute); connections aren't counted.
+        # Going offline keeps their away setting and status line.
         await self._mark_offline()
         await self._broadcast_roster()
 
@@ -50,7 +53,20 @@ class PresenceConsumer(AsyncWebsocketConsumer):
             await self._broadcast_roster()
 
     async def presence_update(self, event):
-        await self.send(text_data=json.dumps(event))
+        visible = await self._visible()
+        users = [u for u in event.get('users', []) if u.get('id') in visible]
+        await self.send(text_data=json.dumps({'type': 'presence_update', 'users': users}))
+
+    async def _visible(self):
+        if getattr(self, '_visible_ids', None) is None or time.monotonic() - self._visible_at > self.VISIBLE_FOR:
+            self._visible_ids = await self._load_visible()
+            self._visible_at = time.monotonic()
+        return self._visible_ids
+
+    @database_sync_to_async
+    def _load_visible(self):
+        from .models import visible_user_ids
+        return visible_user_ids(self.user)
 
     def _get_token_from_scope(self):
         query_string = self.scope.get('query_string', b'').decode()
@@ -80,7 +96,7 @@ class PresenceConsumer(AsyncWebsocketConsumer):
         from .models import Presence
         presence, _ = Presence.objects.get_or_create(user=self.user)
         presence.last_activity = now()
-        if presence.status == 'offline':
+        if presence.status != 'online':
             presence.status = 'online'
         presence.save(update_fields=['last_activity', 'status'])
 
@@ -103,7 +119,8 @@ class PresenceConsumer(AsyncWebsocketConsumer):
 
 
 class WorkspaceConsumer(AsyncWebsocketConsumer):
-    """Broadcasts workspace-level events: task updates, presence, notifications."""
+    """Workspace-level events: task updates and cursors, for members of that
+    workspace only."""
 
     async def connect(self):
         self.user = self.scope.get('user')
@@ -112,6 +129,9 @@ class WorkspaceConsumer(AsyncWebsocketConsumer):
             return
 
         workspace_id = self.scope['url_route']['kwargs']['workspace_id']
+        if not await self._is_member(workspace_id):
+            await self.close(code=4004)
+            return
         self.group_name = f'workspace_{workspace_id}'
 
         await self.channel_layer.group_add(self.group_name, self.channel_name)
@@ -124,7 +144,6 @@ class WorkspaceConsumer(AsyncWebsocketConsumer):
         await self.channel_layer.group_send(self.group_name, {
             'type': 'user_presence',
             'user_id': self.user.id,
-            'username': self.user.username,
             'status': 'online',
         })
 
@@ -134,7 +153,6 @@ class WorkspaceConsumer(AsyncWebsocketConsumer):
             await self.channel_layer.group_send(self.group_name, {
                 'type': 'user_presence',
                 'user_id': self.user.id,
-                'username': self.user.username,
                 'status': 'offline',
             })
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
@@ -178,6 +196,11 @@ class WorkspaceConsumer(AsyncWebsocketConsumer):
 
     async def workspace_broadcast(self, event):
         await self.send(text_data=json.dumps({'type': 'broadcast', **event}))
+
+    @database_sync_to_async
+    def _is_member(self, workspace_id):
+        from apps.workspaces.models import WorkspaceMember
+        return WorkspaceMember.objects.filter(workspace_id=workspace_id, user=self.user).exists()
 
     @database_sync_to_async
     def update_presence(self, status):

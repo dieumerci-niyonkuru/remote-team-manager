@@ -8,7 +8,8 @@ import ResizeHandle, { usePanelWidth } from '../common/ResizeHandle';
 import MessageItem from './MessageItem';
 import Composer from './Composer';
 import { PersonHover } from './PersonCard';
-import { BLUE, DARK, KINDS, RED, RichText, SOFT, SOFT_2, channelIcon, continues, fileExt, nameOf, shortWhen } from './chatUtils';
+import { BLUE, DARK, KINDS, RED, RichText, SOFT, SOFT_2, channelIcon, continues, dotFor, fileExt, nameOf, shortWhen } from './chatUtils';
+import { PRESENCE_LABEL } from '../../utils/status';
 
 export function PanelShell({ title, subtitle, icon: Icon, onClose, children, footer, testId, mobile }) {
   // One width for the thread, details and search panels, like one column.
@@ -151,7 +152,7 @@ function EditableBlock({ label, value, placeholder, multiline, maxLength, onSave
 }
 
 export function DetailsPanel({
-  room, me, mobile, onlineIds, files, projects, initialTab = 'about',
+  room, me, mobile, onlineIds, awayIds, presenceOf, files, projects, initialTab = 'about',
   onClose, onSave, onLeave, onDelete, onArchive, onAddPeople, onMessagePerson, onLoadFiles, onShowFile,
 }) {
   const [tab, setTab] = useState(initialTab);
@@ -221,17 +222,19 @@ export function DetailsPanel({
           )}
           {people.map(p => {
             const online = onlineIds.has(p.id);
+            const state = awayIds?.has(p.id) ? 'away' : online ? 'online' : 'offline';
+            const statusText = presenceOf?.(p.id)?.status_text;
             return (
               <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 9 }} data-member={nameOf(p)}>
                 <PersonHover user={p} style={{ display: 'inline-flex', borderRadius: 8 }} testId={`member-${p.id}`}>
-                  <Avatar user={p} size={32} status={online ? 'online' : 'none'} />
+                  <Avatar user={p} size={32} status={dotFor(p.id, onlineIds, awayIds)} />
                 </PersonHover>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text)' }}>
                     <PersonHover user={p}><span className="rtm-name">{nameOf(p)}</span></PersonHover>{p.id === me?.id ? ' (you)' : ''}
                   </div>
-                  <div style={{ fontSize: 11.5, color: 'var(--text3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {online ? 'Online' : 'Offline'}{p.headline ? ` · ${p.headline}` : ''}{p.id === room.created_by ? ' · Made this channel' : ''}
+                  <div style={{ fontSize: 11.5, color: 'var(--text3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} data-member-presence={state}>
+                    {PRESENCE_LABEL[state]}{statusText ? ` · ${statusText}` : p.headline ? ` · ${p.headline}` : ''}{p.id === room.created_by ? ' · Made this channel' : ''}
                   </div>
                 </div>
                 {p.id !== me?.id && (

@@ -5,7 +5,8 @@ import WorkspaceSettingsPanel from '../components/workspaces/WorkspaceSettingsPa
 import { auth, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import { getT } from '../i18n';
-import { Camera, Save, Lock, User, Bell, Palette, Globe, Shield, Monitor, Smartphone, Volume2, Mail, MessageSquare } from 'lucide-react';
+import { Camera, Save, Lock, User, Bell, Palette, Globe, Shield } from 'lucide-react';
+import NotificationSettings from '../components/settings/NotificationSettings';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 
@@ -39,19 +40,6 @@ function firstError(err, fallback) {
     if (first) return Array.isArray(first) ? String(first[0]) : first;
   }
   return fallback;
-}
-
-const SETTINGS_KEY = 'rtm-user-settings';
-function loadSettings() { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; } }
-function saveSettingsToLS(settings) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
-
-function ToggleSwitch({ value, onChange }) {
-  return (
-    <button onClick={() => onChange(!value)} type="button"
-      style={{ width: 40, height: 22, borderRadius: 11, background: value ? 'var(--brand)' : 'var(--bg3)', border: '1px solid var(--border)', cursor: 'pointer', position: 'relative', transition: '0.2s', padding: 0, flexShrink: 0 }}>
-      <div style={{ width: 18, height: 18, borderRadius: '50%', background: '#fff', position: 'absolute', top: 1, left: value ? 19 : 1, transition: '0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
-    </button>
-  );
 }
 
 function SettingRow({ icon, title, desc, children }) {
@@ -107,8 +95,6 @@ export default function Settings() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [changingPw, setChangingPw] = useState(false);
 
-  const [prefs, setPrefs] = useState({ emailNotifs: true, pushNotifs: true, chatNotifs: true, taskNotifs: true, mentionNotifs: true, weeklyDigest: false, soundEnabled: true, desktopNotifs: true });
-
   const fileRef = useRef(null);
 
   // Fill the form once per account. Re-filling on every change to the user
@@ -123,17 +109,8 @@ export default function Settings() {
       setLocation(user.location || '');
       setTimezone(user.timezone || '');
     }
-    const saved = loadSettings();
-    if (saved.prefs) setPrefs(p => ({ ...p, ...saved.prefs }));
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const updatePref = (key, val) => {
-    const updated = { ...prefs, [key]: val };
-    setPrefs(updated);
-    const saved = loadSettings();
-    saveSettingsToLS({ ...saved, prefs: updated });
-    toast.success('Setting updated');
-  };
 
   const handleAvatarClick = () => fileRef.current?.click();
 
@@ -319,46 +296,12 @@ export default function Settings() {
                 <SettingRow icon={<Shield size={14} />} title="Two-Factor Authentication" desc="Add an extra layer of security">
                   <Badge variant="ghost">Coming Soon</Badge>
                 </SettingRow>
-                <SettingRow icon={<Monitor size={14} />} title="Active Sessions" desc="Manage devices where you're logged in">
-                  <Badge variant="info">1 session</Badge>
-                </SettingRow>
               </div>
             </div>
           )}
 
           {/* Notifications Tab */}
-          {tab === 'notifications' && (
-            <div style={card}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, marginTop: 8 }}>
-                <Bell size={16} style={{ color: 'var(--text2)' }} />
-                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Notification Preferences</span>
-              </div>
-              <SettingRow icon={<Mail size={14} />} title="Email Notifications" desc="Receive updates via email">
-                <ToggleSwitch value={prefs.emailNotifs} onChange={v => updatePref('emailNotifs', v)} />
-              </SettingRow>
-              <SettingRow icon={<Smartphone size={14} />} title="Push Notifications" desc="Browser push notifications">
-                <ToggleSwitch value={prefs.pushNotifs} onChange={v => updatePref('pushNotifs', v)} />
-              </SettingRow>
-              <SettingRow icon={<MessageSquare size={14} />} title="Chat Messages" desc="Notify on new chat messages">
-                <ToggleSwitch value={prefs.chatNotifs} onChange={v => updatePref('chatNotifs', v)} />
-              </SettingRow>
-              <SettingRow icon={<Bell size={14} />} title="Task Updates" desc="When tasks are assigned or due">
-                <ToggleSwitch value={prefs.taskNotifs} onChange={v => updatePref('taskNotifs', v)} />
-              </SettingRow>
-              <SettingRow icon={<User size={14} />} title="Mentions" desc="When someone mentions you">
-                <ToggleSwitch value={prefs.mentionNotifs} onChange={v => updatePref('mentionNotifs', v)} />
-              </SettingRow>
-              <SettingRow icon={<Volume2 size={14} />} title="Notification Sounds" desc="Play sounds for new notifications">
-                <ToggleSwitch value={prefs.soundEnabled} onChange={v => updatePref('soundEnabled', v)} />
-              </SettingRow>
-              <SettingRow icon={<Monitor size={14} />} title="Desktop Notifications" desc="Show system-level notifications">
-                <ToggleSwitch value={prefs.desktopNotifs} onChange={v => updatePref('desktopNotifs', v)} />
-              </SettingRow>
-              <SettingRow icon={<Mail size={14} />} title="Weekly Digest" desc="Summary of weekly activity via email">
-                <ToggleSwitch value={prefs.weeklyDigest} onChange={v => updatePref('weeklyDigest', v)} />
-              </SettingRow>
-            </div>
-          )}
+          {tab === 'notifications' && <NotificationSettings zones={ZONES} />}
 
           {/* Appearance Tab */}
           {tab === 'appearance' && (

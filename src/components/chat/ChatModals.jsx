@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Archive, Check, Lock, Search, Users } from 'lucide-react';
 import { Modal } from '../common/Modal';
 import { Avatar } from '../common/Avatar';
-import { BLUE, DARK, KINDS, RED, SOFT, SOFT_2, channelIcon, nameOf } from './chatUtils';
+import { BLUE, DARK, KINDS, RED, SOFT, SOFT_2, channelIcon, dotFor, nameOf } from './chatUtils';
 
 const field = { width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 9, border: '1px solid var(--border)', background: 'var(--bg3)', color: 'var(--text)', fontSize: 14, fontFamily: 'inherit', outline: 'none' };
 const label = { display: 'block', fontSize: 12.5, fontWeight: 700, color: 'var(--text2)', marginBottom: 6 };
@@ -191,7 +191,7 @@ export function BrowseChannelsModal({ open, onClose, channels, joinedIds, onJoin
   );
 }
 
-export function PeopleModal({ open, onClose, title, people, onlineIds, multi = false, actionText, onPick, note }) {
+export function PeopleModal({ open, onClose, title, people, onlineIds, awayIds, multi = false, actionText, onPick, note }) {
   const [q, setQ] = useState('');
   const [picked, setPicked] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -219,7 +219,7 @@ export function PeopleModal({ open, onClose, title, people, onlineIds, multi = f
                 onClick={() => (multi ? setPicked(list => (on ? list.filter(x => x.id !== p.id) : [...list, p])) : choose([p]))}
                 style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 9, border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', background: on ? SOFT_2 : 'transparent' }}
                 onMouseEnter={e => { if (!on) e.currentTarget.style.background = SOFT; }} onMouseLeave={e => { if (!on) e.currentTarget.style.background = 'transparent'; }}>
-                <Avatar user={p} size={30} status={onlineIds?.has(p.id) ? 'online' : 'none'} />
+                <Avatar user={p} size={30} status={dotFor(p.id, onlineIds, awayIds)} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--text)' }}>{nameOf(p)}</span>
                   {p.role && <span style={{ display: 'block', fontSize: 11.5, color: 'var(--text3)', textTransform: 'capitalize' }}>{p.role === 'viewer' ? 'Guest' : p.role}</span>}

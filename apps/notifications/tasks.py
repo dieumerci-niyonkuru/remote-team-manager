@@ -128,6 +128,8 @@ def create_notification(recipient_id, verb, description='', category='system',
             recipient=recipient, actor=actor, verb=verb, description=description,
             category=category, priority=priority, deep_link=deep_link,
         )
+        if notif is None:  # they turned this kind off
+            return {'status': 'skipped'}
         logger.info(f"Notification created for user {recipient_id}: {verb}")
         return {'status': 'ok', 'id': notif.id}
 

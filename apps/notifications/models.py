@@ -68,7 +68,19 @@ def create_and_push_notification(recipient, actor=None, verb='', description='',
     """Creates a Notification row and pushes it live to the recipient's
     notify_<id> WebSocket group. The only path that should create a
     Notification — NotificationConsumer only delivers what comes through here.
+
+    Returns None, creating nothing, when the recipient turned this kind of
+    notification off. While they've paused notifications (or it's outside
+    their working hours and they asked for quiet then), it's pushed with
+    quiet=True: it goes in their list without a pop-up.
     """
+    if category in (getattr(recipient, 'notify_off', None) or []):
+        return None
+    try:
+        from apps.presence.models import is_paused
+        quiet = is_paused(recipient)
+    except Exception:
+        quiet = False
     notif = Notification.objects.create(
         recipient=recipient, actor=actor, verb=verb, description=description,
         category=category, priority=priority, deep_link=deep_link,
@@ -93,6 +105,7 @@ def create_and_push_notification(recipient, actor=None, verb='', description='',
                         'unread': True,
                         'actor_id': actor.id if actor else None,
                         'actor_name': (actor.get_full_name() or actor.username) if actor else None,
+                        'quiet': quiet,
                     },
                 },
             )

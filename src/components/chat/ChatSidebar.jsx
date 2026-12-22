@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Bookmark, ChevronDown, ChevronRight, Compass, FolderOpen, PenSquare, Plus, Search, X } from 'lucide-react';
 import { Avatar } from '../common/Avatar';
-import { BLUE, DARK, SOFT, SOFT_2, channelIcon, dmPerson, roomTitle } from './chatUtils';
+import { BLUE, DARK, SOFT, SOFT_2, channelIcon, dmPerson, dotFor, roomTitle } from './chatUtils';
 
 // Channels are listed by what they are for; archived ones are only in Browse.
 const GROUPS = [
@@ -52,7 +52,7 @@ function Section({ title, open, onToggle, action, children }) {
 const smallBtn = { width: 26, height: 26, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 7, border: 'none', background: 'transparent', color: 'var(--text3)', cursor: 'pointer' };
 
 export default function ChatSidebar({
-  workspaceName, channels, dms, activeId, view, me, onlineIds, savedCount, loading, error, onRetry, canCreate,
+  workspaceName, channels, dms, activeId, view, me, onlineIds, awayIds, savedCount, loading, error, onRetry, canCreate,
   onOpenRoom, onOpenSaved, onOpenShared, onCreateChannel, onBrowse, onNewMessage,
 }) {
   const [filter, setFilter] = useState('');
@@ -148,7 +148,7 @@ export default function ChatSidebar({
                 const person = dmPerson(d, me);
                 return (
                   <Row key={d.id} active={view === 'room' && activeId === d.id} unread={d.unread_count} onClick={() => onOpenRoom(d)} title={roomTitle(d, me)} testId={`dm:${roomTitle(d, me)}`}>
-                    <Avatar user={person} size={20} status={onlineIds.has(person.id) ? 'online' : 'none'} />
+                    <Avatar user={person} size={20} status={dotFor(person.id, onlineIds, awayIds)} />
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{roomTitle(d, me)}</span>
                   </Row>
                 );

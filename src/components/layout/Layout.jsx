@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from '../../store'
 import { auth } from '../../services/api'
@@ -8,12 +8,12 @@ import Sidebar from './Sidebar'
 import QuickSearch from '../common/QuickSearch'
 import { openQuickSearch, MOD_KEY } from '../../utils/searchKit'
 import CreateWorkspaceModal from '../workspaces/CreateWorkspaceModal'
-import Avatar from '../common/Avatar'
 import NotificationBadge from './NotificationBadge'
 import TimerChip from './TimerChip'
 import HistoryNav from './HistoryNav'
 import { AILauncher } from './AIPanel'
-import ShortcutsHost, { openShortcuts } from './Shortcuts'
+import ShortcutsHost from './Shortcuts'
+import UserMenu from './UserMenu'
 
 import ErrorBoundary from '../ErrorBoundary'
 import ScrollToTopButton from '../common/ScrollToTopButton'
@@ -21,10 +21,7 @@ import AIGuide from '../common/AIGuide'
 import WelcomeTour from '../common/WelcomeTour'
 import { ws, presence } from '../../services/api'
 import { a11yStyles } from '../../styles/a11y'
-import {
-  ChevronDown, Plus, Check, Settings, LogOut, Bell, Globe,
-  User, Shield, Search, Menu, Sparkles, Keyboard,
-} from 'lucide-react'
+import { Search, Menu } from 'lucide-react'
 import toast from 'react-hot-toast'
 import RegionSwitcher from './RegionSwitcher'
 import { useUIStore } from '../../store/uiStore'
@@ -34,16 +31,6 @@ function TopBar({ onReplayTour }) {
   const { user, logout, lang = 'en', setLang, activeWorkspace } = useStore();
   const { setMobileSidebarOpen } = useUIStore();
   const navigate = useNavigate();
-  const [showUserMenu, setShowUserMenu] = useState(false);
-  const menuRef = useRef(null);
-
-  useEffect(() => {
-    const handler = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) setShowUserMenu(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
 
   const handleLogout = async () => {
     try { await auth.logout(localStorage.getItem('rtm_refresh')); } catch {}
@@ -52,7 +39,8 @@ function TopBar({ onReplayTour }) {
     navigate('/login');
   };
 
-  const displayName = user?.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : user?.username || 'User';
+  // Sign-in names are email addresses, so they're never shown as a name.
+  const displayName = user?.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : (user?.username || '').split('@')[0] || 'You';
   const userRole = user?.role || 'member';
   // Everyone signs up with the platform role "guest", so showing user.role
   // labelled workspace owners as "Guest". What people care about is their
@@ -100,80 +88,8 @@ function TopBar({ onReplayTour }) {
 
         <NotificationBadge />
 
-        {/* User Menu */}
-        <div ref={menuRef} data-tour="account" style={{ position: 'relative' }}>
-          <button
-            onClick={() => setShowUserMenu(v => !v)}
-            className="topbar-user-btn"
-            style={{ background: showUserMenu ? 'var(--bg3)' : 'transparent' }}
-          >
-            <Avatar user={user} size={30} status="online" />
-            <div className="topbar-user-info">
-              <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text)', lineHeight: 1.2 }}>{displayName}</span>
-              <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--text3)' }}>{roleLabel}</span>
-            </div>
-            <ChevronDown size={12} style={{ color: 'var(--text3)', transition: '0.2s', transform: showUserMenu ? 'rotate(180deg)' : 'none' }} />
-          </button>
-
-          {showUserMenu && (
-            <div className="topbar-user-menu">
-              <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)', marginBottom: 4 }}>
-                <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: 0 }}>{displayName}</p>
-                <p style={{ fontSize: 11.5, color: 'var(--text3)', margin: '2px 0 0', wordBreak: 'break-all' }}>{user?.email}</p>
-              </div>
-
-              {[
-                { label: 'My Profile', icon: User, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
-                { label: 'Settings', icon: Settings, onClick: () => { navigate('/settings'); setShowUserMenu(false); } },
-                { label: 'Notifications', icon: Bell, onClick: () => { navigate('/notifications'); setShowUserMenu(false); } },
-                { label: 'Keyboard shortcuts', icon: Keyboard, hint: '?', onClick: () => { setShowUserMenu(false); openShortcuts(); } },
-                { label: 'Take the Tour', icon: Sparkles, onClick: () => { onReplayTour?.(); setShowUserMenu(false); } },
-                ...(userRole === 'super_admin' ? [
-                  { label: 'Super Admin', icon: Shield, onClick: () => { navigate('/super-admin'); setShowUserMenu(false); } },
-                ] : []),
-              ].map((item, i) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={i}
-                    onClick={item.onClick}
-                    style={{
-                      display: 'flex', alignItems: 'center', gap: 10, width: '100%',
-                      padding: '9px 12px', borderRadius: 8,
-                      background: 'transparent', border: 'none', cursor: 'pointer',
-                      fontSize: 13, fontWeight: 500, color: 'var(--text2)',
-                      fontFamily: 'inherit', transition: '0.15s', textAlign: 'left',
-                    }}
-                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg2)'; e.currentTarget.style.color = 'var(--text)'; }}
-                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text2)'; }}
-                  >
-                    <Icon size={15} />
-                    {item.label}
-                    {item.hint && <kbd style={{ marginLeft: 'auto', minWidth: 20, height: 20, padding: '0 5px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 5, border: '1px solid var(--border)', borderBottomWidth: 2, background: 'var(--bg3)', fontSize: 11, fontWeight: 700, fontFamily: 'inherit', color: 'var(--text2)' }}>{item.hint}</kbd>}
-                  </button>
-                );
-              })}
-
-              <div style={{ borderTop: '1px solid var(--border)', marginTop: 4, paddingTop: 4 }}>
-                <button
-                  onClick={handleLogout}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 10, width: '100%',
-                    padding: '9px 12px', borderRadius: 8,
-                    background: 'transparent', border: 'none', cursor: 'pointer',
-                    fontSize: 13, fontWeight: 600, color: '#dc2626',
-                    fontFamily: 'inherit', transition: '0.15s', textAlign: 'left',
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.background = 'rgba(220,38,38,0.06)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
-                >
-                  <LogOut size={15} />
-                  Sign Out
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+        <UserMenu user={user} displayName={displayName} roleLabel={roleLabel} isSuperAdmin={userRole === 'super_admin'}
+          onLogout={handleLogout} onReplayTour={onReplayTour} />
       </div>
     </div>
   );
@@ -364,6 +280,7 @@ export default function Layout({ showFooter = true }) {
           background: var(--bg); border: 1px solid var(--border);
           border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.12);
           min-width: 220px; padding: 6px; z-index: 200;
+          max-width: calc(100vw - 16px); max-height: calc(100vh - 72px); overflow-y: auto;
         }
         .topbar-hamburger {
           display: none; padding: 6px; border-radius: 8px;

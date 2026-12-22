@@ -34,6 +34,15 @@ class User(AbstractUser):
     timezone = models.CharField(max_length=64, blank=True, default='')
     phone = models.CharField(max_length=20, blank=True, default='')
     has_completed_onboarding = models.BooleanField(default=False)
+    # Working hours, in their time zone above. People they work with see
+    # them, and notifications can pause outside them (pause_outside_hours).
+    # work_days holds ISO weekdays: '12345' is Monday to Friday.
+    work_start = models.TimeField(null=True, blank=True)
+    work_end = models.TimeField(null=True, blank=True)
+    work_days = models.CharField(max_length=7, blank=True, default='12345')
+    pause_outside_hours = models.BooleanField(default=False)
+    # Kinds of notification they turned off (Notification.category values).
+    notify_off = models.JSONField(default=list, blank=True)
 
     @property
     def full_name(self) -> str:
