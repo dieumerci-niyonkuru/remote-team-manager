@@ -8,22 +8,22 @@ import {
   Monitor, Layers, FileText, TrendingUp, Target, Clock
 } from 'lucide-react';
 
+// These pages say only what is true today. Where there is nothing to show
+// yet (no blog posts, no customer stories, no open jobs), the page says so
+// and points somewhere useful, instead of showing made-up content.
 const PAGE_DATA = {
   '/blog': {
     icon: Newspaper,
     title: 'Blog',
-    tagline: 'Insights for modern remote teams',
-    desc: 'Tips, best practices, and thought leadership on remote work, team collaboration, and productivity.',
+    tagline: 'Notes on remote work and RemoTeam',
+    desc: 'We have not published any posts yet. Until we do, these pages explain how RemoTeam works.',
     sections: [
       {
-        heading: 'Latest from the Blog',
+        heading: 'Read instead',
         cards: [
-          { title: 'The Future of Remote Work in 2026', excerpt: 'How hybrid and fully distributed teams are reshaping the workplace. We explore the latest trends and what they mean for your team.', tag: 'Remote Work', date: 'Dec 2026' },
-          { title: '5 Ways to Boost Team Productivity', excerpt: 'Simple, actionable strategies that help remote teams stay focused and deliver consistently — without burnout.', tag: 'Productivity', date: 'Nov 2026' },
-          { title: 'Building Culture in Distributed Teams', excerpt: 'Culture doesn\'t have to be lost when your team goes remote. Here\'s how the best teams keep it alive.', tag: 'Culture', date: 'Nov 2026' },
-          { title: 'Async Communication: The Complete Guide', excerpt: 'Master async workflows so your team can collaborate across time zones without anyone falling behind.', tag: 'Communication', date: 'Oct 2026' },
-          { title: 'OKRs for Remote Teams', excerpt: 'How to set, track, and hit goals when everyone is working from different locations.', tag: 'Goals', date: 'Oct 2026' },
-          { title: 'Security Best Practices for Remote Teams', excerpt: 'Keep your data safe while enabling flexible work. Essential security practices every remote team needs.', tag: 'Security', date: 'Sep 2026' },
+          { title: 'Documentation', excerpt: 'What each part of RemoTeam does and how to use it.', tag: 'Docs', to: '/docs', cta: 'Open the docs' },
+          { title: 'Help Center', excerpt: 'Answers to common questions about accounts, privacy and security.', tag: 'Help', to: '/help', cta: 'Get help' },
+          { title: 'About RemoTeam', excerpt: 'Who is building RemoTeam, and why.', tag: 'Company', to: '/about', cta: 'Read our story' },
         ],
       },
     ],
@@ -31,18 +31,18 @@ const PAGE_DATA = {
   '/engineering-blog': {
     icon: Code,
     title: 'Engineering Blog',
-    tagline: 'Behind the code at RemoTeam',
-    desc: 'Deep dives into our architecture, technology choices, and engineering culture.',
+    tagline: 'How RemoTeam is built',
+    desc: 'No engineering posts yet. Here is what RemoTeam runs on today.',
     sections: [
       {
-        heading: 'Engineering Articles',
+        heading: 'What RemoTeam runs on',
         cards: [
-          { title: 'Scaling Real-Time Collaboration to Millions', excerpt: 'How we built our WebSocket infrastructure to handle millions of concurrent connections for real-time messaging and presence.', tag: 'Infrastructure', date: 'Dec 2026' },
-          { title: 'Our Journey to End-to-End Encryption', excerpt: 'Implementing E2E encryption for messages and files while maintaining searchability — the tradeoffs and solutions.', tag: 'Security', date: 'Nov 2026' },
-          { title: 'Building an AI Assistant That Understands Context', excerpt: 'How RemoTeam\'s AI assistant uses conversation context, project data, and team patterns to provide relevant suggestions.', tag: 'AI/ML', date: 'Nov 2026' },
-          { title: 'Migrating to Edge-First Architecture', excerpt: 'Moving our API layer closer to users with edge functions — 60% latency reduction across all regions.', tag: 'Architecture', date: 'Oct 2026' },
-          { title: 'React Performance at Scale', excerpt: 'The techniques we use to keep our React app responsive with thousands of components and real-time updates.', tag: 'Frontend', date: 'Oct 2026' },
-          { title: 'Automated Testing Strategy for Real-Time Apps', excerpt: 'How we test WebSocket connections, concurrent edits, and real-time sync without flaky tests.', tag: 'Testing', date: 'Sep 2026' },
+          { title: 'React web app', excerpt: 'The interface is a React app that works in any modern browser, on computers and phones.', tag: 'Frontend' },
+          { title: 'Django REST API', excerpt: 'A Django server stores each workspace and checks who may see what on every request.', tag: 'Backend' },
+          { title: 'Live updates', excerpt: 'Chat messages, typing and online status arrive live over WebSockets, using Django Channels.', tag: 'Real time' },
+          { title: 'Video calls', excerpt: 'Calls connect browsers directly with WebRTC, which is why they suit small groups.', tag: 'Video' },
+          { title: 'RemoTeam AI', excerpt: 'The assistant uses Google Gemini. It only sends what a question needs, and only from workspaces you belong to.', tag: 'AI' },
+          { title: 'Automated tests', excerpt: 'A test suite checks the server on every change, including who can see and change what.', tag: 'Quality' },
         ],
       },
     ],
@@ -50,18 +50,16 @@ const PAGE_DATA = {
   '/design-blog': {
     icon: PenTool,
     title: 'Design Blog',
-    tagline: 'Designing for distributed teams',
-    desc: 'Stories about our design process, user research, and the decisions behind RemoTeam\'s experience.',
+    tagline: 'How RemoTeam looks and feels',
+    desc: 'No design posts yet. These are the rules our design follows.',
     sections: [
       {
-        heading: 'Design Articles',
+        heading: 'Design rules',
         cards: [
-          { title: 'Designing for Dark Mode', excerpt: 'Our approach to building a dark theme that works across every component while maintaining readability and brand consistency.', tag: 'Visual Design', date: 'Dec 2026' },
-          { title: 'User Research with Remote Teams', excerpt: 'How we conduct user research with distributed participants and turn insights into product improvements.', tag: 'Research', date: 'Nov 2026' },
-          { title: 'Accessible by Default', excerpt: 'Our commitment to making every feature accessible — from keyboard navigation to screen reader support.', tag: 'Accessibility', date: 'Nov 2026' },
-          { title: 'The RemoTeam Design System', excerpt: 'Building a scalable design system that keeps 60+ features visually consistent while allowing rapid iteration.', tag: 'Design System', date: 'Oct 2026' },
-          { title: 'Designing Real-Time Collaboration UX', excerpt: 'Challenges and patterns for showing presence, cursors, and live edits without overwhelming the user.', tag: 'UX', date: 'Oct 2026' },
-          { title: 'Mobile-First for Desktop Workers', excerpt: 'Why we design mobile-first even though most users are on desktop — and how it makes everything better.', tag: 'Mobile', date: 'Sep 2026' },
+          { title: 'One blue palette', excerpt: 'RemoTeam uses one family of blues, with green only for "online" and red only for errors.', tag: 'Color', to: '/brand', cta: 'See the colors' },
+          { title: 'Light and dark', excerpt: 'Every page has a light and a dark theme. Choose yours in Settings.', tag: 'Themes' },
+          { title: 'Phones too', excerpt: 'Pages are checked at phone width as well as on large screens.', tag: 'Mobile' },
+          { title: 'Plain words', excerpt: 'Buttons and messages say what they do in everyday language.', tag: 'Writing' },
         ],
       },
     ],
@@ -69,18 +67,15 @@ const PAGE_DATA = {
   '/community': {
     icon: Users,
     title: 'Community',
-    tagline: 'Connect, learn, and grow together',
-    desc: 'Join thousands of remote work professionals sharing tips, templates, and best practices.',
+    tagline: 'People who use RemoTeam',
+    desc: 'There is no community forum yet. If you use RemoTeam and want to ask a question or share an idea, write to us.',
     sections: [
       {
-        heading: 'Community Highlights',
+        heading: 'Get in touch',
         cards: [
-          { title: 'RemoTeam Community Forum', excerpt: 'Ask questions, share your setups, and learn from other remote teams using RemoTeam. 10,000+ active members.', tag: 'Forum', link: true },
-          { title: 'Monthly Community Calls', excerpt: 'Join our monthly video calls where we share product updates, roadmap previews, and answer your questions live.', tag: 'Events', link: true },
-          { title: 'Templates Library', excerpt: 'Community-contributed project templates, workflow automations, and wiki templates to get your team started fast.', tag: 'Templates', link: true },
-          { title: 'Ambassadors Program', excerpt: 'Become a RemoTeam ambassador and help shape the future of remote collaboration. Get early access and exclusive perks.', tag: 'Program', link: true },
-          { title: 'Open Source Contributions', excerpt: 'RemoTeam integrations and plugins are open source. Contribute on GitHub and help the ecosystem grow.', tag: 'Open Source', link: true },
-          { title: 'Remote Work Meetups', excerpt: 'Find or organize local meetups for remote workers in your city. Connect with nearby RemoTeam users.', tag: 'Meetups', link: true },
+          { title: 'Ask a question', excerpt: 'Email us and we will answer.', tag: 'Email', href: 'mailto:dieumercin21@gmail.com?subject=RemoTeam question', cta: 'Email us' },
+          { title: 'Suggest a feature', excerpt: 'Tell us what would make RemoTeam more useful for your team.', tag: 'Ideas', href: 'mailto:dieumercin21@gmail.com?subject=Feature idea', cta: 'Send an idea' },
+          { title: 'Templates', excerpt: 'Start a workspace from a ready-made template for your kind of team.', tag: 'Templates', to: '/templates', cta: 'See templates' },
         ],
       },
     ],
@@ -88,35 +83,31 @@ const PAGE_DATA = {
   '/customer-stories': {
     icon: Star,
     title: 'Customer Stories',
-    tagline: 'Real teams, real results',
-    desc: 'See how teams around the world use RemoTeam to collaborate, ship faster, and stay connected.',
+    tagline: 'Teams using RemoTeam',
+    desc: 'RemoTeam is new, and we have no customer stories to share yet. We would rather show none than make them up. Here is what teams can use it for.',
     sections: [
       {
-        heading: 'Featured Stories',
+        heading: 'What teams use it for',
         cards: [
-          { title: 'How TechVentures Cut Meeting Time by 40%', excerpt: 'A 200-person engineering team replaced daily standups with RemoTeam\'s async updates and AI summaries.', tag: 'Engineering', date: 'Dec 2026' },
-          { title: 'Scaling a Remote Agency from 5 to 100', excerpt: 'Creative agency Pixel & Prose grew 20x while staying fully remote, powered by RemoTeam\'s project tools.', tag: 'Agency', date: 'Nov 2026' },
-          { title: 'Global Nonprofit Connects 30 Countries', excerpt: 'Aid Forward coordinates volunteers across 30 countries using RemoTeam\'s channels, tasks, and scheduling.', tag: 'Nonprofit', date: 'Nov 2026' },
-          { title: 'Startup Ships 2x Faster with RemoTeam', excerpt: 'Early-stage startup LaunchPad switched from 5 tools to RemoTeam and doubled their shipping cadence.', tag: 'Startup', date: 'Oct 2026' },
-          { title: 'University Goes Hybrid with RemoTeam', excerpt: 'State University\'s IT department manages 500 staff across campus and remote using RemoTeam\'s HR module.', tag: 'Education', date: 'Oct 2026' },
-          { title: 'Healthcare Team Stays Compliant & Connected', excerpt: 'MedConnect uses RemoTeam\'s encrypted messaging and audit logs to collaborate while meeting HIPAA requirements.', tag: 'Healthcare', date: 'Sep 2026' },
+          { title: 'Daily teamwork', excerpt: 'Channels, direct messages, shared files and video calls in one place.', tag: 'Communication', to: '/chat', cta: 'Open Chat' },
+          { title: 'Projects and deadlines', excerpt: 'Boards, tasks, work plans and a deadlines view.', tag: 'Projects', to: '/projects', cta: 'Open Projects' },
+          { title: 'People and hiring', excerpt: 'Employee records, time off, job posts and AI candidate screening.', tag: 'HR', to: '/hr', cta: 'Open Employees' },
+          { title: 'Clients and money', excerpt: 'Invoices, expenses, contracts and a help desk.', tag: 'Finance', to: '/invoices', cta: 'Open Invoices' },
         ],
       },
     ],
   },
   '/partner-program': {
-    icon: Heart,
+    icon: Award,
     title: 'Partner Program',
-    tagline: 'Grow together with RemoTeam',
-    desc: 'Join our partner ecosystem. Resell, integrate, or consult — and unlock revenue, resources, and support.',
+    tagline: 'Work with RemoTeam',
+    desc: 'There is no partner program yet. If you would like to build on RemoTeam, offer it to your clients or help teams set it up, we would be glad to talk.',
     sections: [
       {
-        heading: 'Partnership Tiers',
+        heading: 'Talk to us',
         cards: [
-          { title: 'Referral Partner', excerpt: 'Refer customers and earn 20% recurring commission for every team that signs up through your link.', tag: 'Earn', link: true },
-          { title: 'Technology Partner', excerpt: 'Build integrations between your product and RemoTeam. Access our API, dev support, and co-marketing.', tag: 'Integrate', link: true },
-          { title: 'Solutions Partner', excerpt: 'Offer RemoTeam implementation, training, and consulting to your clients. Get certified and listed in our directory.', tag: 'Consult', link: true },
-          { title: 'Reseller Partner', excerpt: 'Bundle RemoTeam with your services. Volume pricing, white-label options, and dedicated account support.', tag: 'Resell', link: true },
+          { title: 'Partnerships', excerpt: 'Tell us who you are and what you have in mind.', tag: 'Partners', href: 'mailto:dieumercin21@gmail.com?subject=Partnership Inquiry', cta: 'Email us' },
+          { title: 'Connect your tools', excerpt: 'RemoTeam can already send updates to your own system with a webhook.', tag: 'Integrations', to: '/integrations', cta: 'See connected apps' },
         ],
       },
     ],
@@ -124,16 +115,14 @@ const PAGE_DATA = {
   '/news': {
     icon: Newspaper,
     title: 'News & Press',
-    tagline: 'The latest from RemoTeam',
-    desc: 'Company announcements, press releases, and coverage from around the web.',
+    tagline: 'News about RemoTeam',
+    desc: 'No news or press releases yet. To learn about RemoTeam and the people behind it, read About.',
     sections: [
       {
-        heading: 'Recent News',
+        heading: 'Learn more',
         cards: [
-          { title: 'RemoTeam Launches AI-Powered Meeting Summaries', excerpt: 'Our new AI feature automatically summarizes video meetings and creates action items — available to all Pro and Enterprise users.', tag: 'Product', date: 'Dec 2026' },
-          { title: 'RemoTeam Recognized as Top Remote Work Tool 2026', excerpt: 'Named in the top 10 remote work platforms by TechReview, scoring highest for all-in-one team collaboration.', tag: 'Award', date: 'Nov 2026' },
-          { title: 'Series A: Building the Future of Remote Work', excerpt: 'We\'re excited to announce our next phase of growth, focused on AI, enterprise security, and global expansion.', tag: 'Company', date: 'Oct 2026' },
-          { title: 'RemoTeam Hits 50,000 Teams Worldwide', excerpt: 'From startups to enterprises, 50,000 teams across 120 countries now rely on RemoTeam for daily collaboration.', tag: 'Milestone', date: 'Sep 2026' },
+          { title: 'About RemoTeam', excerpt: 'Our story, our mission and the people building it.', tag: 'Company', to: '/about', cta: 'Read our story' },
+          { title: 'Press questions', excerpt: 'For interviews or press questions, email us.', tag: 'Press', href: 'mailto:dieumercin21@gmail.com?subject=Press Inquiry', cta: 'Email us' },
         ],
       },
     ],
@@ -141,18 +130,15 @@ const PAGE_DATA = {
   '/media-kit': {
     icon: Image,
     title: 'Media Kit',
-    tagline: 'RemoTeam brand assets for press & partners',
-    desc: 'Download our logos, screenshots, brand guidelines, and executive bios for press coverage and partner materials.',
+    tagline: 'Logos and facts for the press',
+    desc: 'A downloadable media kit is not ready yet. Our colors, type and logo rules are in the Brand Center, and we can send logo files on request.',
     sections: [
       {
-        heading: 'Available Assets',
+        heading: 'What we can share',
         cards: [
-          { title: 'Logo Pack', excerpt: 'RemoTeam logo in SVG, PNG, and EPS formats. Includes dark, light, and monochrome variants.', tag: 'Download', link: true },
-          { title: 'Product Screenshots', excerpt: 'High-resolution screenshots of key features — dashboard, chat, projects, analytics, and more.', tag: 'Download', link: true },
-          { title: 'Brand Guidelines', excerpt: 'Color palette, typography, spacing, and usage guidelines for the RemoTeam brand identity.', tag: 'PDF', link: true },
-          { title: 'Executive Bios & Photos', excerpt: 'Headshots and bios for RemoTeam leadership, ready for press releases and event materials.', tag: 'Download', link: true },
-          { title: 'Company Fact Sheet', excerpt: 'Key facts, stats, and milestones about RemoTeam — ready for press kits and pitch decks.', tag: 'PDF', link: true },
-          { title: 'Video Assets', excerpt: 'Product demo videos, explainer animations, and B-roll footage for media use.', tag: 'Video', link: true },
+          { title: 'Brand Center', excerpt: 'Colors, typography, icons and logo rules.', tag: 'Brand', to: '/brand', cta: 'Open the Brand Center' },
+          { title: 'Logo files', excerpt: 'Email us and we will send the RemoTeam logo files you need.', tag: 'Logos', href: 'mailto:dieumercin21@gmail.com?subject=Logo files', cta: 'Ask for logos' },
+          { title: 'Company facts', excerpt: 'Who we are, where we are based, and why we started RemoTeam.', tag: 'Facts', to: '/about', cta: 'Read About' },
         ],
       },
     ],
@@ -179,27 +165,14 @@ const PAGE_DATA = {
   '/careers': {
     icon: Briefcase,
     title: 'Careers',
-    tagline: 'Build the future of remote work',
-    desc: 'Join a fully remote team that\'s changing how the world collaborates. We\'re hiring across engineering, design, and more.',
+    tagline: 'Join RemoTeam',
+    desc: 'There are no open positions right now. If you would like to work with us later, send us a short note about yourself.',
     sections: [
       {
-        heading: 'Open Positions',
+        heading: 'Stay in touch',
         cards: [
-          { title: 'Senior Frontend Engineer', excerpt: 'Build real-time collaboration features with React, WebSockets, and cutting-edge web APIs. Fully remote.', tag: 'Engineering', link: true },
-          { title: 'Backend Engineer', excerpt: 'Scale our API infrastructure to millions of users. Node.js, PostgreSQL, Redis, and distributed systems.', tag: 'Engineering', link: true },
-          { title: 'Product Designer', excerpt: 'Design intuitive interfaces for complex collaboration workflows. Strong systems thinking required.', tag: 'Design', link: true },
-          { title: 'Developer Advocate', excerpt: 'Help developers build on the RemoTeam platform. Create docs, tutorials, and community content.', tag: 'DevRel', link: true },
-          { title: 'Customer Success Manager', excerpt: 'Help enterprise customers get the most from RemoTeam. Onboarding, training, and ongoing support.', tag: 'Customer Success', link: true },
-          { title: 'Technical Writer', excerpt: 'Create clear, helpful documentation for users and developers. API docs, guides, and help articles.', tag: 'Content', link: true },
-        ],
-      },
-      {
-        heading: 'Why Join RemoTeam?',
-        cards: [
-          { title: '100% Remote', excerpt: 'Work from anywhere in the world. We\'re a distributed team across multiple time zones.', tag: 'Culture', link: true },
-          { title: 'Competitive Compensation', excerpt: 'Market-rate salary, equity, health benefits, and a home office stipend for every team member.', tag: 'Benefits', link: true },
-          { title: 'Growth & Learning', excerpt: 'Annual learning budget, conference attendance, and mentorship from experienced team leads.', tag: 'Growth', link: true },
-          { title: 'Impact', excerpt: 'Your work directly shapes how millions of people collaborate remotely every day.', tag: 'Mission', link: true },
+          { title: 'Send a note', excerpt: 'Tell us what you do and what you would like to work on.', tag: 'Careers', href: 'mailto:dieumercin21@gmail.com?subject=Working at RemoTeam', cta: 'Email us' },
+          { title: 'Hiring for your own team?', excerpt: 'Post jobs and screen applicants with RemoTeam.', tag: 'Hiring', to: '/jobs', cta: 'See Job Postings' },
         ],
       },
     ],
@@ -222,7 +195,7 @@ const PAGE_DATA = {
         cards: [
           { title: 'Encrypted connections', excerpt: 'RemoTeam is served over HTTPS, so everything you send and receive is encrypted on the way.', tag: 'Encryption' },
           { title: 'Safe passwords', excerpt: 'Passwords are stored only as salted hashes, never as the password itself. Sign-in tokens expire after a day.', tag: 'Accounts' },
-          { title: 'Roles and permissions', excerpt: 'Every member is an owner, manager, member or guest. Channels can be private, and announcement channels can be limited to admins.', tag: 'Permissions' },
+          { title: 'Roles and permissions', excerpt: 'Every member is an Owner, Admin, Member or Guest. Channels can be private, and announcement channels can be limited to admins.', tag: 'Permissions' },
           { title: 'Activity log', excerpt: 'Each workspace keeps a log of who created, changed or deleted what, and when.', tag: 'Accountability' },
           { title: 'Private documents', excerpt: 'Candidate CVs are never available at a public address. Only the hiring team can open them, through RemoTeam.', tag: 'Hiring' },
           { title: 'Protection from abuse', excerpt: 'Repeated requests from the same address are slowed down, which stops password guessing and automated attacks.', tag: 'Rate limiting' },
@@ -242,17 +215,17 @@ const PAGE_DATA = {
     icon: Accessibility,
     title: 'Accessibility',
     tagline: 'Collaboration for everyone',
-    desc: 'RemoTeam is committed to making remote collaboration accessible to people of all abilities.',
+    desc: 'We want RemoTeam to work for everyone. Here is what we do today, and what is not done yet.',
     sections: [
       {
-        heading: 'Our Commitments',
+        heading: 'Where we are',
         cards: [
-          { title: 'WCAG 2.1 AA Compliance', excerpt: 'We design and test against WCAG 2.1 AA standards. Regular audits ensure we maintain compliance across all features.', tag: 'Standard', link: true },
-          { title: 'Keyboard Navigation', excerpt: 'Every feature is fully accessible via keyboard. Tab through interfaces, trigger actions, and navigate without a mouse.', tag: 'Input', link: true },
-          { title: 'Screen Reader Support', excerpt: 'Semantic HTML, ARIA labels, and live regions ensure screen readers can convey all content and state changes.', tag: 'Assistive Tech', link: true },
-          { title: 'High Contrast & Dark Mode', excerpt: 'All color combinations meet AA contrast ratios. Dark mode is a full alternative theme, not an afterthought.', tag: 'Visual', link: true },
-          { title: 'Closed Captions', excerpt: 'Video meetings include AI-generated closed captions in real time. Transcripts are saved with meeting recordings.', tag: 'Audio', link: true },
-          { title: 'Report a Barrier', excerpt: 'Found something that\'s not accessible? Contact us and our team will address it in the next release cycle.', tag: 'Feedback', link: true },
+          { title: 'Keyboard use', excerpt: 'Menus, dialogs and chat work with the keyboard, and Escape closes dialogs. Press ? to see the shortcuts.', tag: 'Keyboard' },
+          { title: 'Screen readers', excerpt: 'We label buttons and dialogs so screen readers can name them. Some pages still need work.', tag: 'Assistive tech' },
+          { title: 'Light and dark themes', excerpt: 'Choose a light or a dark theme in Settings.', tag: 'Visual' },
+          { title: 'Phones and zoom', excerpt: 'Pages fit phone screens, and text grows when you zoom the browser.', tag: 'Layout' },
+          { title: 'Not done yet', excerpt: 'RemoTeam has not had a formal accessibility audit, and video calls do not have captions yet.', tag: 'Honest status' },
+          { title: 'Report a barrier', excerpt: 'If something stops you from using RemoTeam, tell us and we will work on it.', tag: 'Feedback', href: 'mailto:dieumercin21@gmail.com?subject=Accessibility', cta: 'Tell us' },
         ],
       },
     ],
@@ -261,26 +234,26 @@ const PAGE_DATA = {
     icon: Layers,
     title: 'Solutions',
     tagline: 'RemoTeam for every team',
-    desc: 'From engineering to HR, from startups to enterprise — RemoTeam adapts to how your team works.',
+    desc: 'From engineering to HR, and from student teams to companies: one workspace for the way your team works.',
     sections: [
       {
         heading: 'By Team',
         cards: [
-          { title: 'Engineering Teams', excerpt: 'Sprint boards, code review integrations, CI/CD notifications, and Git-connected workflows.', tag: 'Engineering', to: '/projects' },
-          { title: 'IT & Operations', excerpt: 'Service desk, ticketing, SLA tracking, and incident management for internal support teams.', tag: 'IT', to: '/service-desk' },
-          { title: 'HR & People Ops', excerpt: 'Employee onboarding, PTO tracking, performance reviews, and org-wide announcements.', tag: 'HR', to: '/hr' },
-          { title: 'Sales Teams', excerpt: 'CRM integration, deal tracking, client communication, and pipeline dashboards.', tag: 'Sales', to: '/clients' },
-          { title: 'Marketing Teams', excerpt: 'Campaign management, content calendar, asset sharing, and cross-team collaboration.', tag: 'Marketing', to: '/tasks' },
-          { title: 'Customer Service', excerpt: 'Ticket management, knowledge base, response templates, and team queue management.', tag: 'Support', to: '/service-desk' },
+          { title: 'Engineering Teams', excerpt: 'Boards, work plans and deadlines, plus a link to your GitHub repository.', tag: 'Engineering', to: '/projects' },
+          { title: 'IT & Operations', excerpt: 'A help desk for tickets, response-time targets, incidents and the equipment you look after.', tag: 'IT', to: '/service-desk' },
+          { title: 'HR & People Ops', excerpt: 'Employee records, time off, benefits, job postings and AI candidate screening.', tag: 'HR', to: '/hr' },
+          { title: 'Sales Teams', excerpt: 'Keep track of clients, proposals, contracts and invoices.', tag: 'Sales', to: '/clients' },
+          { title: 'Marketing Teams', excerpt: 'Plan campaigns as projects, share files and keep everyone in one channel.', tag: 'Marketing', to: '/tasks' },
+          { title: 'Customer Service', excerpt: 'Tickets in the help desk, answers in the knowledge base and response-time targets.', tag: 'Support', to: '/service-desk' },
         ],
       },
       {
-        heading: 'By Industry',
+        heading: 'By Kind of Organization',
         cards: [
-          { title: 'Technology', excerpt: 'Agile workflows, dev tool integrations, and scalable collaboration for tech companies of any size.', tag: 'Tech', to: '/projects' },
-          { title: 'Financial Services', excerpt: 'Secure communication, compliance tools, and audit trails for regulated financial teams.', tag: 'Finance', to: '/invoices' },
-          { title: 'Education', excerpt: 'Course management, student collaboration, grading tools, and virtual classroom support.', tag: 'Education', to: '/learning' },
-          { title: 'Healthcare', excerpt: 'HIPAA-ready messaging, patient data protection, shift scheduling, and care team coordination.', tag: 'Healthcare', to: '/hr' },
+          { title: 'Software Companies', excerpt: 'Boards, work plans and connected apps for teams that build software.', tag: 'Tech', to: '/projects' },
+          { title: 'Agencies & Consultants', excerpt: 'Clients, proposals, contracts, time tracking and invoices in one place.', tag: 'Services', to: '/invoices' },
+          { title: 'Schools & Student Teams', excerpt: 'Workspaces for classes and student projects, with a class picture, channels and deadlines.', tag: 'Education', to: '/workspaces' },
+          { title: 'Nonprofits', excerpt: 'Coordinate volunteers and projects across places and time zones.', tag: 'Nonprofit', to: '/projects' },
         ],
       },
     ],
@@ -291,11 +264,10 @@ const CONTACT_INFO = [
   { icon: Mail, label: 'Email', value: 'dieumercin21@gmail.com', href: 'mailto:dieumercin21@gmail.com' },
   { icon: Phone, label: 'Phone', value: '+250 793 516 483', href: 'tel:+250793516483' },
   { icon: MapPin, label: 'Location', value: 'Kigali, Rwanda', href: null },
-  { icon: Globe, label: 'Website', value: 'remoteteam.com', href: '/' },
 ];
 
 const CONTACT_CHANNELS = [
-  { title: 'Sales Inquiries', desc: 'Want to learn how RemoTeam can help your team? Our sales team is ready to help.', action: 'Contact Sales', href: 'mailto:dieumercin21@gmail.com?subject=Sales Inquiry' },
+  { title: 'Sales Inquiries', desc: 'Want to learn how RemoTeam can help your team? Ask us anything.', action: 'Email Us', href: 'mailto:dieumercin21@gmail.com?subject=Sales Inquiry' },
   { title: 'Support', desc: 'Need help with your account or a technical issue? Visit our help center or email support.', action: 'Get Support', to: '/help' },
   { title: 'Partnerships', desc: 'Interested in becoming a partner, reseller, or integrator? Let\'s talk.', action: 'Partner With Us', href: 'mailto:dieumercin21@gmail.com?subject=Partnership Inquiry' },
   { title: 'Press & Media', desc: 'For press inquiries, interview requests, and media resources.', action: 'Press Contact', href: 'mailto:dieumercin21@gmail.com?subject=Press Inquiry' },
@@ -400,8 +372,13 @@ export default function InfoPages() {
                   <p className="ip-card-excerpt">{card.excerpt}</p>
                   {card.to && (
                     <Link to={card.to} className="ip-card-link">
-                      Explore <ArrowRight size={13} />
+                      {card.cta || 'Explore'} <ArrowRight size={13} />
                     </Link>
+                  )}
+                  {card.href && (
+                    <a href={card.href} className="ip-card-link">
+                      {card.cta || 'Email us'} <ArrowRight size={13} />
+                    </a>
                   )}
                 </div>
               ))}
@@ -447,8 +424,8 @@ const ipStyles = `
   .ip-section-alt { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
   .ip-section-inner { max-width: 100%; margin: 0 auto; }
 
-  .ip-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-  .ip-card { padding: 24px; background: var(--bg); transition: background 0.15s; }
+  .ip-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+  .ip-card { padding: 24px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; transition: background 0.15s, border-color 0.15s; }
   .ip-section-alt .ip-card { background: var(--bg2); }
   .ip-card:hover { background: var(--bg2); }
   .ip-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }

@@ -56,8 +56,8 @@ const SOCIALS = [
 const YEAR = new Date().getFullYear();
 
 const WHY_LINKS = [
-  { label: 'RemoTeam vs. Email', to: '/docs' },
-  { label: 'RemoTeam vs. Slack', to: '/docs' },
+  { label: 'How It Works', to: '/docs' },
+  { label: 'Use Cases', to: '/solutions' },
   { label: 'Enterprise', to: '/pricing' },
   { label: 'Small Business', to: '/pricing' },
   { label: 'Productivity', to: '/docs' },
@@ -70,7 +70,7 @@ const FOOTER_COLS = [
   {
     title: 'PRODUCT',
     links: [
-      { label: 'Watch Demo', to: '/login' },
+      { label: 'Try It Free', to: '/register' },
       { label: 'Pricing', to: '/pricing' },
       { label: 'Paid vs. Free', to: '/pricing' },
       { label: 'Accessibility', to: '/accessibility-info' },
@@ -83,7 +83,7 @@ const FOOTER_COLS = [
     title: 'FEATURES',
     links: [
       { label: 'Channels', to: '/chat' },
-      { label: 'Video & Huddles', to: '/call' },
+      { label: 'Video Calls', to: '/call' },
       { label: 'Workflow Builder', to: '/workflow-builder' },
       { label: 'Messaging', to: '/chat' },
       { label: 'Whiteboard', to: '/whiteboard' },

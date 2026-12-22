@@ -57,11 +57,11 @@ const GETTING_STARTED = [
 
 const FEATURES_OVERVIEW = [
   { name: 'Dashboard', desc: 'Real-time overview of tasks, projects, and team activity', icon: Compass, to: '/dashboard' },
-  { name: 'Projects', desc: 'Kanban boards, Gantt timelines, and milestone tracking', icon: FolderKanban, to: '/projects' },
+  { name: 'Projects', desc: 'Kanban boards, work plans and deadlines', icon: FolderKanban, to: '/projects' },
   { name: 'Tasks', desc: 'Create, assign, and track tasks with priorities and due dates', icon: CheckSquare, to: '/tasks' },
   { name: 'Team Chat', desc: 'Channels, DMs, threads, and file sharing', icon: MessageSquare, to: '/chat' },
-  { name: 'Video Meetings', desc: 'HD video calls with screen sharing and recording', icon: Video, to: '/call' },
-  { name: 'Wiki & Docs', desc: 'Collaborative knowledge base with rich editing', icon: BookOpen, to: '/wiki' },
+  { name: 'Video Meetings', desc: 'Video calls in the browser with screen sharing', icon: Video, to: '/call' },
+  { name: 'Wiki & Docs', desc: 'Shared pages and guides, with earlier versions kept', icon: BookOpen, to: '/wiki' },
   { name: 'AI Assistant', desc: 'AI-powered insights, summaries, and writing help', icon: Sparkles, to: '/ai' },
   { name: 'Calendar', desc: 'Shared team calendar with timezone support', icon: Calendar, to: '/calendar' },
   { name: 'Time Tracker', desc: 'Log hours, generate timesheets, track billable time', icon: Clock, to: '/time-tracker' },
@@ -71,7 +71,7 @@ const FEATURES_OVERVIEW = [
   { name: 'Analytics', desc: 'Dashboards and reports on team productivity', icon: Search, to: '/analytics' },
   { name: 'Team Health', desc: 'Pulse surveys, mood tracking, and engagement', icon: Heart, to: '/team-health' },
   { name: 'Incidents', desc: 'Incident logging, tracking, and post-mortems', icon: AlertTriangle, to: '/incidents' },
-  { name: 'Integrations', desc: 'Connect 50+ tools: Slack, Google, GitHub, and more', icon: Globe, to: '/integrations' },
+  { name: 'Integrations', desc: 'Slack, email, webhooks, GitHub, Notion and Google Drive', icon: Globe, to: '/integrations' },
 ];
 
 const POLICIES = [
@@ -110,7 +110,7 @@ const POLICIES = [
     content: [
       { q: 'How does RemoTeam protect my account?', a: 'Passwords are stored only as salted hashes, never as the password itself. Repeated sign-in attempts from the same address are slowed down to stop password guessing. Sign-in tokens expire after a day.' },
       { q: 'Is my connection secure?', a: 'Yes. RemoTeam is served over HTTPS, so what you send and receive is encrypted on the way.' },
-      { q: 'Who can do what in a workspace?', a: 'Each person has a role: owner, manager, member or guest. Owners and managers manage people and settings; guests can look but not change things. Channels can be private, and announcement channels can be limited to admins.' },
+      { q: 'Who can do what in a workspace?', a: 'Each person has a role: Owner, Admin, Member or Guest. Owners and admins manage people and settings; guests can look but not change things. Channels can be private, and announcement channels can be limited to admins.' },
       { q: 'Are candidate documents public?', a: 'No. CVs and other applicant documents are never available at a public address. People open them through RemoTeam, and only if they are part of the hiring team.' },
       { q: 'How do I report a security problem?', a: 'Use Report an Issue in the Service Desk, or contact us. Please tell us what you found and how to see it.' },
     ],
@@ -150,13 +150,12 @@ const CONTACT = [
 ];
 
 const FAQ_ITEMS = [
-  { q: 'Is RemoTeam free to use?', a: 'Yes! RemoTeam offers a generous free plan with unlimited projects, tasks, and team chat for up to 10 members. Paid plans add advanced features like unlimited members, priority support, and enterprise security.' },
-  { q: 'How many team members can I add?', a: 'The free plan supports up to 10 members per workspace. Paid plans support unlimited members. You can invite people via email, and they can join with one click — no separate registration required.' },
-  { q: 'Can I use RemoTeam on mobile?', a: 'RemoTeam is fully responsive and works on any device — desktop, tablet, or phone. Access your workspace through any modern web browser. Native mobile apps are coming soon.' },
-  { q: 'Does RemoTeam support multiple languages?', a: 'Yes. RemoTeam supports 20+ languages including English, French, Spanish, German, Portuguese, Kinyarwanda, Swahili, Chinese, Japanese, Korean, Arabic, and more. Switch languages via the region selector.' },
-  { q: 'Can I integrate with tools I already use?', a: 'Absolutely. RemoTeam integrates with 50+ popular tools including Google Workspace, Microsoft 365, Slack, GitHub, Figma, Jira, and more. You can also build custom integrations via our API.' },
-  { q: 'How do I get help if I\'m stuck?', a: 'You can reach us via email, phone, or the in-app Service Desk. Our team typically responds within a few hours during business hours.' },
-  { q: 'Is my data backed up?', a: 'Yes. We perform automated daily backups with point-in-time recovery. Backups are encrypted and stored across multiple geographic regions for disaster recovery.' },
+  { q: 'Is RemoTeam free to use?', a: 'Yes. Every workspace can use every tool for free today. Paid plans are not on sale yet; the Pricing page shows what we plan to charge.' },
+  { q: 'How many team members can I add?', a: 'There is no limit today. Invite people by email or send them a join link from Invitations.' },
+  { q: 'Can I use RemoTeam on mobile?', a: 'Yes. RemoTeam works in the web browser on phones, tablets and computers. There is no app to install.' },
+  { q: 'Does RemoTeam support multiple languages?', a: 'Yes. The language menu offers about 20 languages, including English, French, Kinyarwanda, Kiswahili, Spanish, Portuguese and Arabic. They are translated by Google Translate, which sends the page text to Google.' },
+  { q: 'Can I integrate with tools I already use?', a: 'A few. From Connected Apps you can post updates to Slack, send them by email or to your own system with a webhook (which also works with Zapier or Make), and link GitHub, Notion or Google Drive.' },
+  { q: 'How do I get help if I\'m stuck?', a: 'Ask RemoTeam AI from the button at the top of any page, open a ticket in the Help Desk, or email or call us.' },
 ];
 
 function Accordion({ items }) {

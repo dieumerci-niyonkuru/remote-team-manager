@@ -9,17 +9,20 @@ import {
 } from 'lucide-react';
 import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 
+// What RemoTeam really does today. Keep this list honest: when a feature is
+// added or changed, update it here; never describe something that isn't built.
 const DOC_SECTIONS = [
   {
     id: 'getting-started',
     title: 'Getting Started',
     icon: Star,
     items: [
-      { title: 'Create Your Workspace', desc: 'Sign up, name your workspace, and invite your first team members in under 2 minutes.' },
-      { title: 'Navigate the Dashboard', desc: 'Your dashboard shows an overview of projects, tasks, activity, and quick-access tools. Customize the layout to fit your workflow.' },
-      { title: 'Invite Your Team', desc: 'Send invitations via email, share a join link, or bulk-import from CSV. Set roles (Admin, Member, Guest) on invite.' },
-      { title: 'Set Up Your Profile', desc: 'Add your photo, role title, timezone, and working hours so your team knows when you\'re available.' },
-      { title: 'Install Apps', desc: 'RemoTeam works in your browser. For notifications and quick access, add the desktop or mobile app.' },
+      { title: 'Create Your Workspace', desc: 'Sign up, name your workspace and pick what kind of team it is. You can start from a ready-made template or from a blank workspace.' },
+      { title: 'Find Your Way Around', desc: 'The sidebar groups 47 tools into areas such as Communication, People, Finance and Knowledge. The arrows at the top go back and forward, and you can drag the sidebar edge to make it wider.' },
+      { title: 'Invite Your Team', desc: 'Invite people by email or send them a join link. Each person gets a role: Owner, Admin, Member or Guest.' },
+      { title: 'Set Up Your Profile', desc: 'Add a photo, a one-line headline, a short bio and your time zone. Teammates see them when they hover over your name in chat.' },
+      { title: 'Use It Anywhere', desc: 'RemoTeam runs in your web browser on computers and phones. There is nothing to install.' },
+      { title: 'Keyboard Shortcuts', desc: 'Press ? to see every shortcut. Ctrl+K (Cmd+K on a Mac) opens search and Ctrl+J opens RemoTeam AI.' },
     ],
   },
   {
@@ -27,12 +30,12 @@ const DOC_SECTIONS = [
     title: 'Projects & Tasks',
     icon: FolderKanban,
     items: [
-      { title: 'Create a Project', desc: 'Projects are containers for tasks, files, and discussions. Choose a template or start blank. Add a description, due date, and team members.' },
-      { title: 'Kanban Boards', desc: 'Drag tasks between columns (To Do, In Progress, Review, Done). Customize columns, add WIP limits, and filter by assignee or label.' },
-      { title: 'Task Management', desc: 'Create tasks with titles, descriptions, assignees, priorities (P0–P3), labels, due dates, and subtasks. Attach files and link related tasks.' },
-      { title: 'Milestones & Sprints', desc: 'Group tasks into milestones or sprints. Track progress with burndown charts and velocity metrics.' },
-      { title: 'Dependencies', desc: 'Link tasks with "blocks" or "is blocked by" relationships. Gantt view shows the critical path.' },
-      { title: 'Templates', desc: 'Save project setups as templates — boards, tasks, automations, and permissions. Share templates across your workspace.' },
+      { title: 'Create a Project', desc: 'A project holds tasks, files and discussion. Give it a name, a description and the people working on it.' },
+      { title: 'Boards', desc: 'Drag tasks between To Do, In Progress, Review and Done. Filter tasks by status or priority, or search them.' },
+      { title: 'Tasks', desc: 'Each task has a title, description, assignee, priority (Low, Medium, High or Urgent), due date, subtasks, comments and attached files.' },
+      { title: 'Work Plans', desc: 'Plan a stretch of work, choose the tasks that belong in it and follow progress as they are finished.' },
+      { title: 'Deadlines', desc: 'The Deadlines page lists what is due soon and what is overdue across your projects.' },
+      { title: 'Templates', desc: 'Start a workspace from a template that sets up projects and first tasks for your kind of team.' },
     ],
   },
   {
@@ -40,12 +43,12 @@ const DOC_SECTIONS = [
     title: 'Communication',
     icon: MessageSquare,
     items: [
-      { title: 'Channels', desc: 'Public channels for teams/topics, private channels for sensitive discussions. Pin messages, bookmark important conversations, and search message history.' },
-      { title: 'Direct Messages', desc: 'One-on-one and group DMs with the same rich features as channels — threads, reactions, file sharing, and optional E2E encryption.' },
-      { title: 'Threads', desc: 'Reply in threads to keep conversations organized. Get notified only about threads you\'re following.' },
-      { title: 'Video & Audio Calls', desc: 'Start HD video calls with screen sharing, virtual backgrounds, and recording. Supports up to 100 participants (500 on Enterprise).' },
-      { title: 'Huddles', desc: 'Instant, lightweight audio calls within any channel or DM — like dropping by someone\'s desk.' },
-      { title: 'Meeting Notes', desc: 'AI automatically generates meeting summaries and action items from video call recordings. Transcripts are searchable.' },
+      { title: 'Channels', desc: 'Channels for teams and topics, private channels for smaller groups, and announcement channels where only some people can post. Each channel has Messages, Pins and Files & links tabs.' },
+      { title: 'Direct Messages', desc: 'One-to-one conversations with the same tools as channels: threads, reactions, files and pins.' },
+      { title: 'Files & Links', desc: 'Send up to 10 files per message, 10 MB each. Pictures, PDFs, spreadsheets and text files open inside RemoTeam, and links show a preview card.' },
+      { title: 'Threads & Reactions', desc: 'Reply in a thread to keep the channel tidy, react with any emoji, forward a message, save it for later or mark it unread.' },
+      { title: 'Video Calls', desc: 'Start a video call in the browser and share your screen. Calls work best for small groups.' },
+      { title: 'Meeting Notes', desc: 'Write meeting notes and action points so the whole team knows what was decided.' },
     ],
   },
   {
@@ -53,11 +56,11 @@ const DOC_SECTIONS = [
     title: 'AI Assistant',
     icon: Sparkles,
     items: [
-      { title: 'Smart Search', desc: 'Ask questions in natural language and the AI finds answers across messages, tasks, files, and wiki pages.' },
-      { title: 'Meeting Summaries', desc: 'After every video call, AI generates a summary with key decisions, action items, and participant notes.' },
-      { title: 'Writing Assistant', desc: 'Draft, edit, translate, and summarize text in messages, docs, and wiki pages. Adjust tone and length.' },
-      { title: 'Task Suggestions', desc: 'AI suggests task assignments based on team workload, expertise, and past assignments.' },
-      { title: 'Insights & Trends', desc: 'Get weekly AI-generated reports on team activity, project progress, and areas that need attention.' },
+      { title: 'RemoTeam AI', desc: 'Click the RemoTeam AI button at the top of any page to ask a question. It knows your workspace: its people, projects and open tasks.' },
+      { title: 'Planning & Writing', desc: 'Ask it to plan a week, break work into tasks, draft a message or summarize a long text.' },
+      { title: 'The Rules It Follows', desc: 'It only uses data from workspaces you belong to, never shares email addresses or phone numbers, and says so when it does not know.' },
+      { title: 'AI Candidate Screening', desc: 'Scores job applicants against the criteria you set. It never rejects anyone on its own; a person always decides.' },
+      { title: 'Good to Know', desc: 'AI answers can be wrong, so check anything important. The AI needs a Gemini key set up on the server by whoever runs RemoTeam.' },
     ],
   },
   {
@@ -65,11 +68,11 @@ const DOC_SECTIONS = [
     title: 'Wiki & Knowledge Base',
     icon: BookOpen,
     items: [
-      { title: 'Create Pages', desc: 'Rich-text editor with headings, lists, tables, code blocks, images, and embeds. Version history with diff comparison.' },
-      { title: 'Organize with Spaces', desc: 'Group wiki pages into spaces (Engineering, HR, Onboarding, etc.). Set permissions per space.' },
-      { title: 'Templates', desc: 'Create page templates for recurring documentation — meeting notes, RFCs, runbooks, onboarding checklists.' },
-      { title: 'Search & Discover', desc: 'Full-text search across all wiki pages. AI-powered suggestions surface relevant pages as you work.' },
-      { title: 'Collaboration', desc: 'Real-time co-editing with presence indicators. Leave comments on any paragraph. Mention teammates to notify them.' },
+      { title: 'Wiki Pages', desc: 'Shared pages and how-to guides for the whole workspace. Earlier versions of a page are kept.' },
+      { title: 'Knowledge Base', desc: 'Record the decisions your team made and the lessons it learned, so new people can catch up.' },
+      { title: 'Notepad', desc: 'Your own notes, checklists and ideas.' },
+      { title: 'Files', desc: 'Upload documents and share them with your workspace.' },
+      { title: 'Search', desc: 'Search across tasks, people, messages and pages from one box.' },
     ],
   },
   {
@@ -77,11 +80,10 @@ const DOC_SECTIONS = [
     title: 'Calendar & Scheduling',
     icon: Calendar,
     items: [
-      { title: 'Team Calendar', desc: 'Shared calendar showing meetings, deadlines, PTO, and events. Day, week, and month views.' },
-      { title: 'Scheduling', desc: 'Find available times across team members\' calendars. Send meeting invites with video call links auto-attached.' },
-      { title: 'Time Zones', desc: 'See teammates\' local times at a glance. Schedule across time zones with overlap highlighting.' },
-      { title: 'PTO & Leave', desc: 'Request and approve time off. PTO balances and team availability shown on the calendar.' },
-      { title: 'Integrations', desc: 'Sync with Google Calendar, Outlook, and Apple Calendar. Changes sync bidirectionally.' },
+      { title: 'Team Calendar', desc: 'Plan meetings and events in a calendar the whole workspace shares.' },
+      { title: 'Deadlines', desc: 'See which tasks are due today, this week and later, and which are overdue.' },
+      { title: 'Time Zones', desc: 'Everyone can set a time zone on their profile, so teammates know when they are working.' },
+      { title: 'Time Off', desc: 'Ask for time off and let a manager approve or decline it.' },
     ],
   },
   {
@@ -89,12 +91,11 @@ const DOC_SECTIONS = [
     title: 'HR & People',
     icon: Briefcase,
     items: [
-      { title: 'Employee Directory', desc: 'Searchable directory with profiles, roles, departments, locations, and reporting structure.' },
-      { title: 'Onboarding', desc: 'Create onboarding checklists with tasks, docs to read, people to meet, and tools to set up. Track progress per new hire.' },
-      { title: 'Performance Reviews', desc: 'Configure review cycles (quarterly, annual). Self-reviews, peer feedback, and manager assessments with templates.' },
-      { title: 'PTO Management', desc: 'Set PTO policies, track balances, and automate approval workflows. Calendar integration shows team availability.' },
-      { title: 'Org Chart', desc: 'Visual organization chart auto-generated from reporting relationships. Click any person to view their profile.' },
-      { title: 'Announcements', desc: 'Publish company-wide or department-wide announcements. Track read receipts.' },
+      { title: 'Employees', desc: 'Employee records for your workspace, kept private to the people allowed to see them.' },
+      { title: 'Team Structure', desc: 'See who works with whom, by role.' },
+      { title: 'Job Postings', desc: 'Publish open roles and collect applications on RemoTeam.' },
+      { title: 'AI Candidate Screening', desc: 'Compare applicants against versioned criteria, with the reasons shown for every score.' },
+      { title: 'Time Off & Benefits', desc: 'Handle leave requests and keep track of the benefits you offer.' },
     ],
   },
   {
@@ -102,12 +103,10 @@ const DOC_SECTIONS = [
     title: 'Analytics & Reports',
     icon: BarChart3,
     items: [
-      { title: 'Dashboard Widgets', desc: 'Add analytics widgets to your dashboard — task burndown, team velocity, activity heatmap, and more.' },
-      { title: 'Project Reports', desc: 'Automatic progress reports per project — completion rate, overdue tasks, blockers, and team contributions.' },
-      { title: 'Time Reports', desc: 'Track logged hours by person, project, or task. Export timesheets for invoicing or payroll.' },
-      { title: 'Team Analytics', desc: 'Activity trends, response times, meeting load, and collaboration patterns across your team.' },
-      { title: 'Custom Reports', desc: 'Build custom reports with filters, groupings, and charts. Schedule automated delivery via email or Slack.' },
-      { title: 'Export', desc: 'Export any report as CSV, PDF, or JSON. API access for custom BI integrations.' },
+      { title: 'Dashboard', desc: 'An overview of your projects, tasks and recent activity when you sign in.' },
+      { title: 'Analytics', desc: 'Charts on progress and workload across projects and people.' },
+      { title: 'Time Tracker', desc: 'Log the hours you spend on work and see where the time went.' },
+      { title: 'Goals & Key Results', desc: 'Set team goals and measure the results against them.' },
     ],
   },
   {
@@ -115,11 +114,9 @@ const DOC_SECTIONS = [
     title: 'Automations & Workflows',
     icon: Zap,
     items: [
-      { title: 'Workflow Builder', desc: 'Visual drag-and-drop builder for creating automations. Trigger → Condition → Action, no code required.' },
-      { title: 'Triggers', desc: 'Task created, status changed, message posted, file uploaded, form submitted, schedule (daily/weekly), and 20+ more triggers.' },
-      { title: 'Actions', desc: 'Send notification, assign task, move to column, post message, create task, update field, call webhook, and more.' },
-      { title: 'Templates', desc: 'Pre-built automation templates — sprint standup reminders, overdue task alerts, onboarding sequences, approval chains.' },
-      { title: 'Integrations', desc: 'Connect automations to external tools via webhooks, Zapier, or native integrations.' },
+      { title: 'Automations', desc: 'Rules that do repetitive work for you when something happens in your workspace.' },
+      { title: 'Workflows', desc: 'Build a step-by-step process that your team follows.' },
+      { title: 'Sending Updates Out', desc: 'Send updates to a Slack channel, an email address or your own system through a webhook.' },
     ],
   },
   {
@@ -127,11 +124,11 @@ const DOC_SECTIONS = [
     title: 'Integrations',
     icon: Blocks,
     items: [
-      { title: 'Native Integrations', desc: 'Direct connections with GitHub, GitLab, Google Workspace, Microsoft 365, Figma, Jira, and 50+ more tools.' },
-      { title: 'Webhooks', desc: 'Send and receive webhooks for custom integrations. Flexible payload configuration and retry logic.' },
-      { title: 'API', desc: 'RESTful API with comprehensive documentation. Authentication via API keys or OAuth 2.0. Rate limits scale with plan.' },
-      { title: 'Zapier & Make', desc: 'Connect RemoTeam to 5,000+ apps through Zapier and Make (Integromat) without writing code.' },
-      { title: 'SSO Providers', desc: 'Enterprise SSO via Okta, Azure AD, Google Workspace, OneLogin, and any SAML 2.0 provider.' },
+      { title: 'Slack', desc: 'Post workspace updates to a Slack channel through a Slack incoming webhook.' },
+      { title: 'Email', desc: 'Send updates to an email address.' },
+      { title: 'Webhooks', desc: 'Send every update as JSON to your own system, or to Zapier or Make, through a webhook URL.' },
+      { title: 'GitHub, Notion & Google Drive', desc: 'Link your repository, Notion workspace or Google Drive folder so the team can open them from RemoTeam.' },
+      { title: 'REST API', desc: 'The web app is built on a REST API that uses sign-in tokens, so your own scripts can use the same data.' },
     ],
   },
   {
@@ -139,12 +136,12 @@ const DOC_SECTIONS = [
     title: 'Security & Privacy',
     icon: Shield,
     items: [
-      { title: 'Encryption', desc: 'TLS 1.3 for data in transit. AES-256 for data at rest. Optional end-to-end encryption for direct messages.' },
-      { title: 'Authentication', desc: 'Email + password, Google/Microsoft SSO, SAML 2.0, and two-factor authentication (TOTP and security keys).' },
-      { title: 'Permissions', desc: 'Workspace, project, and channel-level permissions. Owner, Admin, Member, and Guest roles with custom configurations.' },
-      { title: 'Audit Logs', desc: 'Complete audit trail of logins, permission changes, file access, and admin actions. Filter, search, and export.' },
-      { title: 'Compliance', desc: 'SOC 2 Type II certified. GDPR compliant with data processing agreements. HIPAA-ready on Enterprise plan.' },
-      { title: 'Data Residency', desc: 'Choose your data region: US (Virginia), EU (Frankfurt), or Asia-Pacific (Singapore). Enterprise only.' },
+      { title: 'Private Workspaces', desc: 'A workspace is visible only to its members, and the server checks membership on every request.' },
+      { title: 'Roles', desc: 'Owner, Admin, Member and Guest decide who can invite people, change settings and edit work. Guests can look and comment but not change things.' },
+      { title: 'Passwords & Sign-in', desc: 'Passwords are stored scrambled (hashed), never as plain text. Sign-in tokens expire, and repeated attempts are slowed down. Two-step sign-in is coming soon.' },
+      { title: 'Connection', desc: 'The live site is served over HTTPS, and browsers are told to always use HTTPS.' },
+      { title: 'Shared Files', desc: 'Uploaded files download instead of opening as web pages, so a harmful file cannot run inside RemoTeam.' },
+      { title: 'Your Data', desc: 'Read the Privacy Policy to see what is collected and why. You can remove your profile picture and edit your details at any time.' },
     ],
   },
   {
@@ -152,11 +149,10 @@ const DOC_SECTIONS = [
     title: 'Admin & Settings',
     icon: Settings,
     items: [
-      { title: 'Workspace Settings', desc: 'Workspace name, logo, default timezone, language, and notification preferences.' },
-      { title: 'User Management', desc: 'Invite, deactivate, and manage roles. Bulk operations and CSV import/export.' },
-      { title: 'Billing', desc: 'View and manage your subscription, payment method, and invoices. Upgrade, downgrade, or cancel anytime.' },
-      { title: 'Custom Branding', desc: 'Upload your logo, set brand colors, and customize the workspace appearance. Pro and Enterprise plans.' },
-      { title: 'Data Export', desc: 'Export all workspace data — messages, files, tasks, wiki pages — in standard formats. Available to workspace owners.' },
+      { title: 'Workspace Settings', desc: 'Change the workspace name, description and picture (a logo, a team photo or a class picture).' },
+      { title: 'Members & Roles', desc: 'Owners can invite people, change their roles and remove members who have left.' },
+      { title: 'Preferences', desc: 'Choose light or dark mode, your language (English, French or Kinyarwanda) and which notifications you get.' },
+      { title: 'Billing', desc: 'Paid plans are not on sale yet, so there is nothing to pay today.' },
     ],
   },
 ];

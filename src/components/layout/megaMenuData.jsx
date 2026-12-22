@@ -99,7 +99,7 @@ export const ENTERPRISE_MEGA = {
       ],
     },
   ],
-  featured: { title: 'Enterprise Security', desc: 'SOC 2 Type II, SSO, and fine-grained permissions for your team', link: '/settings', linkLabel: 'Learn more', image: '/dashboard-preview.png' },
+  featured: { title: 'Private by default', desc: 'Each workspace is private to its members, and four roles decide who can change what', link: '/security-info', linkLabel: 'Learn more', image: '/dashboard-preview.png' },
 }
 
 export const RESOURCES_MEGA = {

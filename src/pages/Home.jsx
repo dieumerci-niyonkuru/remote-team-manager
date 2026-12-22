@@ -20,21 +20,21 @@ const SHOWCASE_SECTIONS = [
   {
     eyebrow: 'Project Management',
     title: 'SHIP FASTER WITH AI-POWERED BOARDS',
-    desc: 'Kanban boards, sprint planning, and OKR tracking — all powered by AI that surfaces blockers before they slow you down. Assign tasks, track progress, and hit every deadline.',
+    desc: 'Kanban boards, work plans and goal tracking, with an AI assistant that can help you plan and spot what is overdue. Assign tasks, track progress, and hit every deadline.',
     color: '#1976D2',
     bg: 'linear-gradient(135deg, #0c4a6e 0%, #1976D2 50%, #2196F3 100%)',
     textColor: '#fff',
-    features: ['Drag & drop Kanban', 'Sprint velocity tracking', 'AI priority suggestions', 'Gantt charts & timelines'],
+    features: ['Drag & drop Kanban', 'Sprint velocity tracking', 'AI help with planning', 'Roadmap timeline'],
     mockup: 'projects',
   },
   {
     eyebrow: 'Real-time Communication',
     title: 'CHAT, CALL & COLLABORATE LIKE YOU\'RE IN THE SAME ROOM',
-    desc: 'Enterprise-grade messaging with threaded conversations, file sharing, and instant video calls. Screen share with one click. No more switching between apps.',
+    desc: 'Real-time messaging with threads, file sharing and link previews, plus video calls with screen sharing. No more switching between apps.',
     color: '#1565C0',
     bg: 'linear-gradient(135deg, #0D47A1 0%, #1565C0 50%, #1976D2 100%)',
     textColor: '#fff',
-    features: ['Threaded channels', 'HD video & screen share', 'Typing indicators', 'Saved messages & bookmarks'],
+    features: ['Threaded channels', 'Video calls & screen share', 'Typing indicators', 'Saved messages & bookmarks'],
     mockup: 'chat',
   },
   {
@@ -86,11 +86,14 @@ const VALUES_ROW = [
   { icon: ShieldCheck, title: 'Integrity', desc: 'We act with honesty and transparency.' },
 ];
 
+// Plain facts about the product, nothing invented: the sidebar's tools,
+// the roles a workspace member can have, the apps you can connect, and
+// what it costs to start.
 const STATS = [
-  { label: 'Built-in Tools', end: 120, suffix: '+' },
-  { label: 'Teams Worldwide', end: 500, suffix: '+' },
-  { label: 'Tasks Completed', end: 50, suffix: 'K+' },
-  { label: 'Uptime SLA', end: 99.9, suffix: '%' },
+  { label: 'Tools in one place', end: 47, suffix: '' },
+  { label: 'Workspace roles', end: 4, suffix: '' },
+  { label: 'Connected apps', end: 6, suffix: '' },
+  { label: 'To get started', end: 0, prefix: '$', suffix: '' },
 ];
 
 const PLATFORM_CAPABILITIES = [
@@ -124,24 +127,27 @@ const PLATFORM_CAPABILITIES = [
 ];
 
 
+// The same names and prices as the Pricing page.
 const PLANS = [
-  { name: 'Starter', price: '$0', period: '/mo', desc: 'For small teams getting started.', features: ['Up to 5 members', '3 Workspaces', 'Basic Chat & Tasks', 'Task Boards', '5 GB Storage'], cta: 'Get Started Free', popular: false },
-  { name: 'Pro', price: '$29', period: '/mo', desc: 'Everything growing teams need.', features: ['Unlimited members', 'Unlimited Workspaces', 'AI Task Intelligence', 'Advanced Analytics', 'Video Meetings', '100 GB Storage', 'Priority Support'], cta: 'Start Free Trial', popular: true },
-  { name: 'Enterprise', price: 'Custom', period: '', desc: 'Tailored security & scale.', features: ['SSO & SAML 2.0', 'Audit Logs', 'Custom Workflows', 'Unlimited Storage', 'SLA Guarantee', 'Dedicated CSM', 'On-premise Option'], cta: 'Contact Sales', popular: false },
+  { name: 'Free', price: '$0', period: '', popular: false },
+  { name: 'Pro', price: '$12', period: '/user/mo', popular: true },
+  { name: 'Enterprise', price: 'Custom', period: '', popular: false },
 ];
 
-const TESTIMONIALS = [
-  { quote: 'RemoTeam replaced 6 different tools for us. Our team is finally aligned across 12 time zones.', name: 'Sarah Jenkins', title: 'VP Engineering, Acme Corp', initials: 'SJ' },
-  { quote: 'The AI insights alone saved us 20 hours per sprint. Best investment we made this year.', name: 'David Chen', title: 'CTO, GlobalTech', initials: 'DC' },
-  { quote: 'My team refused to go back after the first week. The UX is leagues ahead of anything else.', name: 'Elena Rodriguez', title: 'Product Lead, Quantum', initials: 'ER' },
-  { quote: 'From hiring to payroll, everything lives in one place now. HR has never been this smooth.', name: 'James Mitchell', title: 'HR Director, NovaTech', initials: 'JM' },
+// What teams use RemoTeam for. These describe the product, not customers:
+// there are no quotes, names or star ratings from people who never said them.
+const USE_CASES = [
+  { icon: MessageSquare, title: 'Daily teamwork', desc: 'Channels, direct messages, shared files and video calls keep a remote team talking in one place.', to: '/chat', cta: 'Open Chat' },
+  { icon: Kanban, title: 'Projects and deadlines', desc: 'Boards, tasks, work plans and a deadlines view show who is doing what, and by when.', to: '/projects', cta: 'Open Projects' },
+  { icon: UserCheck, title: 'People and hiring', desc: 'Employee records, time off, job posts and AI candidate screening. A person always makes the final decision.', to: '/hr', cta: 'Open Employees' },
+  { icon: FileText, title: 'Clients and money', desc: 'Invoices, expenses, contracts and a help desk for the work you do for clients.', to: '/invoices', cta: 'Open Invoices' },
 ];
 
 const FAQ = [
-  { q: 'Is RemoTeam free to use?', a: 'Yes — the Starter plan is free forever for teams up to 5 members. No credit card required. Upgrade anytime.' },
-  { q: 'Can I migrate from other tools?', a: 'Absolutely. We support one-click imports from Jira, Asana, Trello, Slack, and more. Our team can help with custom migrations.' },
-  { q: 'Is my data secure?', a: 'AES-256 encryption at rest, TLS 1.3 in transit, SOC 2 Type II compliant. Your workspace data is always yours.' },
-  { q: 'How many features are included?', a: 'All 120+ features are available across plans. Pro and Enterprise unlock advanced analytics, AI, and priority support.' },
+  { q: 'Is RemoTeam free to use?', a: 'Yes. You can create a workspace, invite your team and use every tool for free, with no card needed. Paid plans are not on sale yet.' },
+  { q: 'Can I bring work over from other tools?', a: 'There is no automatic import yet. You can start from a ready-made template, invite people by email or with a join link, and connect Slack, GitHub, Notion or Google Drive from Connected Apps.' },
+  { q: 'Is my data secure?', a: 'Each workspace is private to its members, and roles (Owner, Admin, Member and Guest) decide who can change what. Passwords are stored scrambled, never as plain text, and the site runs over HTTPS. Two-step sign-in is coming soon.' },
+  { q: 'How many tools are included?', a: 'There are 47 tools in the sidebar, grouped into areas such as Communication, People, HR and Hiring, Finance, Knowledge, and Clients and Support. Every workspace can use all of them today.' },
 ];
 
 /* ═══════════════════════ HOOKS ═══════════════════════ */
@@ -434,7 +440,7 @@ function MockupCard({ type, color }) {
         {type === 'analytics' && (
           <>
             <div className="mockup-stats-row">
-              {[{ n: '99.98%', l: 'Uptime', c: '#2196F3' }, { n: '145ms', l: 'Response', c: color }, { n: '94%', l: 'SLA Met', c: '#1565C0' }].map(s => (
+              {[{ n: '12', l: 'Open tasks', c: '#2196F3' }, { n: '3', l: 'Due today', c: color }, { n: '86%', l: 'On track', c: '#1565C0' }].map(s => (
                 <div key={s.l} className="mockup-stat">
                   <div style={{ fontSize: 16, fontWeight: 800, color: s.c }}>{s.n}</div>
                   <div className="mockup-stat-label">{s.l}</div>
@@ -465,7 +471,7 @@ function StatItem({ stat }) {
   const { count, ref } = useCountUp(stat.end);
   return (
     <div ref={ref} className="stat-item">
-      <p className="stat-number">{count}{stat.suffix}</p>
+      <p className="stat-number">{stat.prefix}{count}{stat.suffix}</p>
       <p className="stat-label">{stat.label}</p>
     </div>
   );
@@ -488,14 +494,14 @@ const TOUR_SCENES = [
   {
     id: 'intro',
     title: 'Welcome to RemoTeam',
-    subtitle: '120+ tools. One platform. Zero switching.',
+    subtitle: '47 tools. One platform. Less switching.',
     color: '#1976D2',
     render: () => (
       <div className="tour-intro">
         <img src="/remoteteam-logo.png" alt="RemoTeam" className="tour-logo-anim" />
         <div className="tour-intro-text">
           <div className="tour-intro-headline">Your Entire Team,<br/>One <span style={{ color: '#1976D2' }}>Platform</span></div>
-          <div className="tour-intro-sub">Projects · Chat · HR · Payroll · Analytics · 115 more</div>
+          <div className="tour-intro-sub">Projects · Chat · HR · Payroll · Analytics · 42 more</div>
         </div>
       </div>
     ),
@@ -637,7 +643,7 @@ const TOUR_SCENES = [
   },
   {
     id: 'tools',
-    title: '120+ Built-in Tools',
+    title: '47 Built-in Tools',
     subtitle: 'Everything your team needs. No more app switching.',
     color: '#42A5F5',
     render: () => (
@@ -771,14 +777,14 @@ export default function Home() {
         <div className="hero-content">
           <div className="hero-badge">
             <span className="hero-badge-dot" />
-            <span>120+ built-in tools — free to start</span>
+            <span>47 built-in tools — free to start</span>
           </div>
           <h1 className="hero-h1">
             Your Entire Team,<br className="hero-br" /> One{' '}
             <span className="hero-gradient-text">Platform</span>
           </h1>
           <p className="hero-sub">
-            Projects, chat, HR, payroll, analytics, and 115 more tools — unified in one intelligent workspace.
+            Projects, chat, HR, payroll, analytics and 42 more tools, together in one workspace.
             Built for teams that move fast across any distance.
           </p>
           <div className="hero-actions">
@@ -786,7 +792,7 @@ export default function Home() {
               Start Free <ArrowRight size={16} />
             </button>
           </div>
-          <p className="hero-footnote">Free forever for teams up to 5. No credit card.</p>
+          <p className="hero-footnote">Free to start. No card needed.</p>
         </div>
 
         <div className="hero-preview">
@@ -877,20 +883,16 @@ export default function Home() {
       {/* ═══ TESTIMONIALS ═══ */}
       <section className="testimonials-section">
         <div className="section-container">
-          <h2 className="values-heading"><span className="values-dash" />Loved by teams worldwide<span className="values-dash" /></h2>
+          <h2 className="values-heading"><span className="values-dash" />What teams use RemoTeam for<span className="values-dash" /></h2>
+          <p className="section-subtitle">One workspace for the everyday work of a remote team.</p>
           <div className="testimonials-grid">
-            {TESTIMONIALS.map(t => (
-              <div key={t.name} className="testimonial-card">
-                <div className="testimonial-stars">{[...Array(5)].map((_, i) => <Star key={i} size={14} fill="#f59e0b" color="#f59e0b" />)}</div>
-                <p className="testimonial-quote">"{t.quote}"</p>
-                <div className="testimonial-author">
-                  <div className="testimonial-avatar">{t.initials}</div>
-                  <div>
-                    <div className="testimonial-name">{t.name.split(',')[0]}</div>
-                    <div className="testimonial-role">{t.title}</div>
-                  </div>
-                </div>
-              </div>
+            {USE_CASES.map(u => (
+              <Link key={u.title} to={u.to} className="usecase-card" data-usecase>
+                <div className="usecase-icon"><u.icon size={20} /></div>
+                <h3 className="usecase-title">{u.title}</h3>
+                <p className="usecase-desc">{u.desc}</p>
+                <span className="usecase-link">{u.cta} <ArrowRight size={13} /></span>
+              </Link>
             ))}
           </div>
         </div>
@@ -911,9 +913,9 @@ export default function Home() {
           <h2 className="values-heading"><span className="values-dash" />Get started in 3 steps<span className="values-dash" /></h2>
           <div className="hiw-grid">
             {[
-              { step: '01', title: 'Create Your Workspace', desc: 'Sign up free in 30 seconds. Invite your team via email or shareable link. No credit card required.', icon: Rocket },
-              { step: '02', title: 'Bring Your Tools Together', desc: 'Set up projects, channels, and workflows. Import from Jira, Slack, Trello, or start fresh with 120+ built-in tools.', icon: Layers },
-              { step: '03', title: 'Ship Faster Together', desc: 'Track tasks on Kanban boards, chat in real time, run standups, review code — all from one platform.', icon: TrendingUp },
+              { step: '01', title: 'Create Your Workspace', desc: 'Sign up free in a minute. Invite your team by email or with a join link. No card needed.', icon: Rocket },
+              { step: '02', title: 'Set Up Your Work', desc: 'Start from a template or from scratch: projects, channels and work plans, with 47 built-in tools.', icon: Layers },
+              { step: '03', title: 'Work Together', desc: 'Track tasks on boards, chat in real time, meet on video and keep notes, all in one place.', icon: TrendingUp },
             ].map(item => (
               <div key={item.step} className="hiw-card">
                 <div className="hiw-step">{item.step}</div>
@@ -930,11 +932,11 @@ export default function Home() {
       <section className="pricing-section">
         <div className="section-container">
           <h2 className="values-heading"><span className="values-dash" />Start free, scale as you grow<span className="values-dash" /></h2>
-          <p className="section-subtitle">Simple, transparent pricing — from free for small teams to custom plans at scale.</p>
+          <p className="section-subtitle">Free to use today. Paid plans are not on sale yet; these are the prices we plan to charge.</p>
           <div className="pricing-teaser-row">
             {PLANS.map(p => (
               <div key={p.name} className={`pricing-teaser-chip ${p.popular ? 'popular' : ''}`}>
-                {p.popular && <div className="pricing-badge">Most Popular</div>}
+                {p.popular && <div className="pricing-badge">Best for growing teams</div>}
                 <span className="pricing-teaser-name">{p.name}</span>
                 <span className="pricing-teaser-price">{p.price}{p.period && <small>{p.period}</small>}</span>
               </div>
@@ -961,7 +963,7 @@ export default function Home() {
         <div className="final-cta-bg" aria-hidden="true" />
         <div className="final-cta-content">
           <h2>Ready to transform how your team works?</h2>
-          <p>Join 500+ teams already using RemoTeam. Free forever for small teams.</p>
+          <p>Create a workspace and invite your team. It's free to start.</p>
           <div className="final-cta-actions">
             <button onClick={() => navigate('/register')} className="final-cta-btn-primary">Get Started Free <ArrowRight size={14} /></button>
             <button onClick={() => navigate('/login')} className="final-cta-btn-outline">Sign In</button>
@@ -1172,6 +1174,12 @@ export default function Home() {
         .testimonial-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #1976D2, #2196F3); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #fff; flex-shrink: 0; }
         .testimonial-name { font-size: 13px; font-weight: 700; color: var(--text); }
         .testimonial-role { font-size: 11px; color: var(--text3); }
+        .usecase-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: clamp(20px,3vw,24px); display: flex; flex-direction: column; gap: 10px; text-align: left; text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
+        .usecase-card:hover, .usecase-card:focus-visible { border-color: #42A5F5; transform: translateY(-2px); }
+        .usecase-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(25,118,210,0.1); color: #1976D2; display: flex; align-items: center; justify-content: center; }
+        .usecase-title { font-size: 16px; font-weight: 800; color: var(--text); margin: 0; }
+        .usecase-desc { font-size: 13.5px; line-height: 1.65; color: var(--text2); margin: 0; flex: 1; }
+        .usecase-link { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: #1976D2; }
 
         /* ── PRODUCT TOUR ── */
         .video-section { padding: clamp(60px,10vw,100px) clamp(16px,4vw,24px); background: var(--bg2); }

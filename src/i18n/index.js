@@ -1,5 +1,5 @@
 /**
- * i18n utilities for RemoteTeam Manager.
+ * i18n utilities for RemoTeam.
  *
  * Usage:
  *   import { useT, t } from '../i18n';

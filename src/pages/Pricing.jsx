@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom';
 import { Check, ArrowRight, Shield, Users, Zap, Globe, Sparkles, Award, HelpCircle } from 'lucide-react';
 import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
 
+// Paid plans are not on sale yet: there is no billing in RemoTeam, and every
+// workspace can use every tool for free. The plans below are the prices we
+// plan to charge. Keep the lists honest: only name features that exist.
 const PLANS = [
   {
     name: 'Free',
@@ -12,13 +15,13 @@ const PLANS = [
     features: [
       'Up to 10 team members',
       'Unlimited projects & tasks',
-      'Team chat with channels & DMs',
+      'Team chat with channels & direct messages',
       '5 GB file storage',
       'Basic analytics & reports',
-      'Calendar & scheduling',
+      'Calendar & deadlines',
       'Wiki & knowledge base',
-      'Mobile-responsive access',
-      'Community support',
+      'Works on phones and computers',
+      'Email support',
     ],
     cta: 'Get Started Free',
     ctaLink: '/register',
@@ -27,47 +30,39 @@ const PLANS = [
     name: 'Pro',
     price: '$12',
     period: 'per user / month',
-    desc: 'For growing teams that need advanced tools and integrations.',
+    desc: 'For growing teams that need more tools and connected apps.',
     highlight: true,
-    badge: 'Most Popular',
+    badge: 'Best for growing teams',
     features: [
       'Everything in Free, plus:',
       'Unlimited team members',
       '100 GB file storage',
-      'HD video meetings & recording',
-      'AI Assistant with smart insights',
-      'Workflow automation builder',
-      'Time tracking & timesheets',
-      'OKR & goal tracking',
-      'Advanced analytics & dashboards',
-      '50+ integrations (Slack, Google, GitHub)',
+      'Video calls with screen sharing',
+      'RemoTeam AI assistant',
+      'Automations & workflows',
+      'Time tracking',
+      'Goals & key results',
+      'Advanced analytics',
+      'Connected apps: Slack, GitHub, Notion, Google Drive, email & webhooks',
       'Priority email support',
-      'Custom branding',
     ],
-    cta: 'Start 14-Day Free Trial',
+    cta: 'Start Free',
     ctaLink: '/register',
   },
   {
     name: 'Enterprise',
     price: 'Custom',
     period: 'tailored to your team',
-    desc: 'For large organizations needing enterprise security and scale.',
+    desc: 'For larger organizations that want help getting set up.',
     highlight: false,
     features: [
       'Everything in Pro, plus:',
       'Unlimited storage',
-      'SSO (SAML 2.0 & OAuth 2.0)',
-      'Advanced role-based access control',
-      'Audit logs & compliance tools',
-      'SLA monitoring & guarantees',
-      'Dedicated account manager',
-      'Custom onboarding & training',
-      'API access & custom integrations',
-      '99.99% uptime SLA',
-      '24/7 priority support',
-      'Data residency options',
+      'Help setting up and training your team',
+      'Help connecting RemoTeam to your other tools',
+      'Priority support',
     ],
-    cta: 'Contact Sales',
+    cta: 'Contact Us',
     ctaLink: 'mailto:dieumercin21@gmail.com',
   },
 ];
@@ -77,26 +72,22 @@ const COMPARISON = [
   { feature: 'Projects & tasks', free: 'Unlimited', pro: 'Unlimited', enterprise: 'Unlimited' },
   { feature: 'File storage', free: '5 GB', pro: '100 GB', enterprise: 'Unlimited' },
   { feature: 'Team chat', free: true, pro: true, enterprise: true },
-  { feature: 'Video meetings', free: '1:1 only', pro: 'Up to 100', enterprise: 'Up to 500' },
-  { feature: 'AI Assistant', free: false, pro: true, enterprise: true },
+  { feature: 'Video calls', free: 'One-to-one', pro: 'Small groups', enterprise: 'Small groups' },
+  { feature: 'AI assistant', free: false, pro: true, enterprise: true },
   { feature: 'Automations', free: false, pro: true, enterprise: true },
   { feature: 'Time tracking', free: false, pro: true, enterprise: true },
-  { feature: 'Integrations', free: '5 basic', pro: '50+', enterprise: 'Unlimited + API' },
-  { feature: 'Analytics', free: 'Basic', pro: 'Advanced', enterprise: 'Custom dashboards' },
-  { feature: 'SSO & SAML', free: false, pro: false, enterprise: true },
-  { feature: 'Audit logs', free: false, pro: false, enterprise: true },
-  { feature: 'Support', free: 'Community', pro: 'Priority email', enterprise: '24/7 dedicated' },
-  { feature: 'SLA guarantee', free: false, pro: '99.9%', enterprise: '99.99%' },
-  { feature: 'Custom branding', free: false, pro: true, enterprise: true },
+  { feature: 'Connected apps', free: 'Email & webhooks', pro: 'All 6', enterprise: 'All 6, plus setup help' },
+  { feature: 'Analytics', free: 'Basic', pro: 'Advanced', enterprise: 'Advanced' },
+  { feature: 'Support', free: 'Email', pro: 'Priority email', enterprise: 'Priority, plus setup help' },
 ];
 
 const FAQ = [
-  { q: 'Can I switch plans anytime?', a: 'Yes. Upgrade or downgrade at any time. When upgrading, you get immediate access to new features. When downgrading, you keep your current plan until the end of the billing period.' },
-  { q: 'Is there a free trial for paid plans?', a: 'Yes! Both Pro and Enterprise plans include a 14-day free trial with full access to all features. No credit card required to start.' },
-  { q: 'What payment methods do you accept?', a: 'We accept all major credit cards (Visa, Mastercard, Amex) via Stripe. Enterprise customers can also pay via bank transfer or purchase order.' },
-  { q: 'Do you offer discounts for annual billing?', a: 'Yes. Annual plans are 20% cheaper than monthly billing. That means Pro is just $9.60/user/month when billed annually.' },
-  { q: 'What happens when my trial ends?', a: 'You\'ll be automatically moved to the Free plan — no charge. All your data stays safe. Upgrade whenever you\'re ready.' },
-  { q: 'Do nonprofits or startups get special pricing?', a: 'Yes! We offer 50% off for nonprofits and qualifying early-stage startups. Contact us at dieumercin21@gmail.com to apply.' },
+  { q: 'Can I use RemoTeam for free?', a: 'Yes. Create a workspace, invite your team and use every tool. No card is needed.' },
+  { q: 'When do paid plans start?', a: 'Paid plans are not on sale yet, so nobody is charged today. The prices on this page are what we plan to charge later.' },
+  { q: 'How do I pay?', a: 'There is nothing to pay yet, and RemoTeam never asks for card details.' },
+  { q: 'Do schools, nonprofits or startups get special pricing?', a: 'Paid plans are not on sale yet. For questions about pricing for your organization, write to dieumercin21@gmail.com.' },
+  { q: 'Can I change plans later?', a: 'Yes. When paid plans start, you will be able to move between plans at any time.' },
+  { q: 'Is my data safe?', a: 'Each workspace is private to its members, and roles decide who can change what. See the Security & Privacy section of the docs for details.' },
 ];
 
 export default function Pricing() {
@@ -113,7 +104,11 @@ export default function Pricing() {
         <div className="pr-hero-content">
           <div className="fp-eyebrow" style={{ justifyContent: 'center' }}>The Right Plan for Every Team</div>
           <h1 className="pr-hero-title">Flexible plans. <span className="pr-gradient-text">Powerful collaboration.</span></h1>
-          <p className="pr-hero-sub">Whether you're just getting started or managing a growing organization, RemoteTeam gives you the tools to collaborate, manage projects, and achieve more — with pricing that works for you.</p>
+          <p className="pr-hero-sub">Whether you're just getting started or managing a growing organization, RemoTeam gives you the tools to collaborate, manage projects, and achieve more — with pricing that works for you.</p>
+          <p className="pr-note" data-pricing-note role="note">
+            <Sparkles size={15} aria-hidden="true" />
+            Paid plans are not on sale yet. Every workspace can use every tool for free today; the prices below are what we plan to charge.
+          </p>
         </div>
       </section>
 
@@ -204,7 +199,7 @@ export default function Pricing() {
         <div className="pr-bottom-inner">
           <Award size={36} className="pr-bottom-icon" />
           <h2>Start building with RemoTeam today</h2>
-          <p>Free forever for small teams. No credit card required.</p>
+          <p>Free to start. No card needed.</p>
           <div className="pr-cta-row">
             <Link to="/register" className="pr-cta-primary">Open RemoTeam — It's Free <ArrowRight size={16} /></Link>
           </div>
@@ -228,6 +223,8 @@ const prStyles = `
   .pr-hero-title { font-size: clamp(28px,4.2vw,42px); font-weight: 800; letter-spacing: -0.02em; color: var(--text); margin: 0 0 14px; line-height: 1.15; }
   .pr-gradient-text { color: #1565C0; }
   .pr-hero-sub { font-size: clamp(15px,1.5vw,17px); color: var(--text2); line-height: 1.7; margin: 0; }
+  .pr-note { display: inline-flex; align-items: flex-start; gap: 8px; margin: 20px auto 0; padding: 10px 16px; max-width: 640px; border-radius: 10px; border: 1px solid rgba(25,118,210,0.35); background: rgba(25,118,210,0.08); color: var(--text); font-size: 14px; line-height: 1.55; text-align: left; }
+  .pr-note svg { color: #1976D2; flex-shrink: 0; margin-top: 2px; }
 
   .pr-plans { padding: clamp(40px,6vh,72px) clamp(16px,4vw,24px); }
   .pr-plans-inner { max-width: 100%; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }

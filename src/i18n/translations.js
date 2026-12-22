@@ -1,5 +1,5 @@
 /**
- * RemoteTeam Manager — Translation Dictionary
+ * RemoTeam — Translation Dictionary
  * Languages: English (en), French (fr), Kinyarwanda (rw)
  *
  * Usage:
@@ -260,9 +260,9 @@ const translations = {
     rw: 'Itumanaho rikunzwe',
   },
   'nav.about_remoteteam': {
-    en: 'About RemoteTeam',
-    fr: 'À propos de RemoteTeam',
-    rw: 'Ibyerekeye RemoteTeam',
+    en: 'About RemoTeam',
+    fr: 'À propos de RemoTeam',
+    rw: 'Ibyerekeye RemoTeam',
   },
 
   // ─── Dashboard ─────────────────────────────────────────────
