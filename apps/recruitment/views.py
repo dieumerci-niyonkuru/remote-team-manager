@@ -10,7 +10,7 @@ import re
 import requests
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Min, Q
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -780,6 +780,7 @@ def candidate_row(c):
             'flags': len(c.risk_flags or []), 'documents': getattr(c, 'n_docs', None),
             'highest_level': (c.corrections or {}).get('highest_level') or (c.claims or {}).get('highest_level'),
             'years_experience': (c.corrections or {}).get('years_experience', (c.claims or {}).get('years_experience')),
+            'next_interview': c.next_interview.isoformat() if getattr(c, 'next_interview', None) else None,
             'updated_at': c.updated_at.isoformat()}
 
 
@@ -788,7 +789,10 @@ class CandidateListView(APIView):
 
     def get(self, request, pk):
         v = get_vacancy(request, pk)
-        qs = v.candidates.annotate(n_docs=Count('documents'))
+        qs = v.candidates.annotate(
+            n_docs=Count('documents', distinct=True),
+            next_interview=Min('interviews__starts_at', filter=Q(interviews__status='scheduled',
+                                                                 interviews__starts_at__gte=timezone.now())))
         p = request.query_params
         if p.get('stage'):
             qs = qs.filter(stage=p['stage'])
@@ -868,6 +872,7 @@ class CandidateView(APIView):
     permission_classes = AUTH
 
     def get(self, request, pk):
+        from .interviews import choices_row, interviews_of  # it builds on this module
         c = get_candidate(request, pk)
         role = access.role_in(request.user, c.workspace)
         row = candidate_row(c)
@@ -907,6 +912,8 @@ class CandidateView(APIView):
                       for n in c.notes.select_related('author')],
             'events': [event_row(e) for e in c.events.select_related('actor', 'candidate')[:50]],
             'others': list(c.vacancy.candidates.exclude(pk=c.pk).values('id', 'name')[:500]),
+            'interviews': interviews_of(c, request.user),
+            'interviewer_choices': choices_row(c.workspace) if role in access.CAN['schedule'] else [],
             'my_role': role, 'can': can_map(role),
         })
         return Response({'data': row})

@@ -326,6 +326,38 @@ class CandidateNote(models.Model):
         ordering = ['-created_at']
 
 
+class Interview(models.Model):
+    """A booked interview and, once it has taken place, what the interviewers
+    found. Their rating informs the hiring decision; it never makes it."""
+    STATUS = (
+        ('scheduled', 'Scheduled'),
+        ('done', 'Held'),
+        ('no_show', 'Candidate did not come'),
+        ('cancelled', 'Cancelled'),
+    )
+    MODES = (('video', 'Video call'), ('phone', 'Phone call'), ('in_person', 'In person'))
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name='interviews')
+    candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE, related_name='interviews')
+    title = models.CharField(max_length=120, default='Interview')  # "Phone screen", "Technical interview"
+    starts_at = models.DateTimeField()
+    duration = models.PositiveSmallIntegerField(default=45)  # minutes
+    mode = models.CharField(max_length=12, choices=MODES, default='video')
+    place = models.CharField(max_length=300, blank=True, default='')  # a meeting link, a phone number or an address
+    interviewers = models.ManyToManyField(User, blank=True, related_name='recruitment_interviews')
+    status = models.CharField(max_length=12, choices=STATUS, default='scheduled')
+    rating = models.PositiveSmallIntegerField(null=True, blank=True)  # 1 to 5, the interviewers' overall view
+    feedback = models.TextField(blank=True, default='')
+    feedback_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    feedback_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['starts_at', 'id']
+        indexes = [models.Index(fields=['workspace', 'status', 'starts_at'], name='interview_ws_idx')]
+
+
 class RecruitmentEvent(models.Model):
     """Who did what, when: imports, assessments, stage changes, decisions,
     verification results, corrections and downloads."""

@@ -23,6 +23,7 @@ class Notification(models.Model):
         ('time_off', 'Time off'),
         ('time', 'Time tracking'),
         ('game', 'Game Room'),
+        ('hiring', 'Hiring'),
     )
 
     recipient = models.ForeignKey(

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import intake
+from . import intake, interviews
 from . import views as v
 
 urlpatterns = [
@@ -35,6 +35,9 @@ urlpatterns = [
     path('recruitment/candidates/<int:pk>/explain/', v.ExplainView.as_view()),
     path('recruitment/candidates/<int:pk>/reviews/', v.ReviewView.as_view()),
     path('recruitment/candidates/<int:pk>/interview-questions/', v.InterviewQuestionsView.as_view()),
+    path('recruitment/candidates/<int:pk>/interviews/', interviews.CandidateInterviewsView.as_view()),
+    path('recruitment/interviews/', interviews.InterviewListView.as_view()),
+    path('recruitment/interviews/<int:pk>/', interviews.InterviewView.as_view()),
     path('recruitment/candidates/<int:pk>/verifications/', v.VerificationCreateView.as_view()),
     path('recruitment/verifications/<int:pk>/', v.VerificationView.as_view()),
     path('recruitment/documents/<int:pk>/download/', v.DocumentDownloadView.as_view()),

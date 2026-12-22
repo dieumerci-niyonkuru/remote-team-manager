@@ -12,6 +12,8 @@ import io
 import json
 import os
 import zipfile
+from datetime import timedelta
+from zoneinfo import ZoneInfo
 from unittest import mock
 
 from types import SimpleNamespace
@@ -19,10 +21,13 @@ from types import SimpleNamespace
 import pytest
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
+from apps.events.models import CalendarEvent
 from apps.hr.models import JobPosting
+from apps.notifications.models import Notification
 from apps.recruitment.extract import highest_level
 from apps.recruitment.models import Candidate, CandidateDocument, HiringTeamMember, RecruitmentEvent, Vacancy
 from apps.workspaces.models import Workspace, WorkspaceMember
@@ -762,3 +767,92 @@ class TestRecruitment:
         owner.post(url, {'apply_url': f'https://app.example/apply/{new}'}, format='json')
         owner.delete(f'/api/recruitment/vacancies/{vid}/')
         assert not JobPosting.objects.exists()
+
+    # ─── Interviews ──────────────────────────────────────────────────────
+
+    def test_interviews_are_booked_with_the_hiring_team_and_their_feedback_is_kept(self):
+        vid = self.vacancy()
+        self.run_upload(vid, recruitment_zip())
+        HiringTeamMember.objects.create(workspace=self.ws, user=self.dev, role='panel')
+        member = make_user('member')
+        WorkspaceMember.objects.create(workspace=self.ws, user=member, role='developer')
+        owner, recruiter, panel = self.client_for(self.owner), self.client_for(self.recruiter), self.client_for(self.dev)
+        alice = Candidate.objects.get(email='alice.uwase@mail.com')
+        url = f'/api/recruitment/candidates/{alice.id}/interviews/'
+        soon = (timezone.now() + timedelta(days=2)).replace(microsecond=0)
+        booking = {'title': 'Technical interview', 'starts_at': soon.isoformat(), 'duration': 60, 'mode': 'video',
+                   'place': 'https://meet.example.com/abc', 'interviewers': [self.dev.id, self.recruiter.id], 'tz': 'Africa/Kigali'}
+
+        # HR managers and recruiters book; interviewers come from the hiring team, who may see candidates.
+        assert panel.post(url, booking, format='json').status_code == 403
+        res = recruiter.post(url, dict(booking, interviewers=[member.id]), format='json')
+        assert res.status_code == 400 and 'hiring team' in res.json()['detail']
+        assert recruiter.post(url, dict(booking, interviewers=[]), format='json').status_code == 400
+        assert recruiter.post(url, dict(booking, starts_at='next week'), format='json').status_code == 400
+        res = recruiter.post(url, booking, format='json')
+        assert res.status_code == 201, res.content
+        interview = res.json()['data']
+        assert [p['name'] for p in interview['interviewers']] == ['Dev Tester', 'Recruiter Tester']
+        assert interview['status'] == 'scheduled' and interview['duration'] == 60
+        alice.refresh_from_db()
+        assert alice.stage == 'interview'
+        local = timezone.localtime(soon, ZoneInfo('Africa/Kigali')).strftime('%H:%M')
+        assert f'{local} CAT, video call, with Dev Tester and Recruiter Tester' in alice.events.get(action='interview').detail
+
+        # Interviewers are told privately (not the person who booked it), and the workspace calendar,
+        # which every member sees, shows nothing.
+        told = Notification.objects.get(recipient=self.dev, category='hiring')
+        assert told.verb == 'added you to an interview with Alice Uwase' and told.deep_link == f'/recruitment/candidates/{alice.id}'
+        assert not Notification.objects.filter(recipient__in=[self.recruiter, self.owner, member], category='hiring').exists()
+        assert not CalendarEvent.objects.exists()
+
+        page = owner.get(f'/api/recruitment/candidates/{alice.id}/').json()['data']
+        assert [i['title'] for i in page['interviews']] == ['Technical interview']
+        assert {p['id'] for p in page['interviewer_choices']} == {self.owner.id, self.recruiter.id, self.verifier.id, self.dev.id}
+        assert panel.get(f'/api/recruitment/candidates/{alice.id}/').json()['data']['interviewer_choices'] == []
+        listed = {c['id']: c for c in owner.get(f'/api/recruitment/vacancies/{vid}/candidates/').json()['data']}
+        assert listed[alice.id]['next_interview'] and listed[alice.id]['documents'] == 2
+
+        res = panel.get('/api/recruitment/interviews/', {'workspace': self.ws.id})
+        assert [(i['candidate_name'], i['vacancy_title'], i['mine']) for i in res.json()['data']['upcoming']] == [
+            ('Alice Uwase', 'Software Engineer', True)]
+        assert self.client_for(member).get('/api/recruitment/interviews/', {'workspace': self.ws.id}).status_code == 403
+        assert self.client_for(self.outsider).get('/api/recruitment/interviews/', {'workspace': self.ws.id}).status_code == 404
+
+        # A new time and a changed panel: everyone affected is told.
+        iurl = f'/api/recruitment/interviews/{interview["id"]}/'
+        res = owner.patch(iurl, {'starts_at': (soon + timedelta(hours=3)).isoformat(), 'interviewers': [self.dev.id, self.verifier.id]},
+                          format='json')
+        assert res.status_code == 200, res.content
+        assert Notification.objects.filter(recipient=self.dev, category='hiring', verb__startswith='changed the time').exists()
+        assert Notification.objects.filter(recipient=self.verifier, category='hiring', verb__startswith='added you').exists()
+        assert Notification.objects.filter(recipient=self.recruiter, category='hiring', verb__startswith='took you off').exists()
+
+        # Feedback: from this interview's interviewers or HR, with words; the rating moves nobody.
+        HiringTeamMember.objects.create(workspace=self.ws, user=member, role='panel')
+        assert self.client_for(member).patch(iurl, {'action': 'feedback', 'status': 'done', 'feedback': 'Clear answers on Django.'},
+                                             format='json').status_code == 403
+        assert panel.patch(iurl, {'action': 'feedback', 'status': 'done', 'feedback': 'Good'}, format='json').status_code == 400
+        assert panel.patch(iurl, {'action': 'feedback', 'status': 'done', 'rating': 6, 'feedback': 'Clear answers on Django.'},
+                           format='json').status_code == 400
+        res = panel.patch(iurl, {'action': 'feedback', 'status': 'done', 'rating': 4, 'feedback': 'Clear answers on Django.'}, format='json')
+        assert res.status_code == 200, res.content
+        held = res.json()['data']
+        assert (held['status'], held['rating'], held['feedback_by']) == ('done', 4, 'Dev Tester')
+        alice.refresh_from_db()
+        assert alice.stage == 'interview'
+        assert list(alice.events.filter(action='interview').order_by('id').values_list('detail', flat=True))[2] == \
+            'Interview held: Technical interview. Rating 4 out of 5. Clear answers on Django.'
+        assert owner.patch(iurl, {'action': 'cancel'}, format='json').status_code == 400  # it already took place
+
+        res = owner.post(url, dict(booking, title='Final interview', interviewers=[self.dev.id]), format='json')
+        second = f'/api/recruitment/interviews/{res.json()["data"]["id"]}/'
+        res = recruiter.patch(second, {'action': 'cancel', 'reason': 'The candidate asked to move it'}, format='json')
+        assert res.json()['data']['status'] == 'cancelled'
+        assert Notification.objects.filter(recipient=self.dev, category='hiring', verb__startswith='cancelled').exists()
+        assert panel.patch(second, {'action': 'feedback', 'status': 'no_show'}, format='json').status_code == 400
+
+        bob = Candidate.objects.get(email='bob@mail.com')
+        owner.post(f'/api/recruitment/candidates/{bob.id}/stage/', {'stage': 'rejected', 'reason': 'Missing the degree we need'},
+                   format='json')
+        assert owner.post(f'/api/recruitment/candidates/{bob.id}/interviews/', booking, format='json').status_code == 400

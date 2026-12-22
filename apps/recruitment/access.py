@@ -19,6 +19,7 @@ CAN = {
     'import': {'hr_manager', 'recruiter'},
     'edit_candidate': {'hr_manager', 'recruiter'},
     'move': {'hr_manager', 'recruiter'},
+    'schedule': {'hr_manager', 'recruiter'},  # book, change and cancel interviews
     'decide': {'hr_manager'},          # selected and hired
     'verify': {'hr_manager', 'verifier'},
     'vacancy': {'hr_manager'},         # vacancies, criteria (and approving them), forms, channels
@@ -31,6 +32,7 @@ DENIED = {
     'import': 'Only HR managers and recruiters can add candidates.',
     'edit_candidate': 'Only HR managers and recruiters can correct candidate details.',
     'move': 'Only HR managers and recruiters can move candidates.',
+    'schedule': 'Only HR managers and recruiters can book or change interviews.',
     'decide': 'Only an HR manager can select or hire a candidate.',
     'verify': 'Only HR managers and verification officers can record verification results.',
     'vacancy': 'Only HR managers can create or change vacancies and their criteria.',
