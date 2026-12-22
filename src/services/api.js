@@ -130,20 +130,38 @@ export const task = {
   logTime: (wid, pid, id, d) => api.post(`/tasks/${id}/timelogs/`, d),
 };
 
+// Chat: channels and direct messages in a workspace. Messages come a page at
+// a time (newest page first, each page oldest first); live changes arrive over
+// /ws/chat/<room id>/.
 export const chat = {
-  channels: () => api.get('/channels/'),
+  channels: wid => api.get('/channels/', { params: { workspace: wid } }),
+  browse: wid => api.get('/channels/', { params: { workspace: wid, all: true } }),
   createChannel: d => api.post('/channels/', d),
+  starterChannels: wid => api.post('/channels/starter/', { workspace: wid }),
+  updateChannel: (id, d) => api.patch(`/channels/${id}/`, d),
+  archiveChannel: id => api.post(`/channels/${id}/archive/`),
+  unarchiveChannel: id => api.post(`/channels/${id}/unarchive/`),
+  files: (id, type) => api.get(`/channels/${id}/files/`, { params: type ? { type } : {} }),
+  links: id => api.get(`/channels/${id}/links/`),
+  // Files, links or pins from every conversation you're in: kind is files, links or pins.
+  shared: (wid, kind, params = {}) => api.get('/messages/shared/', { params: { workspace: wid, kind, ...params } }),
+  forward: (msgId, roomId, comment) => api.post(`/messages/${msgId}/forward/`, { room: roomId, comment }),
+  markUnread: (channelId, messageId) => api.post(`/channels/${channelId}/unread/`, { message_id: messageId }),
+  deleteChannel: id => api.delete(`/channels/${id}/`),
   joinChannel: id => api.post(`/channels/${id}/join/`),
   leaveChannel: id => api.post(`/channels/${id}/leave/`),
+  addPeople: (id, userIds) => api.post(`/channels/${id}/add/`, { user_ids: userIds }),
   messages: params => api.get('/messages/', { params }),
   sendMessage: d => api.post('/messages/', d),
-  dms: () => api.get('/direct-messages/'),
+  dms: wid => api.get('/direct-messages/', { params: wid ? { workspace: wid } : {} }),
   createDm: d => api.post('/direct-messages/', d),
   addReaction: (id, emoji) => api.post(`/messages/${id}/react/`, { emoji }),
   editMessage: (id, content) => api.patch(`/messages/${id}/`, { content }),
   deleteMessage: id => api.delete(`/messages/${id}/`),
   pinMessage: id => api.post(`/messages/${id}/pin/`),
-  markRead: channelId => api.post(`/channels/${channelId}/read/`),
+  saveMessage: id => api.post(`/messages/${id}/save/`),
+  saved: wid => api.get('/messages/saved/', { params: wid ? { workspace: wid } : {} }),
+  markRead: (channelId, messageId) => api.post(`/channels/${channelId}/read/`, messageId ? { message_id: messageId } : {}),
   pinnedMessages: channelId => api.get(`/channels/${channelId}/pinned/`),
   searchMessages: (channelId, q) => api.get(`/channels/${channelId}/search/`, { params: { q } }),
   thread: msgId => api.get(`/messages/${msgId}/thread/`),

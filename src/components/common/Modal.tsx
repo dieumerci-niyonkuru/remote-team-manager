@@ -33,9 +33,15 @@ export const Modal: React.FC<ModalProps> = ({
     }
   }, [isOpen]);
 
+  // Kept in a ref so a parent re-render (a new onClose function each time)
+  // doesn't re-run the effect below, whose clean-up moves focus back to
+  // where it was before the modal opened, out of whatever field is in use.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -48,7 +54,7 @@ export const Modal: React.FC<ModalProps> = ({
         previouslyFocused.current.focus();
       }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
