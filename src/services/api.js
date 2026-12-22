@@ -254,6 +254,18 @@ export const polls = {
   close: id => api.post(`/polls/${id}/close/`),
 };
 
+// Surveys: several questions, answered once per person; results for the asker and managers.
+export const surveys = {
+  list: wid => api.get('/surveys/', { params: { workspace: wid } }),
+  get: id => api.get(`/surveys/${id}/`),
+  create: d => api.post('/surveys/', d),
+  update: (id, d) => api.patch(`/surveys/${id}/`, d),
+  remove: id => api.delete(`/surveys/${id}/`),
+  respond: (id, answers) => api.post(`/surveys/${id}/respond/`, { answers }),
+  close: id => api.post(`/surveys/${id}/close/`),
+  reopen: id => api.post(`/surveys/${id}/reopen/`),
+};
+
 // Game Room: five quick games and a workspace leaderboard.
 export const games = {
   summary: wid => api.get('/games/summary/', { params: { workspace: wid } }),

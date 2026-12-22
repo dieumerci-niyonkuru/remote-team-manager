@@ -1,4 +1,4 @@
-import { CheckSquare, MessageSquare, AtSign, CalendarOff, Mail, FolderKanban, Bell, Smile, Zap, Timer, Gamepad2, UserCheck, BarChart3 } from 'lucide-react';
+import { CheckSquare, MessageSquare, AtSign, CalendarOff, Mail, FolderKanban, Bell, Smile, Zap, Timer, Gamepad2, UserCheck, BarChart3, ClipboardList } from 'lucide-react';
 
 // One place that knows how each kind of notification looks and where it opens.
 export const NOTIFICATION_KINDS = {
@@ -12,6 +12,7 @@ export const NOTIFICATION_KINDS = {
   game: { label: 'Game Room', Icon: Gamepad2 },
   hiring: { label: 'Hiring', Icon: UserCheck },
   poll: { label: 'Polls', Icon: BarChart3 },
+  survey: { label: 'Surveys', Icon: ClipboardList },
   invite: { label: 'Team', Icon: Mail },
   project: { label: 'Project', Icon: FolderKanban },
   system: { label: 'Automation', Icon: Zap },

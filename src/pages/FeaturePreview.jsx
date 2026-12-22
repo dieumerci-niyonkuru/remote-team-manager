@@ -274,12 +274,12 @@ const FEATURES = {
     name: 'Surveys',
     icon: FileText,
     tagline: 'Collect feedback that drives improvement',
-    desc: 'Design and distribute surveys to gather team feedback, measure satisfaction, and drive continuous improvement across your organization.',
+    desc: 'Ask the team several questions at once, from ratings to written answers. Answers are anonymous unless you choose otherwise, and the results show averages, a net score and every written answer.',
     capabilities: [
-      'Custom question types and logic',
-      'Anonymous response collection',
-      'Real-time analytics and reports',
-      'Scheduled distribution and reminders',
+      'Ratings, 0 to 10 scales, choices and written answers',
+      'Anonymous answers kept apart from names, shown once 3 people answer',
+      'Results for the asker and managers, or shared with everyone',
+      'Ready-made pulse, engagement and new hire templates',
     ],
   },
   '/changelog': {

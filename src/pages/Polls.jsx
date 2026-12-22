@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
-  BarChart3, Check, Clock, EyeOff, Loader2, Lock, ListChecks, MoreHorizontal, Pencil, Plus, Square,
+  BarChart3, Check, Clock, EyeOff, Loader2, Lock, ListChecks, Pencil, Plus, Square,
   Trash2, Upload, X, Circle, CheckCircle2, CheckSquare, Ban,
 } from 'lucide-react';
 import { useStore } from '../store';
@@ -11,83 +11,13 @@ import useLinkParam from '../hooks/useLinkParam';
 import Avatar from '../components/common/Avatar';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { Modal } from '../components/common/Modal';
+import {
+  ActionsMenu, BLUE, DARK, RED, SOFT, SOFT_BORDER, Tabs, Toggle, ago, card, chip, closingText, field, ghostBtn, label,
+  localInput, primaryBtn, useNow,
+} from '../components/ask/common';
 
-const BLUE = '#1976D2';
-const DARK = '#0D47A1';
-const SOFT = 'rgba(25,118,210,0.08)';
-const SOFT_BORDER = 'rgba(25,118,210,0.22)';
-const RED = '#C62828';
 const MAX_OPTIONS = 10;
 const REFRESH_MS = 30000;
-
-const card = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 14 };
-const field = {
-  width: '100%', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 9, padding: '9px 11px',
-  color: 'var(--text)', fontSize: 13.5, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
-};
-const ghostBtn = {
-  display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 9,
-  border: '1px solid var(--border)', background: 'var(--bg2)', color: 'var(--text2)', fontSize: 12.5,
-  fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
-};
-const primaryBtn = { ...ghostBtn, border: `1px solid ${BLUE}`, background: BLUE, color: '#fff' };
-const chip = {
-  display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, padding: '2px 8px',
-  borderRadius: 20, background: SOFT, color: 'var(--text2)', whiteSpace: 'nowrap',
-};
-const label = { display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--text2)', marginBottom: 6 };
-
-// ─── time words ───────────────────────────────────────────────────────
-
-const timeOf = d => d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-const sameDay = (a, b) => a.toDateString() === b.toDateString();
-
-function ago(iso, now) {
-  const mins = Math.round((now - new Date(iso).getTime()) / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours} h ago`;
-  const days = Math.floor(hours / 24);
-  if (days === 1) return 'yesterday';
-  if (days < 7) return `${days} days ago`;
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-function whenText(iso, now) {
-  const d = new Date(iso);
-  const today = new Date(now);
-  const tomorrow = new Date(now + 86400000);
-  if (sameDay(d, today)) return `today at ${timeOf(d)}`;
-  if (sameDay(d, tomorrow)) return `tomorrow at ${timeOf(d)}`;
-  return `${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}, ${timeOf(d)}`;
-}
-
-function closingText(poll, now) {
-  if (poll.is_closed) {
-    const when = poll.ended_at ? ago(poll.ended_at, now) : '';
-    return poll.closed_by_name ? `Closed by ${poll.closed_by_name} ${when}` : `Closed ${when}`;
-  }
-  if (!poll.closes_at) return 'Open until someone closes it';
-  const mins = Math.round((new Date(poll.closes_at).getTime() - now) / 60000);
-  if (mins < 60) return `Closes in ${Math.max(mins, 1)} min`;
-  return `Closes ${whenText(poll.closes_at, now)}`;
-}
-
-// <input type="datetime-local"> wants local "YYYY-MM-DDTHH:mm".
-function localInput(date) {
-  const pad = n => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function useNow(ms) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), ms);
-    return () => clearInterval(t);
-  }, [ms]);
-  return now;
-}
 
 // ─── polls left in this browser by the old page ───────────────────────
 
@@ -202,17 +132,6 @@ function PollForm({ open, onClose, poll, wid, onSaved }) {
     }
   };
 
-  const toggle = (checked, onChange, text, hint, disabled = false) => (
-    <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.6 : 1 }}>
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.target.checked)}
-        style={{ marginTop: 3, accentColor: BLUE, width: 15, height: 15, flexShrink: 0 }} />
-      <span>
-        <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{text}</span>
-        {hint && <span style={{ display: 'block', fontSize: 12, color: 'var(--text3)', marginTop: 1 }}>{hint}</span>}
-      </span>
-    </label>
-  );
-
   return (
     <Modal isOpen={open} onClose={onClose} title={editing ? 'Change poll' : 'New poll'} size="md"
       footer={(
@@ -268,15 +187,15 @@ function PollForm({ open, onClose, poll, wid, onSaved }) {
           )}
         </fieldset>
         <div style={{ display: 'grid', gap: 11, padding: '14px 14px', background: 'var(--bg3)', borderRadius: 11, border: '1px solid var(--border)' }}>
-          {toggle(multiple, setMultiple, 'People can pick more than one', null, locked)}
-          {toggle(anonymous, setAnonymous, 'Anonymous', 'Nobody sees who voted for what, not even you.', locked)}
-          {toggle(hideResults, setHideResults, 'Hide results until the poll closes', 'People see how many have voted, but not the counts.', locked)}
-          {toggle(autoClose, setAutoClose, 'Close automatically')}
+          <Toggle checked={multiple} onChange={setMultiple} text="People can pick more than one" disabled={locked} />
+          <Toggle checked={anonymous} onChange={setAnonymous} text="Anonymous" hint="Nobody sees who voted for what, not even you." disabled={locked} />
+          <Toggle checked={hideResults} onChange={setHideResults} text="Hide results until the poll closes" hint="People see how many have voted, but not the counts." disabled={locked} />
+          <Toggle checked={autoClose} onChange={setAutoClose} text="Close automatically" />
           {autoClose && (
             <input type="datetime-local" value={closesAt} onChange={e => setClosesAt(e.target.value)} aria-label="Closing time"
               min={localInput(new Date(Date.now() + 120000))} style={{ ...field, maxWidth: 260, marginLeft: 25 }} />
           )}
-          {!editing && toggle(notify, setNotify, 'Tell everyone in the workspace', 'They get a notification that opens this poll.')}
+          {!editing && <Toggle checked={notify} onChange={setNotify} text="Tell everyone in the workspace" hint="They get a notification that opens this poll." />}
         </div>
         {error && <div role="alert" style={{ fontSize: 13, color: RED }}>{error}</div>}
       </form>
@@ -303,17 +222,6 @@ function Voters({ people }) {
 }
 
 function PollCard({ poll, now, highlight, onVote, onEdit, onClose, onDelete, busy }) {
-  const [menu, setMenu] = useState(false);
-  const menuRef = useRef(null);
-  useEffect(() => {
-    if (!menu) return undefined;
-    const onDown = e => { if (!menuRef.current?.contains(e.target)) setMenu(false); };
-    const onKey = e => { if (e.key === 'Escape') setMenu(false); };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey); };
-  }, [menu]);
-
   const mine = new Set(poll.my_votes);
   const total = poll.results_hidden ? 0 : poll.options.reduce((s, o) => s + (o.votes || 0), 0);
   const top = poll.results_hidden ? 0 : Math.max(0, ...poll.options.map(o => o.votes || 0));
@@ -330,7 +238,6 @@ function PollCard({ poll, now, highlight, onVote, onEdit, onClose, onDelete, bus
   };
 
   const Mark = poll.multiple ? (o => (mine.has(o) ? CheckSquare : Square)) : (o => (mine.has(o) ? CheckCircle2 : Circle));
-  const hasMenu = poll.can_edit || poll.can_manage;
 
   return (
     <article id={`poll-${poll.id}`} data-poll={poll.id} aria-label={poll.question}
@@ -343,27 +250,11 @@ function PollCard({ poll, now, highlight, onVote, onEdit, onClose, onDelete, bus
             {open ? <Clock size={11} /> : <Ban size={11} />} {closingText(poll, now)}
           </div>
         </div>
-        {hasMenu && (
-          <div ref={menuRef} style={{ position: 'relative' }}>
-            <button type="button" aria-label="Poll actions" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)}
-              style={{ ...ghostBtn, padding: 6, border: 'none', background: menu ? 'var(--bg3)' : 'none' }} data-poll-menu>
-              <MoreHorizontal size={17} />
-            </button>
-            {menu && (
-              <div role="menu" style={{ position: 'absolute', right: 0, top: 36, zIndex: 30, minWidth: 190, ...card, borderRadius: 11, padding: 5, boxShadow: '0 12px 32px rgba(13,71,161,0.18)' }}>
-                {poll.can_edit && (
-                  <MenuItem icon={Pencil} onClick={() => { setMenu(false); onEdit(poll); }}>Change poll</MenuItem>
-                )}
-                {open && poll.can_manage && (
-                  <MenuItem icon={Ban} onClick={() => { setMenu(false); onClose(poll); }}>Close poll now</MenuItem>
-                )}
-                {poll.can_manage && (
-                  <MenuItem icon={Trash2} danger onClick={() => { setMenu(false); onDelete(poll); }}>Delete poll</MenuItem>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+        <ActionsMenu label="Poll actions" testId="poll" items={[
+          ...(poll.can_edit ? [{ icon: Pencil, label: 'Change poll', onClick: () => onEdit(poll) }] : []),
+          ...(open && poll.can_manage ? [{ icon: Ban, label: 'Close poll now', onClick: () => onClose(poll) }] : []),
+          ...(poll.can_manage ? [{ icon: Trash2, label: 'Delete poll', danger: true, onClick: () => onDelete(poll) }] : []),
+        ]} />
       </header>
 
       <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 800, color: 'var(--text)', lineHeight: 1.35, overflowWrap: 'anywhere' }}>{poll.question}</h3>
@@ -422,16 +313,6 @@ function PollCard({ poll, now, highlight, onVote, onEdit, onClose, onDelete, bus
   );
 }
 
-function MenuItem({ icon: Icon, children, onClick, danger }) {
-  return (
-    <button type="button" role="menuitem" onClick={onClick}
-      onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg3)'; }} onMouseLeave={e => { e.currentTarget.style.background = 'none'; }}
-      style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '8px 10px', borderRadius: 8, border: 'none', background: 'none', color: danger ? RED : 'var(--text)', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
-      <Icon size={14} /> {children}
-    </button>
-  );
-}
-
 // ─── the page ─────────────────────────────────────────────────────────
 
 const TABS = [
@@ -457,20 +338,31 @@ export default function Polls() {
   const [oldPolls, setOldPolls] = useState(() => browserPolls());
   const [moving, setMoving] = useState(false);
 
+  // A load that started before a change on this page would bring back an
+  // older list; only the newest load counts, and a change made while one is
+  // under way starts a fresh one.
+  const loadSeq = useRef(0);
+  const loadsRunning = useRef(0);
   const load = useCallback(async (quiet = false) => {
     if (!wid) return;
+    const ticket = ++loadSeq.current;
+    loadsRunning.current += 1;
     if (!quiet) setLoadError('');
     try {
       const res = await pollsApi.list(wid);
+      if (ticket !== loadSeq.current) return;
       setList(unwrapData(res) || []);
       setCanAsk(!!res?.meta?.can_ask);
       setLoadError('');
     } catch (err) {
-      if (!quiet) setLoadError(errorText(err, "Couldn't load the polls."));
+      if (ticket === loadSeq.current && !quiet) setLoadError(errorText(err, "Couldn't load the polls."));
     } finally {
+      loadsRunning.current -= 1;
       setLoading(false);
     }
   }, [wid]);
+
+  const afterChange = useCallback(() => { if (loadsRunning.current) load(true); }, [load]);
 
   useEffect(() => { setLoading(true); setList([]); load(); }, [load]);
 
@@ -483,7 +375,7 @@ export default function Polls() {
     return () => { clearInterval(timer); window.removeEventListener('focus', tick); };
   }, [wid, load]);
 
-  const replace = (poll) => setList(ls => ls.map(p => (p.id === poll.id ? poll : p)));
+  const replace = (poll) => { setList(ls => ls.map(p => (p.id === poll.id ? poll : p))); afterChange(); };
 
   // /polls?poll=12 (from a notification) opens the right tab and shows that poll.
   useLinkParam('poll', (value) => {
@@ -512,6 +404,7 @@ export default function Polls() {
 
   const saved = (poll, message) => {
     setList(ls => (ls.some(p => p.id === poll.id) ? ls.map(p => (p.id === poll.id ? poll : p)) : [poll, ...ls]));
+    afterChange();
     setTab(poll.is_closed ? 'closed' : 'open');
     if (message) toast.success(message);
   };
@@ -524,6 +417,7 @@ export default function Polls() {
       if (kind === 'delete') {
         const res = await pollsApi.remove(poll.id);
         setList(ls => ls.filter(p => p.id !== poll.id));
+        afterChange();
         toast.success(res?.message || 'Poll deleted.');
       } else {
         const res = await pollsApi.close(poll.id);
@@ -557,7 +451,8 @@ export default function Polls() {
     }
     keepBrowserPolls(left);
     setOldPolls(left);
-    setList(ls => [...added, ...ls]);
+    setList(ls => [...added, ...ls.filter(p => !added.some(a => a.id === p.id))]);
+    afterChange();
     setMoving(false);
     if (!left.length) {
       const n = added.length;
@@ -640,18 +535,7 @@ export default function Polls() {
           </div>
         )}
 
-        <div role="tablist" aria-label="Polls" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {TABS.map(t => {
-            const on = tab === t.key;
-            return (
-              <button key={t.key} type="button" role="tab" aria-selected={on} onClick={() => setTab(t.key)} data-tab={t.key}
-                style={{ ...ghostBtn, borderRadius: 20, padding: '6px 13px', background: on ? SOFT : 'var(--bg2)', border: `1px solid ${on ? BLUE : 'var(--border)'}`, color: on ? DARK : 'var(--text2)' }}>
-                {t.label}
-                <span style={{ fontSize: 11, fontWeight: 700, padding: '0 6px', borderRadius: 10, background: on ? BLUE : 'var(--bg3)', color: on ? '#fff' : 'var(--text3)' }}>{counts[t.key]}</span>
-              </button>
-            );
-          })}
-        </div>
+        <Tabs name="Polls" tabs={TABS} value={tab} onChange={setTab} counts={counts} />
 
         {loading ? (
           <div style={{ padding: 40, display: 'flex', justifyContent: 'center' }}><LoadingSpinner /></div>
