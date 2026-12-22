@@ -215,17 +215,25 @@ const PAGE_DATA = {
     icon: Shield,
     title: 'Security',
     tagline: 'Your data, protected by design',
-    desc: 'RemoTeam is built with security at every layer. Enterprise-grade protection for teams of all sizes.',
+    desc: 'How RemoTeam keeps accounts, workspaces and documents safe. For the full detail, read our Privacy Policy.',
     sections: [
       {
-        heading: 'Security Features',
+        heading: 'How we protect your workspace',
         cards: [
-          { title: 'End-to-End Encryption', excerpt: 'All messages and files are encrypted in transit (TLS 1.3) and at rest (AES-256). Optional E2E encryption for DMs.', tag: 'Encryption', link: true },
-          { title: 'SSO & SAML 2.0', excerpt: 'Enterprise SSO with SAML 2.0 and OAuth 2.0. Integrates with Okta, Azure AD, Google Workspace, and more.', tag: 'Auth', link: true },
-          { title: 'Role-Based Access Control', excerpt: 'Granular permissions at the workspace, project, and channel level. Control who sees and does what.', tag: 'Permissions', link: true },
-          { title: 'Audit Logs', excerpt: 'Complete audit trail of all actions — logins, file access, permission changes, and admin actions. Exportable.', tag: 'Compliance', link: true },
-          { title: 'SOC 2 Type II', excerpt: 'Independently audited and certified for security, availability, and confidentiality. Report available on request.', tag: 'Certification', link: true },
-          { title: 'Data Residency', excerpt: 'Choose where your data is stored — US, EU, or Asia-Pacific. Meet regional compliance requirements.', tag: 'Privacy', link: true },
+          { title: 'Encrypted connections', excerpt: 'RemoTeam is served over HTTPS, so everything you send and receive is encrypted on the way.', tag: 'Encryption' },
+          { title: 'Safe passwords', excerpt: 'Passwords are stored only as salted hashes, never as the password itself. Sign-in tokens expire after a day.', tag: 'Accounts' },
+          { title: 'Roles and permissions', excerpt: 'Every member is an owner, manager, member or guest. Channels can be private, and announcement channels can be limited to admins.', tag: 'Permissions' },
+          { title: 'Activity log', excerpt: 'Each workspace keeps a log of who created, changed or deleted what, and when.', tag: 'Accountability' },
+          { title: 'Private documents', excerpt: 'Candidate CVs are never available at a public address. Only the hiring team can open them, through RemoTeam.', tag: 'Hiring' },
+          { title: 'Protection from abuse', excerpt: 'Repeated requests from the same address are slowed down, which stops password guessing and automated attacks.', tag: 'Rate limiting' },
+        ],
+      },
+      {
+        heading: 'Your data, your rules',
+        cards: [
+          { title: 'Privacy Policy', excerpt: 'What we collect, why, who can see it, and how to get a copy or have it deleted.', tag: 'Privacy', to: '/privacy' },
+          { title: 'Cookies & Storage', excerpt: 'No advertising or tracking cookies. See what RemoTeam keeps in your browser.', tag: 'Cookies', to: '/cookies' },
+          { title: 'Report a security problem', excerpt: 'Found something? Tell us what you found and how to see it. We look into every report.', tag: 'Disclosure', to: '/contact' },
         ],
       },
     ],

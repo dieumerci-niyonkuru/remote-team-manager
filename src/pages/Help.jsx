@@ -80,38 +80,39 @@ const POLICIES = [
     title: 'Privacy Policy',
     icon: Eye,
     summary: 'How we collect, use, and protect your personal data.',
+    link: '/privacy',
     content: [
-      { q: 'What data does RemoTeam collect?', a: 'We collect only the information necessary to provide our service: your name, email address, workspace data (projects, tasks, messages), and usage analytics. We never sell your data to third parties.' },
-      { q: 'How is my data stored?', a: 'All data is encrypted at rest (AES-256) and in transit (TLS 1.3). Data is stored in secure, SOC 2 compliant data centers with redundant backups across multiple regions.' },
-      { q: 'Can I export or delete my data?', a: 'Yes. You can export all your workspace data at any time via Settings > Data Export in CSV, JSON, or PDF formats. You can also request complete account deletion, and we will remove all your data within 30 days.' },
-      { q: 'Does RemoTeam use my data for AI training?', a: 'No. Your workspace data is never used to train AI models. The AI Assistant processes your queries in real-time and does not retain or learn from your content.' },
-      { q: 'How long is data retained?', a: 'Active workspace data is retained as long as your account is active. After account deletion, data is purged from all systems within 30 days. Backups are rotated and purged within 90 days.' },
+      { q: 'What data does RemoTeam collect?', a: 'Your account (name, email, and a hashed password), what your team adds to its workspace (projects, tasks, messages, files and so on), activity such as online status and notifications, and basic technical data like your IP address, which we keep for a few minutes to stop repeated requests.' },
+      { q: 'Who can see my data?', a: 'People in your workspace, according to their role. Direct messages are only seen by the people in them and private channels by their members. We never sell personal data and we do not show ads.' },
+      { q: 'Does RemoTeam use my data to train AI?', a: 'No. When you use an AI feature, your request and the content it needs are sent to Google\'s Gemini service to get an answer. If you don\'t use AI features, nothing is sent. In hiring, a person always makes the decision.' },
+      { q: 'Can I get a copy of my data or delete it?', a: 'Yes. You can edit your profile in Settings at any time. To get a copy of your data or delete your account, contact us and we will do it for you.' },
     ],
   },
   {
     id: 'terms',
-    title: 'Terms of Service',
+    title: 'Terms of Use',
     icon: FileText,
     summary: 'The rules and agreements that govern your use of RemoTeam.',
+    link: '/terms',
     content: [
-      { q: 'Who can use RemoTeam?', a: 'RemoTeam is available to individuals and organizations worldwide. Users must be at least 16 years old. By creating an account, you agree to use the platform lawfully and respect other users.' },
-      { q: 'What is included in the free plan?', a: 'The free plan includes unlimited projects, tasks, and team chat for up to 10 members. It includes 5 GB file storage, basic analytics, and access to core features. No credit card required.' },
-      { q: 'What are the usage limits?', a: 'Free workspaces support up to 10 members and 5 GB storage. Paid plans support unlimited members, 100 GB+ storage, advanced analytics, priority support, and enterprise security features.' },
-      { q: 'Can I cancel my subscription anytime?', a: 'Yes. You can downgrade or cancel your paid subscription at any time. You will retain access to paid features until the end of your current billing period. No cancellation fees apply.' },
-      { q: 'What happens to my data if I cancel?', a: 'Your data remains accessible for 30 days after cancellation. During this period, you can export everything. After 30 days, data is archived for 60 more days, then permanently deleted.' },
+      { q: 'Who can use RemoTeam?', a: 'Anyone aged 16 or over, for themselves or for an organization they are allowed to act for. Use it lawfully and respect other people.' },
+      { q: 'Who owns my content?', a: 'You do. We store and show it only to run RemoTeam for you and the people you share it with.' },
+      { q: 'How do plans and payment work?', a: 'Plans and prices are shown on the Pricing page. You will never be charged without first agreeing to a price.' },
+      { q: 'Can I stop using RemoTeam?', a: 'Yes, at any time. Contact us and we will delete your account.' },
     ],
   },
   {
     id: 'security',
-    title: 'Security Policy',
+    title: 'Security',
     icon: Shield,
-    summary: 'Enterprise-grade security measures protecting your workspace.',
+    summary: 'How RemoTeam keeps your account and workspace safe.',
+    link: '/privacy#security',
     content: [
-      { q: 'How does RemoTeam protect my account?', a: 'We support two-factor authentication (2FA), session management, and login alerts. Passwords are hashed with bcrypt and never stored in plain text. Failed login attempts are rate-limited.' },
-      { q: 'Is data encrypted?', a: 'Yes. All data is encrypted at rest using AES-256 encryption and in transit using TLS 1.3. File uploads are scanned for malware before storage. API keys and tokens are encrypted and rotated regularly.' },
-      { q: 'What about role-based access?', a: 'RemoTeam supports granular role-based access control (RBAC). Workspace owners can define roles (Owner, Admin, Manager, Member, Guest) with specific permissions for each feature and project.' },
-      { q: 'Does RemoTeam support SSO?', a: 'Yes. Enterprise plans support Single Sign-On (SSO) via SAML 2.0 and OAuth 2.0 with providers like Google Workspace, Microsoft Entra ID, and Okta. SSO enforces your organization\'s authentication policies.' },
-      { q: 'How are incidents handled?', a: 'We maintain a 24/7 security monitoring system. Any security incident is responded to within 1 hour, with affected users notified within 24 hours. Post-incident reports are published on our status page.' },
+      { q: 'How does RemoTeam protect my account?', a: 'Passwords are stored only as salted hashes, never as the password itself. Repeated sign-in attempts from the same address are slowed down to stop password guessing. Sign-in tokens expire after a day.' },
+      { q: 'Is my connection secure?', a: 'Yes. RemoTeam is served over HTTPS, so what you send and receive is encrypted on the way.' },
+      { q: 'Who can do what in a workspace?', a: 'Each person has a role: owner, manager, member or guest. Owners and managers manage people and settings; guests can look but not change things. Channels can be private, and announcement channels can be limited to admins.' },
+      { q: 'Are candidate documents public?', a: 'No. CVs and other applicant documents are never available at a public address. People open them through RemoTeam, and only if they are part of the hiring team.' },
+      { q: 'How do I report a security problem?', a: 'Use Report an Issue in the Service Desk, or contact us. Please tell us what you found and how to see it.' },
     ],
   },
   {
@@ -119,34 +120,24 @@ const POLICIES = [
     title: 'Acceptable Use',
     icon: CheckSquare,
     summary: 'Guidelines for responsible and respectful platform use.',
+    link: '/terms#acceptable',
     content: [
-      { q: 'What is not allowed on RemoTeam?', a: 'Users may not use RemoTeam for illegal activities, harassment, spam, distribution of malware, unauthorized data scraping, or any activity that disrupts the service for others. Violations may result in account suspension.' },
-      { q: 'Can I use RemoTeam for commercial purposes?', a: 'Yes. RemoTeam is designed for professional and commercial use. You may manage client projects, track billable time, and collaborate with external partners within the platform.' },
-      { q: 'What about file sharing?', a: 'You may share work-related files within your workspace. Do not upload illegal content, copyrighted material you don\'t have rights to, or files containing malware. File uploads are scanned automatically.' },
-      { q: 'How do I report a violation?', a: 'If you encounter content or behavior that violates our policies, report it via the Service Desk (Help > Report an Issue) or email us directly. We review all reports within 24 hours.' },
+      { q: 'What is not allowed on RemoTeam?', a: 'Breaking the law, harassment, discrimination, spam, malware, trying to get into accounts or data that are not yours, overloading the service, and pretending to be someone else. Accounts that do this may be suspended.' },
+      { q: 'Can I use RemoTeam for business?', a: 'Yes. RemoTeam is made for work: manage client projects, track time and work with partners.' },
+      { q: 'What about sharing files?', a: 'Share files your team needs for its work. Only upload files you have the right to share.' },
+      { q: 'How do I report a problem with someone\'s behaviour?', a: 'Tell the workspace owner, or use Report an Issue in the Service Desk.' },
     ],
   },
   {
     id: 'cookies',
-    title: 'Cookie Policy',
+    title: 'Cookies & Storage',
     icon: Globe,
-    summary: 'What cookies we use and how to control them.',
+    summary: 'What RemoTeam keeps in your browser.',
+    link: '/cookies',
     content: [
-      { q: 'What cookies does RemoTeam use?', a: 'We use essential cookies for authentication and session management, and optional analytics cookies to understand usage patterns. We do not use advertising or tracking cookies.' },
-      { q: 'Can I control cookies?', a: 'Yes. Essential cookies are required for the platform to function. Analytics cookies can be disabled in your browser settings or via our cookie consent banner. The platform works fully without analytics cookies.' },
-      { q: 'Do third-party services set cookies?', a: 'If you use integrations (e.g., Google Calendar sync), those services may set their own cookies according to their privacy policies. RemoTeam does not control third-party cookies.' },
-    ],
-  },
-  {
-    id: 'billing',
-    title: 'Billing & Refunds',
-    icon: CreditCard,
-    summary: 'Payment processing, free trials, and our refund policy.',
-    content: [
-      { q: 'How does billing work?', a: 'Paid plans are billed monthly or annually. Annual plans receive a 20% discount. Payment is processed securely via Stripe. We accept all major credit cards and bank transfers for enterprise plans.' },
-      { q: 'Is there a free trial?', a: 'Yes. All paid plans include a 14-day free trial with full access to all features. No credit card required to start. You can downgrade to the free plan at any time if you decide not to continue.' },
-      { q: 'What is your refund policy?', a: 'If you\'re not satisfied within the first 30 days of a paid plan, we offer a full refund — no questions asked. After 30 days, refunds are prorated for the remaining billing period.' },
-      { q: 'How do I update my payment method?', a: 'Go to Settings > Billing in your workspace. You can update your credit card, switch between monthly and annual billing, or download invoices for your records.' },
+      { q: 'Does RemoTeam use cookies?', a: 'Hardly any, and no advertising or tracking cookies. Your sign-in and preferences are kept in your browser\'s storage. The only cookie for everyone remembers the language you chose in the language menu.' },
+      { q: 'Does anything come from other companies?', a: 'The language menu uses Google Translate, which is loaded from Google. When you choose another language, the page text is sent to Google to be translated.' },
+      { q: 'How do I clear it?', a: 'Log out to remove your sign-in. Clear this site\'s data in your browser settings to remove everything else.' },
     ],
   },
 ];
@@ -403,6 +394,11 @@ export default function Help() {
                     </div>
                   </div>
                   <Accordion items={currentPolicy.content} />
+                  {currentPolicy.link && (
+                    <Link to={currentPolicy.link} className="hp-policy-full" data-policy-link={currentPolicy.id}>
+                      Read the full {currentPolicy.title === 'Security' ? 'security section' : currentPolicy.title} <ChevronRight size={14} />
+                    </Link>
+                  )}
                 </>
               )}
             </div>
@@ -653,6 +649,8 @@ const hpStyles = `
   }
 
   /* ═══════════════ POLICIES ═══════════════ */
+  .hp-policy-full { display: inline-flex; align-items: center; gap: 4px; margin-top: 16px; font-size: 14px; font-weight: 700; color: #1565C0; text-decoration: none; }
+  .hp-policy-full:hover { text-decoration: underline; }
   .hp-policy-layout {
     display: flex; gap: 28px; min-height: 420px;
   }

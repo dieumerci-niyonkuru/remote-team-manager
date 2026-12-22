@@ -136,7 +136,7 @@ export default function Register() {
           </div>
 
           <p className="auth-notice">
-            By signing up, you acknowledge the <Link to="/help">Privacy Policy</Link> and <Link to="/help">Terms of Use</Link>
+            By signing up, you agree to the <Link to="/terms">Terms of Use</Link> and acknowledge the <Link to="/privacy">Privacy Policy</Link>.
           </p>
         </div>
 

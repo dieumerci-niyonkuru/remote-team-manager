@@ -601,9 +601,9 @@ export default function Footer() {
           <div className="ft-bottom-left">
             <Link to="/register" className="ft-download-btn"><DownloadIcon /> Get RemoTeam</Link>
             <div className="ft-bottom-links">
-              <Link to="/about" className="ft-bottom-link">Privacy</Link>
-              <Link to="/about" className="ft-bottom-link">Terms</Link>
-              <Link to="/about" className="ft-bottom-link">Cookie Preferences</Link>
+              <Link to="/privacy" className="ft-bottom-link">Privacy</Link>
+              <Link to="/terms" className="ft-bottom-link">Terms</Link>
+              <Link to="/cookies" className="ft-bottom-link">Cookies</Link>
               <Link to="/service-desk" className="ft-bottom-link">Report an Issue</Link>
             </div>
           </div>

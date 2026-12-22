@@ -90,7 +90,7 @@ export default function Login() {
           </div>
 
           <p className="auth-notice">
-            By continuing, you acknowledge the <Link to="/help">Privacy Policy</Link> and <Link to="/help">Terms of Use</Link>
+            By continuing, you agree to the <Link to="/terms">Terms of Use</Link> and acknowledge the <Link to="/privacy">Privacy Policy</Link>.
           </p>
         </div>
 

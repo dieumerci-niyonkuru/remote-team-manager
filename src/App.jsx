@@ -102,6 +102,7 @@ const Help            = React.lazy(() => import('./pages/Help'))
 const Pricing         = React.lazy(() => import('./pages/Pricing'))
 const Docs            = React.lazy(() => import('./pages/Docs'))
 const InfoPages       = React.lazy(() => import('./pages/InfoPages'))
+const Legal           = React.lazy(() => import('./pages/Legal'))
 
 const PageLoader = () => (
   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'60vh', flexDirection:'column', gap:16 }}>
@@ -135,6 +136,9 @@ function RouterContent() {
             <Route path="/help" element={<Help />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/docs" element={<Docs />} />
+            <Route path="/privacy" element={<Legal />} />
+            <Route path="/terms" element={<Legal />} />
+            <Route path="/cookies" element={<Legal />} />
             <Route path="/blog" element={<InfoPages />} />
             <Route path="/engineering-blog" element={<InfoPages />} />
             <Route path="/design-blog" element={<InfoPages />} />
