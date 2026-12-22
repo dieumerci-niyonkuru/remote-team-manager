@@ -95,6 +95,7 @@ INSTALLED_APPS = [
     'apps.games',
     'apps.recruitment',
     'apps.polls',
+    'apps.surveys',
 ]
 
 # =========================

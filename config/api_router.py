@@ -29,6 +29,8 @@ urlpatterns = [
     path('', include('apps.games.urls')),
     # Polls: quick team votes — /api/polls/
     path('', include('apps.polls.urls')),
+    # Surveys: several questions, answered once per person — /api/surveys/
+    path('', include('apps.surveys.urls')),
     # TalentVerify AI: recruitment, bulk candidate upload, assessments, verification
     path('', include('apps.recruitment.urls')),
     # Presence

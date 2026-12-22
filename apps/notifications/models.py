@@ -25,6 +25,7 @@ class Notification(models.Model):
         ('game', 'Game Room'),
         ('hiring', 'Hiring'),
         ('poll', 'Polls'),
+        ('survey', 'Surveys'),
     )
 
     recipient = models.ForeignKey(
