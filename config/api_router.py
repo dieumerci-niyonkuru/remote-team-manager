@@ -27,6 +27,8 @@ urlpatterns = [
     path('', include('apps.notes.urls')),
     # Game Room — /api/games/summary|leaderboard|scores|settings|prefs/
     path('', include('apps.games.urls')),
+    # TalentVerify AI: recruitment, bulk candidate upload, assessments, verification
+    path('', include('apps.recruitment.urls')),
     # Presence
     path('', include('apps.presence.urls')),
     # Integrations

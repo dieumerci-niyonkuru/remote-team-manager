@@ -93,6 +93,7 @@ INSTALLED_APPS = [
     'apps.workplans',
     'apps.notes',
     'apps.games',
+    'apps.recruitment',
 ]
 
 # =========================
@@ -203,6 +204,10 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+# Candidate documents (TalentVerify AI) live outside MEDIA_ROOT: they are
+# personal data, so they are never served by path, only through the API
+# after a permission check.
+PRIVATE_MEDIA_ROOT = config('PRIVATE_MEDIA_ROOT', default=str(BASE_DIR / 'private_media'))
 
 # ── Optional S3-compatible object storage for uploads ────────────────────────
 # Local disk (MEDIA_ROOT above) is the default and is fine for local dev, but

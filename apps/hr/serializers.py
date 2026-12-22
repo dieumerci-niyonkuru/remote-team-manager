@@ -56,18 +56,26 @@ class EmployeeProfileSerializer(serializers.ModelSerializer):
 
 class JobPostingSerializer(serializers.ModelSerializer):
     posted_by_name = serializers.SerializerMethodField()
+    screening = serializers.SerializerMethodField()
 
     class Meta:
         model = JobPosting
         fields = (
             'id', 'workspace', 'title', 'department', 'job_type', 'description', 'requirements',
             'skills', 'location', 'salary_min', 'salary_max', 'apply_url',
-            'posted_by', 'posted_by_name', 'posted_at', 'deadline', 'is_active',
+            'posted_by', 'posted_by_name', 'posted_at', 'deadline', 'is_active', 'screening',
         )
         read_only_fields = ('posted_by', 'posted_at')
 
     def get_posted_by_name(self, obj):
         return obj.posted_by.full_name if obj.posted_by else None
+
+    def get_screening(self, obj):
+        """When the Apply button opens a vacancy's application page on RemoTeam,
+        the vacancy it belongs to in AI Candidate Screening."""
+        from apps.recruitment.posting import vacancy_for_posting
+        v = vacancy_for_posting(obj)
+        return {'vacancy': v.id} if v else None
 
 def _avatar_url(user, context):
     if not user or not getattr(user, 'avatar', None):
