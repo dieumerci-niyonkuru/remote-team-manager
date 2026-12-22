@@ -80,8 +80,9 @@ RUN mkdir -p staticfiles media private_media && \
     python manage.py collectstatic --noinput 2>&1 || \
     echo "collectstatic skipped — will run at startup"
 
-# Ensure start script is executable
-RUN chmod +x /app/start.sh
+# Ensure start script is executable (and has Unix line endings if it was
+# copied from a Windows checkout)
+RUN sed -i 's/\r$//' /app/start.sh && chmod +x /app/start.sh
 
 # Hand over full ownership of /app (including the directory itself) to appuser.
 # This is required because WORKDIR creates /app as root; without this chown,
