@@ -13,9 +13,14 @@ import requests
 logger = logging.getLogger(__name__)
 
 
-def call_gemini(message, system_prompt, json_mode=False):
+def call_gemini(message, system_prompt, json_mode=False, files=None):
+    """Ask Gemini. `files` = [(mime type, bytes)] sent with the message, for
+    reading scanned documents and photos."""
+    import base64
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent'
-    payload = {'contents': [{'parts': [{'text': message}]}]}
+    parts = [{'inline_data': {'mime_type': mime, 'data': base64.b64encode(data).decode()}} for mime, data in (files or [])]
+    payload = {'contents': [{'parts': parts + [{'text': message}]}]}
+    timeout = 60 if files else 20
     if system_prompt:
         payload['systemInstruction'] = {'parts': [{'text': system_prompt}]}
     if json_mode:
@@ -30,10 +35,10 @@ def call_gemini(message, system_prompt, json_mode=False):
     # The key goes in a header, not the URL: a failed request's error
     # message includes the URL, and that ends up in the logs.
     headers = {'x-goog-api-key': settings.GEMINI_API_KEY}
-    resp = requests.post(url, headers=headers, json=payload, timeout=20)
+    resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
     if resp.status_code in (429, 503):
         time.sleep(1.5)
-        resp = requests.post(url, headers=headers, json=payload, timeout=20)
+        resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
     resp.raise_for_status()
     data = resp.json()
 
