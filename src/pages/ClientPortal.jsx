@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import {
   Building2, Plus, Trash2, Search, Mail, Phone, Globe, Star,
   StarOff, FileText, DollarSign, Calendar, CheckCircle, Clock,
-  AlertTriangle, Users, TrendingUp, Eye
+  AlertTriangle, Users, TrendingUp, Eye,
+  Handshake, Rocket, LifeBuoy,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-clients';
@@ -41,7 +42,11 @@ const load = () => {
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const ACTIVITY_TYPES = ['call','email','meeting','onboarding','support','note'];
-const ACTIVITY_ICONS = { call: '📞', email: '📧', meeting: '🤝', onboarding: '🚀', support: '🛟', note: '📝' };
+const ACTIVITY_ICONS = { call: Phone, email: Mail, meeting: Handshake, onboarding: Rocket, support: LifeBuoy, note: FileText };
+function ActivityIcon({ type, size = 13 }) {
+  const Icon = ACTIVITY_ICONS[type] || FileText;
+  return <Icon size={size} aria-hidden="true" style={{ color: '#1565C0', flexShrink: 0, marginTop: 1 }} />;
+}
 
 export default function ClientPortal() {
   const [data, setData] = useState(load);
@@ -246,7 +251,7 @@ export default function ClientPortal() {
                     <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)', marginBottom: 6 }}>Recent Activity</div>
                     {clientActs.map(a => (
                       <div key={a.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, padding: '4px 0', fontSize: 11, color: 'var(--text2)' }}>
-                        <span>{ACTIVITY_ICONS[a.type] || '📝'}</span>
+                        <ActivityIcon type={a.type} />
                         <span style={{ flex: 1 }}>{a.note}</span>
                         <span style={{ fontSize: 9, color: 'var(--text3)', flexShrink: 0 }}>{a.date}</span>
                       </div>
@@ -282,7 +287,7 @@ export default function ClientPortal() {
             const client = data.clients.find(c => c.id === a.clientId);
             return (
               <div key={a.id} style={{ ...cardBase, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
-                <span style={{ fontSize: 16 }}>{ACTIVITY_ICONS[a.type] || '📝'}</span>
+                <ActivityIcon type={a.type} size={15} />
                 <span style={{ fontWeight: 700, color: 'var(--text)' }}>{client?.name || 'Unknown'}</span>
                 <span style={pillStyle('#6b7280')}>{a.type}</span>
                 <span style={{ flex: 1, color: 'var(--text2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.note}</span>

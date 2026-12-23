@@ -10,7 +10,8 @@ import { getT } from '../i18n';
 import {
   Sparkles, Send, Brain, BarChart2, PenTool, Plus, RefreshCw, Shield, AlertTriangle,
   Users, Target, Zap, Heart, Clock, TrendingUp, TrendingDown, Scale, Activity,
-  CheckCircle2, XCircle, Lightbulb, Flame, Globe, BookOpen, MessageSquare, Bot, User, Trash2
+  CheckCircle2, XCircle, Lightbulb, Flame, Globe, BookOpen, MessageSquare, Bot, User, Trash2,
+  Smile, Meh, Frown, Moon,
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import LoadingSpinner from '../components/common/LoadingSpinner';
@@ -944,9 +945,9 @@ export default function AIAssistant() {
             <div style={sectionTitle}><Heart size={16} style={{ color: '#C62828' }} /> Team Wellbeing</div>
             <div style={{ textAlign: 'center', padding: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 16 }}>
-                {['😊', '😐', '😰', '🔥', '😴'].map((emoji, i) => (
-                  <div key={i} style={{ ...miniCard, width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}>
-                    {emoji}
+                {[[Smile, 'Good'], [Meh, 'Okay'], [Frown, 'Stressed'], [Flame, 'Stretched'], [Moon, 'Tired']].map(([MoodIcon, label]) => (
+                  <div key={label} title={label} style={{ ...miniCard, width: 48, height: 48, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1565C0' }}>
+                    <MoodIcon size={22} aria-label={label} />
                   </div>
                 ))}
               </div>

@@ -2,8 +2,16 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bookmark, Plus, Trash2, Search, ExternalLink, Star, Folder,
-  FolderPlus, Edit3, Check, X, Copy, ArrowUpRight
+  FolderPlus, Edit3, Check, X, Copy, ArrowUpRight,
+  Briefcase, BookOpen, Wrench, Sparkles,
 } from 'lucide-react';
+
+// Folders save an icon name. Older folders saved an emoji: they show a folder.
+const FOLDER_ICONS = { work: Briefcase, learning: BookOpen, tools: Wrench, ideas: Sparkles, folder: Folder };
+function FolderIcon({ icon, color, size = 14 }) {
+  const Icon = FOLDER_ICONS[icon] || Folder;
+  return <Icon size={size} aria-hidden="true" style={{ color: color || 'currentColor', flexShrink: 0 }} />;
+}
 
 const LS_KEY = 'rtm-bookmarks';
 const SEED_BOOKMARKS = { items: [
@@ -19,10 +27,10 @@ const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } c
 const COLORS = ['#1976D2', '#1565C0', '#0D47A1', '#2196F3', '#42A5F5', '#90CAF9', '#64748B'];
 
 const DEFAULT_FOLDERS = [
-  { id: 1, name: 'Work', color: '#2196F3', icon: '💼' },
-  { id: 2, name: 'Learning', color: '#1565C0', icon: '📚' },
-  { id: 3, name: 'Tools', color: '#1976D2', icon: '🔧' },
-  { id: 4, name: 'Inspiration', color: '#0D47A1', icon: '✨' },
+  { id: 1, name: 'Work', color: '#2196F3', icon: 'work' },
+  { id: 2, name: 'Learning', color: '#1565C0', icon: 'learning' },
+  { id: 3, name: 'Tools', color: '#1976D2', icon: 'tools' },
+  { id: 4, name: 'Inspiration', color: '#0D47A1', icon: 'ideas' },
 ];
 
 export default function Bookmarks() {
@@ -66,7 +74,7 @@ export default function Bookmarks() {
 
   const addFolder = () => {
     if (!newFolderName.trim()) return;
-    persist({ ...data, folders: [...data.folders, { id: Date.now(), name: newFolderName.trim(), color: newFolderColor, icon: '📁' }] });
+    persist({ ...data, folders: [...data.folders, { id: Date.now(), name: newFolderName.trim(), color: newFolderColor, icon: 'folder' }] });
     setNewFolderName(''); setShowNewFolder(false);
   };
 
@@ -123,7 +131,7 @@ export default function Bookmarks() {
             <div key={f.id} style={{ ...cardBase, padding: '8px 12px', cursor: 'pointer', borderTop: `3px solid ${f.color}`, opacity: filterFolder === f.id ? 1 : 0.7 }}
               onClick={() => setFilterFolder(filterFolder === f.id ? 'all' : f.id)}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: 14 }}>{f.icon}</span>
+                <FolderIcon icon={f.icon} color={f.color} />
                 <button onClick={e => { e.stopPropagation(); deleteFolder(f.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', opacity: 0.5 }}>
                   <Trash2 size={9} />
@@ -178,7 +186,7 @@ export default function Bookmarks() {
             <select value={folder} onChange={e => setFolder(Number(e.target.value))}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
               <option value={0}>No folder</option>
-              {data.folders.map(f => <option key={f.id} value={f.id}>{f.icon} {f.name}</option>)}
+              {data.folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
             <input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Notes..."
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
@@ -263,7 +271,7 @@ export default function Bookmarks() {
               )}
               {item.notes && <p style={{ fontSize: 10, color: 'var(--text3)', margin: '4px 0 0', lineHeight: 1.4 }}>{item.notes}</p>}
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6 }}>
-                {f && <span style={pillStyle(f.color)}>{f.icon} {f.name}</span>}
+                {f && <span style={pillStyle(f.color)}><FolderIcon icon={f.icon} size={11} /> {f.name}</span>}
                 <span style={{ flex: 1 }} />
                 <button onClick={() => { setEditingId(item.id); setEditTitle(item.title); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}>

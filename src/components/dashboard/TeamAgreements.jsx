@@ -1,16 +1,19 @@
 import { useState, useMemo } from 'react';
-import { Handshake, Plus, Trash2, Check, ThumbsUp, Edit3, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { Handshake, Plus, Trash2, Check, ThumbsUp, Edit3, X, ChevronDown, ChevronUp,
+  CalendarDays, Laptop, MessageSquare,
+  Clock,
+} from 'lucide-react';
 
 const LS_KEY = 'rtm-agreements';
 const getData = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'communication', label: 'Communication', emoji: '💬', color: '#2196F3' },
-  { key: 'meetings', label: 'Meetings', emoji: '📅', color: '#0D47A1' },
-  { key: 'code', label: 'Code & Review', emoji: '💻', color: '#1565C0' },
-  { key: 'availability', label: 'Availability', emoji: '🕐', color: '#1976D2' },
-  { key: 'culture', label: 'Culture', emoji: '🤝', color: '#C62828' },
+  { key: 'communication', label: 'Communication', Icon: MessageSquare, color: '#2196F3' },
+  { key: 'meetings', label: 'Meetings', Icon: CalendarDays, color: '#0D47A1' },
+  { key: 'code', label: 'Code & Review', Icon: Laptop, color: '#1565C0' },
+  { key: 'availability', label: 'Availability', Icon: Clock, color: '#1976D2' },
+  { key: 'culture', label: 'Culture', Icon: Handshake, color: '#C62828' },
 ];
 
 const TEMPLATES = [
@@ -106,7 +109,7 @@ export default function TeamAgreements() {
               )}
               <select value={newCat} onChange={e => setNewCat(e.target.value)}
                 style={{ width: '100%', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 8px', color: 'var(--text)', fontSize: 11, marginBottom: 6, fontFamily: 'inherit', boxSizing: 'border-box', outline: 'none' }}>
-                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
               </select>
               <div style={{ display: 'flex', gap: 6 }}>
                 <input value={newText} onChange={e => setNewText(e.target.value)} placeholder="Team agreement..."
@@ -130,7 +133,7 @@ export default function TeamAgreements() {
               {CATEGORIES.filter(c => grouped[c.key].length > 0).map(cat => (
                 <div key={cat.key}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 6 }}>
-                    <span style={{ fontSize: 12 }}>{cat.emoji}</span>
+                    <cat.Icon size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
                     <span style={{ fontSize: 11, fontWeight: 700, color: cat.color }}>{cat.label}</span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>

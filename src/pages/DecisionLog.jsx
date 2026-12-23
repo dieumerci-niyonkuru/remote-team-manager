@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import {
   Scale, Plus, Trash2, ChevronDown, ChevronUp, Search, Calendar,
-  Users, CheckCircle2, Clock, AlertTriangle, Eye, ThumbsUp, ThumbsDown
+  Users, CheckCircle2, Clock, AlertTriangle, Eye, ThumbsUp, ThumbsDown,
+  Blocks, ClipboardList, Lightbulb, MessagesSquare, Package, RefreshCw, Rocket, Settings, Target, Wrench,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-decisions';
@@ -14,22 +15,22 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const STATUSES = [
-  { key: 'proposed', label: 'Proposed', color: '#1976D2', emoji: '💭' },
-  { key: 'discussing', label: 'Discussing', color: '#2196F3', emoji: '🗣️' },
-  { key: 'decided', label: 'Decided', color: '#1565C0', emoji: '✅' },
-  { key: 'implemented', label: 'Implemented', color: '#0D47A1', emoji: '🚀' },
-  { key: 'revisiting', label: 'Revisiting', color: '#C62828', emoji: '🔄' },
-  { key: 'superseded', label: 'Superseded', color: '#6b7280', emoji: '📦' },
+  { key: 'proposed', label: 'Proposed', color: '#1976D2', Icon: Lightbulb },
+  { key: 'discussing', label: 'Discussing', color: '#2196F3', Icon: MessagesSquare },
+  { key: 'decided', label: 'Decided', color: '#1565C0', Icon: CheckCircle2 },
+  { key: 'implemented', label: 'Implemented', color: '#0D47A1', Icon: Rocket },
+  { key: 'revisiting', label: 'Revisiting', color: '#C62828', Icon: RefreshCw },
+  { key: 'superseded', label: 'Superseded', color: '#6b7280', Icon: Package },
 ];
 
 const CATEGORIES = [
-  { key: 'architecture', label: 'Architecture', color: '#2196F3', emoji: '🏗️' },
-  { key: 'product', label: 'Product', color: '#1565C0', emoji: '📦' },
-  { key: 'process', label: 'Process', color: '#1976D2', emoji: '⚙️' },
-  { key: 'hiring', label: 'Hiring', color: '#0D47A1', emoji: '👥' },
-  { key: 'strategy', label: 'Strategy', color: '#C62828', emoji: '🎯' },
-  { key: 'tooling', label: 'Tooling', color: '#2196F3', emoji: '🔧' },
-  { key: 'other', label: 'Other', color: '#6b7280', emoji: '📋' },
+  { key: 'architecture', label: 'Architecture', color: '#2196F3', Icon: Blocks },
+  { key: 'product', label: 'Product', color: '#1565C0', Icon: Package },
+  { key: 'process', label: 'Process', color: '#1976D2', Icon: Settings },
+  { key: 'hiring', label: 'Hiring', color: '#0D47A1', Icon: Users },
+  { key: 'strategy', label: 'Strategy', color: '#C62828', Icon: Target },
+  { key: 'tooling', label: 'Tooling', color: '#2196F3', Icon: Wrench },
+  { key: 'other', label: 'Other', color: '#6b7280', Icon: ClipboardList },
 ];
 
 const IMPACTS = [
@@ -129,7 +130,7 @@ export default function DecisionLog() {
         {STATUSES.map(s => statusCounts[s.key] > 0 && (
           <button key={s.key} onClick={() => setFilterStatus(filterStatus === s.key ? 'all' : s.key)}
             style={{ padding: '5px 10px', borderRadius: 6, border: filterStatus === s.key ? `1px solid ${s.color}` : '1px solid var(--border)', background: filterStatus === s.key ? `${s.color}08` : 'transparent', color: filterStatus === s.key ? s.color : 'var(--text3)', fontSize: 10, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
-            {s.emoji} {s.label} ({statusCounts[s.key]})
+            <s.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {s.label} ({statusCounts[s.key]})
           </button>
         ))}
       </div>
@@ -144,7 +145,7 @@ export default function DecisionLog() {
         <select value={filterCat} onChange={e => setFilterCat(e.target.value)}
           style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
           <option value="all">All Categories</option>
-          {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+          {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
         </select>
       </div>
 
@@ -164,7 +165,7 @@ export default function DecisionLog() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
               <select value={category} onChange={e => setCategory(e.target.value)}
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
               </select>
               <select value={impact} onChange={e => setImpact(e.target.value)}
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
@@ -199,12 +200,12 @@ export default function DecisionLog() {
             <div key={dec.id} style={{ ...cardBase, borderLeft: `3px solid ${cat.color}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
                 onClick={() => { setExpandedId(isExpanded ? null : dec.id); if (!isExpanded) viewDecision(dec.id); }}>
-                <span style={{ fontSize: 20 }}>{st.emoji}</span>
+                <st.Icon size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{dec.title}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2, flexWrap: 'wrap' }}>
                     <span style={pillStyle(st.color)}>{st.label}</span>
-                    <span style={pillStyle(cat.color)}>{cat.emoji} {cat.label}</span>
+                    <span style={pillStyle(cat.color)}><cat.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {cat.label}</span>
                     <span style={pillStyle(imp.color)}>{imp.label}</span>
                     <span style={{ fontSize: 9, color: 'var(--text3)' }}>{timeAgo(dec.created)}</span>
                   </div>

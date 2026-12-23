@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import {
   Target, Plus, Trash2, Check, Flame, TrendingUp, Calendar,
-  ChevronDown, ChevronUp, Star, Award, Zap, BarChart3, Edit3
+  ChevronDown, ChevronUp, Star, Award, Zap, BarChart3, Edit3,
+  Briefcase, Heart, Library, Users,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-goals-habits';
@@ -18,12 +19,12 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const GOAL_TYPES = [
-  { key: 'career', label: 'Career', color: '#2196F3', emoji: '💼' },
-  { key: 'skill', label: 'Skill', color: '#1565C0', emoji: '🎯' },
-  { key: 'health', label: 'Health', color: '#C62828', emoji: '❤️' },
-  { key: 'learning', label: 'Learning', color: '#0D47A1', emoji: '📚' },
-  { key: 'team', label: 'Team', color: '#2196F3', emoji: '👥' },
-  { key: 'personal', label: 'Personal', color: '#1976D2', emoji: '⭐' },
+  { key: 'career', label: 'Career', color: '#2196F3', Icon: Briefcase },
+  { key: 'skill', label: 'Skill', color: '#1565C0', Icon: Target },
+  { key: 'health', label: 'Health', color: '#C62828', Icon: Heart },
+  { key: 'learning', label: 'Learning', color: '#0D47A1', Icon: Library },
+  { key: 'team', label: 'Team', color: '#2196F3', Icon: Users },
+  { key: 'personal', label: 'Personal', color: '#1976D2', Icon: Star },
 ];
 
 const FREQUENCIES = [
@@ -168,7 +169,7 @@ export default function Goals() {
               style={{ gridColumn: '1 / -1', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 14, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
             <select value={type} onChange={e => setType(e.target.value)}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-              {GOAL_TYPES.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>)}
+              {GOAL_TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
             </select>
             {tab === 'goals' ? (
               <>
@@ -213,7 +214,7 @@ export default function Goals() {
               <div key={goal.id} style={{ ...cardBase, borderLeft: `3px solid ${gt.color}`, opacity: done ? 0.8 : 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
                   onClick={() => setExpandedId(isExpanded ? null : goal.id)}>
-                  <span style={{ fontSize: 20 }}>{gt.emoji}</span>
+                  <gt.Icon size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', textDecoration: done ? 'line-through' : 'none' }}>{goal.title}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
@@ -275,7 +276,7 @@ export default function Goals() {
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{habit.title}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                      <span style={pillStyle(gt.color)}>{gt.emoji} {gt.label}</span>
+                      <span style={pillStyle(gt.color)}><gt.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {gt.label}</span>
                       <span style={{ fontSize: 9, color: 'var(--text3)' }}>{habit.frequency}</span>
                       {habit.streak > 0 && (
                         <span style={{ fontSize: 9, fontWeight: 700, color: '#C62828', display: 'flex', alignItems: 'center', gap: 2 }}>

@@ -4,7 +4,9 @@ import { proj, task, unwrapData } from '../services/api';
 import toast from 'react-hot-toast';
 import {
   Map, Plus, Trash2, Edit3, Check, X, ChevronLeft, ChevronRight,
-  Calendar, Flag, Users, Eye, Milestone, Target, Zap, Clock
+  Calendar, Flag, Users, Eye, Milestone, Target, Zap, Clock,
+  CheckCircle2, ClipboardList,
+  Circle, CircleX,
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 
@@ -21,11 +23,11 @@ const getData = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY))
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const STATUSES = [
-  { key: 'planned', label: 'Planned', color: '#6b7280', emoji: '📋' },
-  { key: 'in_progress', label: 'In Progress', color: '#2196F3', emoji: '🔵' },
-  { key: 'review', label: 'In Review', color: '#1976D2', emoji: '🟡' },
-  { key: 'done', label: 'Done', color: '#1565C0', emoji: '✅' },
-  { key: 'cancelled', label: 'Cancelled', color: '#C62828', emoji: '❌' },
+  { key: 'planned', label: 'Planned', color: '#6b7280', Icon: ClipboardList },
+  { key: 'in_progress', label: 'In Progress', color: '#2196F3', Icon: Circle },
+  { key: 'review', label: 'In Review', color: '#1976D2', Icon: Circle },
+  { key: 'done', label: 'Done', color: '#1565C0', Icon: CheckCircle2 },
+  { key: 'cancelled', label: 'Cancelled', color: '#C62828', Icon: CircleX },
 ];
 
 const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
@@ -145,7 +147,7 @@ export default function Roadmap() {
           {STATUSES.map(s => statusCounts[s.key] > 0 && (
             <button key={s.key} onClick={() => setFilterStatus(filterStatus === s.key ? 'all' : s.key)}
               style={{ padding: '4px 8px', borderRadius: 6, border: filterStatus === s.key ? `1px solid ${s.color}` : '1px solid var(--border)', background: filterStatus === s.key ? `${s.color}08` : 'transparent', cursor: 'pointer', fontSize: 10, color: filterStatus === s.key ? s.color : 'var(--text3)', fontFamily: 'inherit' }}>
-              {s.emoji} {statusCounts[s.key]}
+              <s.Icon size={12} aria-hidden="true" fill={s.Icon === Circle ? s.color : 'none'} style={{ color: s.color, verticalAlign: '-2px', flexShrink: 0 }} /> {statusCounts[s.key]}
             </button>
           ))}
         </div>
@@ -213,7 +215,7 @@ export default function Roadmap() {
                     return (
                       <div key={item.id} style={{ padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, borderLeft: `3px solid ${st.color}` }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 3 }}>
-                          <span style={{ fontSize: 11 }}>{st.emoji}</span>
+                          <st.Icon size={12} aria-hidden="true" fill={st.Icon === Circle ? st.color : 'none'} style={{ color: st.color, flexShrink: 0 }} />
                           <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</span>
                           <button onClick={() => deleteItem(item.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
                             onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
@@ -247,7 +249,7 @@ export default function Roadmap() {
             return (
               <div key={s.key} style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 12, minWidth: 160 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10, paddingBottom: 8, borderBottom: `2px solid ${s.color}` }}>
-                  <span style={{ fontSize: 13 }}>{s.emoji}</span>
+                  <s.Icon size={14} aria-hidden="true" fill={s.Icon === Circle ? s.color : 'none'} style={{ color: s.color, flexShrink: 0 }} />
                   <span style={{ fontSize: 12, fontWeight: 700, color: s.color }}>{s.label}</span>
                   <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', marginLeft: 'auto' }}>{items.length}</span>
                 </div>

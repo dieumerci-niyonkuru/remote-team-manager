@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import {
   GraduationCap, Plus, Trash2, Check, ChevronDown, ChevronUp,
-  BookOpen, Award, Clock, Users, Star, ExternalLink, TrendingUp, Flame
+  BookOpen, Award, Clock, Users, Star, ExternalLink, TrendingUp, Flame,
+  BarChart3, Clapperboard, Crown, FileText, Hammer, Laptop, Library, Lock, MessagesSquare, Package, Palette, Video,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-learning';
@@ -24,14 +25,14 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'engineering', label: 'Engineering', color: '#2196F3', emoji: '💻' },
-  { key: 'design', label: 'Design', color: '#0D47A1', emoji: '🎨' },
-  { key: 'product', label: 'Product', color: '#1565C0', emoji: '📦' },
-  { key: 'leadership', label: 'Leadership', color: '#1976D2', emoji: '👑' },
-  { key: 'data', label: 'Data & Analytics', color: '#2196F3', emoji: '📊' },
-  { key: 'security', label: 'Security', color: '#C62828', emoji: '🔒' },
-  { key: 'soft_skills', label: 'Soft Skills', color: '#2196F3', emoji: '🗣️' },
-  { key: 'other', label: 'Other', color: '#6b7280', emoji: '📚' },
+  { key: 'engineering', label: 'Engineering', color: '#2196F3', Icon: Laptop },
+  { key: 'design', label: 'Design', color: '#0D47A1', Icon: Palette },
+  { key: 'product', label: 'Product', color: '#1565C0', Icon: Package },
+  { key: 'leadership', label: 'Leadership', color: '#1976D2', Icon: Crown },
+  { key: 'data', label: 'Data & Analytics', color: '#2196F3', Icon: BarChart3 },
+  { key: 'security', label: 'Security', color: '#C62828', Icon: Lock },
+  { key: 'soft_skills', label: 'Soft Skills', color: '#2196F3', Icon: MessagesSquare },
+  { key: 'other', label: 'Other', color: '#6b7280', Icon: Library },
 ];
 
 const LEVELS = [
@@ -65,12 +66,12 @@ const TEMPLATES = [
 ];
 
 const ITEM_TYPES = [
-  { key: 'course', label: 'Course', emoji: '📹' },
-  { key: 'article', label: 'Article', emoji: '📄' },
-  { key: 'project', label: 'Project', emoji: '🛠️' },
-  { key: 'certification', label: 'Certification', emoji: '🏅' },
-  { key: 'book', label: 'Book', emoji: '📖' },
-  { key: 'video', label: 'Video', emoji: '🎬' },
+  { key: 'course', label: 'Course', Icon: Video },
+  { key: 'article', label: 'Article', Icon: FileText },
+  { key: 'project', label: 'Project', Icon: Hammer },
+  { key: 'certification', label: 'Certification', Icon: Award },
+  { key: 'book', label: 'Book', Icon: BookOpen },
+  { key: 'video', label: 'Video', Icon: Clapperboard },
 ];
 
 export default function LearningPaths() {
@@ -192,7 +193,7 @@ export default function LearningPaths() {
         {CATEGORIES.map(c => (
           <button key={c.key} onClick={() => setFilterCat(filterCat === c.key ? 'all' : c.key)}
             style={{ padding: '5px 10px', borderRadius: 6, border: filterCat === c.key ? `1px solid ${c.color}` : '1px solid var(--border)', background: filterCat === c.key ? `${c.color}08` : 'transparent', color: filterCat === c.key ? c.color : 'var(--text3)', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
-            {c.emoji} {c.label}
+            <c.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {c.label}
           </button>
         ))}
       </div>
@@ -208,7 +209,7 @@ export default function LearningPaths() {
                 <button key={tpl.name} onClick={() => fromTemplate(tpl)}
                   style={{ ...cardBase, padding: '10px 14px', minWidth: 160, flexShrink: 0, cursor: 'pointer', textAlign: 'left', borderTop: `3px solid ${cat?.color}` }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{tpl.name}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>{tpl.items.length} items · {cat?.emoji}</div>
+                  <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>{tpl.items.length} items{cat ? ` · ${cat.label}` : ''}</div>
                 </button>
               );
             })}
@@ -225,7 +226,7 @@ export default function LearningPaths() {
               style={{ gridColumn: '1 / -1', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 14, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
             <select value={category} onChange={e => setCategory(e.target.value)}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-              {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+              {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
             </select>
             <select value={level} onChange={e => setLevel(e.target.value)}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
@@ -239,7 +240,7 @@ export default function LearningPaths() {
             return (
               <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 8px', background: 'var(--bg3)', borderRadius: 6, marginBottom: 3 }}>
                 <span style={{ fontSize: 11, color: 'var(--text3)', minWidth: 16 }}>{i + 1}.</span>
-                <span style={{ fontSize: 10 }}>{itType?.emoji}</span>
+                {itType && <itType.Icon size={12} aria-hidden="true" style={{ flexShrink: 0 }} />}
                 <span style={{ flex: 1, fontSize: 12, color: 'var(--text)' }}>{it.title}</span>
                 <span style={{ fontSize: 9, color: 'var(--text3)' }}>{it.duration}m</span>
                 <button onClick={() => removeItem(it.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}><Trash2 size={10} /></button>
@@ -252,7 +253,7 @@ export default function LearningPaths() {
               style={{ flex: 1, background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 8px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
             <select value={newItemType} onChange={e => setNewItemType(e.target.value)}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 8px', color: 'var(--text)', fontSize: 10, fontFamily: 'inherit', outline: 'none' }}>
-              {ITEM_TYPES.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>)}
+              {ITEM_TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
             </select>
             <input value={newDuration} onChange={e => setNewDuration(e.target.value)} placeholder="min" type="number" style={{ width: 50, background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px', color: 'var(--text)', fontSize: 10, outline: 'none', fontFamily: 'inherit', textAlign: 'center', boxSizing: 'border-box' }} />
             <button onClick={addItem} style={{ background: 'var(--brand)', border: 'none', borderRadius: 6, padding: '6px 10px', color: '#fff', cursor: 'pointer', fontSize: 10, fontWeight: 700, fontFamily: 'inherit' }}>Add</button>
@@ -284,7 +285,7 @@ export default function LearningPaths() {
             <div key={path.id} style={{ ...cardBase, borderLeft: `3px solid ${cat.color}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
                 onClick={() => setExpandedId(isExpanded ? null : path.id)}>
-                <span style={{ fontSize: 20 }}>{cat.emoji}</span>
+                <cat.Icon size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{path.name}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
@@ -322,7 +323,7 @@ export default function LearningPaths() {
                           {done && <Check size={12} style={{ color: '#fff' }} />}
                         </button>
                         <span style={{ fontSize: 11, color: 'var(--text3)', minWidth: 16 }}>{i + 1}.</span>
-                        <span style={{ fontSize: 12 }}>{itType?.emoji}</span>
+                        {itType && <itType.Icon size={13} aria-hidden="true" style={{ flexShrink: 0 }} />}
                         <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: done ? 'var(--text3)' : 'var(--text)', textDecoration: done ? 'line-through' : 'none' }}>{it.title}</span>
                         <span style={pillStyle('#6b7280')}>{itType?.label}</span>
                         <span style={{ fontSize: 10, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Clock size={9} /> {it.duration}m</span>

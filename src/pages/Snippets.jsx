@@ -1,7 +1,9 @@
 import { useState, useMemo } from 'react';
 import {
   Code2, Plus, Trash2, Copy, Check, Search, Star, StarOff,
-  ChevronDown, ChevronUp, Eye, Tag, Clock, Users, Edit3, X
+  ChevronDown, ChevronUp, Eye, Tag, Clock, Users, Edit3, X,
+  ClipboardList, Globe, Package, Palette, Settings, Wrench,
+  Bug,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-snippets';
@@ -30,13 +32,13 @@ const LANGUAGES = [
 ];
 
 const COLLECTIONS = [
-  { key: 'utils', label: 'Utilities', emoji: '🔧' },
-  { key: 'api', label: 'API Patterns', emoji: '🌐' },
-  { key: 'ui', label: 'UI Components', emoji: '🎨' },
-  { key: 'config', label: 'Configuration', emoji: '⚙️' },
-  { key: 'debug', label: 'Debugging', emoji: '🐛' },
-  { key: 'templates', label: 'Templates', emoji: '📋' },
-  { key: 'other', label: 'Other', emoji: '📦' },
+  { key: 'utils', label: 'Utilities', Icon: Wrench },
+  { key: 'api', label: 'API Patterns', Icon: Globe },
+  { key: 'ui', label: 'UI Components', Icon: Palette },
+  { key: 'config', label: 'Configuration', Icon: Settings },
+  { key: 'debug', label: 'Debugging', Icon: Bug },
+  { key: 'templates', label: 'Templates', Icon: ClipboardList },
+  { key: 'other', label: 'Other', Icon: Package },
 ];
 
 export default function Snippets() {
@@ -157,7 +159,7 @@ export default function Snippets() {
         <select value={filterColl} onChange={e => setFilterColl(e.target.value)}
           style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
           <option value="all">All Collections</option>
-          {COLLECTIONS.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+          {COLLECTIONS.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
         </select>
       </div>
 
@@ -178,7 +180,7 @@ export default function Snippets() {
             </select>
             <select value={collection} onChange={e => setCollection(e.target.value)}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-              {COLLECTIONS.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+              {COLLECTIONS.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
             </select>
             <input value={tags} onChange={e => setTags(e.target.value)} placeholder="Tags (comma separated)..."
               style={{ gridColumn: '1 / -1', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
@@ -235,7 +237,7 @@ export default function Snippets() {
                     <span style={pillStyle(lang.color)}>{lang.label}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3, flexWrap: 'wrap' }}>
-                    {coll && <span style={{ fontSize: 9, color: 'var(--text3)' }}>{coll.emoji} {coll.label}</span>}
+                    {coll && <span style={{ fontSize: 9, color: 'var(--text3)' }}><coll.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {coll.label}</span>}
                     <span style={{ fontSize: 9, color: 'var(--text3)' }}>{lineCount} lines</span>
                     <span style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Eye size={8} /> {snippet.views || 0}</span>
                     <span style={{ fontSize: 9, color: 'var(--text3)' }}>{timeAgo(snippet.updated || snippet.created)}</span>

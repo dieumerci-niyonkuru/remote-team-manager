@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import {
   Palette, Plus, Trash2, Search, Star, StarOff,
   Eye, Grid3X3, List, Heart, MessageSquare, Tag,
-  Layers, Image, Type, Hash
+  Layers, Image, Type, Hash,
+  Briefcase, ClipboardList, Lightbulb, Megaphone,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-moodboard';
@@ -27,12 +28,12 @@ const CARD_TYPES = [
 ];
 
 const BOARD_THEMES = [
-  { key: 'product', label: 'Product Design', emoji: '🎨', color: '#0D47A1' },
-  { key: 'brand', label: 'Brand Identity', emoji: '💼', color: '#2196F3' },
-  { key: 'campaign', label: 'Campaign', emoji: '📢', color: '#1976D2' },
-  { key: 'ux', label: 'UX Research', emoji: '🔍', color: '#1565C0' },
-  { key: 'feature', label: 'Feature Concept', emoji: '💡', color: '#2196F3' },
-  { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
+  { key: 'product', label: 'Product Design', Icon: Palette, color: '#0D47A1' },
+  { key: 'brand', label: 'Brand Identity', Icon: Briefcase, color: '#2196F3' },
+  { key: 'campaign', label: 'Campaign', Icon: Megaphone, color: '#1976D2' },
+  { key: 'ux', label: 'UX Research', Icon: Search, color: '#1565C0' },
+  { key: 'feature', label: 'Feature Concept', Icon: Lightbulb, color: '#2196F3' },
+  { key: 'other', label: 'Other', Icon: ClipboardList, color: '#6b7280' },
 ];
 
 // The brand blues, their light tints, and neutrals from navy to white.
@@ -155,7 +156,7 @@ export default function MoodBoard() {
               {BOARD_THEMES.map(t => (
                 <button key={t.key} onClick={() => setBoardTheme(t.key)}
                   style={{ padding: '5px 12px', borderRadius: 6, border: boardTheme === t.key ? `2px solid ${t.color}` : '1px solid var(--border)', background: boardTheme === t.key ? `${t.color}14` : 'var(--bg3)', color: boardTheme === t.key ? t.color : 'var(--text3)', fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-                  {t.emoji} {t.label}
+                  <t.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {t.label}
                 </button>
               ))}
             </div>
@@ -176,7 +177,7 @@ export default function MoodBoard() {
             <button key={b.id} onClick={() => setActiveBoard(b.id)}
               style={{ ...cardBase, padding: '10px 14px', cursor: 'pointer', border: activeBoard === b.id ? `2px solid ${theme.color}` : '1px solid var(--border)', minWidth: 140, flexShrink: 0, textAlign: 'left' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                <span>{theme.emoji}</span>
+                <span><theme.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /></span>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{b.name}</span>
                 <button onClick={e => { e.stopPropagation(); toggleBoardStar(b.id); }}
                   style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: b.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>

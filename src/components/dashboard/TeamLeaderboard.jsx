@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { Trophy, Medal, TrendingUp, Zap, CheckCircle2, Star } from 'lucide-react';
 
-const MEDALS = ['🥇', '🥈', '🥉'];
+// First, second and third place, in the logo's blues.
+const MEDAL_TONES = ['#0D47A1', '#1976D2', '#42A5F5'];
 
 export default function TeamLeaderboard({ tasks = [], members = [] }) {
   const leaderboard = useMemo(() => {
@@ -70,7 +71,7 @@ export default function TeamLeaderboard({ tasks = [], members = [] }) {
                 }}>
                   {p.initial}
                 </div>
-                <div style={{ fontSize: 16, marginBottom: 2 }}>{MEDALS[idx]}</div>
+                <Medal size={16} aria-label={`Place ${idx + 1}`} style={{ color: MEDAL_TONES[idx], display: 'block', margin: '0 auto 2px' }} />
                 <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)', margin: '0 0 2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</p>
                 <p style={{ fontSize: 12, fontWeight: 800, color: colors[idx], margin: 0 }}>{p.points} pts</p>
               </div>
@@ -82,9 +83,9 @@ export default function TeamLeaderboard({ tasks = [], members = [] }) {
       {/* Full list */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {leaderboard.map((p, i) => (
-          <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 8px', background: i < 3 ? `${['#1976D2', '#94a3b8', '#cd7f32'][i]}08` : 'transparent', borderRadius: 8 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, color: i < 3 ? ['#1976D2', '#94a3b8', '#cd7f32'][i] : 'var(--text3)', width: 18, textAlign: 'center' }}>
-              {i < 3 ? MEDALS[i] : `${i + 1}`}
+          <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 8px', background: i < 3 ? `${MEDAL_TONES[i]}10` : 'transparent', borderRadius: 8 }}>
+            <span style={{ fontSize: 11, fontWeight: 800, color: i < 3 ? MEDAL_TONES[i] : 'var(--text3)', width: 18, textAlign: 'center', display: 'inline-flex', justifyContent: 'center' }}>
+              {i < 3 ? <Medal size={14} aria-label={`Place ${i + 1}`} /> : `${i + 1}`}
             </span>
             <div style={{ width: 26, height: 26, borderRadius: 7, background: 'linear-gradient(135deg, var(--brand), #1565C0)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 10, fontWeight: 800, flexShrink: 0 }}>
               {p.initial}

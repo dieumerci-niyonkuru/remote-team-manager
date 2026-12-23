@@ -1,14 +1,17 @@
 import { useState, useMemo } from 'react';
-import { Heart, Smile, Frown, Meh, TrendingUp, MessageSquare, Send, Clock } from 'lucide-react';
+import { Heart, Smile, Frown, Meh, TrendingUp, MessageSquare, Send, Clock,
+  Flame,
+  Annoyed,
+} from 'lucide-react';
 
 const LS_KEY = 'rtm-checkins';
 
 const MOODS = [
-  { emoji: '🔥', label: 'On Fire', value: 5, color: '#C62828' },
-  { emoji: '😊', label: 'Great', value: 4, color: '#1565C0' },
-  { emoji: '😐', label: 'Okay', value: 3, color: '#1976D2' },
-  { emoji: '😓', label: 'Stressed', value: 2, color: '#1976D2' },
-  { emoji: '😩', label: 'Burnt Out', value: 1, color: '#C62828' },
+  { Icon: Flame, label: 'On Fire', value: 5, color: '#C62828' },
+  { Icon: Smile, label: 'Great', value: 4, color: '#1565C0' },
+  { Icon: Meh, label: 'Okay', value: 3, color: '#1976D2' },
+  { Icon: Frown, label: 'Stressed', value: 2, color: '#1976D2' },
+  { Icon: Annoyed, label: 'Burnt Out', value: 1, color: '#C62828' },
 ];
 
 const getHistory = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
@@ -78,7 +81,7 @@ export default function TeamPulse({ userName }) {
         <>
           {todayEntry ? (
             <div style={{ textAlign: 'center', padding: '12px 0' }}>
-              <div style={{ fontSize: 36, marginBottom: 6 }}>{todayEntry.emoji}</div>
+              <div style={{ fontSize: 36, marginBottom: 6 }}><todayEntry.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /></div>
               <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', margin: '0 0 4px' }}>
                 You're feeling <span style={{ color: MOODS.find(m => m.value === todayEntry.value)?.color }}>{todayEntry.label}</span>
               </p>
@@ -101,7 +104,7 @@ export default function TeamPulse({ userName }) {
                       background: selectedMood?.value === mood.value ? `${mood.color}10` : 'var(--bg3)',
                       transform: selectedMood?.value === mood.value ? 'scale(1.1)' : 'scale(1)',
                     }}>
-                    {mood.emoji}
+                    <mood.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} />
                   </button>
                 ))}
               </div>
@@ -143,7 +146,7 @@ export default function TeamPulse({ userName }) {
           ) : (
             [...history].reverse().slice(0, 14).map((entry, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-                <span style={{ fontSize: 20 }}>{entry.emoji}</span>
+                <entry.Icon size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{entry.label}</span>

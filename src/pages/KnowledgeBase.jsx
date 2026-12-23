@@ -2,7 +2,9 @@ import { useState, useMemo } from 'react';
 import {
   Brain, Plus, Trash2, Search, Tag, Star, StarOff, Edit3, Check, X,
   ChevronDown, ChevronUp, BookOpen, Lightbulb, MessageSquare, Code,
-  FileText, Archive, Clock, Eye
+  FileText, Archive, Clock, Eye,
+  Blocks, ClipboardList, Laptop, Library, Settings, Wrench,
+  CircleHelp, Vote,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-knowledge';
@@ -16,14 +18,14 @@ const getData = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY))
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'decision', label: 'Decision', emoji: '🗳️', color: '#2196F3' },
-  { key: 'architecture', label: 'Architecture', emoji: '🏗️', color: '#0D47A1' },
-  { key: 'process', label: 'Process', emoji: '⚙️', color: '#1565C0' },
-  { key: 'learning', label: 'Learning', emoji: '📚', color: '#1976D2' },
-  { key: 'troubleshooting', label: 'Troubleshooting', emoji: '🔧', color: '#C62828' },
-  { key: 'snippet', label: 'Code Snippet', emoji: '💻', color: '#2196F3' },
-  { key: 'faq', label: 'FAQ', emoji: '❓', color: '#2196F3' },
-  { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
+  { key: 'decision', label: 'Decision', Icon: Vote, color: '#2196F3' },
+  { key: 'architecture', label: 'Architecture', Icon: Blocks, color: '#0D47A1' },
+  { key: 'process', label: 'Process', Icon: Settings, color: '#1565C0' },
+  { key: 'learning', label: 'Learning', Icon: Library, color: '#1976D2' },
+  { key: 'troubleshooting', label: 'Troubleshooting', Icon: Wrench, color: '#C62828' },
+  { key: 'snippet', label: 'Code Snippet', Icon: Laptop, color: '#2196F3' },
+  { key: 'faq', label: 'FAQ', Icon: CircleHelp, color: '#2196F3' },
+  { key: 'other', label: 'Other', Icon: ClipboardList, color: '#6b7280' },
 ];
 
 export default function KnowledgeBase() {
@@ -123,7 +125,7 @@ export default function KnowledgeBase() {
         {CATEGORIES.filter(c => catCounts[c.key]).map(c => (
           <button key={c.key} onClick={() => setFilterCat(filterCat === c.key ? 'all' : c.key)}
             style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 8, border: filterCat === c.key ? `1px solid ${c.color}` : '1px solid var(--border)', background: filterCat === c.key ? `${c.color}08` : 'var(--bg2)', cursor: 'pointer', fontSize: 11, fontWeight: 600, color: filterCat === c.key ? c.color : 'var(--text3)', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>
-            <span>{c.emoji}</span> {c.label} <span style={{ fontWeight: 800 }}>{catCounts[c.key]}</span>
+            <span><c.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /></span> {c.label} <span style={{ fontWeight: 800 }}>{catCounts[c.key]}</span>
           </button>
         ))}
         {filterCat !== 'all' && (
@@ -159,7 +161,7 @@ export default function KnowledgeBase() {
             {CATEGORIES.map(c => (
               <button key={c.key} onClick={() => setCategory(c.key)}
                 style={{ padding: '4px 10px', borderRadius: 6, border: category === c.key ? `1px solid ${c.color}` : '1px solid var(--border)', background: category === c.key ? `${c.color}10` : 'var(--bg3)', cursor: 'pointer', fontSize: 10, color: category === c.key ? c.color : 'var(--text3)', fontWeight: 600, fontFamily: 'inherit' }}>
-                {c.emoji} {c.label}
+                <c.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {c.label}
               </button>
             ))}
           </div>
@@ -197,7 +199,7 @@ export default function KnowledgeBase() {
               <div key={item.id} style={{ background: 'var(--bg2)', border: `1px solid ${item.starred ? 'rgba(25,118,210,0.3)' : 'var(--border)'}`, borderRadius: 12, overflow: 'hidden', borderLeft: `3px solid ${cat.color}` }}>
                 <div style={{ padding: '12px 16px', cursor: 'pointer', display: 'flex', alignItems: 'flex-start', gap: 10 }}
                   onClick={() => viewEntry(item.id)}>
-                  <span style={{ fontSize: 18, flexShrink: 0, marginTop: 2 }}>{cat.emoji}</span>
+                  <span style={{ fontSize: 18, flexShrink: 0, marginTop: 2 }}><cat.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</h3>

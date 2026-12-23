@@ -1,14 +1,17 @@
 import { useState, useMemo } from 'react';
-import { Megaphone, Plus, Trash2, Pin, PinOff, ThumbsUp, Eye, ChevronDown, ChevronUp, X, AlertCircle, Info, Sparkles, Bell } from 'lucide-react';
+import { Megaphone, Plus, Trash2, Pin, PinOff, ThumbsUp, Eye, ChevronDown, ChevronUp, X, AlertCircle, Info, Sparkles, Bell,
+  PartyPopper,
+  Circle,
+} from 'lucide-react';
 
 const LS_KEY = 'rtm-announcements';
 const getData = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TYPES = [
-  { key: 'update', label: 'Update', emoji: '📢', color: '#2196F3' },
-  { key: 'important', label: 'Important', emoji: '🔴', color: '#C62828' },
-  { key: 'celebration', label: 'Celebration', emoji: '🎉', color: '#1976D2' },
+  { key: 'update', label: 'Update', Icon: Megaphone, color: '#2196F3' },
+  { key: 'important', label: 'Important', Icon: Circle, color: '#C62828' },
+  { key: 'celebration', label: 'Celebration', Icon: PartyPopper, color: '#1976D2' },
   { key: 'fyi', label: 'FYI', emoji: 'ℹ️', color: '#0D47A1' },
 ];
 
@@ -71,7 +74,7 @@ export default function Announcements() {
             {TYPES.map(t => (
               <button key={t.key} onClick={() => setType(t.key)}
                 style={{ padding: '4px 10px', borderRadius: 6, border: type === t.key ? `1px solid ${t.color}` : '1px solid var(--border)', background: type === t.key ? `${t.color}10` : 'var(--bg)', cursor: 'pointer', fontSize: 10, color: type === t.key ? t.color : 'var(--text3)', fontWeight: 600, fontFamily: 'inherit' }}>
-                {t.emoji} {t.label}
+                <t.Icon size={12} aria-hidden="true" fill={t.Icon === Circle ? t.color : 'none'} style={{ color: t.color, verticalAlign: '-2px', flexShrink: 0 }} /> {t.label}
               </button>
             ))}
           </div>
@@ -101,7 +104,7 @@ export default function Announcements() {
               <div key={a.id}
                 style={{ padding: '8px 10px', background: a.pinned ? `${t.color}06` : 'var(--bg3)', border: `1px solid ${a.pinned ? `${t.color}20` : 'var(--border)'}`, borderRadius: 8, borderLeft: `3px solid ${t.color}` }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 13 }}>{t.emoji}</span>
+                  <t.Icon size={14} aria-hidden="true" fill={t.Icon === Circle ? t.color : 'none'} style={{ color: t.color, flexShrink: 0 }} />
                   <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{a.title}</span>
                   {a.pinned && <Pin size={10} style={{ color: '#1976D2' }} />}
                   <span style={{ fontSize: 9, color: 'var(--text3)' }}>{timeAgo(a.created)}</span>

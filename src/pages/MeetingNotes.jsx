@@ -40,7 +40,7 @@ const TEMPLATES = {
   retro: '## What Went Well\n- \n\n## What Could Improve\n- \n\n## Action Items\n- [ ] ',
   brainstorm: '## Topic\n\n\n## Ideas\n1. \n\n## Pros/Cons\n| Idea | Pros | Cons |\n|------|------|------|\n| | | |\n\n## Next Steps\n- ',
   '1on1': '## Check-in\nHow are you feeling?\n\n## Updates\n- \n\n## Feedback\n- \n\n## Career Growth\n- \n\n## Action Items\n- [ ] ',
-  allhands: '## Announcements\n- \n\n## Team Updates\n- \n\n## Wins & Celebrations\n🎉 \n\n## Q&A\n- ',
+  allhands: '## Announcements\n- \n\n## Team Updates\n- \n\n## Wins & Celebrations\n- \n\n## Q&A\n- ',
   other: '',
 };
 

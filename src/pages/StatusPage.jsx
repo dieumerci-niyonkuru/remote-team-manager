@@ -267,7 +267,7 @@ export default function StatusPage() {
                     <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{inc.title}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
                       <span style={pillStyle(inc.status === 'resolved' ? '#1565C0' : st.color)}>
-                        {inc.status === 'resolved' ? '✅ Resolved' : st.label}
+                        {inc.status === 'resolved' ? <><CheckCircle2 size={11} aria-hidden="true" style={{ verticalAlign: '-1px' }} /> Resolved</> : st.label}
                       </span>
                       {inc.service && <span style={{ fontSize: 9, color: 'var(--text3)' }}>{inc.service}</span>}
                       <span style={{ fontSize: 9, color: 'var(--text3)' }}>{timeAgo(inc.created)}</span>

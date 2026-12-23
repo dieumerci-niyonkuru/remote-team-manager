@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import {
   Heart, Plus, Trash2, TrendingUp, TrendingDown, Minus,
   Users, Calendar, BarChart3, Smile, Frown, Meh, Zap,
-  MessageSquare, ThumbsUp, AlertTriangle, Target
+  MessageSquare, ThumbsUp, AlertTriangle, Target,
+  ClipboardList, Gem, Handshake, Library, PartyPopper, Rocket, Scale, Star,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-team-health';
@@ -18,14 +19,14 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const DIMENSIONS = [
-  { key: 'morale', label: 'Team Morale', emoji: '😊', color: '#1976D2', desc: 'Overall happiness and motivation' },
-  { key: 'collaboration', label: 'Collaboration', emoji: '🤝', color: '#2196F3', desc: 'How well the team works together' },
-  { key: 'velocity', label: 'Delivery Speed', emoji: '🚀', color: '#0D47A1', desc: 'Shipping pace and predictability' },
-  { key: 'quality', label: 'Code Quality', emoji: '💎', color: '#2196F3', desc: 'Bug rate, tech debt, test coverage' },
-  { key: 'communication', label: 'Communication', emoji: '💬', color: '#1565C0', desc: 'Info flow and transparency' },
-  { key: 'worklife', label: 'Work-Life Balance', emoji: '⚖️', color: '#2196F3', desc: 'Sustainable pace and burnout risk' },
-  { key: 'learning', label: 'Learning & Growth', emoji: '📚', color: '#2196F3', desc: 'Skill development opportunities' },
-  { key: 'alignment', label: 'Goal Alignment', emoji: '🎯', color: '#C62828', desc: 'Team clarity on priorities' },
+  { key: 'morale', label: 'Team Morale', Icon: Smile, color: '#1976D2', desc: 'Overall happiness and motivation' },
+  { key: 'collaboration', label: 'Collaboration', Icon: Handshake, color: '#2196F3', desc: 'How well the team works together' },
+  { key: 'velocity', label: 'Delivery Speed', Icon: Rocket, color: '#0D47A1', desc: 'Shipping pace and predictability' },
+  { key: 'quality', label: 'Code Quality', Icon: Gem, color: '#2196F3', desc: 'Bug rate, tech debt, test coverage' },
+  { key: 'communication', label: 'Communication', Icon: MessageSquare, color: '#1565C0', desc: 'Info flow and transparency' },
+  { key: 'worklife', label: 'Work-Life Balance', Icon: Scale, color: '#2196F3', desc: 'Sustainable pace and burnout risk' },
+  { key: 'learning', label: 'Learning & Growth', Icon: Library, color: '#2196F3', desc: 'Skill development opportunities' },
+  { key: 'alignment', label: 'Goal Alignment', Icon: Target, color: '#C62828', desc: 'Team clarity on priorities' },
 ];
 
 const RATINGS = [
@@ -85,10 +86,10 @@ export default function TeamHealth() {
   const pillStyle = (c) => ({ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: `${c}14`, color: c });
 
   const noteTypes = [
-    { key: 'win', label: 'Win', emoji: '🎉', color: '#1565C0' },
-    { key: 'concern', label: 'Concern', emoji: '⚠️', color: '#1976D2' },
-    { key: 'action', label: 'Action Item', emoji: '📋', color: '#2196F3' },
-    { key: 'shoutout', label: 'Shoutout', emoji: '🌟', color: '#0D47A1' },
+    { key: 'win', label: 'Win', Icon: PartyPopper, color: '#1565C0' },
+    { key: 'concern', label: 'Concern', Icon: AlertTriangle, color: '#1976D2' },
+    { key: 'action', label: 'Action Item', Icon: ClipboardList, color: '#2196F3' },
+    { key: 'shoutout', label: 'Shoutout', Icon: Star, color: '#0D47A1' },
   ];
 
   return (
@@ -127,7 +128,7 @@ export default function TeamHealth() {
               <div key={dim.key}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: 14 }}>{dim.emoji}</span>
+                    <dim.Icon size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
                     <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{dim.label}</span>
                   </div>
                   <span style={{ fontSize: 10, color: 'var(--text3)' }}>{dim.desc}</span>
@@ -180,7 +181,7 @@ export default function TeamHealth() {
                     <div key={dim.key} style={{ ...cardBase, borderLeft: `4px solid ${dim.color}` }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span style={{ fontSize: 18 }}>{dim.emoji}</span>
+                          <dim.Icon size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
                           <div>
                             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{dim.label}</div>
                             <span style={pillStyle(rating.color)}>{rating.label}</span>
@@ -215,7 +216,7 @@ export default function TeamHealth() {
                   </div>
                   {DIMENSIONS.filter(d => (latestCheck.ratings[d.key] || 3) <= 2).map(d => (
                     <div key={d.key} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0' }}>
-                      <span>{d.emoji}</span>
+                      <span><d.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /></span>
                       <span style={{ fontSize: 12, color: 'var(--text)' }}>{d.label}</span>
                       <span style={{ fontSize: 11, color: '#C62828', fontWeight: 700 }}>{latestCheck.ratings[d.key]}/5</span>
                     </div>
@@ -259,7 +260,7 @@ export default function TeamHealth() {
                     const r = RATINGS.find(x => x.value === v) || RATINGS[2];
                     return (
                       <div key={d.key} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '3px 8px', borderRadius: 6, background: `${r.color}14` }}>
-                        <span style={{ fontSize: 10 }}>{d.emoji}</span>
+                        <d.Icon size={12} aria-hidden="true" style={{ flexShrink: 0 }} />
                         <span style={{ fontSize: 10, fontWeight: 700, color: r.color }}>{v}</span>
                       </div>
                     );
@@ -279,7 +280,7 @@ export default function TeamHealth() {
               {noteTypes.map(nt => (
                 <button key={nt.key} onClick={() => setNoteType(nt.key)}
                   style={{ padding: '4px 10px', borderRadius: 6, border: noteType === nt.key ? `1px solid ${nt.color}` : '1px solid var(--border)', background: noteType === nt.key ? `${nt.color}14` : 'var(--bg3)', color: noteType === nt.key ? nt.color : 'var(--text3)', fontSize: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-                  {nt.emoji} {nt.label}
+                  <nt.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {nt.label}
                 </button>
               ))}
             </div>
@@ -303,7 +304,7 @@ export default function TeamHealth() {
               const nt = noteTypes.find(t => t.key === note.type) || noteTypes[0];
               return (
                 <div key={note.id} style={{ ...cardBase, padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 8, borderLeft: `3px solid ${nt.color}` }}>
-                  <span style={{ fontSize: 14 }}>{nt.emoji}</span>
+                  <nt.Icon size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
                   <div style={{ flex: 1 }}>
                     <span style={{ fontSize: 12, color: 'var(--text)' }}>{note.text}</span>
                     <div style={{ fontSize: 9, color: 'var(--text3)', marginTop: 2 }}>{new Date(note.date).toLocaleDateString()}</div>

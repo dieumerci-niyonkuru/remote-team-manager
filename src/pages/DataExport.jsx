@@ -1,27 +1,29 @@
 import { useState, useMemo } from 'react';
 import {
   Download, FileJson, FileSpreadsheet, FileText, Clock,
-  CheckCircle, AlertTriangle, Trash2, Play, Archive, Filter
+  CheckCircle, AlertTriangle, Trash2, Play, Archive, Filter,
+  Timer, Folder, CheckSquare, Users, Wallet, Receipt, FileSignature, Palmtree, Scale,
+  Package, Banknote, Siren, MessageSquare, Target, BarChart3,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-dataexport';
 const MODULES = [
-  { key: 'projects', label: 'Projects', icon: '📁', lsKey: null },
-  { key: 'tasks', label: 'Tasks', icon: '✅', lsKey: null },
-  { key: 'team', label: 'Team Members', icon: '👥', lsKey: 'rtm-directory' },
-  { key: 'invoices', label: 'Invoices', icon: '💰', lsKey: 'rtm-invoices' },
-  { key: 'expenses', label: 'Expenses', icon: '🧾', lsKey: 'rtm-expenses' },
-  { key: 'contracts', label: 'Contracts', icon: '📝', lsKey: 'rtm-contracts' },
-  { key: 'leaves', label: 'Leave Requests', icon: '🏖️', lsKey: 'rtm-leaves' },
-  { key: 'risks', label: 'Risk Register', icon: '⚠️', lsKey: 'rtm-risks' },
-  { key: 'decisions', label: 'Decision Log', icon: '⚖️', lsKey: 'rtm-decisions' },
-  { key: 'assets', label: 'Asset Inventory', icon: '📦', lsKey: 'rtm-assets' },
-  { key: 'payroll', label: 'Payroll', icon: '💵', lsKey: 'rtm-payroll' },
-  { key: 'timetracker', label: 'Time Entries', icon: '⏱️', lsKey: 'rtm-timetracker' },
-  { key: 'incidents', label: 'Incidents', icon: '🚨', lsKey: 'rtm-incidents' },
-  { key: 'feedback', label: '360° Feedback', icon: '💬', lsKey: 'rtm-feedback360' },
-  { key: 'goals', label: 'Goals & Habits', icon: '🎯', lsKey: 'rtm-goals-habits' },
-  { key: 'surveys', label: 'Surveys', icon: '📊', lsKey: 'rtm-surveys' },
+  { key: 'projects', label: 'Projects', icon: Folder, lsKey: null },
+  { key: 'tasks', label: 'Tasks', icon: CheckSquare, lsKey: null },
+  { key: 'team', label: 'Team Members', icon: Users, lsKey: 'rtm-directory' },
+  { key: 'invoices', label: 'Invoices', icon: Wallet, lsKey: 'rtm-invoices' },
+  { key: 'expenses', label: 'Expenses', icon: Receipt, lsKey: 'rtm-expenses' },
+  { key: 'contracts', label: 'Contracts', icon: FileSignature, lsKey: 'rtm-contracts' },
+  { key: 'leaves', label: 'Leave Requests', icon: Palmtree, lsKey: 'rtm-leaves' },
+  { key: 'risks', label: 'Risk Register', icon: AlertTriangle, lsKey: 'rtm-risks' },
+  { key: 'decisions', label: 'Decision Log', icon: Scale, lsKey: 'rtm-decisions' },
+  { key: 'assets', label: 'Asset Inventory', icon: Package, lsKey: 'rtm-assets' },
+  { key: 'payroll', label: 'Payroll', icon: Banknote, lsKey: 'rtm-payroll' },
+  { key: 'timetracker', label: 'Time Entries', icon: Timer, lsKey: 'rtm-timetracker' },
+  { key: 'incidents', label: 'Incidents', icon: Siren, lsKey: 'rtm-incidents' },
+  { key: 'feedback', label: '360° Feedback', icon: MessageSquare, lsKey: 'rtm-feedback360' },
+  { key: 'goals', label: 'Goals & Habits', icon: Target, lsKey: 'rtm-goals-habits' },
+  { key: 'surveys', label: 'Surveys', icon: BarChart3, lsKey: 'rtm-surveys' },
 ];
 
 const FORMATS = [
@@ -215,7 +217,7 @@ export default function DataExport() {
                 <div style={{ width: 18, height: 18, borderRadius: 4, border: `2px solid ${isSelected ? 'var(--brand)' : 'var(--border)'}`, background: isSelected ? 'var(--brand)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   {isSelected && <CheckCircle size={12} style={{ color: '#fff' }} />}
                 </div>
-                <span style={{ fontSize: 14 }}>{mod.icon}</span>
+                <mod.icon size={15} aria-hidden="true" style={{ color: '#1565C0', flexShrink: 0 }} />
                 <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)' }}>{mod.label}</span>
               </div>
             );

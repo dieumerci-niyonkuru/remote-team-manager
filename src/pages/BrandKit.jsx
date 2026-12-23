@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import {
   Paintbrush, Plus, Trash2, Copy, Eye, Edit3,
-  Type, Palette, Layers, Hash, Star, StarOff, Search
+  Type, Palette, Layers, Hash, Star, StarOff, Search,
+  ClipboardList, Image, MessageSquare, Ruler, Sparkles,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-brandkit';
@@ -31,12 +32,12 @@ const load = () => {
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const GUIDE_CATEGORIES = [
-  { key: 'logo', label: 'Logo', emoji: '🎨', color: '#0D47A1' },
-  { key: 'voice', label: 'Voice & Tone', emoji: '💬', color: '#2196F3' },
-  { key: 'spacing', label: 'Spacing & Layout', emoji: '📐', color: '#2196F3' },
-  { key: 'imagery', label: 'Imagery', emoji: '🖼️', color: '#1565C0' },
-  { key: 'icons', label: 'Icons', emoji: '✨', color: '#1976D2' },
-  { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
+  { key: 'logo', label: 'Logo', Icon: Palette, color: '#0D47A1' },
+  { key: 'voice', label: 'Voice & Tone', Icon: MessageSquare, color: '#2196F3' },
+  { key: 'spacing', label: 'Spacing & Layout', Icon: Ruler, color: '#2196F3' },
+  { key: 'imagery', label: 'Imagery', Icon: Image, color: '#1565C0' },
+  { key: 'icons', label: 'Icons', Icon: Sparkles, color: '#1976D2' },
+  { key: 'other', label: 'Other', Icon: ClipboardList, color: '#6b7280' },
 ];
 
 export default function BrandKit() {
@@ -174,7 +175,7 @@ export default function BrandKit() {
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
               <select value={guideCat} onChange={e => setGuideCat(e.target.value)}
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-                {GUIDE_CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+                {GUIDE_CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
               </select>
             </div>
             <textarea value={guideContent} onChange={e => setGuideContent(e.target.value)} placeholder="Guideline details..." rows={4}
@@ -258,7 +259,7 @@ export default function BrandKit() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                      <span style={{ fontSize: 14 }}>{cat.emoji}</span>
+                      <cat.Icon size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
                       <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{g.title}</span>
                       <span style={pillStyle(cat.color)}>{cat.label}</span>
                     </div>

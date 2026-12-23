@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import {
   Crosshair, Plus, Trash2, Search, ChevronDown, ChevronUp,
   TrendingUp, TrendingDown, Minus, Star, StarOff,
-  Eye, BarChart3, Shield, Zap, Users, Globe
+  Eye, BarChart3, Shield, Zap, Users, Globe,
+  RefreshCw, Shuffle, Sprout, Target,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-competitors';
@@ -21,10 +22,10 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'direct', label: 'Direct', color: '#C62828', emoji: '🎯' },
-  { key: 'indirect', label: 'Indirect', color: '#1976D2', emoji: '🔄' },
-  { key: 'emerging', label: 'Emerging', color: '#0D47A1', emoji: '🌱' },
-  { key: 'substitute', label: 'Substitute', color: '#2196F3', emoji: '🔀' },
+  { key: 'direct', label: 'Direct', color: '#C62828', Icon: Target },
+  { key: 'indirect', label: 'Indirect', color: '#1976D2', Icon: RefreshCw },
+  { key: 'emerging', label: 'Emerging', color: '#0D47A1', Icon: Sprout },
+  { key: 'substitute', label: 'Substitute', color: '#2196F3', Icon: Shuffle },
 ];
 
 const THREAT_LEVELS = [
@@ -168,7 +169,7 @@ export default function CompetitiveAnalysis() {
           <select value={filterCat} onChange={e => setFilterCat(e.target.value)}
             style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
             <option value="all">All Categories</option>
-            {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+            {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
           </select>
         </div>
       )}
@@ -187,7 +188,7 @@ export default function CompetitiveAnalysis() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <select value={category} onChange={e => setCategory(e.target.value)}
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
               </select>
               <div>
                 <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)' }}>Threat Level: {threat}/5</span>
@@ -255,7 +256,7 @@ export default function CompetitiveAnalysis() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
                     onClick={() => setExpandedId(isExpanded ? null : comp.id)}>
                     <div style={{ width: 36, height: 36, borderRadius: 8, background: `${cat.color}14`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>
-                      {cat.emoji}
+                      <cat.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{comp.name}</div>

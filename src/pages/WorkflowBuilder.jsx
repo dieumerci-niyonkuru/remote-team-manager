@@ -47,7 +47,7 @@ const load = () => {
           id: 2, name: 'Overdue Task Escalation', category: 'Project Management', description: 'Escalate overdue tasks to the project manager and send reminders.', active: true, starred: true,
           trigger: { type: 'task_overdue', config: { threshold: '24 hours' } },
           steps: [
-            { id: 1, type: 'send_notification', config: { to: '{{task.assignee}}', message: '⚠️ Task "{{task.name}}" is overdue!' } },
+            { id: 1, type: 'send_notification', config: { to: '{{task.assignee}}', message: 'Task "{{task.name}}" is overdue.' } },
             { id: 2, type: 'wait', config: { duration: '2 hours' } },
             { id: 3, type: 'condition', config: { if: 'task.status != "completed"', then: 'continue', else: 'stop' } },
             { id: 4, type: 'send_email', config: { to: '{{project.manager.email}}', subject: 'Escalation: {{task.name}} overdue', body: 'Task has been overdue for 24+ hours.' } },
@@ -61,7 +61,7 @@ const load = () => {
           steps: [
             { id: 1, type: 'send_email', config: { to: '{{member.email}}', subject: 'Welcome to the team!', body: 'Welcome aboard! Here are your onboarding resources...' } },
             { id: 2, type: 'create_task', config: { title: 'Complete onboarding checklist', assignee: '{{member.name}}', project: 'Onboarding' } },
-            { id: 3, type: 'send_message', config: { channel: '#general', message: '👋 Welcome {{member.name}} to the team!' } },
+            { id: 3, type: 'send_message', config: { channel: '#general', message: 'Welcome {{member.name}} to the team!' } },
             { id: 4, type: 'assign_member', config: { role: 'Onboarding Buddy', from: 'Team Leads' } },
           ],
           runCount: 8, lastRun: '2026-11-25', createdDate: '2026-09-01'
@@ -70,7 +70,7 @@ const load = () => {
           id: 4, name: 'Daily Standup Reminder', category: 'Communication', description: 'Send daily standup reminder at 9 AM.', active: false, starred: false,
           trigger: { type: 'schedule', config: { cron: '0 9 * * 1-5', timezone: 'America/New_York' } },
           steps: [
-            { id: 1, type: 'send_message', config: { channel: '#standup', message: '🌅 Good morning! Time for daily standup. What did you work on yesterday? What are you working on today? Any blockers?' } },
+            { id: 1, type: 'send_message', config: { channel: '#standup', message: 'Good morning! Time for daily standup. What did you work on yesterday? What are you working on today? Any blockers?' } },
           ],
           runCount: 85, lastRun: '2026-11-28', createdDate: '2026-08-15'
         },
@@ -79,7 +79,7 @@ const load = () => {
           trigger: { type: 'pr_opened', config: { repo: 'All Repositories' } },
           steps: [
             { id: 1, type: 'assign_member', config: { role: 'Reviewer', from: 'Code Owners' } },
-            { id: 2, type: 'send_notification', config: { to: '{{reviewer}}', message: '🔍 PR #{{pr.number}} needs review: {{pr.title}}' } },
+            { id: 2, type: 'send_notification', config: { to: '{{reviewer}}', message: 'PR #{{pr.number}} needs review: {{pr.title}}' } },
             { id: 3, type: 'send_message', config: { channel: '#engineering', message: 'New PR: {{pr.title}} by {{pr.author}}' } },
           ],
           runCount: 56, lastRun: '2026-11-30', createdDate: '2026-09-10'

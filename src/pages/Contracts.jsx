@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import {
   FileSignature, Plus, Trash2, Search, Download, Eye,
   CheckCircle2, Clock, AlertCircle, Users, Calendar,
-  Shield, Star, StarOff, ChevronDown, ChevronUp
+  Shield, Star, StarOff, ChevronDown, ChevronUp,
+  BarChart3, Briefcase, Building2, FileText, Handshake, Lightbulb, Lock, UserRound,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-contracts';
@@ -28,14 +29,14 @@ const load = () => {
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TYPES = [
-  { key: 'employment', label: 'Employment', emoji: '👤', color: '#2196F3' },
-  { key: 'nda', label: 'NDA', emoji: '🔒', color: '#0D47A1' },
-  { key: 'freelance', label: 'Freelance', emoji: '💼', color: '#2196F3' },
-  { key: 'vendor', label: 'Vendor / SaaS', emoji: '🏢', color: '#1565C0' },
-  { key: 'partnership', label: 'Partnership', emoji: '🤝', color: '#1976D2' },
-  { key: 'sla', label: 'SLA', emoji: '📊', color: '#C62828' },
-  { key: 'ip', label: 'IP Assignment', emoji: '💡', color: '#2196F3' },
-  { key: 'other', label: 'Other', emoji: '📄', color: '#6b7280' },
+  { key: 'employment', label: 'Employment', Icon: UserRound, color: '#2196F3' },
+  { key: 'nda', label: 'NDA', Icon: Lock, color: '#0D47A1' },
+  { key: 'freelance', label: 'Freelance', Icon: Briefcase, color: '#2196F3' },
+  { key: 'vendor', label: 'Vendor / SaaS', Icon: Building2, color: '#1565C0' },
+  { key: 'partnership', label: 'Partnership', Icon: Handshake, color: '#1976D2' },
+  { key: 'sla', label: 'SLA', Icon: BarChart3, color: '#C62828' },
+  { key: 'ip', label: 'IP Assignment', Icon: Lightbulb, color: '#2196F3' },
+  { key: 'other', label: 'Other', Icon: FileText, color: '#6b7280' },
 ];
 
 const STATUSES = [
@@ -170,7 +171,7 @@ export default function Contracts() {
         <select value={filterType} onChange={e => setFilterType(e.target.value)}
           style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
           <option value="all">All Types</option>
-          {TYPES.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>)}
+          {TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
         </select>
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
           style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
@@ -189,7 +190,7 @@ export default function Contracts() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <select value={type} onChange={e => setType(e.target.value)}
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-                {TYPES.map(t => <option key={t.key} value={t.key}>{t.emoji} {t.label}</option>)}
+                {TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
               </select>
               <input value={party} onChange={e => setParty(e.target.value)} placeholder="Counterparty..."
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
@@ -234,7 +235,7 @@ export default function Contracts() {
             <div key={c.id} style={{ ...cardBase, borderLeft: `4px solid ${c.effectiveStatus === 'expiring' ? '#C62828' : tp.color}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
                 onClick={() => setExpandedId(isExpanded ? null : c.id)}>
-                <span style={{ fontSize: 20 }}>{tp.emoji}</span>
+                <tp.Icon size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{c.title}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2, flexWrap: 'wrap' }}>

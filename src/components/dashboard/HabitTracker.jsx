@@ -1,17 +1,22 @@
 import { useState, useMemo } from 'react';
-import { Flame, Plus, Trash2, Check, X, TrendingUp } from 'lucide-react';
+import { Flame, Plus, Trash2, Check, X, TrendingUp, Sun, Search, Footprints, Brain, Users, BookOpen, CheckCircle2, PartyPopper } from 'lucide-react';
 
 const LS_KEY = 'rtm-habits';
 const getHabits = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
 const saveHabits = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
+// Habits save an icon name; anything else (older habits saved an emoji)
+// shows the plain check icon.
+const HABIT_ICONS = { sun: Sun, search: Search, walk: Footprints, brain: Brain, users: Users, book: BookOpen, check: CheckCircle2 };
+const habitIcon = (key) => HABIT_ICONS[key] || CheckCircle2;
+
 const DEFAULT_HABITS = [
-  { name: 'Morning standup', icon: '☀️', color: '#1976D2' },
-  { name: 'Code review', icon: '🔍', color: '#0D47A1' },
-  { name: 'Exercise break', icon: '🏃', color: '#1565C0' },
-  { name: 'Deep work block', icon: '🧠', color: '#1976D2' },
-  { name: 'Team check-in', icon: '👥', color: '#2196F3' },
-  { name: 'Learning time', icon: '📚', color: '#C62828' },
+  { name: 'Morning standup', icon: 'sun', color: '#1976D2' },
+  { name: 'Code review', icon: 'search', color: '#0D47A1' },
+  { name: 'Exercise break', icon: 'walk', color: '#1565C0' },
+  { name: 'Deep work block', icon: 'brain', color: '#1976D2' },
+  { name: 'Team check-in', icon: 'users', color: '#2196F3' },
+  { name: 'Learning time', icon: 'book', color: '#42A5F5' },
 ];
 
 export default function HabitTracker() {
@@ -35,7 +40,7 @@ export default function HabitTracker() {
 
   const addHabit = (name, icon, color) => {
     if (!name.trim()) return;
-    const habit = { id: Date.now(), name: name.trim(), icon: icon || '✅', color: color || '#1976D2', completedDates: [] };
+    const habit = { id: Date.now(), name: name.trim(), icon: icon || 'check', color: color || '#1976D2', completedDates: [] };
     const updated = [...habits, habit];
     setHabits(updated);
     saveHabits(updated);
@@ -100,7 +105,7 @@ export default function HabitTracker() {
             {DEFAULT_HABITS.filter(dh => !habits.find(h => h.name === dh.name)).map((dh, i) => (
               <button key={i} onClick={() => addHabit(dh.name, dh.icon, dh.color)}
                 style={{ padding: '4px 10px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--bg)', cursor: 'pointer', fontSize: 11, display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text2)' }}>
-                {dh.icon} {dh.name}
+                {(() => { const I = habitIcon(dh.icon); return <I size={12} aria-hidden="true" style={{ flexShrink: 0 }} />; })()} {dh.name}
               </button>
             ))}
           </div>
@@ -144,7 +149,7 @@ export default function HabitTracker() {
               return (
                 <div key={habit.id} style={{ display: 'flex', alignItems: 'center', gap: 0, padding: '4px 0' }}>
                   <div style={{ width: 100, display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, overflow: 'hidden' }}>
-                    <span style={{ fontSize: 14 }}>{habit.icon}</span>
+                    {(() => { const I = habitIcon(habit.icon); return <I size={15} aria-hidden="true" style={{ color: habit.color || '#1976D2', flexShrink: 0 }} />; })()}
                     <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{habit.name}</span>
                   </div>
                   {last7.map((d, i) => {
@@ -165,7 +170,7 @@ export default function HabitTracker() {
                   })}
                   <div style={{ width: 36, textAlign: 'center' }}>
                     {streak > 0 ? (
-                      <span style={{ fontSize: 10, fontWeight: 800, color: '#1976D2' }}>{streak}🔥</span>
+                      <span style={{ fontSize: 10, fontWeight: 800, color: '#1976D2', display: 'inline-flex', alignItems: 'center', gap: 2 }} title={`${streak}-day streak`}>{streak}<Flame size={10} aria-hidden="true" /></span>
                     ) : (
                       <button onClick={() => deleteHabit(habit.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 2, display: 'flex' }}
                         onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
@@ -184,7 +189,7 @@ export default function HabitTracker() {
             <div style={{ height: '100%', width: `${completionRate}%`, background: completionRate === 100 ? '#1565C0' : '#1976D2', borderRadius: 2, transition: 'width 0.3s' }} />
           </div>
           <p style={{ fontSize: 10, color: 'var(--text3)', margin: '4px 0 0', textAlign: 'center' }}>
-            {completionRate === 100 ? '🎉 All habits done today!' : `${completionRate}% complete today`}
+            {completionRate === 100 ? <><PartyPopper size={12} aria-hidden="true" style={{ verticalAlign: '-2px' }} /> All habits done today!</> : `${completionRate}% complete today`}
           </p>
         </>
       )}

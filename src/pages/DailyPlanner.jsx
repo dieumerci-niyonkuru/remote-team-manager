@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import {
   CalendarCheck, Plus, Trash2, ChevronLeft, ChevronRight, Check,
-  Clock, Target, Flame, Coffee, Moon, Sun, Sunrise, GripVertical
+  Clock, Target, Flame, Coffee, Moon, Sun, Sunrise, GripVertical,
+  Circle,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-daily-planner';
@@ -26,9 +27,9 @@ const TIME_BLOCKS = [
 ];
 
 const PRIORITIES = [
-  { key: 'must', label: 'Must Do', color: '#C62828', emoji: '🔴' },
-  { key: 'should', label: 'Should Do', color: '#1976D2', emoji: '🟡' },
-  { key: 'could', label: 'Could Do', color: '#2196F3', emoji: '🔵' },
+  { key: 'must', label: 'Must Do', color: '#C62828', Icon: Circle },
+  { key: 'should', label: 'Should Do', color: '#1976D2', Icon: Circle },
+  { key: 'could', label: 'Could Do', color: '#2196F3', Icon: Circle },
 ];
 
 const ENERGY_LEVELS = [
@@ -213,7 +214,7 @@ export default function DailyPlanner() {
             style={{ flex: 1, minWidth: 150, background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 13, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
           <select value={newPriority} onChange={e => setNewPriority(e.target.value)}
             style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 8px', color: 'var(--text)', fontSize: 11, fontFamily: 'inherit', outline: 'none' }}>
-            {PRIORITIES.map(p => <option key={p.key} value={p.key}>{p.emoji} {p.label}</option>)}
+            {PRIORITIES.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
           </select>
           <select value={newBlock} onChange={e => setNewBlock(e.target.value)}
             style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '6px 8px', color: 'var(--text)', fontSize: 11, fontFamily: 'inherit', outline: 'none' }}>
@@ -253,7 +254,7 @@ export default function DailyPlanner() {
                       {task.done && <Check size={12} style={{ color: '#fff' }} />}
                     </button>
                     <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: task.done ? 'var(--text3)' : 'var(--text)', textDecoration: task.done ? 'line-through' : 'none' }}>{task.text}</span>
-                    <span style={pillStyle(pri.color)}>{pri.emoji}</span>
+                    <span style={pillStyle(pri.color)}><pri.Icon size={12} aria-hidden="true" fill={pri.Icon === Circle ? pri.color : 'none'} style={{ color: pri.color, verticalAlign: '-2px', flexShrink: 0 }} /></span>
                     <span style={{ fontSize: 10, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Clock size={9} /> {task.estimate}m</span>
                     <button onClick={() => deleteTask(task.id)}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}

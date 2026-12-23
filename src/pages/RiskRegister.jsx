@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import {
   ShieldAlert, Plus, Trash2, ChevronDown, ChevronUp, Search,
-  AlertTriangle, CheckCircle2, Clock, TrendingUp, Eye, Users, Flame
+  AlertTriangle, CheckCircle2, Clock, TrendingUp, Eye, Users, Flame,
+  BarChart3, CalendarDays, Globe, Handshake, Laptop, Lock, Ruler, Shield, Wallet,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-risks';
@@ -30,22 +31,22 @@ const IMPACT_LEVELS = [
 ];
 
 const STATUSES = [
-  { key: 'identified', label: 'Identified', color: '#1976D2', emoji: '🔍' },
-  { key: 'assessing', label: 'Assessing', color: '#2196F3', emoji: '📊' },
-  { key: 'mitigating', label: 'Mitigating', color: '#0D47A1', emoji: '🛡️' },
-  { key: 'monitoring', label: 'Monitoring', color: '#2196F3', emoji: '👀' },
-  { key: 'resolved', label: 'Resolved', color: '#1565C0', emoji: '✅' },
-  { key: 'accepted', label: 'Accepted', color: '#6b7280', emoji: '🤝' },
+  { key: 'identified', label: 'Identified', color: '#1976D2', Icon: Search },
+  { key: 'assessing', label: 'Assessing', color: '#2196F3', Icon: BarChart3 },
+  { key: 'mitigating', label: 'Mitigating', color: '#0D47A1', Icon: Shield },
+  { key: 'monitoring', label: 'Monitoring', color: '#2196F3', Icon: Eye },
+  { key: 'resolved', label: 'Resolved', color: '#1565C0', Icon: CheckCircle2 },
+  { key: 'accepted', label: 'Accepted', color: '#6b7280', Icon: Handshake },
 ];
 
 const CATEGORIES = [
-  { key: 'technical', label: 'Technical', emoji: '💻' },
-  { key: 'schedule', label: 'Schedule', emoji: '📅' },
-  { key: 'resource', label: 'Resource', emoji: '👥' },
-  { key: 'budget', label: 'Budget', emoji: '💰' },
-  { key: 'scope', label: 'Scope', emoji: '📐' },
-  { key: 'external', label: 'External', emoji: '🌍' },
-  { key: 'security', label: 'Security', emoji: '🔒' },
+  { key: 'technical', label: 'Technical', Icon: Laptop },
+  { key: 'schedule', label: 'Schedule', Icon: CalendarDays },
+  { key: 'resource', label: 'Resource', Icon: Users },
+  { key: 'budget', label: 'Budget', Icon: Wallet },
+  { key: 'scope', label: 'Scope', Icon: Ruler },
+  { key: 'external', label: 'External', Icon: Globe },
+  { key: 'security', label: 'Security', Icon: Lock },
 ];
 
 const getRiskScore = (likelihood, impact) => {
@@ -194,7 +195,7 @@ export default function RiskRegister() {
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
           style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
           <option value="all">All Statuses</option>
-          {STATUSES.map(s => <option key={s.key} value={s.key}>{s.emoji} {s.label}</option>)}
+          {STATUSES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
         </select>
         <select value={sortBy} onChange={e => setSortBy(e.target.value)}
           style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
@@ -215,7 +216,7 @@ export default function RiskRegister() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
               <select value={category} onChange={e => setCategory(e.target.value)}
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
               </select>
               <select value={likelihood} onChange={e => setLikelihood(e.target.value)}
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
@@ -268,8 +269,8 @@ export default function RiskRegister() {
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{risk.title}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2, flexWrap: 'wrap' }}>
                     <span style={pillStyle(level.color)}>{level.label}</span>
-                    <span style={pillStyle(st.color)}>{st.emoji} {st.label}</span>
-                    {cat && <span style={{ fontSize: 9, color: 'var(--text3)' }}>{cat.emoji} {cat.label}</span>}
+                    <span style={pillStyle(st.color)}><st.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {st.label}</span>
+                    {cat && <span style={{ fontSize: 9, color: 'var(--text3)' }}><cat.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {cat.label}</span>}
                     {risk.owner && <span style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Users size={8} /> {risk.owner}</span>}
                   </div>
                 </div>

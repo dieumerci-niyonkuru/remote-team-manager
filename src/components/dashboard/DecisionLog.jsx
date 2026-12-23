@@ -1,17 +1,19 @@
 import { useState, useMemo } from 'react';
-import { FileText, Plus, Search, Tag, Calendar, ChevronDown, ChevronUp, Trash2, Edit3, Check, X } from 'lucide-react';
+import { FileText, Plus, Search, Tag, Calendar, ChevronDown, ChevronUp, Trash2, Edit3, Check, X,
+  Blocks, ClipboardList, Package, Palette, Settings, Users,
+} from 'lucide-react';
 
 const LS_KEY = 'rtm-decisions';
 const getDecisions = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
 const saveDecisions = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d.slice(-100))); } catch {} };
 
 const CATEGORIES = [
-  { label: 'Architecture', color: '#0D47A1', emoji: '🏗️' },
-  { label: 'Product', color: '#1976D2', emoji: '📦' },
-  { label: 'Process', color: '#1565C0', emoji: '⚙️' },
-  { label: 'Design', color: '#1976D2', emoji: '🎨' },
-  { label: 'Team', color: '#C62828', emoji: '👥' },
-  { label: 'Other', color: '#64748b', emoji: '📋' },
+  { label: 'Architecture', color: '#0D47A1', Icon: Blocks },
+  { label: 'Product', color: '#1976D2', Icon: Package },
+  { label: 'Process', color: '#1565C0', Icon: Settings },
+  { label: 'Design', color: '#1976D2', Icon: Palette },
+  { label: 'Team', color: '#C62828', Icon: Users },
+  { label: 'Other', color: '#64748b', Icon: ClipboardList },
 ];
 
 export default function DecisionLog() {
@@ -45,7 +47,6 @@ export default function DecisionLog() {
       decision: decision.trim(),
       category: category.label,
       color: category.color,
-      emoji: category.emoji,
       date: new Date().toISOString().split('T')[0],
     };
     const updated = [...decisions, entry];
@@ -93,7 +94,7 @@ export default function DecisionLog() {
                   background: category.label === c.label ? `${c.color}15` : 'var(--bg)',
                   color: category.label === c.label ? c.color : 'var(--text3)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4,
                 }}>
-                {c.emoji} {c.label}
+                <c.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {c.label}
               </button>
             ))}
           </div>
@@ -126,7 +127,7 @@ export default function DecisionLog() {
         {CATEGORIES.map((c, i) => (
           <button key={i} onClick={() => setFilterCat(c.label)}
             style={{ padding: '3px 8px', borderRadius: 6, border: filterCat === c.label ? `1px solid ${c.color}` : '1px solid var(--border)', background: filterCat === c.label ? `${c.color}12` : 'var(--bg3)', color: filterCat === c.label ? c.color : 'var(--text3)', fontSize: 10, fontWeight: 600, cursor: 'pointer' }}>
-            {c.emoji}
+            <c.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} />
           </button>
         ))}
       </div>
@@ -144,7 +145,7 @@ export default function DecisionLog() {
               <div key={d.id} style={{ marginBottom: 8, background: 'var(--bg3)', borderRadius: 10, border: '1px solid var(--border)', borderLeft: `3px solid ${d.color || 'var(--brand)'}`, overflow: 'hidden' }}>
                 <div onClick={() => setExpandedId(isExpanded ? null : d.id)}
                   style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', cursor: 'pointer' }}>
-                  <span style={{ fontSize: 14 }}>{d.emoji || '📋'}</span>
+                  {(() => { const I = (CATEGORIES.find(c => c.label === d.category) || CATEGORIES[CATEGORIES.length - 1]).Icon; return <I size={14} aria-hidden="true" style={{ color: d.color || 'var(--brand)', flexShrink: 0 }} />; })()}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.title}</p>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2, fontSize: 10, color: 'var(--text3)' }}>

@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import {
   MessageCircleHeart, Plus, Trash2, Search, ChevronDown, ChevronUp,
   Users, Star, Eye, TrendingUp, Award, Shield,
-  ThumbsUp, Heart, Zap, Target, CheckCircle2
+  ThumbsUp, Heart, Zap, Target, CheckCircle2,
+  Crown, Handshake, Laptop, Lightbulb, MessageSquare, Rocket,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-feedback360';
@@ -17,14 +18,14 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const DIMENSIONS = [
-  { key: 'communication', label: 'Communication', emoji: '💬', color: '#2196F3' },
-  { key: 'teamwork', label: 'Teamwork', emoji: '🤝', color: '#0D47A1' },
-  { key: 'leadership', label: 'Leadership', emoji: '👑', color: '#1976D2' },
-  { key: 'technical', label: 'Technical Skills', emoji: '💻', color: '#2196F3' },
-  { key: 'initiative', label: 'Initiative', emoji: '🚀', color: '#1565C0' },
-  { key: 'reliability', label: 'Reliability', emoji: '🎯', color: '#C62828' },
-  { key: 'growth', label: 'Growth Mindset', emoji: '📈', color: '#2196F3' },
-  { key: 'creativity', label: 'Creativity', emoji: '💡', color: '#2196F3' },
+  { key: 'communication', label: 'Communication', Icon: MessageSquare, color: '#2196F3' },
+  { key: 'teamwork', label: 'Teamwork', Icon: Handshake, color: '#0D47A1' },
+  { key: 'leadership', label: 'Leadership', Icon: Crown, color: '#1976D2' },
+  { key: 'technical', label: 'Technical Skills', Icon: Laptop, color: '#2196F3' },
+  { key: 'initiative', label: 'Initiative', Icon: Rocket, color: '#1565C0' },
+  { key: 'reliability', label: 'Reliability', Icon: Target, color: '#C62828' },
+  { key: 'growth', label: 'Growth Mindset', Icon: TrendingUp, color: '#2196F3' },
+  { key: 'creativity', label: 'Creativity', Icon: Lightbulb, color: '#2196F3' },
 ];
 
 const CYCLE_STATUS = [
@@ -228,7 +229,7 @@ export default function Feedback360() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 6, marginTop: 6 }}>
                     {DIMENSIONS.map(d => (
                       <div key={d.key} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <span style={{ fontSize: 12 }}>{d.emoji}</span>
+                        <d.Icon size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
                         <span style={{ fontSize: 10, color: 'var(--text3)', minWidth: 60 }}>{d.label}</span>
                         <div style={{ display: 'flex', gap: 2 }}>
                           {[1, 2, 3, 4, 5].map(v => (
@@ -302,7 +303,7 @@ export default function Feedback360() {
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8, marginBottom: 12 }}>
                         {DIMENSIONS.map(dim => (
                           <div key={dim.key} style={{ textAlign: 'center' }}>
-                            <span style={{ fontSize: 14 }}>{dim.emoji}</span>
+                            <dim.Icon size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
                             <div style={{ fontSize: 10, color: 'var(--text3)' }}>{dim.label}</div>
                             <div style={{ fontSize: 18, fontWeight: 800, color: getColor(d.avgScores[dim.key]) }}>{d.avgScores[dim.key]}</div>
                             <div style={{ height: 3, background: 'var(--bg3)', borderRadius: 3, marginTop: 4 }}>

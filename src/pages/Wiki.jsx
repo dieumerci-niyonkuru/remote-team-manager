@@ -11,6 +11,7 @@ import {
   BookOpen, Plus, Search, FileText, ChevronRight, Clock, Eye, X, Trash2,
   Edit3, ArrowLeft, RotateCcw, Star, StarOff, RefreshCw, Hash, TrendingUp,
   Bookmark, BookMarked, ArrowUpDown, LayoutGrid, List, Tag, Users, Copy,
+  ClipboardList, Lock, Package, Palette, Plug, Rocket, Wrench,
 } from 'lucide-react';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
@@ -39,9 +40,14 @@ const SORT_OPTIONS = [
 ];
 
 const CATEGORY_ICONS = {
-  onboarding: '🚀', guides: '📖', api: '⚡', engineering: '🔧', design: '🎨',
-  product: '📦', hr: '👥', security: '🔒', general: '📋',
+  onboarding: Rocket, guides: BookOpen, api: Plug, engineering: Wrench, design: Palette,
+  product: Package, hr: Users, security: Lock, general: ClipboardList,
 };
+
+function CategoryIcon({ category, size = 12 }) {
+  const Icon = CATEGORY_ICONS[String(category || '').toLowerCase()] || FileText;
+  return <Icon size={size} aria-hidden="true" style={{ flexShrink: 0 }} />;
+}
 
 export default function Wiki() {
   const { activeWorkspace, lang = 'en' } = useStore();
@@ -287,7 +293,7 @@ export default function Wiki() {
                     fontSize: 11, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', transition: '0.15s',
                     display: 'flex', alignItems: 'center', gap: 4,
                   }}>
-                  {cat !== 'all' && <span>{CATEGORY_ICONS[cat] || '📄'}</span>}
+                  {cat !== 'all' && <CategoryIcon category={cat} />}
                   {cat === 'all' ? 'All' : cat.charAt(0).toUpperCase() + cat.slice(1)}
                 </button>
               ))}
@@ -340,7 +346,7 @@ export default function Wiki() {
                     <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
                       {a.category && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, color: 'var(--brand)', background: 'rgba(25,118,210,0.08)' }}>
-                          {CATEGORY_ICONS[a.category?.toLowerCase()] || '📄'} {a.category}
+                          <CategoryIcon category={a.category} size={10} /> {a.category}
                         </span>
                       )}
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, color: 'var(--text3)', background: 'var(--bg3)' }}>
@@ -446,7 +452,7 @@ export default function Wiki() {
               {articleDetail.category && (
                 <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 600, color: 'var(--brand)', background: 'rgba(25,118,210,0.08)' }}>
-                    {CATEGORY_ICONS[articleDetail.category?.toLowerCase()] || '📄'} {articleDetail.category}
+                    <CategoryIcon category={articleDetail.category} /> {articleDetail.category}
                   </span>
                 </div>
               )}
@@ -496,8 +502,9 @@ export default function Wiki() {
                         border: form.category === cat.toLowerCase() ? '1px solid var(--brand)' : '1px solid var(--border)',
                         background: form.category === cat.toLowerCase() ? 'rgba(25,118,210,0.08)' : 'var(--bg3)',
                         color: form.category === cat.toLowerCase() ? 'var(--brand)' : 'var(--text3)',
+                        display: 'inline-flex', alignItems: 'center', gap: 4,
                       }}>
-                      {CATEGORY_ICONS[cat.toLowerCase()] || '📄'} {cat}
+                      <CategoryIcon category={cat} size={11} /> {cat}
                     </button>
                   ))}
                 </div>

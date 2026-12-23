@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import {
   AlertTriangle, Plus, Trash2, Clock, CheckCircle2, XCircle, Flame,
   Search, ChevronDown, ChevronUp, Users, MessageCircle, Zap, Shield,
-  Activity, ArrowUp, ArrowDown, Minus
+  Activity, ArrowUp, ArrowDown, Minus,
+  Database, Eye, FileText, Globe, Link2, Lock, Monitor, Package, Smartphone, Target,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-incidents';
@@ -22,21 +23,21 @@ const SEVERITIES = [
 ];
 
 const STATUSES = [
-  { key: 'investigating', label: 'Investigating', color: '#C62828', emoji: '🔍' },
-  { key: 'identified', label: 'Identified', color: '#1976D2', emoji: '🎯' },
-  { key: 'monitoring', label: 'Monitoring', color: '#2196F3', emoji: '👀' },
-  { key: 'resolved', label: 'Resolved', color: '#1565C0', emoji: '✅' },
-  { key: 'postmortem', label: 'Post-mortem', color: '#0D47A1', emoji: '📝' },
+  { key: 'investigating', label: 'Investigating', color: '#C62828', Icon: Search },
+  { key: 'identified', label: 'Identified', color: '#1976D2', Icon: Target },
+  { key: 'monitoring', label: 'Monitoring', color: '#2196F3', Icon: Eye },
+  { key: 'resolved', label: 'Resolved', color: '#1565C0', Icon: CheckCircle2 },
+  { key: 'postmortem', label: 'Post-mortem', color: '#0D47A1', Icon: FileText },
 ];
 
 const CATEGORIES = [
-  { key: 'infrastructure', label: 'Infrastructure', emoji: '🖥️' },
-  { key: 'application', label: 'Application', emoji: '📱' },
-  { key: 'database', label: 'Database', emoji: '🗄️' },
-  { key: 'network', label: 'Network', emoji: '🌐' },
-  { key: 'security', label: 'Security', emoji: '🔒' },
-  { key: 'third_party', label: 'Third Party', emoji: '🔗' },
-  { key: 'other', label: 'Other', emoji: '📦' },
+  { key: 'infrastructure', label: 'Infrastructure', Icon: Monitor },
+  { key: 'application', label: 'Application', Icon: Smartphone },
+  { key: 'database', label: 'Database', Icon: Database },
+  { key: 'network', label: 'Network', Icon: Globe },
+  { key: 'security', label: 'Security', Icon: Lock },
+  { key: 'third_party', label: 'Third Party', Icon: Link2 },
+  { key: 'other', label: 'Other', Icon: Package },
 ];
 
 export default function Incidents() {
@@ -182,7 +183,7 @@ export default function Incidents() {
             </select>
             <select value={category} onChange={e => setCategory(e.target.value)}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-              {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+              {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
             </select>
             <input value={assignee} onChange={e => setAssignee(e.target.value)} placeholder="Assigned to..."
               style={{ gridColumn: '1 / -1', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
@@ -236,8 +237,8 @@ export default function Incidents() {
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{inc.title}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2, flexWrap: 'wrap' }}>
                     <span style={pillStyle(sev.color)}>{sev.label}</span>
-                    <span style={pillStyle(st.color)}>{st.emoji} {st.label}</span>
-                    <span style={{ fontSize: 9, color: 'var(--text3)' }}>{cat.emoji} {cat.label}</span>
+                    <span style={pillStyle(st.color)}><st.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {st.label}</span>
+                    <span style={{ fontSize: 9, color: 'var(--text3)' }}><cat.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /> {cat.label}</span>
                     <span style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Clock size={8} /> {formatDuration(elapsed)}</span>
                     {inc.assignee && <span style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Users size={8} /> {inc.assignee}</span>}
                   </div>

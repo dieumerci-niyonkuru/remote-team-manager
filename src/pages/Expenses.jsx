@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import {
   Receipt, Plus, Trash2, DollarSign, TrendingUp, TrendingDown,
-  Calendar, Tag, Filter, Download, CheckCircle2, Clock, XCircle, Edit3
+  Calendar, Tag, Filter, Download, CheckCircle2, Clock, XCircle, Edit3,
+  Laptop, Library, Monitor, Package, Paperclip, Plane, Utensils,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-expenses';
@@ -16,13 +17,13 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'software', label: 'Software', color: '#2196F3', emoji: '💻' },
-  { key: 'hardware', label: 'Hardware', color: '#0D47A1', emoji: '🖥️' },
-  { key: 'travel', label: 'Travel', color: '#1565C0', emoji: '✈️' },
-  { key: 'meals', label: 'Meals', color: '#1976D2', emoji: '🍔' },
-  { key: 'office', label: 'Office Supply', color: '#2196F3', emoji: '📎' },
-  { key: 'training', label: 'Training', color: '#2196F3', emoji: '📚' },
-  { key: 'other', label: 'Other', color: '#6b7280', emoji: '📦' },
+  { key: 'software', label: 'Software', color: '#2196F3', Icon: Laptop },
+  { key: 'hardware', label: 'Hardware', color: '#0D47A1', Icon: Monitor },
+  { key: 'travel', label: 'Travel', color: '#1565C0', Icon: Plane },
+  { key: 'meals', label: 'Meals', color: '#1976D2', Icon: Utensils },
+  { key: 'office', label: 'Office Supply', color: '#2196F3', Icon: Paperclip },
+  { key: 'training', label: 'Training', color: '#2196F3', Icon: Library },
+  { key: 'other', label: 'Other', color: '#6b7280', Icon: Package },
 ];
 
 const STATUSES = [
@@ -177,7 +178,7 @@ export default function Expenses() {
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
             <select value={category} onChange={e => setCategory(e.target.value)}
               style={{ gridColumn: '1 / -1', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-              {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+              {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
             </select>
             <textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Notes (optional)..." rows={2}
               style={{ gridColumn: '1 / -1', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
@@ -227,7 +228,7 @@ export default function Expenses() {
               const st = STATUSES.find(s => s.key === expense.status) || STATUSES[0];
               return (
                 <div key={expense.id} style={{ ...cardBase, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, borderLeft: `3px solid ${cat.color}` }}>
-                  <span style={{ fontSize: 20 }}>{cat.emoji}</span>
+                  <cat.Icon size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{expense.title}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
@@ -265,7 +266,7 @@ export default function Expenses() {
             return (
               <div key={cat.key} style={{ ...cardBase, borderTop: `3px solid ${cat.color}` }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                  <span style={{ fontSize: 16 }}>{cat.emoji}</span>
+                  <cat.Icon size={17} aria-hidden="true" style={{ flexShrink: 0 }} />
                   <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', flex: 1 }}>{cat.label}</span>
                   <button onClick={() => { setEditBudget(editBudget === cat.key ? null : cat.key); setBudgetAmt(budget ? String(budget) : ''); }}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}>
@@ -315,7 +316,7 @@ export default function Expenses() {
                 const pct = totalSpent > 0 ? (amount / totalSpent) * 100 : 0;
                 return (
                   <div key={cat.key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: 16, width: 24 }}>{cat.emoji}</span>
+                    <span style={{ fontSize: 16, width: 24 }}><cat.Icon size={12} aria-hidden="true" style={{ verticalAlign: '-2px', flexShrink: 0 }} /></span>
                     <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', width: 90 }}>{cat.label}</span>
                     <div style={{ flex: 1, height: 8, background: 'var(--bg3)', borderRadius: 4, overflow: 'hidden' }}>
                       <div style={{ height: '100%', width: `${pct}%`, background: cat.color, borderRadius: 4, transition: 'width 0.5s' }} />

@@ -1,18 +1,21 @@
 import { useState, useMemo } from 'react';
-import { Award, Send, Star, Heart, Zap, ThumbsUp, Trophy, Sparkles } from 'lucide-react';
+import { Award, Send, Star, Heart, Zap, ThumbsUp, Trophy, Sparkles, Flame, Brain, Handshake, Rocket, Dumbbell, Medal } from 'lucide-react';
 
 const LS_KEY = 'rtm-kudos';
 const getKudos = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
 const saveKudos = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d.slice(-100))); } catch {} };
 
 const BADGES = [
-  { emoji: '⭐', label: 'Star Player', color: '#1976D2' },
-  { emoji: '🔥', label: 'On Fire', color: '#C62828' },
-  { emoji: '🧠', label: 'Big Brain', color: '#0D47A1' },
-  { emoji: '🤝', label: 'Team Spirit', color: '#1565C0' },
-  { emoji: '🚀', label: 'Ship It', color: '#1976D2' },
-  { emoji: '💪', label: 'Power Move', color: '#1976D2' },
+  { Icon: Star, label: 'Star Player', color: '#1976D2' },
+  { Icon: Flame, label: 'On Fire', color: '#C62828' },
+  { Icon: Brain, label: 'Big Brain', color: '#0D47A1' },
+  { Icon: Handshake, label: 'Team Spirit', color: '#1565C0' },
+  { Icon: Rocket, label: 'Ship It', color: '#1976D2' },
+  { Icon: Dumbbell, label: 'Power Move', color: '#1976D2' },
 ];
+// Saved kudos keep the badge's label and colour; the icon is looked up by label.
+const badgeOf = (k) => BADGES.find(b => b.label === k?.badge?.label) || BADGES[0];
+const MEDAL_TONES = ['#0D47A1', '#1976D2', '#42A5F5'];
 
 export default function KudosWall({ userName, teamMembers = [] }) {
   const [kudos, setKudos] = useState(getKudos);
@@ -35,7 +38,7 @@ export default function KudosWall({ userName, teamMembers = [] }) {
       from: userName || 'You',
       to: recipient.trim(),
       message: message.trim(),
-      badge: selectedBadge,
+      badge: { label: selectedBadge.label, color: selectedBadge.color },
       date: new Date().toISOString().split('T')[0],
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
@@ -75,7 +78,7 @@ export default function KudosWall({ userName, teamMembers = [] }) {
                   background: selectedBadge?.label === b.label ? `${b.color}15` : 'var(--bg)',
                   display: 'flex', alignItems: 'center', gap: 4,
                 }}>
-                <span>{b.emoji}</span>
+                <b.Icon size={13} aria-hidden="true" style={{ color: b.color }} />
                 <span style={{ fontSize: 10, fontWeight: 600, color: selectedBadge?.label === b.label ? b.color : 'var(--text3)' }}>{b.label}</span>
               </button>
             ))}
@@ -102,7 +105,7 @@ export default function KudosWall({ userName, teamMembers = [] }) {
         <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
           {topReceivers.map(([name, count], i) => (
             <div key={i} style={{ flex: 1, padding: '7px 6px', background: 'var(--bg3)', borderRadius: 8, textAlign: 'center', border: '1px solid var(--border)' }}>
-              <div style={{ fontSize: 12, marginBottom: 2 }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}</div>
+              <Medal size={14} aria-label={`Number ${i + 1}`} style={{ color: MEDAL_TONES[i], display: 'block', margin: '0 auto 2px' }} />
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</div>
               <div style={{ fontSize: 9, color: 'var(--text3)' }}>{count} kudos</div>
             </div>
@@ -120,7 +123,7 @@ export default function KudosWall({ userName, teamMembers = [] }) {
         ) : (
           recentKudos.map((k, i) => (
             <div key={k.id || i} style={{ display: 'flex', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-              <span style={{ fontSize: 20 }}>{k.badge?.emoji || '⭐'}</span>
+              {(() => { const B = badgeOf(k); return <B.Icon size={18} aria-hidden="true" style={{ color: B.color, flexShrink: 0, marginTop: 2 }} />; })()}
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 12, margin: '0 0 2px', color: 'var(--text2)' }}>
                   <strong style={{ color: 'var(--text)' }}>{k.from}</strong> → <strong style={{ color: k.badge?.color || '#1976D2' }}>{k.to}</strong>

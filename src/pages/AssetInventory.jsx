@@ -2,7 +2,8 @@ import { useState, useMemo } from 'react';
 import {
   Package, Plus, Trash2, Search, Download, ChevronDown, ChevronUp,
   Laptop, Server, Key, CreditCard, CheckCircle2, AlertCircle,
-  Clock, Users, Calendar, Edit3
+  Clock, Users, Calendar, Edit3,
+  ClipboardList, Cloud, Globe,
 } from 'lucide-react';
 
 const LS_KEY = 'rtm-assets';
@@ -17,13 +18,13 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'hardware', label: 'Hardware', emoji: '💻', color: '#2196F3', icon: <Laptop size={14} /> },
-  { key: 'software', label: 'Software License', emoji: '📦', color: '#0D47A1', icon: <Package size={14} /> },
-  { key: 'server', label: 'Server / Cloud', emoji: '☁️', color: '#2196F3', icon: <Server size={14} /> },
-  { key: 'api_key', label: 'API Key / Secret', emoji: '🔑', color: '#1976D2', icon: <Key size={14} /> },
-  { key: 'subscription', label: 'Subscription', emoji: '💳', color: '#2196F3', icon: <CreditCard size={14} /> },
-  { key: 'domain', label: 'Domain / SSL', emoji: '🌐', color: '#1565C0' },
-  { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
+  { key: 'hardware', label: 'Hardware', Icon: Laptop, color: '#2196F3', icon: <Laptop size={14} /> },
+  { key: 'software', label: 'Software License', Icon: Package, color: '#0D47A1', icon: <Package size={14} /> },
+  { key: 'server', label: 'Server / Cloud', Icon: Cloud, color: '#2196F3', icon: <Server size={14} /> },
+  { key: 'api_key', label: 'API Key / Secret', Icon: Key, color: '#1976D2', icon: <Key size={14} /> },
+  { key: 'subscription', label: 'Subscription', Icon: CreditCard, color: '#2196F3', icon: <CreditCard size={14} /> },
+  { key: 'domain', label: 'Domain / SSL', Icon: Globe, color: '#1565C0' },
+  { key: 'other', label: 'Other', Icon: ClipboardList, color: '#6b7280' },
 ];
 
 const STATUSES = [
@@ -168,7 +169,7 @@ export default function AssetInventory() {
         <select value={filterCat} onChange={e => setFilterCat(e.target.value)}
           style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
           <option value="all">All Categories</option>
-          {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+          {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
         </select>
         <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
           style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 10, padding: '8px 12px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
@@ -187,7 +188,7 @@ export default function AssetInventory() {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
               <select value={category} onChange={e => setCategory(e.target.value)}
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, fontFamily: 'inherit', outline: 'none' }}>
-                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.emoji} {c.label}</option>)}
+                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
               </select>
               <input value={assignee} onChange={e => setAssignee(e.target.value)} placeholder="Assigned to..."
                 style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
@@ -230,7 +231,7 @@ export default function AssetInventory() {
             <div key={asset.id} style={{ ...cardBase, borderLeft: `4px solid ${asset.effectiveStatus === 'expiring' ? '#C62828' : cat.color}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
                 onClick={() => setExpandedId(isExpanded ? null : asset.id)}>
-                <span style={{ fontSize: 20 }}>{cat.emoji}</span>
+                <cat.Icon size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{asset.name}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2, flexWrap: 'wrap' }}>

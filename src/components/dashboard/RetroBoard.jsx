@@ -1,14 +1,16 @@
 import { useState, useMemo } from 'react';
-import { Plus, Trash2, ThumbsUp, MessageCircle, ArrowRight, Archive } from 'lucide-react';
+import { Plus, Trash2, ThumbsUp, MessageCircle, ArrowRight, Archive,
+  Circle,
+} from 'lucide-react';
 
 const LS_KEY = 'rtm-retro';
 const getData = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{"boards":[]}'); } catch { return { boards: [] }; } };
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const COLUMNS = [
-  { key: 'went_well', label: 'Went Well', emoji: '🟢', color: '#1565C0' },
-  { key: 'improve', label: 'To Improve', emoji: '🟡', color: '#1976D2' },
-  { key: 'actions', label: 'Action Items', emoji: '🔴', color: '#C62828' },
+  { key: 'went_well', label: 'Went Well', Icon: Circle, color: '#1565C0' },
+  { key: 'improve', label: 'To Improve', Icon: Circle, color: '#1976D2' },
+  { key: 'actions', label: 'Action Items', Icon: Circle, color: '#C62828' },
 ];
 
 export default function RetroBoard() {
@@ -136,7 +138,7 @@ export default function RetroBoard() {
             {COLUMNS.map(col => (
               <div key={col.key} style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 6 }}>
-                  <span style={{ fontSize: 12 }}>{col.emoji}</span>
+                  <col.Icon size={13} aria-hidden="true" fill={col.Icon === Circle ? col.color : 'none'} style={{ color: col.color, flexShrink: 0 }} />
                   <span style={{ fontSize: 10, fontWeight: 700, color: col.color }}>{col.label}</span>
                   <span style={{ fontSize: 9, color: 'var(--text3)', marginLeft: 'auto' }}>{board.items[col.key].length}</span>
                 </div>
