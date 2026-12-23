@@ -4,11 +4,11 @@ import { Heart, Smile, Frown, Meh, TrendingUp, MessageSquare, Send, Clock } from
 const LS_KEY = 'rtm-checkins';
 
 const MOODS = [
-  { emoji: '🔥', label: 'On Fire', value: 5, color: '#ef4444' },
-  { emoji: '😊', label: 'Great', value: 4, color: '#10b981' },
-  { emoji: '😐', label: 'Okay', value: 3, color: '#f59e0b' },
-  { emoji: '😓', label: 'Stressed', value: 2, color: '#f97316' },
-  { emoji: '😩', label: 'Burnt Out', value: 1, color: '#ef4444' },
+  { emoji: '🔥', label: 'On Fire', value: 5, color: '#C62828' },
+  { emoji: '😊', label: 'Great', value: 4, color: '#1565C0' },
+  { emoji: '😐', label: 'Okay', value: 3, color: '#1976D2' },
+  { emoji: '😓', label: 'Stressed', value: 2, color: '#1976D2' },
+  { emoji: '😩', label: 'Burnt Out', value: 1, color: '#C62828' },
 ];
 
 const getHistory = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
@@ -65,7 +65,7 @@ export default function TeamPulse({ userName }) {
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Heart size={16} style={{ color: '#ec4899' }} />
+          <Heart size={16} style={{ color: '#2196F3' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Daily Pulse</span>
         </div>
         <button onClick={() => setShowHistory(!showHistory)}
@@ -115,7 +115,7 @@ export default function TeamPulse({ userName }) {
                   onKeyDown={e => { if (e.key === 'Enter') handleSubmit(); }}
                   style={{ flex: 1, background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
                 <button onClick={handleSubmit} disabled={!selectedMood}
-                  style={{ padding: '7px 12px', borderRadius: 8, border: 'none', background: selectedMood ? '#ec4899' : 'var(--bg3)', color: selectedMood ? '#fff' : 'var(--text3)', cursor: selectedMood ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600 }}>
+                  style={{ padding: '7px 12px', borderRadius: 8, border: 'none', background: selectedMood ? '#2196F3' : 'var(--bg3)', color: selectedMood ? '#fff' : 'var(--text3)', cursor: selectedMood ? 'pointer' : 'default', display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600 }}>
                   <Send size={11} /> Check In
                 </button>
               </div>
@@ -126,8 +126,8 @@ export default function TeamPulse({ userName }) {
           <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
             {[
               { label: '7-day avg', value: stats.avg, color: 'var(--brand)' },
-              { label: 'Streak', value: `${stats.streak}d`, color: '#f59e0b' },
-              { label: 'Total', value: stats.total, color: '#10b981' },
+              { label: 'Streak', value: `${stats.streak}d`, color: '#1976D2' },
+              { label: 'Total', value: stats.total, color: '#1565C0' },
             ].map((s, i) => (
               <div key={i} style={{ flex: 1, padding: '8px 6px', background: 'var(--bg3)', borderRadius: 8, textAlign: 'center' }}>
                 <div style={{ fontSize: 14, fontWeight: 800, color: s.color }}>{s.value}</div>

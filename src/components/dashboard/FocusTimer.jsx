@@ -4,10 +4,10 @@ import { Timer, Play, Pause, RotateCcw, Coffee, Brain, Zap, Trophy, Volume2, Vol
 const LS_KEY = 'rtm-focus-timer';
 
 const PRESETS = [
-  { label: 'Focus', minutes: 25, icon: <Brain size={12} />, color: '#ef4444' },
-  { label: 'Short Break', minutes: 5, icon: <Coffee size={12} />, color: '#10b981' },
-  { label: 'Long Break', minutes: 15, icon: <Coffee size={12} />, color: '#3b82f6' },
-  { label: 'Deep Work', minutes: 50, icon: <Zap size={12} />, color: '#8b5cf6' },
+  { label: 'Focus', minutes: 25, icon: <Brain size={12} />, color: '#C62828' },
+  { label: 'Short Break', minutes: 5, icon: <Coffee size={12} />, color: '#1565C0' },
+  { label: 'Long Break', minutes: 15, icon: <Coffee size={12} />, color: '#2196F3' },
+  { label: 'Deep Work', minutes: 50, icon: <Zap size={12} />, color: '#0D47A1' },
 ];
 
 const getSavedStats = () => {
@@ -144,7 +144,7 @@ export default function FocusTimer() {
         <button onClick={toggleTimer}
           style={{
             width: 44, height: 44, borderRadius: 12, border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: running ? 'rgba(239,68,68,0.1)' : PRESETS[preset].color, color: running ? '#ef4444' : '#fff',
+            background: running ? 'rgba(198,40,40,0.1)' : PRESETS[preset].color, color: running ? '#C62828' : '#fff',
             transition: '0.15s', boxShadow: running ? 'none' : `0 4px 12px ${PRESETS[preset].color}40`,
           }}>
           {running ? <Pause size={18} /> : <Play size={18} style={{ marginLeft: 2 }} />}
@@ -158,13 +158,13 @@ export default function FocusTimer() {
       {/* Daily Stats */}
       <div style={{ display: 'flex', gap: 8 }}>
         <div style={{ flex: 1, padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, textAlign: 'center' }}>
-          <div style={{ fontSize: 16, fontWeight: 800, color: '#f59e0b' }}>{stats.sessions}</div>
+          <div style={{ fontSize: 16, fontWeight: 800, color: '#1976D2' }}>{stats.sessions}</div>
           <div style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
             <Trophy size={9} /> Sessions today
           </div>
         </div>
         <div style={{ flex: 1, padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, textAlign: 'center' }}>
-          <div style={{ fontSize: 16, fontWeight: 800, color: '#10b981' }}>{stats.totalMinutes}m</div>
+          <div style={{ fontSize: 16, fontWeight: 800, color: '#1565C0' }}>{stats.totalMinutes}m</div>
           <div style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
             <Zap size={9} /> Focus time
           </div>

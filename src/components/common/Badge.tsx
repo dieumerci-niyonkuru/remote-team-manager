@@ -3,19 +3,22 @@ import { radiusClass } from '../../styles/utils';
 
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'ghost' | 'info';
   size?: 'xs' | 'sm' | 'md';
   className?: string;
 }
 
 export const Badge: React.FC<BadgeProps> = ({ children, variant = 'primary', size = 'sm', className = '' }) => {
+  // Brand blues only: done is the strongest blue, needs-a-look a light blue,
+  // and the one red is kept for problems. The words say the rest.
   const variants = {
-    primary: 'bg-brand/10 text-brand border-brand/20 shadow-[0_0_10px_rgba(25,118,210,0.1)]',
-    secondary: 'bg-white/5 text-text-tertiary border-white/10',
-    success: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20 shadow-[0_0_10px_rgba(16,185,129,0.1)]',
-    warning: 'bg-amber-500/10 text-amber-500 border-amber-500/20 shadow-[0_0_10px_rgba(245,158,11,0.1)]',
-    danger: 'bg-rose-500/10 text-rose-500 border-rose-500/20 shadow-[0_0_10px_rgba(244,63,94,0.1)]',
-    ghost: 'bg-transparent text-text-tertiary border-white/5',
+    primary: 'bg-[#1976D2]/10 text-[#1565C0] dark:text-[#90CAF9] border-[#1976D2]/25',
+    info: 'bg-[#1976D2]/10 text-[#1565C0] dark:text-[#90CAF9] border-[#1976D2]/25',
+    secondary: 'bg-[var(--bg3)] text-[var(--text2)] border-[var(--border)]',
+    success: 'bg-[#1565C0] text-white border-transparent',
+    warning: 'bg-[#42A5F5]/15 text-[#1565C0] dark:text-[#90CAF9] border-[#42A5F5]/40',
+    danger: 'bg-[#C62828]/[0.08] text-[#C62828] dark:text-[#EF9A9A] border-[#C62828]/25',
+    ghost: 'bg-transparent text-[var(--text3)] border-[var(--border)]',
   };
 
   const sizes = {

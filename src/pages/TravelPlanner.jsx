@@ -7,7 +7,7 @@ import {
 const LS_KEY = 'rtm-travel';
 const PURPOSES = ['Client Meeting','Conference','Team Offsite','Training','Sales Visit','Onboarding','Other'];
 const STATUSES = ['Requested','Approved','Booked','In Transit','Completed','Cancelled'];
-const STATUS_COLORS = { Requested: '#f59e0b', Approved: '#10b981', Booked: '#3b82f6', 'In Transit': '#8b5cf6', Completed: '#6b7280', Cancelled: '#ef4444' };
+const STATUS_COLORS = { Requested: '#1976D2', Approved: '#1565C0', Booked: '#2196F3', 'In Transit': '#0D47A1', Completed: '#6b7280', Cancelled: '#C62828' };
 const CURRENCIES = { USD: '$', EUR: '€', GBP: '£', CAD: 'C$', AUD: 'A$' };
 
 const load = () => {
@@ -33,7 +33,7 @@ const load = () => {
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const ITEM_TYPES = ['Flight','Hotel','Transport','Meals','Conference','Visa','Insurance','Equipment','Other'];
-const ITEM_COLORS = { Flight: '#3b82f6', Hotel: '#8b5cf6', Transport: '#2196F3', Meals: '#10b981', Conference: '#f59e0b', Visa: '#ef4444', Insurance: '#ec4899', Equipment: '#6b7280', Other: '#a3a3a3' };
+const ITEM_COLORS = { Flight: '#2196F3', Hotel: '#0D47A1', Transport: '#2196F3', Meals: '#1565C0', Conference: '#1976D2', Visa: '#C62828', Insurance: '#2196F3', Equipment: '#6b7280', Other: '#a3a3a3' };
 
 export default function TravelPlanner() {
   const [data, setData] = useState(load);
@@ -112,7 +112,7 @@ export default function TravelPlanner() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Plane size={22} style={{ color: '#3b82f6' }} /> Travel Planner
+            <Plane size={22} style={{ color: '#2196F3' }} /> Travel Planner
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {data.trips.length} trips &middot; {stats.upcoming} upcoming
@@ -127,10 +127,10 @@ export default function TravelPlanner() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Total Budget', value: `$${stats.total.toLocaleString()}`, color: '#3b82f6', icon: <DollarSign size={14} /> },
-          { label: 'Spent', value: `$${stats.spent.toLocaleString()}`, color: '#10b981', icon: <CheckCircle size={14} /> },
-          { label: 'Upcoming', value: stats.upcoming, color: '#f59e0b', icon: <Clock size={14} /> },
-          { label: 'In Transit', value: stats.inTransit, color: '#8b5cf6', icon: <Plane size={14} /> },
+          { label: 'Total Budget', value: `$${stats.total.toLocaleString()}`, color: '#2196F3', icon: <DollarSign size={14} /> },
+          { label: 'Spent', value: `$${stats.spent.toLocaleString()}`, color: '#1565C0', icon: <CheckCircle size={14} /> },
+          { label: 'Upcoming', value: stats.upcoming, color: '#1976D2', icon: <Clock size={14} /> },
+          { label: 'In Transit', value: stats.inTransit, color: '#0D47A1', icon: <Plane size={14} /> },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '12px 14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
@@ -203,7 +203,7 @@ export default function TravelPlanner() {
                     <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{trip.origin || '?'}</span>
                     <span style={{ fontSize: 11, color: 'var(--text3)' }}>→</span>
                     <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{trip.destination}</span>
-                    {trip.starred && <Star size={10} fill="#f59e0b" stroke="#f59e0b" />}
+                    {trip.starred && <Star size={10} fill="#1976D2" stroke="#1976D2" />}
                   </div>
                   <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap', alignItems: 'center' }}>
                     <span style={pillStyle(statusColor)}>{trip.status}</span>
@@ -219,16 +219,16 @@ export default function TravelPlanner() {
                   )}
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: overBudget ? '#ef4444' : 'var(--text)' }}>{cs}{totalItemCost.toLocaleString()}</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: overBudget ? '#C62828' : 'var(--text)' }}>{cs}{totalItemCost.toLocaleString()}</div>
                   {trip.budget > 0 && <div style={{ fontSize: 10, color: 'var(--text3)' }}>of {cs}{trip.budget.toLocaleString()} budget</div>}
                   <div style={{ display: 'flex', gap: 4 }}>
                     <button onClick={e => { e.stopPropagation(); toggleStar(trip.id); }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: trip.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                      {trip.starred ? <Star size={12} fill="#f59e0b" /> : <StarOff size={12} />}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: trip.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                      {trip.starred ? <Star size={12} fill="#1976D2" /> : <StarOff size={12} />}
                     </button>
                     <button onClick={e => { e.stopPropagation(); deleteTrip(trip.id); }}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                       <Trash2 size={12} />
                     </button>
@@ -240,7 +240,7 @@ export default function TravelPlanner() {
               {trip.budget > 0 && (
                 <div style={{ marginTop: 8 }}>
                   <div style={{ height: 4, background: 'var(--bg3)', borderRadius: 4, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${budgetPct}%`, background: overBudget ? '#ef4444' : budgetPct > 80 ? '#f59e0b' : '#10b981', borderRadius: 4, transition: 'width 0.3s' }} />
+                    <div style={{ height: '100%', width: `${budgetPct}%`, background: overBudget ? '#C62828' : budgetPct > 80 ? '#1976D2' : '#1565C0', borderRadius: 4, transition: 'width 0.3s' }} />
                   </div>
                 </div>
               )}
@@ -269,7 +269,7 @@ export default function TravelPlanner() {
                     {trip.items.map(item => (
                       <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', background: 'var(--bg3)', borderRadius: 8, fontSize: 12 }}>
                         <button onClick={() => toggleItemBooked(trip.id, item.id)}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: item.booked ? '#10b981' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', color: item.booked ? '#1565C0' : 'var(--text3)', padding: 0, display: 'flex' }}>
                           <CheckCircle size={14} />
                         </button>
                         <span style={pillStyle(ITEM_COLORS[item.type] || '#6b7280')}>{item.type}</span>
@@ -277,7 +277,7 @@ export default function TravelPlanner() {
                         <span style={{ fontWeight: 700, color: 'var(--text)', fontFamily: 'monospace', fontSize: 11 }}>{cs}{item.cost.toLocaleString()}</span>
                         <button onClick={() => deleteItem(trip.id, item.id)}
                           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                          onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                          onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                           onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                           <Trash2 size={10} />
                         </button>

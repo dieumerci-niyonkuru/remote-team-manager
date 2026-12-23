@@ -6,7 +6,7 @@ import {
 
 const LS_KEY = 'rtm-knowledgegraph';
 const NODE_TYPES = ['Concept','Person','Tool','Process','Project','Document','Skill','Team','Other'];
-const NODE_COLORS = { Concept: '#3b82f6', Person: '#8b5cf6', Tool: '#2196F3', Process: '#10b981', Project: '#f59e0b', Document: '#ec4899', Skill: '#ef4444', Team: '#1976D2', Other: '#6b7280' };
+const NODE_COLORS = { Concept: '#2196F3', Person: '#0D47A1', Tool: '#2196F3', Process: '#1565C0', Project: '#1976D2', Document: '#2196F3', Skill: '#C62828', Team: '#1976D2', Other: '#6b7280' };
 const RELATION_TYPES = ['relates to','depends on','owned by','uses','teaches','documents','part of','blocks','supports'];
 
 const load = () => {
@@ -112,7 +112,7 @@ export default function KnowledgeGraph() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Share2 size={22} style={{ color: '#8b5cf6' }} /> Knowledge Graph
+            <Share2 size={22} style={{ color: '#0D47A1' }} /> Knowledge Graph
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {data.nodes.length} nodes &middot; {data.edges.length} connections
@@ -217,7 +217,7 @@ export default function KnowledgeGraph() {
                     style={{ width: size, height: size, borderRadius: '50%', background: `${color}${isSelected ? '40' : '18'}`, border: `2px solid ${isSelected ? color : 'transparent'}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', transition: 'all 0.2s', position: 'relative' }}>
                     <div style={{ fontSize: Math.max(9, 8 + conns.total), fontWeight: 700, color, textAlign: 'center', lineHeight: 1.1, padding: '0 4px', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: size - 8 }}>{node.name}</div>
                     <div style={{ fontSize: 7, fontWeight: 700, color: 'var(--text3)', marginTop: 1 }}>{conns.total} links</div>
-                    {node.starred && <Star size={8} fill="#f59e0b" stroke="#f59e0b" style={{ position: 'absolute', top: 4, right: 4 }} />}
+                    {node.starred && <Star size={8} fill="#1976D2" stroke="#1976D2" style={{ position: 'absolute', top: 4, right: 4 }} />}
                   </div>
                 );
               })}
@@ -234,12 +234,12 @@ export default function KnowledgeGraph() {
                 </div>
                 <div style={{ display: 'flex', gap: 4 }}>
                   <button onClick={() => toggleStar(selected)}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: selectedNode.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                    {selectedNode.starred ? <Star size={12} fill="#f59e0b" /> : <StarOff size={12} />}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: selectedNode.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                    {selectedNode.starred ? <Star size={12} fill="#1976D2" /> : <StarOff size={12} />}
                   </button>
                   <button onClick={() => deleteNode(selected)}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={12} />
                   </button>
@@ -254,7 +254,7 @@ export default function KnowledgeGraph() {
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)', marginBottom: 6 }}>Connections ({selectedConns.total})</div>
               {selectedConns.outgoing.map(e => (
                 <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0', fontSize: 11, color: 'var(--text2)' }}>
-                  <ArrowRight size={10} style={{ color: '#10b981' }} />
+                  <ArrowRight size={10} style={{ color: '#1565C0' }} />
                   <span style={{ color: 'var(--text3)', fontStyle: 'italic' }}>{e.relation}</span>
                   <span onClick={() => setSelected(e.to)} style={{ color: NODE_COLORS[getNodeType(e.to)], cursor: 'pointer', fontWeight: 600 }}>{getNodeName(e.to)}</span>
                   <button onClick={() => deleteEdge(e.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', marginLeft: 'auto' }}><Trash2 size={8} /></button>
@@ -262,7 +262,7 @@ export default function KnowledgeGraph() {
               ))}
               {selectedConns.incoming.map(e => (
                 <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0', fontSize: 11, color: 'var(--text2)' }}>
-                  <ArrowRight size={10} style={{ color: '#3b82f6', transform: 'rotate(180deg)' }} />
+                  <ArrowRight size={10} style={{ color: '#2196F3', transform: 'rotate(180deg)' }} />
                   <span onClick={() => setSelected(e.from)} style={{ color: NODE_COLORS[getNodeType(e.from)], cursor: 'pointer', fontWeight: 600 }}>{getNodeName(e.from)}</span>
                   <span style={{ color: 'var(--text3)', fontStyle: 'italic' }}>{e.relation}</span>
                   <button onClick={() => deleteEdge(e.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', marginLeft: 'auto' }}><Trash2 size={8} /></button>
@@ -286,7 +286,7 @@ export default function KnowledgeGraph() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <div style={{ width: 10, height: 10, borderRadius: '50%', background: color }} />
                       <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{node.name}</span>
-                      {node.starred && <Star size={10} fill="#f59e0b" stroke="#f59e0b" />}
+                      {node.starred && <Star size={10} fill="#1976D2" stroke="#1976D2" />}
                     </div>
                     <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
                       <span style={pillStyle(color)}>{node.type}</span>
@@ -295,7 +295,7 @@ export default function KnowledgeGraph() {
                   </div>
                   <button onClick={e => { e.stopPropagation(); deleteNode(node.id); }}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={12} />
                   </button>
@@ -326,7 +326,7 @@ export default function KnowledgeGraph() {
                 <span onClick={() => { setSelected(e.to); setTab('graph'); }} style={{ fontWeight: 700, color: toColor, cursor: 'pointer' }}>{getNodeName(e.to)}</span>
                 <button onClick={() => deleteEdge(e.id)}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', marginLeft: 'auto' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={12} />
                 </button>

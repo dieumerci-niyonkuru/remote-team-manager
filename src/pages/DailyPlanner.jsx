@@ -20,21 +20,21 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TIME_BLOCKS = [
-  { key: 'morning', label: 'Morning', icon: <Sunrise size={14} />, color: '#f59e0b', hours: '6am–12pm' },
-  { key: 'afternoon', label: 'Afternoon', icon: <Sun size={14} />, color: '#3b82f6', hours: '12pm–5pm' },
-  { key: 'evening', label: 'Evening', icon: <Moon size={14} />, color: '#8b5cf6', hours: '5pm–10pm' },
+  { key: 'morning', label: 'Morning', icon: <Sunrise size={14} />, color: '#1976D2', hours: '6am–12pm' },
+  { key: 'afternoon', label: 'Afternoon', icon: <Sun size={14} />, color: '#2196F3', hours: '12pm–5pm' },
+  { key: 'evening', label: 'Evening', icon: <Moon size={14} />, color: '#0D47A1', hours: '5pm–10pm' },
 ];
 
 const PRIORITIES = [
-  { key: 'must', label: 'Must Do', color: '#ef4444', emoji: '🔴' },
-  { key: 'should', label: 'Should Do', color: '#f59e0b', emoji: '🟡' },
-  { key: 'could', label: 'Could Do', color: '#3b82f6', emoji: '🔵' },
+  { key: 'must', label: 'Must Do', color: '#C62828', emoji: '🔴' },
+  { key: 'should', label: 'Should Do', color: '#1976D2', emoji: '🟡' },
+  { key: 'could', label: 'Could Do', color: '#2196F3', emoji: '🔵' },
 ];
 
 const ENERGY_LEVELS = [
-  { key: 'high', label: 'High Energy', icon: <Flame size={12} />, color: '#ef4444' },
-  { key: 'medium', label: 'Medium', icon: <Target size={12} />, color: '#f59e0b' },
-  { key: 'low', label: 'Low Energy', icon: <Coffee size={12} />, color: '#3b82f6' },
+  { key: 'high', label: 'High Energy', icon: <Flame size={12} />, color: '#C62828' },
+  { key: 'medium', label: 'Medium', icon: <Target size={12} />, color: '#1976D2' },
+  { key: 'low', label: 'Low Energy', icon: <Coffee size={12} />, color: '#2196F3' },
 ];
 
 const dateKey = (d) => d.toISOString().slice(0, 10);
@@ -147,7 +147,7 @@ export default function DailyPlanner() {
               <div style={{ fontSize: 14, fontWeight: 800, color: isSel ? 'var(--brand)' : 'var(--text)' }}>{wd.date.getDate()}</div>
               {wd.total > 0 && (
                 <div style={{ width: '100%', height: 3, background: 'var(--bg3)', borderRadius: 2, marginTop: 4, overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: `${pct}%`, background: pct === 100 ? '#10b981' : 'var(--brand)', borderRadius: 2 }} />
+                  <div style={{ height: '100%', width: `${pct}%`, background: pct === 100 ? '#1565C0' : 'var(--brand)', borderRadius: 2 }} />
                 </div>
               )}
             </div>
@@ -160,8 +160,8 @@ export default function DailyPlanner() {
         {/* Progress */}
         <div style={cardBase}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <div style={{ width: 40, height: 40, borderRadius: '50%', border: `3px solid ${completionPct === 100 ? '#10b981' : 'var(--brand)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: 12, fontWeight: 800, color: completionPct === 100 ? '#10b981' : 'var(--brand)' }}>{completionPct}%</span>
+            <div style={{ width: 40, height: 40, borderRadius: '50%', border: `3px solid ${completionPct === 100 ? '#1565C0' : 'var(--brand)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ fontSize: 12, fontWeight: 800, color: completionPct === 100 ? '#1565C0' : 'var(--brand)' }}>{completionPct}%</span>
             </div>
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{doneTasks}/{totalTasks} tasks</div>
@@ -169,7 +169,7 @@ export default function DailyPlanner() {
             </div>
           </div>
           <div style={{ height: 4, background: 'var(--bg3)', borderRadius: 2, overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${completionPct}%`, background: completionPct === 100 ? '#10b981' : 'var(--brand)', borderRadius: 2, transition: 'width 0.3s' }} />
+            <div style={{ height: '100%', width: `${completionPct}%`, background: completionPct === 100 ? '#1565C0' : 'var(--brand)', borderRadius: 2, transition: 'width 0.3s' }} />
           </div>
         </div>
 
@@ -240,7 +240,7 @@ export default function DailyPlanner() {
               <div style={{ color: block.color }}>{block.icon}</div>
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{block.label}</span>
               <span style={{ fontSize: 10, color: 'var(--text3)' }}>{block.hours}</span>
-              {tasks.length > 0 && <span style={{ fontSize: 10, fontWeight: 700, color: blockDone === tasks.length && tasks.length > 0 ? '#10b981' : 'var(--text3)', marginLeft: 'auto' }}>{blockDone}/{tasks.length}</span>}
+              {tasks.length > 0 && <span style={{ fontSize: 10, fontWeight: 700, color: blockDone === tasks.length && tasks.length > 0 ? '#1565C0' : 'var(--text3)', marginLeft: 'auto' }}>{blockDone}/{tasks.length}</span>}
             </div>
             {tasks.length === 0 && <p style={{ fontSize: 11, color: 'var(--text3)', margin: '4px 0 0' }}>No tasks scheduled</p>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -249,7 +249,7 @@ export default function DailyPlanner() {
                 return (
                   <div key={task.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', background: task.done ? 'var(--bg3)' : 'var(--bg)', borderRadius: 8, border: '1px solid var(--border)', opacity: task.done ? 0.7 : 1 }}>
                     <button onClick={() => toggleTask(task.id)}
-                      style={{ width: 20, height: 20, borderRadius: 6, border: task.done ? `2px solid #10b981` : `2px solid ${pri.color}`, background: task.done ? '#10b981' : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }}>
+                      style={{ width: 20, height: 20, borderRadius: 6, border: task.done ? `2px solid #1565C0` : `2px solid ${pri.color}`, background: task.done ? '#1565C0' : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }}>
                       {task.done && <Check size={12} style={{ color: '#fff' }} />}
                     </button>
                     <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: task.done ? 'var(--text3)' : 'var(--text)', textDecoration: task.done ? 'line-through' : 'none' }}>{task.text}</span>
@@ -257,7 +257,7 @@ export default function DailyPlanner() {
                     <span style={{ fontSize: 10, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Clock size={9} /> {task.estimate}m</span>
                     <button onClick={() => deleteTask(task.id)}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                       <Trash2 size={11} />
                     </button>

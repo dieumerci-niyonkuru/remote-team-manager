@@ -9,7 +9,7 @@ const CURRENCIES = { USD: '$', EUR: '€', GBP: '£', CAD: 'C$', AUD: 'A$', INR:
 const PAY_TYPES = ['Salary', 'Hourly', 'Contract', 'Stipend'];
 const PAY_FREQ = ['Monthly', 'Bi-Weekly', 'Weekly'];
 const STATUSES = ['Pending', 'Processing', 'Paid', 'On Hold', 'Failed'];
-const STATUS_COLORS = { Pending: '#f59e0b', Processing: '#3b82f6', Paid: '#10b981', 'On Hold': '#8b5cf6', Failed: '#ef4444' };
+const STATUS_COLORS = { Pending: '#1976D2', Processing: '#2196F3', Paid: '#1565C0', 'On Hold': '#0D47A1', Failed: '#C62828' };
 const DEDUCTION_TYPES = ['Tax', 'Health Insurance', 'Retirement (401k)', 'Social Security', 'Other'];
 
 const load = () => {
@@ -117,7 +117,7 @@ export default function Payroll() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Banknote size={22} style={{ color: '#10b981' }} /> Payroll
+            <Banknote size={22} style={{ color: '#1565C0' }} /> Payroll
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {data.employees.length} employees &middot; {data.runs.length} pay runs
@@ -129,7 +129,7 @@ export default function Payroll() {
             <Download size={12} /> CSV
           </button>
           <button onClick={runPayroll}
-            style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 12px', borderRadius: 10, border: 'none', background: '#10b981', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'inherit' }}>
+            style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 12px', borderRadius: 10, border: 'none', background: '#1565C0', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'inherit' }}>
             <Banknote size={12} /> Run Payroll
           </button>
           {tab === 'employees' && (
@@ -144,10 +144,10 @@ export default function Payroll() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Monthly Gross', value: `$${stats.totalGross.toLocaleString()}`, color: '#3b82f6', icon: <TrendingUp size={14} /> },
-          { label: 'Deductions', value: `$${stats.totalDeductions.toLocaleString()}`, color: '#ef4444', icon: <AlertTriangle size={14} /> },
-          { label: 'Net Payroll', value: `$${stats.totalNet.toLocaleString()}`, color: '#10b981', icon: <CheckCircle size={14} /> },
-          { label: 'Headcount', value: stats.headcount, color: '#8b5cf6', icon: <Users size={14} /> },
+          { label: 'Monthly Gross', value: `$${stats.totalGross.toLocaleString()}`, color: '#2196F3', icon: <TrendingUp size={14} /> },
+          { label: 'Deductions', value: `$${stats.totalDeductions.toLocaleString()}`, color: '#C62828', icon: <AlertTriangle size={14} /> },
+          { label: 'Net Payroll', value: `$${stats.totalNet.toLocaleString()}`, color: '#1565C0', icon: <CheckCircle size={14} /> },
+          { label: 'Headcount', value: stats.headcount, color: '#0D47A1', icon: <Users size={14} /> },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '12px 14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
@@ -212,17 +212,17 @@ export default function Payroll() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{emp.name}</span>
                         <span style={pillStyle('#6b7280')}>{emp.department}</span>
-                        <span style={pillStyle('#3b82f6')}>{emp.payType}</span>
+                        <span style={pillStyle('#2196F3')}>{emp.payType}</span>
                       </div>
                       <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>{emp.role} &middot; {emp.frequency}</div>
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <div style={{ fontSize: 16, fontWeight: 800, color: '#10b981' }}>${net.toLocaleString()}</div>
+                      <div style={{ fontSize: 16, fontWeight: 800, color: '#1565C0' }}>${net.toLocaleString()}</div>
                       <div style={{ fontSize: 10, color: 'var(--text3)' }}>net of ${emp.gross.toLocaleString()}</div>
                     </div>
                     <button onClick={e => { e.stopPropagation(); deleteEmployee(emp.id); }}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', flexShrink: 0 }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                       <Trash2 size={12} />
                     </button>
@@ -238,7 +238,7 @@ export default function Payroll() {
                         <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 10px', background: 'var(--bg3)', borderRadius: 6, marginBottom: 4, fontSize: 12 }}>
                           <span style={{ color: 'var(--text2)' }}>{d.type}</span>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span style={{ fontWeight: 700, color: '#ef4444', fontFamily: 'monospace', fontSize: 11 }}>-${d.amount.toLocaleString()}</span>
+                            <span style={{ fontWeight: 700, color: '#C62828', fontFamily: 'monospace', fontSize: 11 }}>-${d.amount.toLocaleString()}</span>
                             <button onClick={() => removeDeduction(emp.id, i)}
                               style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}>
                               <Trash2 size={10} />
@@ -252,12 +252,12 @@ export default function Payroll() {
                         <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--text)' }}>${emp.gross.toLocaleString()}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 10px' }}>
-                        <span style={{ fontSize: 11, color: '#ef4444' }}>Total Deductions</span>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: '#ef4444' }}>-${totalDed.toLocaleString()}</span>
+                        <span style={{ fontSize: 11, color: '#C62828' }}>Total Deductions</span>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: '#C62828' }}>-${totalDed.toLocaleString()}</span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', background: '#10b98114', borderRadius: 8, marginTop: 2 }}>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#10b981' }}>Net Pay</span>
-                        <span style={{ fontSize: 15, fontWeight: 800, color: '#10b981' }}>${net.toLocaleString()}</span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', background: '#1565C014', borderRadius: 8, marginTop: 2 }}>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: '#1565C0' }}>Net Pay</span>
+                        <span style={{ fontSize: 15, fontWeight: 800, color: '#1565C0' }}>${net.toLocaleString()}</span>
                       </div>
                     </div>
                   )}
@@ -283,7 +283,7 @@ export default function Payroll() {
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 16, fontWeight: 800, color: '#10b981' }}>${run.totalNet.toLocaleString()}</div>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: '#1565C0' }}>${run.totalNet.toLocaleString()}</div>
                     <div style={{ fontSize: 10, color: 'var(--text3)' }}>of ${run.totalGross.toLocaleString()} gross</div>
                   </div>
                 </div>

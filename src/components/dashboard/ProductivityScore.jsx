@@ -35,7 +35,7 @@ export default function ProductivityScore({ tasks = [], projects = [] }) {
     return { score, completionRate, focusRate, overdueRate, priorityRate, overdue, trend, tips, total, done };
   }, [tasks, projects]);
 
-  const scoreColor = metrics.score >= 70 ? '#10b981' : metrics.score >= 40 ? '#f59e0b' : '#ef4444';
+  const scoreColor = metrics.score >= 70 ? '#1565C0' : metrics.score >= 40 ? '#1976D2' : '#C62828';
   const circumference = 2 * Math.PI * 42;
   const dashoffset = circumference - (metrics.score / 100) * circumference;
 
@@ -44,7 +44,7 @@ export default function ProductivityScore({ tasks = [], projects = [] }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
         <TrendingUp size={16} style={{ color: scoreColor }} />
         <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Productivity Score</span>
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 700, color: metrics.trend === 'up' ? '#10b981' : metrics.trend === 'down' ? '#ef4444' : '#f59e0b' }}>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 700, color: metrics.trend === 'up' ? '#1565C0' : metrics.trend === 'down' ? '#C62828' : '#1976D2' }}>
           {metrics.trend === 'up' ? <ArrowUp size={11} /> : metrics.trend === 'down' ? <ArrowDown size={11} /> : <Minus size={11} />}
           {metrics.trend === 'up' ? 'Trending up' : metrics.trend === 'down' ? 'Needs focus' : 'Stable'}
         </div>
@@ -68,10 +68,10 @@ export default function ProductivityScore({ tasks = [], projects = [] }) {
         {/* Breakdown */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, flex: 1 }}>
           {[
-            { label: 'Completion', value: `${metrics.completionRate}%`, icon: <CheckCircle2 size={10} />, color: '#10b981' },
+            { label: 'Completion', value: `${metrics.completionRate}%`, icon: <CheckCircle2 size={10} />, color: '#1565C0' },
             { label: 'Focus', value: `${metrics.focusRate}%`, icon: <Zap size={10} />, color: '#1976D2' },
-            { label: 'On-Time', value: `${100 - metrics.overdueRate}%`, icon: <Clock size={10} />, color: metrics.overdueRate > 20 ? '#ef4444' : '#10b981' },
-            { label: 'Priority', value: `${metrics.priorityRate}%`, icon: <Target size={10} />, color: '#8b5cf6' },
+            { label: 'On-Time', value: `${100 - metrics.overdueRate}%`, icon: <Clock size={10} />, color: metrics.overdueRate > 20 ? '#C62828' : '#1565C0' },
+            { label: 'Priority', value: `${metrics.priorityRate}%`, icon: <Target size={10} />, color: '#0D47A1' },
           ].map((m, i) => (
             <div key={i} style={{ padding: '6px 8px', background: 'var(--bg3)', borderRadius: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 2 }}>

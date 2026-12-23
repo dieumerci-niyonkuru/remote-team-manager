@@ -9,10 +9,10 @@ interface StatusDotProps {
 }
 
 const STATUS_COLORS: Record<Status, string> = {
-  online: 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]',
-  away: 'bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.5)]',
-  busy: 'bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.5)]',
-  offline: 'bg-gray-500',
+  online: 'bg-[#2E7D32] shadow-[0_0_6px_rgba(46,125,50,0.5)]',
+  away: 'bg-[#90CAF9]',
+  busy: 'bg-[#C62828]',
+  offline: 'bg-[#9E9E9E]',
 };
 
 const SIZES = {

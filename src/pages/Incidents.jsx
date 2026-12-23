@@ -15,18 +15,18 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const SEVERITIES = [
-  { key: 'critical', label: 'Critical', color: '#ef4444', icon: <Flame size={12} />, desc: 'Complete service outage' },
-  { key: 'high', label: 'High', color: '#f59e0b', icon: <ArrowUp size={12} />, desc: 'Major functionality impacted' },
-  { key: 'medium', label: 'Medium', color: '#3b82f6', icon: <Minus size={12} />, desc: 'Partial impact, workaround available' },
+  { key: 'critical', label: 'Critical', color: '#C62828', icon: <Flame size={12} />, desc: 'Complete service outage' },
+  { key: 'high', label: 'High', color: '#1976D2', icon: <ArrowUp size={12} />, desc: 'Major functionality impacted' },
+  { key: 'medium', label: 'Medium', color: '#2196F3', icon: <Minus size={12} />, desc: 'Partial impact, workaround available' },
   { key: 'low', label: 'Low', color: '#6b7280', icon: <ArrowDown size={12} />, desc: 'Minor issue, cosmetic' },
 ];
 
 const STATUSES = [
-  { key: 'investigating', label: 'Investigating', color: '#ef4444', emoji: '🔍' },
-  { key: 'identified', label: 'Identified', color: '#f59e0b', emoji: '🎯' },
-  { key: 'monitoring', label: 'Monitoring', color: '#3b82f6', emoji: '👀' },
-  { key: 'resolved', label: 'Resolved', color: '#10b981', emoji: '✅' },
-  { key: 'postmortem', label: 'Post-mortem', color: '#8b5cf6', emoji: '📝' },
+  { key: 'investigating', label: 'Investigating', color: '#C62828', emoji: '🔍' },
+  { key: 'identified', label: 'Identified', color: '#1976D2', emoji: '🎯' },
+  { key: 'monitoring', label: 'Monitoring', color: '#2196F3', emoji: '👀' },
+  { key: 'resolved', label: 'Resolved', color: '#1565C0', emoji: '✅' },
+  { key: 'postmortem', label: 'Post-mortem', color: '#0D47A1', emoji: '📝' },
 ];
 
 const CATEGORIES = [
@@ -136,14 +136,14 @@ export default function Incidents() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <AlertTriangle size={22} style={{ color: active.some(i => i.severity === 'critical') ? '#ef4444' : 'var(--brand)' }} /> Incident Tracker
+            <AlertTriangle size={22} style={{ color: active.some(i => i.severity === 'critical') ? '#C62828' : 'var(--brand)' }} /> Incident Tracker
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {active.length} active &middot; {resolved.length} resolved &middot; Avg resolution: {avgResolution}
           </p>
         </div>
         <button onClick={() => setShowNew(!showNew)}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 10, border: 'none', background: showNew ? 'var(--bg3)' : '#ef4444', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>
+          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 10, border: 'none', background: showNew ? 'var(--bg3)' : '#C62828', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>
           {showNew ? <span style={{ color: 'var(--text3)' }}>Cancel</span> : <><Zap size={14} /> Report Incident</>}
         </button>
       </div>
@@ -167,8 +167,8 @@ export default function Incidents() {
 
       {/* New Incident */}
       {showNew && (
-        <div style={{ ...cardBase, borderLeft: '4px solid #ef4444' }}>
-          <h3 style={{ fontSize: 14, fontWeight: 700, color: '#ef4444', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ ...cardBase, borderLeft: '4px solid #C62828' }}>
+          <h3 style={{ fontSize: 14, fontWeight: 700, color: '#C62828', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Zap size={14} /> Report New Incident
           </h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
@@ -188,7 +188,7 @@ export default function Incidents() {
               style={{ gridColumn: '1 / -1', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
           </div>
           <button onClick={createIncident} disabled={!title.trim()}
-            style={{ width: '100%', padding: '10px', borderRadius: 10, border: 'none', background: title.trim() ? '#ef4444' : 'var(--bg3)', color: title.trim() ? '#fff' : 'var(--text3)', cursor: title.trim() ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>
+            style={{ width: '100%', padding: '10px', borderRadius: 10, border: 'none', background: title.trim() ? '#C62828' : 'var(--bg3)', color: title.trim() ? '#fff' : 'var(--text3)', cursor: title.trim() ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>
             Create Incident
           </button>
         </div>
@@ -251,7 +251,7 @@ export default function Incidents() {
                 )}
                 <button onClick={e => { e.stopPropagation(); deleteIncident(inc.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={13} />
                 </button>
@@ -293,8 +293,8 @@ export default function Incidents() {
                   )}
 
                   {inc.resolvedAt && (
-                    <div style={{ marginTop: 8, padding: '8px 12px', background: '#10b98114', borderRadius: 8, border: '1px solid #10b98144' }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, color: '#10b981' }}>Resolved</span>
+                    <div style={{ marginTop: 8, padding: '8px 12px', background: '#1565C014', borderRadius: 8, border: '1px solid #1565C044' }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: '#1565C0' }}>Resolved</span>
                       <span style={{ fontSize: 10, color: 'var(--text3)', marginLeft: 8 }}>Total impact: {formatDuration(inc.impactDuration)}</span>
                     </div>
                   )}

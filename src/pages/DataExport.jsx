@@ -25,9 +25,9 @@ const MODULES = [
 ];
 
 const FORMATS = [
-  { key: 'json', label: 'JSON', icon: <FileJson size={14} />, color: '#f59e0b', desc: 'Structured data, ideal for APIs and imports' },
-  { key: 'csv', label: 'CSV', icon: <FileSpreadsheet size={14} />, color: '#10b981', desc: 'Spreadsheet compatible, opens in Excel/Sheets' },
-  { key: 'txt', label: 'Plain Text', icon: <FileText size={14} />, color: '#3b82f6', desc: 'Human readable, simple backup' },
+  { key: 'json', label: 'JSON', icon: <FileJson size={14} />, color: '#1976D2', desc: 'Structured data, ideal for APIs and imports' },
+  { key: 'csv', label: 'CSV', icon: <FileSpreadsheet size={14} />, color: '#1565C0', desc: 'Spreadsheet compatible, opens in Excel/Sheets' },
+  { key: 'txt', label: 'Plain Text', icon: <FileText size={14} />, color: '#2196F3', desc: 'Human readable, simple backup' },
 ];
 
 const load = () => {
@@ -168,14 +168,14 @@ export default function DataExport() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Archive size={22} style={{ color: '#3b82f6' }} /> Data Export Center
+            <Archive size={22} style={{ color: '#2196F3' }} /> Data Export Center
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {MODULES.length} modules available &middot; {data.history.length} past exports
           </p>
         </div>
         <button onClick={runExport} disabled={!selectedModules.length || exporting}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 10, border: 'none', background: selectedModules.length ? '#10b981' : 'var(--bg3)', color: selectedModules.length ? '#fff' : 'var(--text3)', cursor: selectedModules.length ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>
+          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 16px', borderRadius: 10, border: 'none', background: selectedModules.length ? '#1565C0' : 'var(--bg3)', color: selectedModules.length ? '#fff' : 'var(--text3)', cursor: selectedModules.length ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>
           <Download size={14} /> {exporting ? 'Exporting...' : `Export ${selectedModules.length} Module${selectedModules.length !== 1 ? 's' : ''}`}
         </button>
       </div>
@@ -244,7 +244,7 @@ export default function DataExport() {
                   <span style={{ fontSize: 10, color: 'var(--text3)', flexShrink: 0 }}>{new Date(h.timestamp).toLocaleDateString()}</span>
                   <button onClick={() => deleteHistory(h.id)}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', flexShrink: 0 }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={12} />
                   </button>

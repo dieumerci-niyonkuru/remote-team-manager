@@ -14,27 +14,27 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const LIKELIHOOD = [
-  { key: 'rare', label: 'Rare', value: 1, color: '#10b981' },
+  { key: 'rare', label: 'Rare', value: 1, color: '#1565C0' },
   { key: 'unlikely', label: 'Unlikely', value: 2, color: '#2196F3' },
-  { key: 'possible', label: 'Possible', value: 3, color: '#f59e0b' },
-  { key: 'likely', label: 'Likely', value: 4, color: '#ef4444' },
-  { key: 'certain', label: 'Almost Certain', value: 5, color: '#dc2626' },
+  { key: 'possible', label: 'Possible', value: 3, color: '#1976D2' },
+  { key: 'likely', label: 'Likely', value: 4, color: '#C62828' },
+  { key: 'certain', label: 'Almost Certain', value: 5, color: '#C62828' },
 ];
 
 const IMPACT_LEVELS = [
-  { key: 'negligible', label: 'Negligible', value: 1, color: '#10b981' },
+  { key: 'negligible', label: 'Negligible', value: 1, color: '#1565C0' },
   { key: 'minor', label: 'Minor', value: 2, color: '#2196F3' },
-  { key: 'moderate', label: 'Moderate', value: 3, color: '#f59e0b' },
-  { key: 'major', label: 'Major', value: 4, color: '#ef4444' },
-  { key: 'critical', label: 'Critical', value: 5, color: '#dc2626' },
+  { key: 'moderate', label: 'Moderate', value: 3, color: '#1976D2' },
+  { key: 'major', label: 'Major', value: 4, color: '#C62828' },
+  { key: 'critical', label: 'Critical', value: 5, color: '#C62828' },
 ];
 
 const STATUSES = [
-  { key: 'identified', label: 'Identified', color: '#f59e0b', emoji: '🔍' },
-  { key: 'assessing', label: 'Assessing', color: '#3b82f6', emoji: '📊' },
-  { key: 'mitigating', label: 'Mitigating', color: '#8b5cf6', emoji: '🛡️' },
+  { key: 'identified', label: 'Identified', color: '#1976D2', emoji: '🔍' },
+  { key: 'assessing', label: 'Assessing', color: '#2196F3', emoji: '📊' },
+  { key: 'mitigating', label: 'Mitigating', color: '#0D47A1', emoji: '🛡️' },
   { key: 'monitoring', label: 'Monitoring', color: '#2196F3', emoji: '👀' },
-  { key: 'resolved', label: 'Resolved', color: '#10b981', emoji: '✅' },
+  { key: 'resolved', label: 'Resolved', color: '#1565C0', emoji: '✅' },
   { key: 'accepted', label: 'Accepted', color: '#6b7280', emoji: '🤝' },
 ];
 
@@ -55,10 +55,10 @@ const getRiskScore = (likelihood, impact) => {
 };
 
 const getRiskLevel = (score) => {
-  if (score >= 20) return { label: 'Critical', color: '#dc2626' };
-  if (score >= 12) return { label: 'High', color: '#ef4444' };
-  if (score >= 6) return { label: 'Medium', color: '#f59e0b' };
-  return { label: 'Low', color: '#10b981' };
+  if (score >= 20) return { label: 'Critical', color: '#C62828' };
+  if (score >= 12) return { label: 'High', color: '#C62828' };
+  if (score >= 6) return { label: 'Medium', color: '#1976D2' };
+  return { label: 'Low', color: '#1565C0' };
 };
 
 export default function RiskRegister() {
@@ -120,7 +120,7 @@ export default function RiskRegister() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ShieldAlert size={22} style={{ color: critical > 0 ? '#ef4444' : 'var(--brand)' }} /> Risk Register
+            <ShieldAlert size={22} style={{ color: critical > 0 ? '#C62828' : 'var(--brand)' }} /> Risk Register
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {active.length} active risks &middot; Avg score: {avgScore}/25 &middot; Identify, assess, mitigate
@@ -135,15 +135,15 @@ export default function RiskRegister() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Critical Risks', value: critical, icon: <Flame size={14} />, color: '#dc2626' },
-          { label: 'High Risks', value: high, icon: <AlertTriangle size={14} />, color: '#ef4444' },
-          { label: 'Active', value: active.length, icon: <Eye size={14} />, color: '#3b82f6' },
-          { label: 'Resolved', value: risks.filter(r => r.status === 'resolved').length, icon: <CheckCircle2 size={14} />, color: '#10b981' },
+          { label: 'Critical Risks', value: critical, icon: <Flame size={14} />, color: '#C62828' },
+          { label: 'High Risks', value: high, icon: <AlertTriangle size={14} />, color: '#C62828' },
+          { label: 'Active', value: active.length, icon: <Eye size={14} />, color: '#2196F3' },
+          { label: 'Resolved', value: risks.filter(r => r.status === 'resolved').length, icon: <CheckCircle2 size={14} />, color: '#1565C0' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
             <div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: s.value > 0 && s.color === '#dc2626' ? s.color : 'var(--text)' }}>{s.value}</div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: s.value > 0 && s.color === '#C62828' ? s.color : 'var(--text)' }}>{s.value}</div>
               <div style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 600 }}>{s.label}</div>
             </div>
           </div>
@@ -280,7 +280,7 @@ export default function RiskRegister() {
                 </select>
                 <button onClick={e => { e.stopPropagation(); deleteRisk(risk.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={12} />
                 </button>
@@ -307,8 +307,8 @@ export default function RiskRegister() {
                     </div>
                   </div>
                   {risk.mitigation && (
-                    <div style={{ padding: '8px 12px', background: '#8b5cf614', borderRadius: 8, border: '1px solid #8b5cf630' }}>
-                      <span style={{ fontSize: 10, fontWeight: 700, color: '#8b5cf6', textTransform: 'uppercase' }}>Mitigation</span>
+                    <div style={{ padding: '8px 12px', background: '#0D47A114', borderRadius: 8, border: '1px solid #0D47A130' }}>
+                      <span style={{ fontSize: 10, fontWeight: 700, color: '#0D47A1', textTransform: 'uppercase' }}>Mitigation</span>
                       <p style={{ fontSize: 12, color: 'var(--text2)', margin: '4px 0 0', lineHeight: 1.5 }}>{risk.mitigation}</p>
                     </div>
                   )}

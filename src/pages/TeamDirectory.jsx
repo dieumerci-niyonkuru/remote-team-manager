@@ -11,7 +11,7 @@ import InviteMemberModal from '../components/team/InviteMemberModal';
 
 const ROLE_LABELS = { owner: 'Owner', manager: 'Admin', developer: 'Member', viewer: 'Guest' };
 const STATUS_LABELS = { online: 'Online', away: 'Away', busy: 'Busy', dnd: 'Do Not Disturb', offline: 'Offline' };
-const STATUS_COLORS = { online: '#10b981', away: '#f59e0b', busy: '#ef4444', dnd: '#8b5cf6', offline: '#6b7280' };
+const STATUS_COLORS = { online: '#2E7D32', away: '#90CAF9', busy: '#C62828', dnd: '#C62828', offline: '#9E9E9E' };
 
 // Shared with Team.jsx's member profile editor — same key, so skills/timezone/
 // title set there (the only place that currently edits them) show up here too.
@@ -36,7 +36,7 @@ function getInitials(name) {
   return (name || '?').split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0,2);
 }
 
-const AVATAR_COLORS = ['#1976D2','#8b5cf6','#10b981','#f59e0b','#ef4444','#3b82f6','#ec4899','#2196F3'];
+const AVATAR_COLORS = ['#1976D2', '#1565C0', '#0D47A1', '#2196F3'];
 
 export default function TeamDirectory() {
   const { activeWorkspace } = useStore();
@@ -217,7 +217,7 @@ export default function TeamDirectory() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</span>
-                    {m.starred && <Star size={10} fill="#f59e0b" stroke="#f59e0b" />}
+                    {m.starred && <Star size={10} fill="#1976D2" stroke="#1976D2" />}
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text3)', margin: '1px 0' }}>{m.title || m.role}</div>
                   <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
@@ -226,8 +226,8 @@ export default function TeamDirectory() {
                   </div>
                 </div>
                 <button onClick={e => { e.stopPropagation(); toggleStar(m.uid); }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: m.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex', flexShrink: 0 }}>
-                  {m.starred ? <Star size={12} fill="#f59e0b" /> : <StarOff size={12} />}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: m.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex', flexShrink: 0 }}>
+                  {m.starred ? <Star size={12} fill="#1976D2" /> : <StarOff size={12} />}
                 </button>
               </div>
 
@@ -241,17 +241,17 @@ export default function TeamDirectory() {
                   )}
                   {m.timezone && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--text2)' }}>
-                      <Clock size={12} style={{ color: '#8b5cf6' }} /> {m.timezone} ({getLocalTime(m.timezone)})
+                      <Clock size={12} style={{ color: '#0D47A1' }} /> {m.timezone} ({getLocalTime(m.timezone)})
                     </div>
                   )}
                   {m.email && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--text2)' }}>
-                      <Mail size={12} style={{ color: '#3b82f6' }} /> {m.email}
+                      <Mail size={12} style={{ color: '#2196F3' }} /> {m.email}
                     </div>
                   )}
                   {m.phone && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--text2)' }}>
-                      <Phone size={12} style={{ color: '#10b981' }} /> {m.phone}
+                      <Phone size={12} style={{ color: '#1565C0' }} /> {m.phone}
                     </div>
                   )}
                   {m.skills.length > 0 && (

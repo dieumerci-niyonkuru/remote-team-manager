@@ -18,12 +18,12 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const GOAL_TYPES = [
-  { key: 'career', label: 'Career', color: '#3b82f6', emoji: '💼' },
-  { key: 'skill', label: 'Skill', color: '#10b981', emoji: '🎯' },
-  { key: 'health', label: 'Health', color: '#ef4444', emoji: '❤️' },
-  { key: 'learning', label: 'Learning', color: '#8b5cf6', emoji: '📚' },
+  { key: 'career', label: 'Career', color: '#2196F3', emoji: '💼' },
+  { key: 'skill', label: 'Skill', color: '#1565C0', emoji: '🎯' },
+  { key: 'health', label: 'Health', color: '#C62828', emoji: '❤️' },
+  { key: 'learning', label: 'Learning', color: '#0D47A1', emoji: '📚' },
   { key: 'team', label: 'Team', color: '#2196F3', emoji: '👥' },
-  { key: 'personal', label: 'Personal', color: '#f59e0b', emoji: '⭐' },
+  { key: 'personal', label: 'Personal', color: '#1976D2', emoji: '⭐' },
 ];
 
 const FREQUENCIES = [
@@ -132,10 +132,10 @@ export default function Goals() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Goals Progress', value: `${avgProgress}%`, icon: <TrendingUp size={14} />, color: '#3b82f6' },
-          { label: 'Completed', value: `${completedGoals}/${totalGoals}`, icon: <Check size={14} />, color: '#10b981' },
-          { label: 'Today\'s Habits', value: `${todayCompleted}/${totalHabits}`, icon: <Zap size={14} />, color: '#f59e0b' },
-          { label: 'Best Streak', value: `${longestStreak}d`, icon: <Flame size={14} />, color: '#ef4444' },
+          { label: 'Goals Progress', value: `${avgProgress}%`, icon: <TrendingUp size={14} />, color: '#2196F3' },
+          { label: 'Completed', value: `${completedGoals}/${totalGoals}`, icon: <Check size={14} />, color: '#1565C0' },
+          { label: 'Today\'s Habits', value: `${todayCompleted}/${totalHabits}`, icon: <Zap size={14} />, color: '#1976D2' },
+          { label: 'Best Streak', value: `${longestStreak}d`, icon: <Flame size={14} />, color: '#C62828' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
@@ -222,18 +222,18 @@ export default function Goals() {
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 16, fontWeight: 800, color: done ? '#10b981' : 'var(--brand)' }}>{pct}%</div>
+                    <div style={{ fontSize: 16, fontWeight: 800, color: done ? '#1565C0' : 'var(--brand)' }}>{pct}%</div>
                     <div style={{ fontSize: 9, color: 'var(--text3)' }}>{goal.current}{goal.unit ? ` ${goal.unit}` : ''} / {goal.target}{goal.unit ? ` ${goal.unit}` : ''}</div>
                   </div>
                   <button onClick={e => { e.stopPropagation(); deleteGoal(goal.id); }}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={12} />
                   </button>
                 </div>
                 <div style={{ height: 4, background: 'var(--bg3)', borderRadius: 2, overflow: 'hidden', marginTop: 8 }}>
-                  <div style={{ height: '100%', width: `${pct}%`, background: done ? '#10b981' : gt.color, borderRadius: 2, transition: 'width 0.3s' }} />
+                  <div style={{ height: '100%', width: `${pct}%`, background: done ? '#1565C0' : gt.color, borderRadius: 2, transition: 'width 0.3s' }} />
                 </div>
                 {isExpanded && (
                   <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -266,10 +266,10 @@ export default function Goals() {
             const todayDone = habit.completions[today()];
             const weekCount = last7.filter(d => habit.completions[d]).length;
             return (
-              <div key={habit.id} style={{ ...cardBase, borderLeft: `3px solid ${todayDone ? '#10b981' : gt.color}` }}>
+              <div key={habit.id} style={{ ...cardBase, borderLeft: `3px solid ${todayDone ? '#1565C0' : gt.color}` }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <button onClick={() => toggleHabitDay(habit.id, today())}
-                    style={{ width: 28, height: 28, borderRadius: 8, border: todayDone ? '2px solid #10b981' : `2px solid ${gt.color}`, background: todayDone ? '#10b981' : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }}>
+                    style={{ width: 28, height: 28, borderRadius: 8, border: todayDone ? '2px solid #1565C0' : `2px solid ${gt.color}`, background: todayDone ? '#1565C0' : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }}>
                     {todayDone && <Check size={14} style={{ color: '#fff' }} />}
                   </button>
                   <div style={{ flex: 1 }}>
@@ -278,7 +278,7 @@ export default function Goals() {
                       <span style={pillStyle(gt.color)}>{gt.emoji} {gt.label}</span>
                       <span style={{ fontSize: 9, color: 'var(--text3)' }}>{habit.frequency}</span>
                       {habit.streak > 0 && (
-                        <span style={{ fontSize: 9, fontWeight: 700, color: '#ef4444', display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <span style={{ fontSize: 9, fontWeight: 700, color: '#C62828', display: 'flex', alignItems: 'center', gap: 2 }}>
                           <Flame size={9} /> {habit.streak}d streak
                         </span>
                       )}
@@ -292,16 +292,16 @@ export default function Goals() {
                       const isToday = d === today();
                       return (
                         <button key={d} onClick={() => toggleHabitDay(habit.id, d)}
-                          style={{ width: 22, height: 22, borderRadius: 4, border: isToday ? `2px solid var(--brand)` : '1px solid var(--border)', background: done ? '#10b981' : 'var(--bg3)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                          style={{ width: 22, height: 22, borderRadius: 4, border: isToday ? `2px solid var(--brand)` : '1px solid var(--border)', background: done ? '#1565C0' : 'var(--bg3)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
                           {done && <Check size={10} style={{ color: '#fff' }} />}
                         </button>
                       );
                     })}
                   </div>
-                  <span style={{ fontSize: 10, fontWeight: 700, color: weekCount === 7 ? '#10b981' : 'var(--text3)', minWidth: 24, textAlign: 'right' }}>{weekCount}/7</span>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: weekCount === 7 ? '#1565C0' : 'var(--text3)', minWidth: 24, textAlign: 'right' }}>{weekCount}/7</span>
                   <button onClick={() => deleteHabit(habit.id)}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={12} />
                   </button>

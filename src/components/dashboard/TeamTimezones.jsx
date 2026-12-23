@@ -65,7 +65,7 @@ export default function TeamTimezones({ teamMembers = [] }) {
     return (
       <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <Globe size={16} style={{ color: '#3b82f6' }} />
+          <Globe size={16} style={{ color: '#2196F3' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Team Timezones</span>
         </div>
         <p style={{ fontSize: 12, color: 'var(--text3)', textAlign: 'center', padding: 16 }}>
@@ -79,11 +79,11 @@ export default function TeamTimezones({ teamMembers = [] }) {
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Globe size={16} style={{ color: '#3b82f6' }} />
+          <Globe size={16} style={{ color: '#2196F3' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Team Timezones</span>
         </div>
         {overlapHours != null && (
-          <span style={{ fontSize: 10, fontWeight: 700, color: overlapHours > 0 ? '#10b981' : '#ef4444', background: overlapHours > 0 ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)', padding: '3px 8px', borderRadius: 6 }}>
+          <span style={{ fontSize: 10, fontWeight: 700, color: overlapHours > 0 ? '#1565C0' : '#C62828', background: overlapHours > 0 ? 'rgba(21,101,192,0.08)' : 'rgba(198,40,40,0.08)', padding: '3px 8px', borderRadius: 6 }}>
             {overlapHours}h overlap
           </span>
         )}
@@ -103,7 +103,7 @@ export default function TeamTimezones({ teamMembers = [] }) {
             });
             return (
               <div key={h} style={{
-                flex: 1, background: allWorking ? '#10b981' : someWorking ? '#f59e0b40' : 'var(--bg)',
+                flex: 1, background: allWorking ? '#1565C0' : someWorking ? '#1976D240' : 'var(--bg)',
                 transition: '0.2s',
               }} title={`${h}:00 UTC — ${allWorking ? 'All working' : someWorking ? 'Some working' : 'Outside hours'}`} />
             );
@@ -123,9 +123,9 @@ export default function TeamTimezones({ teamMembers = [] }) {
           const working = isWorkingHours(hour);
           const late = isLateNight(hour);
           return (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, borderLeft: `3px solid ${working ? '#10b981' : late ? '#6366f1' : '#f59e0b'}` }}>
-              <div style={{ width: 28, height: 28, borderRadius: 8, background: working ? 'rgba(16,185,129,0.1)' : late ? 'rgba(99,102,241,0.1)' : 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                {working ? <Sun size={14} style={{ color: '#10b981' }} /> : late ? <Moon size={14} style={{ color: '#6366f1' }} /> : <Clock size={14} style={{ color: '#f59e0b' }} />}
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, borderLeft: `3px solid ${working ? '#1565C0' : late ? '#1976D2' : '#1976D2'}` }}>
+              <div style={{ width: 28, height: 28, borderRadius: 8, background: working ? 'rgba(21,101,192,0.1)' : late ? 'rgba(25,118,210,0.1)' : 'rgba(25,118,210,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                {working ? <Sun size={14} style={{ color: '#1565C0' }} /> : late ? <Moon size={14} style={{ color: '#1976D2' }} /> : <Clock size={14} style={{ color: '#1976D2' }} />}
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -144,7 +144,7 @@ export default function TeamTimezones({ teamMembers = [] }) {
                   {g.members.length > 4 && <span style={{ fontSize: 9, color: 'var(--text3)', alignSelf: 'center' }}>+{g.members.length - 4}</span>}
                 </div>
               </div>
-              <span style={{ fontSize: 9, fontWeight: 600, color: working ? '#10b981' : late ? '#6366f1' : '#f59e0b' }}>
+              <span style={{ fontSize: 9, fontWeight: 600, color: working ? '#1565C0' : late ? '#1976D2' : '#1976D2' }}>
                 {working ? 'Working' : late ? 'Sleeping' : 'Off hours'}
               </span>
             </div>
@@ -155,8 +155,8 @@ export default function TeamTimezones({ teamMembers = [] }) {
       {/* Legend */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 10, fontSize: 9, color: 'var(--text3)' }}>
         {[
-          { label: 'All overlap', color: '#10b981' },
-          { label: 'Partial', color: '#f59e0b' },
+          { label: 'All overlap', color: '#1565C0' },
+          { label: 'Partial', color: '#1976D2' },
           { label: 'No overlap', color: 'var(--bg)' },
         ].map((l, i) => (
           <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>

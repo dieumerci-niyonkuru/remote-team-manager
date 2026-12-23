@@ -6,11 +6,11 @@ const getDecisions = () => { try { return JSON.parse(localStorage.getItem(LS_KEY
 const saveDecisions = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d.slice(-100))); } catch {} };
 
 const CATEGORIES = [
-  { label: 'Architecture', color: '#8b5cf6', emoji: '🏗️' },
+  { label: 'Architecture', color: '#0D47A1', emoji: '🏗️' },
   { label: 'Product', color: '#1976D2', emoji: '📦' },
-  { label: 'Process', color: '#10b981', emoji: '⚙️' },
-  { label: 'Design', color: '#f59e0b', emoji: '🎨' },
-  { label: 'Team', color: '#ef4444', emoji: '👥' },
+  { label: 'Process', color: '#1565C0', emoji: '⚙️' },
+  { label: 'Design', color: '#1976D2', emoji: '🎨' },
+  { label: 'Team', color: '#C62828', emoji: '👥' },
   { label: 'Other', color: '#64748b', emoji: '📋' },
 ];
 
@@ -167,7 +167,7 @@ export default function DecisionLog() {
                       <p style={{ fontSize: 12, color: 'var(--text)', margin: '3px 0 0', lineHeight: 1.5, fontWeight: 600 }}>{d.decision}</p>
                     </div>
                     <button onClick={(e) => { e.stopPropagation(); handleDelete(d.id); }}
-                      style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 10, color: '#ef4444', display: 'flex', alignItems: 'center', gap: 4, padding: 0, fontFamily: 'inherit' }}>
+                      style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 10, color: '#C62828', display: 'flex', alignItems: 'center', gap: 4, padding: 0, fontFamily: 'inherit' }}>
                       <Trash2 size={10} /> Delete
                     </button>
                   </div>

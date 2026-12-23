@@ -368,7 +368,7 @@ function MockupCard({ type, color }) {
     <div className="mockup-card" style={{ borderColor: `${color}25` }}>
       <div className="mockup-chrome">
         <div className="mockup-dots">
-          <span style={{ background: '#ef4444' }} /><span style={{ background: '#f59e0b' }} /><span style={{ background: '#10b981' }} />
+          <span style={{ background: '#C62828' }} /><span style={{ background: '#1976D2' }} /><span style={{ background: '#1565C0' }} />
         </div>
         <div className="mockup-url" style={{ background: `${color}10`, color }}>remoteam.app</div>
       </div>
@@ -429,7 +429,7 @@ function MockupCard({ type, color }) {
             <div className="mockup-team-grid">
               {['Sarah Chen', 'David Kim', 'Maya J.', 'Tom Brown', 'Priya P.', 'Alex R.'].map((name, i) => (
                 <div key={name} className="mockup-team-card">
-                  <div className="mockup-team-avatar" style={{ background: ['#1976D2','#1565C0','#2196F3','#42A5F5','#42A5F5','#2196F3'][i] }}>{name[0]}</div>
+                  <div className="mockup-team-avatar" style={{ background: ['#1976D2','#1565C0','#2196F3','#0D47A1','#42A5F5','#1565C0'][i] }}>{name[0]}</div>
                   <div className="mockup-line" style={{ width: '70%', margin: '4px auto 0' }} />
                   <div className="mockup-line short" style={{ width: '50%', margin: '3px auto 0' }} />
                 </div>
@@ -701,7 +701,7 @@ function ProductTour() {
     <div className="product-tour">
       <div className="tour-screen">
         <div className="tour-screen-chrome">
-          <div className="mockup-dots"><span style={{ background: '#ef4444' }} /><span style={{ background: '#f59e0b' }} /><span style={{ background: '#10b981' }} /></div>
+          <div className="mockup-dots"><span style={{ background: '#C62828' }} /><span style={{ background: '#1976D2' }} /><span style={{ background: '#1565C0' }} /></div>
           <div className="tour-url">remoteam.app/{scene.id === 'intro' ? '' : scene.id}</div>
         </div>
         <div className="tour-viewport" key={sceneIdx}>

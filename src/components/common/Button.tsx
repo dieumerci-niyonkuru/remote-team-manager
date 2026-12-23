@@ -28,14 +28,16 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const baseStyles = `inline-flex items-center justify-center font-semibold rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-md`;
-    
+    // One look for every button in RemoTeam: the brand blues, the theme's own
+    // surfaces (so light and dark both work) and the one red for danger.
+    const baseStyles = `inline-flex items-center justify-center font-semibold rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100`;
+
     const variants = {
-      primary: 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/20 active:scale-95 focus:ring-blue-500 border border-transparent',
-      secondary: 'bg-gray-800 hover:bg-gray-700 text-white active:scale-95 focus:ring-gray-500 border border-gray-700',
-      danger: 'bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 active:scale-95 focus:ring-red-500',
-      outline: 'bg-transparent border border-gray-700 text-gray-300 hover:bg-gray-800 hover:text-white active:scale-95 focus:ring-gray-500',
-      ghost: 'bg-transparent text-gray-400 hover:bg-gray-800 hover:text-white active:scale-95 focus:ring-gray-500 border border-transparent',
+      primary: 'bg-[#1565C0] hover:bg-[#0D47A1] text-white border border-transparent shadow-sm focus-visible:ring-[#42A5F5]',
+      secondary: 'bg-[var(--bg2)] hover:bg-[var(--bg3)] text-[var(--text)] border border-[var(--border)] hover:border-[#1976D2] focus-visible:ring-[#42A5F5]',
+      danger: 'bg-[#C62828]/[0.08] hover:bg-[#C62828]/[0.14] text-[#C62828] dark:text-[#EF9A9A] border border-[#C62828]/30 focus-visible:ring-[#C62828]',
+      outline: 'bg-transparent text-[var(--text)] border border-[var(--border)] hover:border-[#1565C0] hover:text-[#1565C0] dark:hover:text-[#90CAF9] hover:bg-[#1976D2]/[0.06] focus-visible:ring-[#42A5F5]',
+      ghost: 'bg-transparent text-[var(--text2)] border border-transparent hover:bg-[#1976D2]/[0.08] hover:text-[#1565C0] dark:hover:text-[#90CAF9] focus-visible:ring-[#42A5F5]',
     };
 
     const sizes = {

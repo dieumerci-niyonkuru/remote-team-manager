@@ -7,9 +7,9 @@ import {
 const LS_KEY = 'rtm-vendors';
 const CATEGORIES = ['SaaS/Software','Cloud/Infrastructure','Consulting','Hardware','Security','Marketing','Legal','HR/Recruiting','Other'];
 const STATUSES = ['Active','Under Review','Onboarding','Paused','Terminated'];
-const STATUS_COLORS = { Active:'#10b981', 'Under Review':'#f59e0b', Onboarding:'#3b82f6', Paused:'#8b5cf6', Terminated:'#ef4444' };
+const STATUS_COLORS = { Active:'#1565C0', 'Under Review':'#1976D2', Onboarding:'#2196F3', Paused:'#0D47A1', Terminated:'#C62828' };
 const RISK_LEVELS = ['Low','Medium','High','Critical'];
-const RISK_COLORS = { Low:'#10b981', Medium:'#f59e0b', High:'#ef4444', Critical:'#dc2626' };
+const RISK_COLORS = { Low:'#1565C0', Medium:'#1976D2', High:'#C62828', Critical:'#C62828' };
 const RATINGS = [1,2,3,4,5];
 
 const load = () => {
@@ -82,7 +82,7 @@ export default function VendorManagement() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Store size={22} style={{ color: '#f59e0b' }} /> Vendor Management
+            <Store size={22} style={{ color: '#1976D2' }} /> Vendor Management
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{data.vendors.length} vendors &middot; ${stats.totalSpend.toLocaleString()}/mo spend</p>
         </div>
@@ -95,10 +95,10 @@ export default function VendorManagement() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Monthly Spend', value: `$${stats.totalSpend.toLocaleString()}`, color: '#3b82f6', icon: <DollarSign size={14} /> },
-          { label: 'Active Vendors', value: stats.active, color: '#10b981', icon: <CheckCircle size={14} /> },
-          { label: 'High Risk', value: stats.highRisk, color: '#ef4444', icon: <AlertTriangle size={14} /> },
-          { label: 'Expiring Soon', value: stats.expiring, color: '#f59e0b', icon: <Calendar size={14} /> },
+          { label: 'Monthly Spend', value: `$${stats.totalSpend.toLocaleString()}`, color: '#2196F3', icon: <DollarSign size={14} /> },
+          { label: 'Active Vendors', value: stats.active, color: '#1565C0', icon: <CheckCircle size={14} /> },
+          { label: 'High Risk', value: stats.highRisk, color: '#C62828', icon: <AlertTriangle size={14} /> },
+          { label: 'Expiring Soon', value: stats.expiring, color: '#1976D2', icon: <Calendar size={14} /> },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '12px 14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
@@ -167,8 +167,8 @@ export default function VendorManagement() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{v.name}</span>
-                    {v.starred && <Star size={10} fill="#f59e0b" stroke="#f59e0b" />}
-                    {expiring && <span style={pillStyle('#f59e0b')}>EXPIRING</span>}
+                    {v.starred && <Star size={10} fill="#1976D2" stroke="#1976D2" />}
+                    {expiring && <span style={pillStyle('#1976D2')}>EXPIRING</span>}
                   </div>
                   <div style={{ display: 'flex', gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
                     <span style={pillStyle(sc)}>{v.status}</span>
@@ -177,22 +177,22 @@ export default function VendorManagement() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 }}>
                     {RATINGS.map(r => (
-                      <Star key={r} size={10} fill={r <= v.rating ? '#f59e0b' : 'transparent'} stroke={r <= v.rating ? '#f59e0b' : 'var(--text3)'} />
+                      <Star key={r} size={10} fill={r <= v.rating ? '#1976D2' : 'transparent'} stroke={r <= v.rating ? '#1976D2' : 'var(--text3)'} />
                     ))}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
                   {v.monthlyCost > 0 && <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>${v.monthlyCost.toLocaleString()}<span style={{ fontSize: 10, color: 'var(--text3)' }}>/mo</span></div>}
-                  {daysLeft !== null && <div style={{ fontSize: 10, color: daysLeft < 30 ? '#ef4444' : 'var(--text3)', marginTop: 2 }}>{daysLeft > 0 ? `${daysLeft}d left` : 'Expired'}</div>}
+                  {daysLeft !== null && <div style={{ fontSize: 10, color: daysLeft < 30 ? '#C62828' : 'var(--text3)', marginTop: 2 }}>{daysLeft > 0 ? `${daysLeft}d left` : 'Expired'}</div>}
                 </div>
                 <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                   <button onClick={e => { e.stopPropagation(); toggleStar(v.id); }}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: v.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                    {v.starred ? <Star size={12} fill="#f59e0b" /> : <StarOff size={12} />}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: v.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                    {v.starred ? <Star size={12} fill="#1976D2" /> : <StarOff size={12} />}
                   </button>
                   <button onClick={e => { e.stopPropagation(); deleteVendor(v.id); }}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={12} />
                   </button>
@@ -201,14 +201,14 @@ export default function VendorManagement() {
 
               {isExp && (
                 <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {v.contact && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><FileText size={10} style={{ color: '#8b5cf6' }} /> {v.contact}</div>}
-                  {v.email && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Mail size={10} style={{ color: '#3b82f6' }} /> {v.email}</div>}
-                  {v.phone && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Phone size={10} style={{ color: '#10b981' }} /> {v.phone}</div>}
+                  {v.contact && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><FileText size={10} style={{ color: '#0D47A1' }} /> {v.contact}</div>}
+                  {v.email && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Mail size={10} style={{ color: '#2196F3' }} /> {v.email}</div>}
+                  {v.phone && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Phone size={10} style={{ color: '#1565C0' }} /> {v.phone}</div>}
                   {v.website && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Globe size={10} style={{ color: '#2196F3' }} /> {v.website}</div>}
-                  {v.contractEnd && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Calendar size={10} style={{ color: '#f59e0b' }} /> Contract ends: {v.contractEnd}</div>}
+                  {v.contractEnd && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Calendar size={10} style={{ color: '#1976D2' }} /> Contract ends: {v.contractEnd}</div>}
                   {v.compliance && v.compliance.length > 0 && (
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 2 }}>
-                      {v.compliance.map((c, i) => <span key={i} style={pillStyle('#10b981')}>{c}</span>)}
+                      {v.compliance.map((c, i) => <span key={i} style={pillStyle('#1565C0')}>{c}</span>)}
                     </div>
                   )}
                   {v.notes && <p style={{ fontSize: 12, color: 'var(--text2)', margin: '4px 0 0', padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, lineHeight: 1.5 }}>{v.notes}</p>}

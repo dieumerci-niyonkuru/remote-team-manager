@@ -6,7 +6,7 @@ import {
 
 const LS_KEY = 'rtm-doctemplates';
 const CATEGORIES = ['Contracts','Proposals','Emails','Reports','Policies','Onboarding','Marketing','Technical','Other'];
-const CAT_COLORS = { Contracts:'#3b82f6', Proposals:'#8b5cf6', Emails:'#10b981', Reports:'#f59e0b', Policies:'#ef4444', Onboarding:'#2196F3', Marketing:'#ec4899', Technical:'#6b7280', Other:'#a3a3a3' };
+const CAT_COLORS = { Contracts:'#2196F3', Proposals:'#0D47A1', Emails:'#1565C0', Reports:'#1976D2', Policies:'#C62828', Onboarding:'#2196F3', Marketing:'#2196F3', Technical:'#6b7280', Other:'#a3a3a3' };
 
 const load = () => {
   try {
@@ -91,7 +91,7 @@ export default function DocTemplates() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FileStack size={22} style={{ color: '#ec4899' }} /> Document Templates
+            <FileStack size={22} style={{ color: '#2196F3' }} /> Document Templates
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {data.templates.length} templates &middot; {data.templates.reduce((s, t) => s + t.useCount, 0)} total uses
@@ -155,12 +155,12 @@ export default function DocTemplates() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{tmpl.name}</span>
-                      {tmpl.starred && <Star size={10} fill="#f59e0b" stroke="#f59e0b" />}
+                      {tmpl.starred && <Star size={10} fill="#1976D2" stroke="#1976D2" />}
                     </div>
                     <div style={{ display: 'flex', gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
                       <span style={pillStyle(cc)}>{tmpl.category}</span>
                       <span style={pillStyle('#6b7280')}>{tmpl.variables.length} vars</span>
-                      <span style={pillStyle('#8b5cf6')}>{tmpl.useCount} uses</span>
+                      <span style={pillStyle('#0D47A1')}>{tmpl.useCount} uses</span>
                     </div>
                     {tmpl.tags.length > 0 && (
                       <div style={{ display: 'flex', gap: 3, marginTop: 4, flexWrap: 'wrap' }}>
@@ -183,12 +183,12 @@ export default function DocTemplates() {
                       <FileStack size={12} />
                     </button>
                     <button onClick={() => toggleStar(tmpl.id)}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: tmpl.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                      {tmpl.starred ? <Star size={12} fill="#f59e0b" /> : <StarOff size={12} />}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: tmpl.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                      {tmpl.starred ? <Star size={12} fill="#1976D2" /> : <StarOff size={12} />}
                     </button>
                     <button onClick={() => deleteTemplate(tmpl.id)}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                       <Trash2 size={12} />
                     </button>

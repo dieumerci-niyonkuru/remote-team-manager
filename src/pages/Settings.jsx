@@ -337,15 +337,6 @@ export default function Settings() {
                   })}
                 </div>
               </div>
-              <div>
-                <label style={label}>Accent Color</label>
-                <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                  {['#1976D2', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#6366f1'].map(c => (
-                    <button key={c} style={{ width: 32, height: 32, borderRadius: '50%', background: c, border: '2px solid var(--border)', cursor: 'pointer', transition: '0.15s' }}
-                      onClick={() => toast.success('Accent color saved (requires restart)')} />
-                  ))}
-                </div>
-              </div>
             </div>
           )}
 

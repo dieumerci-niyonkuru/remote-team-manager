@@ -16,11 +16,11 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'feature', label: 'New Feature', color: '#10b981', icon: <Sparkles size={14} /> },
-  { key: 'improvement', label: 'Improvement', color: '#3b82f6', icon: <Rocket size={14} /> },
-  { key: 'bugfix', label: 'Bug Fix', color: '#ef4444', icon: <Bug size={14} /> },
+  { key: 'feature', label: 'New Feature', color: '#1565C0', icon: <Sparkles size={14} /> },
+  { key: 'improvement', label: 'Improvement', color: '#2196F3', icon: <Rocket size={14} /> },
+  { key: 'bugfix', label: 'Bug Fix', color: '#C62828', icon: <Bug size={14} /> },
   { key: 'maintenance', label: 'Maintenance', color: '#6b7280', icon: <Wrench size={14} /> },
-  { key: 'breaking', label: 'Breaking Change', color: '#f59e0b', icon: <AlertTriangle size={14} /> },
+  { key: 'breaking', label: 'Breaking Change', color: '#1976D2', icon: <AlertTriangle size={14} /> },
 ];
 
 export default function Changelog() {
@@ -182,7 +182,7 @@ export default function Changelog() {
                     </div>
                     <button onClick={e => { e.stopPropagation(); deleteEntry(entry.id); }}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                       <Trash2 size={12} />
                     </button>

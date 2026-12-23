@@ -21,18 +21,18 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'direct', label: 'Direct', color: '#ef4444', emoji: '🎯' },
-  { key: 'indirect', label: 'Indirect', color: '#f59e0b', emoji: '🔄' },
-  { key: 'emerging', label: 'Emerging', color: '#8b5cf6', emoji: '🌱' },
+  { key: 'direct', label: 'Direct', color: '#C62828', emoji: '🎯' },
+  { key: 'indirect', label: 'Indirect', color: '#1976D2', emoji: '🔄' },
+  { key: 'emerging', label: 'Emerging', color: '#0D47A1', emoji: '🌱' },
   { key: 'substitute', label: 'Substitute', color: '#2196F3', emoji: '🔀' },
 ];
 
 const THREAT_LEVELS = [
-  { key: 1, label: 'Low', color: '#10b981' },
+  { key: 1, label: 'Low', color: '#1565C0' },
   { key: 2, label: 'Medium-Low', color: '#2196F3' },
-  { key: 3, label: 'Medium', color: '#f59e0b' },
-  { key: 4, label: 'High', color: '#ef4444' },
-  { key: 5, label: 'Critical', color: '#dc2626' },
+  { key: 3, label: 'Medium', color: '#1976D2' },
+  { key: 4, label: 'High', color: '#C62828' },
+  { key: 5, label: 'Critical', color: '#C62828' },
 ];
 
 const DIMENSIONS = [
@@ -133,9 +133,9 @@ export default function CompetitiveAnalysis() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
           { label: 'Competitors', value: data.competitors.length, icon: <Eye size={14} />, color: 'var(--brand)' },
-          { label: 'Direct', value: data.competitors.filter(c => c.category === 'direct').length, icon: <Crosshair size={14} />, color: '#ef4444' },
-          { label: 'High Threat', value: data.competitors.filter(c => c.threat >= 4).length, icon: <Shield size={14} />, color: '#f59e0b' },
-          { label: 'Features Tracked', value: data.features.length, icon: <BarChart3 size={14} />, color: '#8b5cf6' },
+          { label: 'Direct', value: data.competitors.filter(c => c.category === 'direct').length, icon: <Crosshair size={14} />, color: '#C62828' },
+          { label: 'High Threat', value: data.competitors.filter(c => c.threat >= 4).length, icon: <Shield size={14} />, color: '#1976D2' },
+          { label: 'Features Tracked', value: data.features.length, icon: <BarChart3 size={14} />, color: '#0D47A1' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
@@ -221,9 +221,9 @@ export default function CompetitiveAnalysis() {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <textarea value={strengths} onChange={e => setStrengths(e.target.value)} placeholder="Strengths..." rows={2}
-                style={{ background: '#10b98108', border: '1px solid #10b98130', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
+                style={{ background: '#1565C008', border: '1px solid #1565C030', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
               <textarea value={weaknesses} onChange={e => setWeaknesses(e.target.value)} placeholder="Weaknesses..." rows={2}
-                style={{ background: '#ef444408', border: '1px solid #ef444430', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
+                style={{ background: '#C6282808', border: '1px solid #C6282830', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
             </div>
             <textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Additional notes..." rows={2}
               style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
@@ -267,12 +267,12 @@ export default function CompetitiveAnalysis() {
                       </div>
                     </div>
                     <button onClick={e => { e.stopPropagation(); toggleStar(comp.id); }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: comp.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                      {comp.starred ? <Star size={14} fill="#f59e0b" /> : <StarOff size={14} />}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: comp.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                      {comp.starred ? <Star size={14} fill="#1976D2" /> : <StarOff size={14} />}
                     </button>
                     <button onClick={e => { e.stopPropagation(); deleteComp(comp.id); }}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                       <Trash2 size={12} />
                     </button>
@@ -287,9 +287,9 @@ export default function CompetitiveAnalysis() {
                           return (
                             <div key={d.key} style={{ textAlign: 'center' }}>
                               <div style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 600 }}>{d.label}</div>
-                              <div style={{ fontSize: 18, fontWeight: 800, color: v >= 4 ? '#10b981' : v >= 3 ? '#f59e0b' : '#ef4444' }}>{v}</div>
+                              <div style={{ fontSize: 18, fontWeight: 800, color: v >= 4 ? '#1565C0' : v >= 3 ? '#1976D2' : '#C62828' }}>{v}</div>
                               <div style={{ height: 3, background: 'var(--bg3)', borderRadius: 3, marginTop: 4 }}>
-                                <div style={{ height: '100%', width: `${(v / 5) * 100}%`, background: v >= 4 ? '#10b981' : v >= 3 ? '#f59e0b' : '#ef4444', borderRadius: 3 }} />
+                                <div style={{ height: '100%', width: `${(v / 5) * 100}%`, background: v >= 4 ? '#1565C0' : v >= 3 ? '#1976D2' : '#C62828', borderRadius: 3 }} />
                               </div>
                             </div>
                           );
@@ -297,14 +297,14 @@ export default function CompetitiveAnalysis() {
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                         {comp.strengths && (
-                          <div style={{ padding: '8px 12px', background: '#10b98108', borderRadius: 8, border: '1px solid #10b98130' }}>
-                            <span style={{ fontSize: 10, fontWeight: 700, color: '#10b981', textTransform: 'uppercase' }}>Strengths</span>
+                          <div style={{ padding: '8px 12px', background: '#1565C008', borderRadius: 8, border: '1px solid #1565C030' }}>
+                            <span style={{ fontSize: 10, fontWeight: 700, color: '#1565C0', textTransform: 'uppercase' }}>Strengths</span>
                             <p style={{ fontSize: 12, color: 'var(--text2)', margin: '4px 0 0', lineHeight: 1.5 }}>{comp.strengths}</p>
                           </div>
                         )}
                         {comp.weaknesses && (
-                          <div style={{ padding: '8px 12px', background: '#ef444408', borderRadius: 8, border: '1px solid #ef444430' }}>
-                            <span style={{ fontSize: 10, fontWeight: 700, color: '#ef4444', textTransform: 'uppercase' }}>Weaknesses</span>
+                          <div style={{ padding: '8px 12px', background: '#C6282808', borderRadius: 8, border: '1px solid #C6282830' }}>
+                            <span style={{ fontSize: 10, fontWeight: 700, color: '#C62828', textTransform: 'uppercase' }}>Weaknesses</span>
                             <p style={{ fontSize: 12, color: 'var(--text2)', margin: '4px 0 0', lineHeight: 1.5 }}>{comp.weaknesses}</p>
                           </div>
                         )}
@@ -367,7 +367,7 @@ export default function CompetitiveAnalysis() {
                       <td style={{ padding: '6px 8px', borderBottom: '1px solid var(--border)', color: 'var(--text)', fontWeight: 600 }}>{f.name}</td>
                       {data.competitors.map(c => {
                         const val = f.ratings?.[c.id];
-                        const colors = { yes: '#10b981', partial: '#f59e0b', no: '#ef4444' };
+                        const colors = { yes: '#1565C0', partial: '#1976D2', no: '#C62828' };
                         return (
                           <td key={c.id} style={{ textAlign: 'center', padding: '4px', borderBottom: '1px solid var(--border)' }}>
                             <div style={{ display: 'flex', gap: 2, justifyContent: 'center' }}>
@@ -384,7 +384,7 @@ export default function CompetitiveAnalysis() {
                       <td style={{ borderBottom: '1px solid var(--border)' }}>
                         <button onClick={() => deleteFeature(f.id)}
                           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                          onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                          onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                           onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                           <Trash2 size={10} />
                         </button>

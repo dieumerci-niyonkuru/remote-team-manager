@@ -123,10 +123,10 @@ export default function RoomBooking() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
           { label: 'Total Rooms', value: stats.totalRooms, color: '#6b7280' },
-          { label: 'Today\'s Bookings', value: stats.todayBookings, color: '#3b82f6' },
-          { label: 'Available Now', value: stats.availableRooms, color: '#10b981' },
-          { label: 'In Use', value: stats.busyRooms, color: '#f59e0b' },
-          { label: 'Total Capacity', value: stats.totalCapacity, color: '#8b5cf6' },
+          { label: 'Today\'s Bookings', value: stats.todayBookings, color: '#2196F3' },
+          { label: 'Available Now', value: stats.availableRooms, color: '#1565C0' },
+          { label: 'In Use', value: stats.busyRooms, color: '#1976D2' },
+          { label: 'Total Capacity', value: stats.totalCapacity, color: '#0D47A1' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '12px 14px', textAlign: 'center' }}>
             <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.value}</div>
@@ -186,13 +186,13 @@ export default function RoomBooking() {
             const bookings = getRoomBookings(room.id, selectedDate);
             const available = bookings.length === 0;
             return (
-              <div key={room.id} style={{ ...cardBase, borderTop: `3px solid ${available ? '#10b981' : '#f59e0b'}` }}>
+              <div key={room.id} style={{ ...cardBase, borderTop: `3px solid ${available ? '#1565C0' : '#1976D2'}` }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                  <Star size={16} fill={room.starred ? '#f59e0b' : 'none'} color={room.starred ? '#f59e0b' : 'var(--text3)'} style={{ cursor: 'pointer', flexShrink: 0, marginTop: 2 }} onClick={() => toggleStar(room.id)} />
+                  <Star size={16} fill={room.starred ? '#1976D2' : 'none'} color={room.starred ? '#1976D2' : 'var(--text3)'} style={{ cursor: 'pointer', flexShrink: 0, marginTop: 2 }} onClick={() => toggleStar(room.id)} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{room.name}</span>
-                      <span style={pillStyle(available ? '#10b981' : '#f59e0b')}>{available ? 'Available' : `${bookings.length} booking${bookings.length !== 1 ? 's' : ''}`}</span>
+                      <span style={pillStyle(available ? '#1565C0' : '#1976D2')}>{available ? 'Available' : `${bookings.length} booking${bookings.length !== 1 ? 's' : ''}`}</span>
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--text2)', marginTop: 2, display: 'flex', gap: 8 }}>
                       <span><MapPin size={10} /> {room.floor}</span>
@@ -214,8 +214,8 @@ export default function RoomBooking() {
                             <span style={{ fontWeight: 600, color: 'var(--text)' }}>{b.startTime}–{b.endTime}</span>
                             <span style={{ color: 'var(--text2)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.title}</span>
                             <span style={{ color: 'var(--text3)' }}>{b.organizer}</span>
-                            {b.recurring && <span style={pillStyle('#8b5cf6')}>{b.recurring}</span>}
-                            <Trash2 size={12} color="#ef4444" style={{ cursor: 'pointer' }} onClick={() => deleteBooking(b.id)} />
+                            {b.recurring && <span style={pillStyle('#0D47A1')}>{b.recurring}</span>}
+                            <Trash2 size={12} color="#C62828" style={{ cursor: 'pointer' }} onClick={() => deleteBooking(b.id)} />
                           </div>
                         ))}
                       </div>
@@ -226,7 +226,7 @@ export default function RoomBooking() {
                         <Calendar size={11} /> Book
                       </button>
                       <span style={{ flex: 1 }} />
-                      <Trash2 size={14} color="#ef4444" style={{ cursor: 'pointer' }} onClick={() => deleteRoom(room.id)} />
+                      <Trash2 size={14} color="#C62828" style={{ cursor: 'pointer' }} onClick={() => deleteRoom(room.id)} />
                     </div>
 
                     {showBook === room.id && (
@@ -246,7 +246,7 @@ export default function RoomBooking() {
                         <div style={{ display: 'flex', gap: 6, marginTop: 6, alignItems: 'center' }}>
                           <button onClick={() => bookRoom(room.id)} style={{ ...btnPrimary, fontSize: 11, padding: '6px 12px' }}>Confirm Booking</button>
                           {!isSlotAvailable(room.id, bookForm.date, bookForm.startTime, bookForm.endTime) && (
-                            <span style={{ fontSize: 11, color: '#ef4444', fontWeight: 600 }}>Slot conflict!</span>
+                            <span style={{ fontSize: 11, color: '#C62828', fontWeight: 600 }}>Slot conflict!</span>
                           )}
                         </div>
                       </div>
@@ -276,8 +276,8 @@ export default function RoomBooking() {
                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{b.title}</div>
                   <div style={{ fontSize: 11, color: 'var(--text2)' }}>{room?.name || 'Unknown'} · {b.organizer} · {b.attendees} attendees</div>
                 </div>
-                {b.recurring && <span style={pillStyle('#8b5cf6')}>{b.recurring}</span>}
-                <Trash2 size={14} color="#ef4444" style={{ cursor: 'pointer' }} onClick={() => deleteBooking(b.id)} />
+                {b.recurring && <span style={pillStyle('#0D47A1')}>{b.recurring}</span>}
+                <Trash2 size={14} color="#C62828" style={{ cursor: 'pointer' }} onClick={() => deleteBooking(b.id)} />
               </div>
             );
           })}

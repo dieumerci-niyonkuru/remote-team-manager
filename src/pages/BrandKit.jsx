@@ -12,9 +12,9 @@ const load = () => {
         { id: 1, name: 'Primary', hex: '#1976D2', usage: 'Main brand color, CTAs, links' },
         { id: 2, name: 'Primary Light', hex: '#42A5F5', usage: 'Hover states, accents' },
         { id: 3, name: 'Primary Dark', hex: '#1565C0', usage: 'Headers, active states' },
-        { id: 4, name: 'Success', hex: '#10b981', usage: 'Success messages, positive indicators' },
-        { id: 5, name: 'Warning', hex: '#f59e0b', usage: 'Warnings, pending states' },
-        { id: 6, name: 'Danger', hex: '#ef4444', usage: 'Errors, destructive actions' },
+        { id: 4, name: 'Success', hex: '#1565C0', usage: 'Success messages, positive indicators' },
+        { id: 5, name: 'Warning', hex: '#1976D2', usage: 'Warnings, pending states' },
+        { id: 6, name: 'Danger', hex: '#C62828', usage: 'Errors, destructive actions' },
       ],
       fonts: [
         { id: 1, name: 'Plus Jakarta Sans', usage: 'Primary UI font, headings, body', weights: '400, 500, 700, 800', category: 'sans-serif' },
@@ -31,11 +31,11 @@ const load = () => {
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const GUIDE_CATEGORIES = [
-  { key: 'logo', label: 'Logo', emoji: '🎨', color: '#8b5cf6' },
-  { key: 'voice', label: 'Voice & Tone', emoji: '💬', color: '#3b82f6' },
+  { key: 'logo', label: 'Logo', emoji: '🎨', color: '#0D47A1' },
+  { key: 'voice', label: 'Voice & Tone', emoji: '💬', color: '#2196F3' },
   { key: 'spacing', label: 'Spacing & Layout', emoji: '📐', color: '#2196F3' },
-  { key: 'imagery', label: 'Imagery', emoji: '🖼️', color: '#10b981' },
-  { key: 'icons', label: 'Icons', emoji: '✨', color: '#f59e0b' },
+  { key: 'imagery', label: 'Imagery', emoji: '🖼️', color: '#1565C0' },
+  { key: 'icons', label: 'Icons', emoji: '✨', color: '#1976D2' },
   { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
 ];
 
@@ -44,7 +44,7 @@ export default function BrandKit() {
   const [tab, setTab] = useState('colors');
   const [showAdd, setShowAdd] = useState(false);
   const [colorName, setColorName] = useState('');
-  const [colorHex, setColorHex] = useState('#3b82f6');
+  const [colorHex, setColorHex] = useState('#2196F3');
   const [colorUsage, setColorUsage] = useState('');
   const [fontName, setFontName] = useState('');
   const [fontUsage, setFontUsage] = useState('');
@@ -91,7 +91,7 @@ export default function BrandKit() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Paintbrush size={22} style={{ color: '#8b5cf6' }} /> Brand Kit
+            <Paintbrush size={22} style={{ color: '#0D47A1' }} /> Brand Kit
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {data.colors.length} colors &middot; {data.fonts.length} fonts &middot; {data.guidelines.length} guidelines
@@ -206,7 +206,7 @@ export default function BrandKit() {
                 </div>
                 <button onClick={() => deleteColor(c.id)}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={12} />
                 </button>
@@ -226,14 +226,14 @@ export default function BrandKit() {
                 <div>
                   <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', fontFamily: f.name }}>{f.name}</div>
                   <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span style={pillStyle('#8b5cf6')}>{f.category}</span>
+                    <span style={pillStyle('#0D47A1')}>{f.category}</span>
                     <span style={{ fontSize: 10, color: 'var(--text3)' }}>Weights: {f.weights}</span>
                   </div>
                   {f.usage && <p style={{ fontSize: 11, color: 'var(--text3)', margin: '6px 0 0' }}>{f.usage}</p>}
                 </div>
                 <button onClick={() => deleteFont(f.id)}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={12} />
                 </button>
@@ -266,7 +266,7 @@ export default function BrandKit() {
                   </div>
                   <button onClick={() => deleteGuideline(g.id)}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', flexShrink: 0 }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={12} />
                   </button>

@@ -48,23 +48,23 @@ export default function MeetingCost() {
   return (
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-        <Calculator size={16} style={{ color: '#10b981' }} />
+        <Calculator size={16} style={{ color: '#1565C0' }} />
         <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Meeting Cost Calculator</span>
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 16, padding: '12px 8px', background: 'var(--bg3)', borderRadius: 10 }}>
         <Counter label="People" value={attendees} min={1} max={50} step={1} onChange={v => handleChange('attendees', v)} color="var(--brand)" />
-        <Counter label="Minutes" value={duration} min={5} max={180} step={5} onChange={v => handleChange('duration', v)} suffix="m" color="#f59e0b" />
-        <Counter label="$/hr" value={avgRate} min={10} max={500} step={5} onChange={v => handleChange('avgRate', v)} suffix="" color="#10b981" />
-        <Counter label="Mtgs/wk" value={meetingsPerWeek} min={1} max={40} step={1} onChange={v => handleChange('meetingsPerWeek', v)} color="#8b5cf6" />
+        <Counter label="Minutes" value={duration} min={5} max={180} step={5} onChange={v => handleChange('duration', v)} suffix="m" color="#1976D2" />
+        <Counter label="$/hr" value={avgRate} min={10} max={500} step={5} onChange={v => handleChange('avgRate', v)} suffix="" color="#1565C0" />
+        <Counter label="Mtgs/wk" value={meetingsPerWeek} min={1} max={40} step={1} onChange={v => handleChange('meetingsPerWeek', v)} color="#0D47A1" />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginBottom: 12 }}>
         {[
           { label: 'Per Meeting', value: `$${cost.perMeeting.toLocaleString()}`, color: '#1976D2' },
-          { label: 'Per Week', value: `$${cost.weekly.toLocaleString()}`, color: '#f59e0b' },
-          { label: 'Per Month', value: `$${cost.monthly.toLocaleString()}`, color: '#ef4444' },
-          { label: 'Per Year', value: `$${cost.yearly.toLocaleString()}`, color: '#8b5cf6' },
+          { label: 'Per Week', value: `$${cost.weekly.toLocaleString()}`, color: '#1976D2' },
+          { label: 'Per Month', value: `$${cost.monthly.toLocaleString()}`, color: '#C62828' },
+          { label: 'Per Year', value: `$${cost.yearly.toLocaleString()}`, color: '#0D47A1' },
         ].map((s, i) => (
           <div key={i} style={{ padding: '10px 8px', background: 'var(--bg3)', borderRadius: 8, textAlign: 'center' }}>
             <div style={{ fontSize: 9, color: 'var(--text3)', fontWeight: 600, marginBottom: 2 }}>{s.label}</div>
@@ -73,10 +73,10 @@ export default function MeetingCost() {
         ))}
       </div>
 
-      <div style={{ padding: '8px 10px', background: 'rgba(239,68,68,0.06)', borderRadius: 8, border: '1px solid rgba(239,68,68,0.15)' }}>
+      <div style={{ padding: '8px 10px', background: 'rgba(198,40,40,0.06)', borderRadius: 8, border: '1px solid rgba(198,40,40,0.15)' }}>
         <p style={{ fontSize: 11, color: 'var(--text2)', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
-          <TrendingDown size={11} style={{ color: '#ef4444' }} />
-          <strong style={{ color: '#ef4444' }}>{cost.hoursPerWeek}h</strong> of team time spent in meetings per week
+          <TrendingDown size={11} style={{ color: '#C62828' }} />
+          <strong style={{ color: '#C62828' }}>{cost.hoursPerWeek}h</strong> of team time spent in meetings per week
         </p>
       </div>
     </div>

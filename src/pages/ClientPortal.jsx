@@ -7,14 +7,14 @@ import {
 
 const LS_KEY = 'rtm-clients';
 const STATUSES = ['Active','Prospect','Onboarding','Paused','Churned'];
-const STATUS_COLORS = { Active:'#10b981', Prospect:'#3b82f6', Onboarding:'#f59e0b', Paused:'#8b5cf6', Churned:'#ef4444' };
+const STATUS_COLORS = { Active:'#1565C0', Prospect:'#2196F3', Onboarding:'#1976D2', Paused:'#0D47A1', Churned:'#C62828' };
 const TIERS = ['Enterprise','Business','Starter','Free Trial','Custom'];
-const TIER_COLORS = { Enterprise:'#f59e0b', Business:'#3b82f6', Starter:'#10b981', 'Free Trial':'#8b5cf6', Custom:'#2196F3' };
+const TIER_COLORS = { Enterprise:'#1976D2', Business:'#2196F3', Starter:'#1565C0', 'Free Trial':'#0D47A1', Custom:'#2196F3' };
 const HEALTH_SCORES = [
-  { min: 80, label: 'Excellent', color: '#10b981' },
-  { min: 60, label: 'Good', color: '#3b82f6' },
-  { min: 40, label: 'At Risk', color: '#f59e0b' },
-  { min: 0, label: 'Critical', color: '#ef4444' },
+  { min: 80, label: 'Excellent', color: '#1565C0' },
+  { min: 60, label: 'Good', color: '#2196F3' },
+  { min: 40, label: 'At Risk', color: '#1976D2' },
+  { min: 0, label: 'Critical', color: '#C62828' },
 ];
 const getHealth = (score) => HEALTH_SCORES.find(h => score >= h.min) || HEALTH_SCORES[3];
 
@@ -119,9 +119,9 @@ export default function ClientPortal() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Monthly MRR', value: `$${stats.totalMRR.toLocaleString()}`, color: '#10b981', icon: <DollarSign size={14} /> },
-          { label: 'Active Clients', value: stats.active, color: '#3b82f6', icon: <CheckCircle size={14} /> },
-          { label: 'At Risk', value: stats.atRisk, color: '#ef4444', icon: <AlertTriangle size={14} /> },
+          { label: 'Monthly MRR', value: `$${stats.totalMRR.toLocaleString()}`, color: '#1565C0', icon: <DollarSign size={14} /> },
+          { label: 'Active Clients', value: stats.active, color: '#2196F3', icon: <CheckCircle size={14} /> },
+          { label: 'At Risk', value: stats.atRisk, color: '#C62828', icon: <AlertTriangle size={14} /> },
           { label: 'Avg Health', value: `${stats.avgHealth}%`, color: getHealth(stats.avgHealth).color, icon: <TrendingUp size={14} /> },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '12px 14px' }}>
@@ -197,24 +197,24 @@ export default function ClientPortal() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                       <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{client.name}</span>
-                      {client.starred && <Star size={10} fill="#f59e0b" stroke="#f59e0b" />}
+                      {client.starred && <Star size={10} fill="#1976D2" stroke="#1976D2" />}
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>{client.contact} &middot; {client.email}</div>
                     <div style={{ display: 'flex', gap: 4, marginTop: 6, flexWrap: 'wrap' }}>
                       <span style={pillStyle(sc)}>{client.status}</span>
                       <span style={pillStyle(tc)}>{client.tier}</span>
                       <span style={pillStyle(health.color)}>{health.label} ({client.healthScore}%)</span>
-                      {client.mrr > 0 && <span style={pillStyle('#10b981')}>${client.mrr.toLocaleString()}/mo</span>}
+                      {client.mrr > 0 && <span style={pillStyle('#1565C0')}>${client.mrr.toLocaleString()}/mo</span>}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                     <button onClick={e => { e.stopPropagation(); toggleStar(client.id); }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: client.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                      {client.starred ? <Star size={12} fill="#f59e0b" /> : <StarOff size={12} />}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: client.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                      {client.starred ? <Star size={12} fill="#1976D2" /> : <StarOff size={12} />}
                     </button>
                     <button onClick={e => { e.stopPropagation(); deleteClient(client.id); }}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                       <Trash2 size={12} />
                     </button>
@@ -224,10 +224,10 @@ export default function ClientPortal() {
                 {isExp && (
                   <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8, marginBottom: 10 }}>
-                      {client.phone && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Phone size={10} style={{ color: '#10b981' }} /> {client.phone}</div>}
-                      {client.website && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Globe size={10} style={{ color: '#3b82f6' }} /> {client.website}</div>}
-                      {client.startDate && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Calendar size={10} style={{ color: '#8b5cf6' }} /> Since {client.startDate}</div>}
-                      <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={10} style={{ color: '#f59e0b' }} /> Last: {client.lastContact}</div>
+                      {client.phone && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Phone size={10} style={{ color: '#1565C0' }} /> {client.phone}</div>}
+                      {client.website && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Globe size={10} style={{ color: '#2196F3' }} /> {client.website}</div>}
+                      {client.startDate && <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Calendar size={10} style={{ color: '#0D47A1' }} /> Since {client.startDate}</div>}
+                      <div style={{ fontSize: 11, color: 'var(--text2)', display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={10} style={{ color: '#1976D2' }} /> Last: {client.lastContact}</div>
                     </div>
 
                     {/* Health score adjuster */}
@@ -236,8 +236,8 @@ export default function ClientPortal() {
                       <div style={{ flex: 1, height: 6, background: 'var(--bg3)', borderRadius: 4, overflow: 'hidden' }}>
                         <div style={{ height: '100%', width: `${client.healthScore}%`, background: health.color, borderRadius: 4 }} />
                       </div>
-                      <button onClick={() => updateHealth(client.id, -5)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: '#ef4444', fontWeight: 800, padding: '0 4px' }}>−</button>
-                      <button onClick={() => updateHealth(client.id, 5)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: '#10b981', fontWeight: 800, padding: '0 4px' }}>+</button>
+                      <button onClick={() => updateHealth(client.id, -5)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: '#C62828', fontWeight: 800, padding: '0 4px' }}>−</button>
+                      <button onClick={() => updateHealth(client.id, 5)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 14, color: '#1565C0', fontWeight: 800, padding: '0 4px' }}>+</button>
                     </div>
 
                     {client.notes && <p style={{ fontSize: 12, color: 'var(--text2)', margin: '0 0 10px', padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, lineHeight: 1.5 }}>{client.notes}</p>}

@@ -21,7 +21,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
 
   const heights = { sm: 'h-1', md: 'h-2', lg: 'h-3' };
 
-  const barColor = color || (pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-blue-500' : pct >= 25 ? 'bg-amber-500' : 'bg-rose-500');
+  const barColor = color || (pct >= 80 ? 'bg-[#1565C0]' : pct >= 50 ? 'bg-[#1976D2]' : pct >= 25 ? 'bg-[#1976D2]' : 'bg-[#C62828]');
 
   return (
     <div className={`w-full ${className}`}>

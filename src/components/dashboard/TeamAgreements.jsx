@@ -6,11 +6,11 @@ const getData = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || 
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'communication', label: 'Communication', emoji: '💬', color: '#3b82f6' },
-  { key: 'meetings', label: 'Meetings', emoji: '📅', color: '#8b5cf6' },
-  { key: 'code', label: 'Code & Review', emoji: '💻', color: '#10b981' },
-  { key: 'availability', label: 'Availability', emoji: '🕐', color: '#f59e0b' },
-  { key: 'culture', label: 'Culture', emoji: '🤝', color: '#ef4444' },
+  { key: 'communication', label: 'Communication', emoji: '💬', color: '#2196F3' },
+  { key: 'meetings', label: 'Meetings', emoji: '📅', color: '#0D47A1' },
+  { key: 'code', label: 'Code & Review', emoji: '💻', color: '#1565C0' },
+  { key: 'availability', label: 'Availability', emoji: '🕐', color: '#1976D2' },
+  { key: 'culture', label: 'Culture', emoji: '🤝', color: '#C62828' },
 ];
 
 const TEMPLATES = [
@@ -77,14 +77,14 @@ export default function TeamAgreements() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: expanded ? 14 : 0 }}>
         <button onClick={() => setExpanded(!expanded)}
           style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'var(--text)' }}>
-          <Handshake size={16} style={{ color: '#10b981' }} />
+          <Handshake size={16} style={{ color: '#1565C0' }} />
           <span style={{ fontSize: 14, fontWeight: 700 }}>Team Agreements</span>
           <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 6, background: 'var(--bg3)', color: 'var(--text3)' }}>{agreements.length}</span>
           {expanded ? <ChevronUp size={12} style={{ color: 'var(--text3)' }} /> : <ChevronDown size={12} style={{ color: 'var(--text3)' }} />}
         </button>
         {expanded && (
           <button onClick={() => setShowAdd(!showAdd)}
-            style={{ background: showAdd ? 'var(--bg3)' : '#10b981', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 700, color: showAdd ? 'var(--text3)' : '#fff', padding: '5px 12px', borderRadius: 6, fontFamily: 'inherit' }}>
+            style={{ background: showAdd ? 'var(--bg3)' : '#1565C0', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 700, color: showAdd ? 'var(--text3)' : '#fff', padding: '5px 12px', borderRadius: 6, fontFamily: 'inherit' }}>
             {showAdd ? 'Cancel' : '+ Add'}
           </button>
         )}
@@ -113,7 +113,7 @@ export default function TeamAgreements() {
                   onKeyDown={e => { if (e.key === 'Enter') addAgreement(newText); }}
                   style={{ flex: 1, background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
                 <button onClick={() => addAgreement(newText)} disabled={!newText.trim()}
-                  style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: newText.trim() ? '#10b981' : 'var(--bg)', color: newText.trim() ? '#fff' : 'var(--text3)', cursor: newText.trim() ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>
+                  style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: newText.trim() ? '#1565C0' : 'var(--bg)', color: newText.trim() ? '#fff' : 'var(--text3)', cursor: newText.trim() ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>
                   Add
                 </button>
               </div>
@@ -156,7 +156,7 @@ export default function TeamAgreements() {
                                 <Edit3 size={9} />
                               </button>
                               <button onClick={() => deleteAgreement(a.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                                onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                                onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                                 onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                                 <Trash2 size={9} />
                               </button>

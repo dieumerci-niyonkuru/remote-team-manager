@@ -8,7 +8,7 @@ const LS_KEY = 'rtm-benefits';
 const BENEFIT_TYPES = ['Health Insurance', 'Dental', 'Vision', 'Life Insurance', 'Disability', '401(k)', 'HSA', 'FSA', 'PTO', 'Wellness', 'Education', 'Commuter', 'Other'];
 const PLAN_TIERS = ['Individual', 'Individual + Spouse', 'Family', 'Individual + Children'];
 const ENROLLMENT_STATUS = ['Active', 'Pending', 'Waived', 'Terminated'];
-const STATUS_COLORS = { Active: '#10b981', Pending: '#f59e0b', Waived: '#6b7280', Terminated: '#ef4444' };
+const STATUS_COLORS = { Active: '#1565C0', Pending: '#1976D2', Waived: '#6b7280', Terminated: '#C62828' };
 
 const load = () => {
   try {
@@ -117,9 +117,9 @@ export default function BenefitsDashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
         {[
           { label: 'Available Plans', value: stats.totalPlans, color: '#6b7280', icon: Shield },
-          { label: 'Active Enrollments', value: stats.totalEnrolled, color: '#10b981', icon: Users },
-          { label: 'Employer Monthly Cost', value: fmt(stats.monthlyEmployerCost), color: '#3b82f6', icon: DollarSign },
-          { label: 'Employee Monthly Cost', value: fmt(stats.monthlyEmployeeCost), color: '#f59e0b', icon: DollarSign },
+          { label: 'Active Enrollments', value: stats.totalEnrolled, color: '#1565C0', icon: Users },
+          { label: 'Employer Monthly Cost', value: fmt(stats.monthlyEmployerCost), color: '#2196F3', icon: DollarSign },
+          { label: 'Employee Monthly Cost', value: fmt(stats.monthlyEmployeeCost), color: '#1976D2', icon: DollarSign },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 36, height: 36, borderRadius: 10, background: `${s.color}14`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -182,7 +182,7 @@ export default function BenefitsDashboard() {
           {filteredPlans.map(plan => (
             <div key={plan.id} style={cardBase}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                <Star size={16} fill={plan.starred ? '#f59e0b' : 'none'} color={plan.starred ? '#f59e0b' : 'var(--text3)'} style={{ cursor: 'pointer', flexShrink: 0, marginTop: 2 }} onClick={() => toggleStar(plan.id)} />
+                <Star size={16} fill={plan.starred ? '#1976D2' : 'none'} color={plan.starred ? '#1976D2' : 'var(--text3)'} style={{ cursor: 'pointer', flexShrink: 0, marginTop: 2 }} onClick={() => toggleStar(plan.id)} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{plan.name}</div>
                   <div style={{ fontSize: 11, color: 'var(--text2)', marginTop: 2 }}>{plan.provider} · {plan.type}</div>
@@ -190,15 +190,15 @@ export default function BenefitsDashboard() {
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: 4, marginTop: 8, marginBottom: 8 }}>
                     <div style={{ background: 'var(--bg3)', borderRadius: 8, padding: '6px 8px', textAlign: 'center' }}>
-                      <div style={{ fontSize: 14, fontWeight: 800, color: '#10b981' }}>{fmt(plan.employerPays)}</div>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: '#1565C0' }}>{fmt(plan.employerPays)}</div>
                       <div style={{ fontSize: 9, color: 'var(--text3)' }}>Employer/mo</div>
                     </div>
                     <div style={{ background: 'var(--bg3)', borderRadius: 8, padding: '6px 8px', textAlign: 'center' }}>
-                      <div style={{ fontSize: 14, fontWeight: 800, color: '#f59e0b' }}>{fmt(plan.employeePays)}</div>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: '#1976D2' }}>{fmt(plan.employeePays)}</div>
                       <div style={{ fontSize: 9, color: 'var(--text3)' }}>Employee/mo</div>
                     </div>
                     <div style={{ background: 'var(--bg3)', borderRadius: 8, padding: '6px 8px', textAlign: 'center' }}>
-                      <div style={{ fontSize: 14, fontWeight: 800, color: '#3b82f6' }}>{plan.enrolledCount}</div>
+                      <div style={{ fontSize: 14, fontWeight: 800, color: '#2196F3' }}>{plan.enrolledCount}</div>
                       <div style={{ fontSize: 9, color: 'var(--text3)' }}>Enrolled</div>
                     </div>
                   </div>
@@ -211,7 +211,7 @@ export default function BenefitsDashboard() {
 
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, marginTop: 6 }}>
                     {plan.features.map((f, i) => (
-                      <span key={i} style={pillStyle('#10b981')}>✓ {f}</span>
+                      <span key={i} style={pillStyle('#1565C0')}>✓ {f}</span>
                     ))}
                   </div>
 
@@ -223,7 +223,7 @@ export default function BenefitsDashboard() {
                     <button onClick={() => { setEnrolling(enrolling === plan.id ? null : plan.id); }} style={{ fontSize: 11, color: 'var(--brand)', background: 'none', border: '1px solid var(--brand)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}>
                       Enroll
                     </button>
-                    <Trash2 size={14} color="#ef4444" style={{ cursor: 'pointer' }} onClick={() => deletePlan(plan.id)} />
+                    <Trash2 size={14} color="#C62828" style={{ cursor: 'pointer' }} onClick={() => deletePlan(plan.id)} />
                   </div>
 
                   {enrolling === plan.id && (
@@ -256,19 +256,19 @@ export default function BenefitsDashboard() {
             return (
               <div key={enr.id} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: `${STATUS_COLORS[enr.status]}14`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  {enr.status === 'Active' ? <CheckCircle2 size={16} color="#10b981" /> : enr.status === 'Pending' ? <Clock size={16} color="#f59e0b" /> : <AlertCircle size={16} color="#ef4444" />}
+                  {enr.status === 'Active' ? <CheckCircle2 size={16} color="#1565C0" /> : enr.status === 'Pending' ? <Clock size={16} color="#1976D2" /> : <AlertCircle size={16} color="#C62828" />}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{enr.employeeName}</div>
                   <div style={{ fontSize: 11, color: 'var(--text2)' }}>{plan?.name || 'Unknown Plan'} · {enr.tier}</div>
                 </div>
                 <span style={pillStyle(STATUS_COLORS[enr.status])}>{enr.status}</span>
-                {enr.dependents > 0 && <span style={pillStyle('#8b5cf6')}>{enr.dependents} dep</span>}
-                <span style={{ fontSize: 12, fontWeight: 700, color: enr.monthlyDeduction > 0 ? '#f59e0b' : '#10b981' }}>
+                {enr.dependents > 0 && <span style={pillStyle('#0D47A1')}>{enr.dependents} dep</span>}
+                <span style={{ fontSize: 12, fontWeight: 700, color: enr.monthlyDeduction > 0 ? '#1976D2' : '#1565C0' }}>
                   {enr.monthlyDeduction > 0 ? `-${fmt(enr.monthlyDeduction)}/mo` : 'Free'}
                 </span>
                 <span style={{ fontSize: 10, color: 'var(--text3)' }}>{enr.enrollDate}</span>
-                <Trash2 size={14} color="#ef4444" style={{ cursor: 'pointer', flexShrink: 0 }} onClick={() => removeEnrollment(enr.id, enr.planId)} />
+                <Trash2 size={14} color="#C62828" style={{ cursor: 'pointer', flexShrink: 0 }} onClick={() => removeEnrollment(enr.id, enr.planId)} />
               </div>
             );
           })}
@@ -298,8 +298,8 @@ export default function BenefitsDashboard() {
                     <span style={{ fontWeight: 700, color: 'var(--text)' }}>{fmt(total)}/mo</span>
                   </div>
                   <div style={{ display: 'flex', height: 10, borderRadius: 5, overflow: 'hidden', background: 'var(--bg3)' }}>
-                    {totalEmployer > 0 && <div style={{ width: `${(totalEmployer / (total || 1)) * 100}%`, background: '#10b981', height: '100%' }} />}
-                    {totalEmployee > 0 && <div style={{ width: `${(totalEmployee / (total || 1)) * 100}%`, background: '#f59e0b', height: '100%' }} />}
+                    {totalEmployer > 0 && <div style={{ width: `${(totalEmployer / (total || 1)) * 100}%`, background: '#1565C0', height: '100%' }} />}
+                    {totalEmployee > 0 && <div style={{ width: `${(totalEmployee / (total || 1)) * 100}%`, background: '#1976D2', height: '100%' }} />}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>
                     <span>Employer: {fmt(totalEmployer)}</span>
@@ -309,8 +309,8 @@ export default function BenefitsDashboard() {
               );
             })}
             <div style={{ display: 'flex', gap: 12, marginTop: 12, fontSize: 11 }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 10, height: 10, borderRadius: 2, background: '#10b981' }} /> Employer</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 10, height: 10, borderRadius: 2, background: '#f59e0b' }} /> Employee</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 10, height: 10, borderRadius: 2, background: '#1565C0' }} /> Employer</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 10, height: 10, borderRadius: 2, background: '#1976D2' }} /> Employee</span>
             </div>
           </div>
 
@@ -334,10 +334,10 @@ export default function BenefitsDashboard() {
             <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', marginBottom: 12 }}>Annual Summary</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {[
-                { label: 'Total Annual Employer Cost', value: fmt(stats.monthlyEmployerCost * 12), color: '#10b981' },
-                { label: 'Total Annual Employee Cost', value: fmt(stats.monthlyEmployeeCost * 12), color: '#f59e0b' },
-                { label: 'Total Benefits Spend', value: fmt((stats.monthlyEmployerCost + stats.monthlyEmployeeCost) * 12), color: '#3b82f6' },
-                { label: 'Per Employee Monthly Avg', value: stats.totalEnrolled > 0 ? fmt(Math.round(stats.monthlyEmployerCost / stats.totalEnrolled)) : '$0', color: '#8b5cf6' },
+                { label: 'Total Annual Employer Cost', value: fmt(stats.monthlyEmployerCost * 12), color: '#1565C0' },
+                { label: 'Total Annual Employee Cost', value: fmt(stats.monthlyEmployeeCost * 12), color: '#1976D2' },
+                { label: 'Total Benefits Spend', value: fmt((stats.monthlyEmployerCost + stats.monthlyEmployeeCost) * 12), color: '#2196F3' },
+                { label: 'Per Employee Monthly Avg', value: stats.totalEnrolled > 0 ? fmt(Math.round(stats.monthlyEmployerCost / stats.totalEnrolled)) : '$0', color: '#0D47A1' },
               ].map(item => (
                 <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8 }}>
                   <span style={{ fontSize: 12, color: 'var(--text2)' }}>{item.label}</span>

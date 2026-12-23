@@ -22,14 +22,14 @@ const cardBase = {
 };
 
 const QUICK_LINKS = [
-  { label: 'Projects', icon: <FolderKanban size={18} />, to: '/projects', color: '#3b82f6', desc: 'View all projects' },
-  { label: 'Tasks', icon: <CheckSquare size={18} />, to: '/tasks', color: '#10b981', desc: 'Manage tasks' },
-  { label: 'Team', icon: <Users size={18} />, to: '/team', color: '#8b5cf6', desc: 'Team members' },
+  { label: 'Projects', icon: <FolderKanban size={18} />, to: '/projects', color: '#2196F3', desc: 'View all projects' },
+  { label: 'Tasks', icon: <CheckSquare size={18} />, to: '/tasks', color: '#1565C0', desc: 'Manage tasks' },
+  { label: 'Team', icon: <Users size={18} />, to: '/team', color: '#0D47A1', desc: 'Team members' },
   { label: 'Chat', icon: <MessageSquare size={18} />, to: '/chat', color: '#2196F3', desc: 'Team messaging' },
-  { label: 'Files', icon: <FileText size={18} />, to: '/files', color: '#f59e0b', desc: 'Shared files' },
-  { label: 'Calendar', icon: <Calendar size={18} />, to: '/calendar', color: '#ec4899', desc: 'Schedule & events' },
-  { label: 'Goals & Key Results', icon: <Target size={18} />, to: '/okr', color: '#ef4444', desc: 'Goals & results' },
-  { label: 'Analytics', icon: <BarChart3 size={18} />, to: '/analytics', color: '#6366f1', desc: 'Performance data' },
+  { label: 'Files', icon: <FileText size={18} />, to: '/files', color: '#1976D2', desc: 'Shared files' },
+  { label: 'Calendar', icon: <Calendar size={18} />, to: '/calendar', color: '#2196F3', desc: 'Schedule & events' },
+  { label: 'Goals & Key Results', icon: <Target size={18} />, to: '/okr', color: '#C62828', desc: 'Goals & results' },
+  { label: 'Analytics', icon: <BarChart3 size={18} />, to: '/analytics', color: '#1976D2', desc: 'Performance data' },
 ];
 
 export default function WorkspaceDetail() {
@@ -173,10 +173,10 @@ export default function WorkspaceDetail() {
       {/* Stats Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Projects', value: workspace.project_count ?? 0, icon: <FolderKanban size={16} />, color: '#3b82f6', to: '/projects' },
-          { label: 'Tasks', value: workspace.task_count ?? 0, icon: <CheckSquare size={16} />, color: '#10b981', to: '/tasks' },
-          { label: 'Team Members', value: workspace.member_count ?? 0, icon: <Users size={16} />, color: '#8b5cf6', to: '/team' },
-          { label: 'Activity', value: 'Live', icon: <Activity size={16} />, color: '#f59e0b', to: '/activity' },
+          { label: 'Projects', value: workspace.project_count ?? 0, icon: <FolderKanban size={16} />, color: '#2196F3', to: '/projects' },
+          { label: 'Tasks', value: workspace.task_count ?? 0, icon: <CheckSquare size={16} />, color: '#1565C0', to: '/tasks' },
+          { label: 'Team Members', value: workspace.member_count ?? 0, icon: <Users size={16} />, color: '#0D47A1', to: '/team' },
+          { label: 'Activity', value: 'Live', icon: <Activity size={16} />, color: '#1976D2', to: '/activity' },
         ].map(s => (
           <Link key={s.label} to={s.to} style={{ ...cardBase, textDecoration: 'none', transition: 'all 0.2s', position: 'relative', overflow: 'hidden' }}
             onMouseEnter={e => { e.currentTarget.style.borderColor = s.color; e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = `0 4px 12px ${s.color}15`; }}

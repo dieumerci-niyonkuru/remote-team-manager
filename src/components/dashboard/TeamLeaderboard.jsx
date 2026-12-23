@@ -32,7 +32,7 @@ export default function TeamLeaderboard({ tasks = [], members = [] }) {
     return (
       <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-          <Trophy size={16} style={{ color: '#f59e0b' }} />
+          <Trophy size={16} style={{ color: '#1976D2' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Leaderboard</span>
         </div>
         <p style={{ fontSize: 12, color: 'var(--text3)', textAlign: 'center', padding: 16 }}>No team data yet</p>
@@ -46,7 +46,7 @@ export default function TeamLeaderboard({ tasks = [], members = [] }) {
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Trophy size={16} style={{ color: '#f59e0b' }} />
+          <Trophy size={16} style={{ color: '#1976D2' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Leaderboard</span>
         </div>
         <span style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 600 }}>By productivity points</span>
@@ -59,7 +59,7 @@ export default function TeamLeaderboard({ tasks = [], members = [] }) {
             const p = leaderboard[idx];
             if (!p) return null;
             const isFirst = idx === 0;
-            const colors = ['#f59e0b', '#94a3b8', '#cd7f32'];
+            const colors = ['#1976D2', '#94a3b8', '#cd7f32'];
             return (
               <div key={idx} style={{ flex: 1, textAlign: 'center' }}>
                 <div style={{
@@ -82,8 +82,8 @@ export default function TeamLeaderboard({ tasks = [], members = [] }) {
       {/* Full list */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {leaderboard.map((p, i) => (
-          <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 8px', background: i < 3 ? `${['#f59e0b', '#94a3b8', '#cd7f32'][i]}08` : 'transparent', borderRadius: 8 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, color: i < 3 ? ['#f59e0b', '#94a3b8', '#cd7f32'][i] : 'var(--text3)', width: 18, textAlign: 'center' }}>
+          <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 8px', background: i < 3 ? `${['#1976D2', '#94a3b8', '#cd7f32'][i]}08` : 'transparent', borderRadius: 8 }}>
+            <span style={{ fontSize: 11, fontWeight: 800, color: i < 3 ? ['#1976D2', '#94a3b8', '#cd7f32'][i] : 'var(--text3)', width: 18, textAlign: 'center' }}>
               {i < 3 ? MEDALS[i] : `${i + 1}`}
             </span>
             <div style={{ width: 26, height: 26, borderRadius: 7, background: 'linear-gradient(135deg, var(--brand), #1565C0)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 10, fontWeight: 800, flexShrink: 0 }}>
@@ -92,11 +92,11 @@ export default function TeamLeaderboard({ tasks = [], members = [] }) {
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</p>
               <div style={{ height: 3, background: 'var(--bg3)', borderRadius: 2, marginTop: 3, overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${(p.points / maxPoints) * 100}%`, background: i === 0 ? '#f59e0b' : 'var(--brand)', borderRadius: 2, transition: 'width 0.3s' }} />
+                <div style={{ height: '100%', width: `${(p.points / maxPoints) * 100}%`, background: i === 0 ? '#1976D2' : 'var(--brand)', borderRadius: 2, transition: 'width 0.3s' }} />
               </div>
             </div>
             <div style={{ textAlign: 'right', flexShrink: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: i === 0 ? '#f59e0b' : 'var(--text)' }}>{p.points}</div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: i === 0 ? '#1976D2' : 'var(--text)' }}>{p.points}</div>
               <div style={{ fontSize: 9, color: 'var(--text3)' }}>{p.completed} done</div>
             </div>
           </div>

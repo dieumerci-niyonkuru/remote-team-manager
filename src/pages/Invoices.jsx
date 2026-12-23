@@ -35,10 +35,10 @@ const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } c
 
 const STATUSES = [
   { key: 'draft', label: 'Draft', color: '#6b7280' },
-  { key: 'sent', label: 'Sent', color: '#3b82f6' },
-  { key: 'viewed', label: 'Viewed', color: '#8b5cf6' },
-  { key: 'paid', label: 'Paid', color: '#10b981' },
-  { key: 'overdue', label: 'Overdue', color: '#ef4444' },
+  { key: 'sent', label: 'Sent', color: '#2196F3' },
+  { key: 'viewed', label: 'Viewed', color: '#0D47A1' },
+  { key: 'paid', label: 'Paid', color: '#1565C0' },
+  { key: 'overdue', label: 'Overdue', color: '#C62828' },
   { key: 'cancelled', label: 'Cancelled', color: '#6b7280' },
 ];
 
@@ -151,9 +151,9 @@ export default function Invoices() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Revenue', value: fmtMoney(totalRevenue), icon: <DollarSign size={14} />, color: '#10b981' },
-          { label: 'Outstanding', value: fmtMoney(outstanding), icon: <Clock size={14} />, color: '#3b82f6' },
-          { label: 'Overdue', value: overdue.length, icon: <AlertCircle size={14} />, color: '#ef4444' },
+          { label: 'Revenue', value: fmtMoney(totalRevenue), icon: <DollarSign size={14} />, color: '#1565C0' },
+          { label: 'Outstanding', value: fmtMoney(outstanding), icon: <Clock size={14} />, color: '#2196F3' },
+          { label: 'Overdue', value: overdue.length, icon: <AlertCircle size={14} />, color: '#C62828' },
           { label: 'Total Invoices', value: invoices.length, icon: <FileText size={14} />, color: 'var(--brand)' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
@@ -256,7 +256,7 @@ export default function Invoices() {
           const isOverdue = inv.status !== 'paid' && inv.status !== 'cancelled' && inv.status !== 'draft' && inv.dueDate < Date.now();
           const isExpanded = expandedId === inv.id;
           return (
-            <div key={inv.id} style={{ ...cardBase, borderLeft: `4px solid ${isOverdue ? '#ef4444' : st.color}` }}>
+            <div key={inv.id} style={{ ...cardBase, borderLeft: `4px solid ${isOverdue ? '#C62828' : st.color}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}
                 onClick={() => setExpandedId(isExpanded ? null : inv.id)}>
                 <div style={{ flex: 1 }}>
@@ -265,7 +265,7 @@ export default function Invoices() {
                     <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{inv.client}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                    <span style={pillStyle(isOverdue ? '#ef4444' : st.color)}>{isOverdue ? 'Overdue' : st.label}</span>
+                    <span style={pillStyle(isOverdue ? '#C62828' : st.color)}>{isOverdue ? 'Overdue' : st.label}</span>
                     <span style={{ fontSize: 9, color: 'var(--text3)' }}>Due: {new Date(inv.dueDate).toLocaleDateString()}</span>
                     {inv.description && <span style={{ fontSize: 9, color: 'var(--text3)' }}>{inv.description}</span>}
                   </div>
@@ -295,7 +295,7 @@ export default function Invoices() {
                       {STATUSES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
                     </select>
                     <button onClick={() => deleteInvoice(inv.id)}
-                      style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid #ef444430', background: '#ef444414', color: '#ef4444', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit' }}>
+                      style={{ padding: '5px 10px', borderRadius: 8, border: '1px solid #C6282830', background: '#C6282814', color: '#C62828', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit' }}>
                       Delete
                     </button>
                   </div>

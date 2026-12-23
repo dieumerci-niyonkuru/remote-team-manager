@@ -344,7 +344,7 @@ export default function Projects() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', margin: 0 }}>Projects</h1>
-          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{projects.length} projects in {activeWorkspace?.name || 'workspace'}</p>
+          <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{projects.length} {projects.length === 1 ? 'project' : 'projects'} in {activeWorkspace?.name || 'workspace'}</p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <Button variant="ghost" size="sm" leftIcon={<Zap size={12} />} onClick={() => setShowTemplates(true)}>Templates</Button>

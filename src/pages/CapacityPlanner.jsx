@@ -49,10 +49,10 @@ function getUtilization(member) {
 }
 
 function getUtilColor(pct) {
-  if (pct > 100) return '#ef4444';
-  if (pct > 85) return '#f59e0b';
-  if (pct > 50) return '#10b981';
-  return '#3b82f6';
+  if (pct > 100) return '#C62828';
+  if (pct > 85) return '#1976D2';
+  if (pct > 50) return '#1565C0';
+  return '#2196F3';
 }
 
 export default function CapacityPlanner() {
@@ -144,7 +144,7 @@ export default function CapacityPlanner() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <BarChart3 size={22} style={{ color: '#8b5cf6' }} /> Capacity Planner
+            <BarChart3 size={22} style={{ color: '#0D47A1' }} /> Capacity Planner
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{data.members.length} members &middot; {stats.avgUtil}% avg utilization</p>
         </div>
@@ -157,11 +157,11 @@ export default function CapacityPlanner() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Total Capacity', value: `${stats.totalCapacity}h/wk`, color: '#3b82f6', icon: <Clock size={14} /> },
-          { label: 'Allocated', value: `${stats.totalAllocated}h/wk`, color: '#8b5cf6', icon: <BarChart3 size={14} /> },
+          { label: 'Total Capacity', value: `${stats.totalCapacity}h/wk`, color: '#2196F3', icon: <Clock size={14} /> },
+          { label: 'Allocated', value: `${stats.totalAllocated}h/wk`, color: '#0D47A1', icon: <BarChart3 size={14} /> },
           { label: 'Avg Utilization', value: `${stats.avgUtil}%`, color: getUtilColor(stats.avgUtil), icon: <Percent size={14} /> },
-          { label: 'Overloaded', value: stats.overloaded, color: '#ef4444', icon: <AlertTriangle size={14} /> },
-          { label: 'Available', value: stats.available, color: '#10b981', icon: <CheckCircle size={14} /> },
+          { label: 'Overloaded', value: stats.overloaded, color: '#C62828', icon: <AlertTriangle size={14} /> },
+          { label: 'Available', value: stats.available, color: '#1565C0', icon: <CheckCircle size={14} /> },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '10px 14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
@@ -229,7 +229,7 @@ export default function CapacityPlanner() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{m.name}</span>
                         <span style={pillStyle('#6b7280')}>{m.department}</span>
-                        {util > 100 && <span style={pillStyle('#ef4444')}>OVERLOADED</span>}
+                        {util > 100 && <span style={pillStyle('#C62828')}>OVERLOADED</span>}
                       </div>
                       <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>{m.role} &middot; {m.allocations.length} projects</div>
                     </div>
@@ -239,7 +239,7 @@ export default function CapacityPlanner() {
                     </div>
                     <button onClick={e => { e.stopPropagation(); deleteMember(m.id); }}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', flexShrink: 0 }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                       <Trash2 size={12} />
                     </button>
@@ -273,9 +273,9 @@ export default function CapacityPlanner() {
                         );
                       })}
 
-                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 10px', marginTop: 4, background: free > 0 ? '#10b98110' : '#ef444410', borderRadius: 6, fontSize: 11 }}>
-                        <span style={{ fontWeight: 700, color: free > 0 ? '#10b981' : '#ef4444' }}>{free > 0 ? 'Available' : 'Over capacity'}</span>
-                        <span style={{ fontWeight: 800, color: free > 0 ? '#10b981' : '#ef4444' }}>{free > 0 ? `${free}h/wk free` : `${Math.abs(free)}h/wk over`}</span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 10px', marginTop: 4, background: free > 0 ? '#1565C010' : '#C6282810', borderRadius: 6, fontSize: 11 }}>
+                        <span style={{ fontWeight: 700, color: free > 0 ? '#1565C0' : '#C62828' }}>{free > 0 ? 'Available' : 'Over capacity'}</span>
+                        <span style={{ fontWeight: 800, color: free > 0 ? '#1565C0' : '#C62828' }}>{free > 0 ? `${free}h/wk free` : `${Math.abs(free)}h/wk over`}</span>
                       </div>
 
                       {addingAllocTo === m.id ? (
@@ -310,8 +310,8 @@ export default function CapacityPlanner() {
                 <div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{p.name}</div>
                   <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
-                    <span style={pillStyle('#3b82f6')}>{p.members} member{p.members !== 1 ? 's' : ''}</span>
-                    <span style={pillStyle('#8b5cf6')}>{p.totalHours}h/wk total</span>
+                    <span style={pillStyle('#2196F3')}>{p.members} member{p.members !== 1 ? 's' : ''}</span>
+                    <span style={pillStyle('#0D47A1')}>{p.totalHours}h/wk total</span>
                   </div>
                 </div>
               </div>
@@ -342,7 +342,7 @@ export default function CapacityPlanner() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 12, fontWeight: 800, color: getUtilColor(s.avgUtil) }}>{s.avgUtil}% avg util</span>
-                  {s.avgUtil > 90 && <span style={pillStyle('#ef4444')}>HIGH DEMAND</span>}
+                  {s.avgUtil > 90 && <span style={pillStyle('#C62828')}>HIGH DEMAND</span>}
                 </div>
               </div>
               <div style={{ marginTop: 6, height: 4, background: 'var(--bg3)', borderRadius: 4, overflow: 'hidden' }}>

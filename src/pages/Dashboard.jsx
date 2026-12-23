@@ -840,8 +840,8 @@ export default function Dashboard() {
           font-size: 11.5px; color: var(--text3); margin-top: 4px;
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-        .dash-kpi.alert .dash-kpi-icon { background: rgba(220,38,38,0.1); color: #dc2626; }
-        .dash-kpi.alert .dash-kpi-value, .dash-kpi.alert .dash-kpi-hint { color: #dc2626; }
+        .dash-kpi.alert .dash-kpi-icon { background: rgba(198,40,40,0.1); color: #C62828; }
+        .dash-kpi.alert .dash-kpi-value, .dash-kpi.alert .dash-kpi-hint { color: #C62828; }
 
         /* ── Cards ── */
         .dash-card {
@@ -971,7 +971,7 @@ export default function Dashboard() {
         .dash-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
         .dash-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
         .dash-due { font-size: 11.5px; font-weight: 600; color: var(--text3); white-space: nowrap; min-width: 54px; text-align: right; }
-        .dash-due.late { color: #dc2626; }
+        .dash-due.late { color: #C62828; }
         .dash-empty {
           display: flex; flex-direction: column; align-items: center; gap: 10px;
           padding: 24px 12px; text-align: center; font-size: 12.5px; color: var(--text3);
@@ -1012,7 +1012,7 @@ export default function Dashboard() {
           position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px;
           border-radius: 50%; border: 2px solid var(--bg2); background: #94a3b8;
         }
-        .dash-avatar i.on { background: #22c55e; }
+        .dash-avatar i.on { background: #2E7D32; }
         .dash-invite {
           display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px;
           border-radius: 12px; border: 1px dashed rgba(25,118,210,0.35); background: rgba(25,118,210,0.04);
@@ -1032,7 +1032,7 @@ export default function Dashboard() {
         }
         .dash-date span { display: block; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
         .dash-date strong { display: block; font-size: 17px; font-weight: 800; line-height: 1.1; }
-        .dash-date.late { background: rgba(220,38,38,0.08); color: #dc2626; }
+        .dash-date.late { background: rgba(198,40,40,0.08); color: #C62828; }
 
         .dash-ai {
           display: flex; align-items: center; gap: 18px; flex-wrap: wrap;

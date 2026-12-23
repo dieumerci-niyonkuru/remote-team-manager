@@ -225,7 +225,7 @@ export default function FormBuilder() {
         return (
           <div style={{ display: 'flex', gap: 4 }}>
             {[1, 2, 3, 4, 5].map(r => (
-              <Star key={r} size={20} fill={(val || 0) >= r ? '#f59e0b' : 'none'} color={(val || 0) >= r ? '#f59e0b' : 'var(--text3)'} style={{ cursor: 'pointer' }} onClick={() => onChange(r)} />
+              <Star key={r} size={20} fill={(val || 0) >= r ? '#1976D2' : 'none'} color={(val || 0) >= r ? '#1976D2' : 'var(--text3)'} style={{ cursor: 'pointer' }} onClick={() => onChange(r)} />
             ))}
           </div>
         );
@@ -253,9 +253,9 @@ export default function FormBuilder() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
         {[
           { label: 'Total Forms', value: stats.total, color: '#6b7280' },
-          { label: 'Published', value: stats.published, color: '#10b981' },
-          { label: 'Total Responses', value: stats.totalResponses, color: '#3b82f6' },
-          { label: 'Total Fields', value: stats.totalFields, color: '#8b5cf6' },
+          { label: 'Published', value: stats.published, color: '#1565C0' },
+          { label: 'Total Responses', value: stats.totalResponses, color: '#2196F3' },
+          { label: 'Total Fields', value: stats.totalFields, color: '#0D47A1' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '12px 14px', textAlign: 'center' }}>
             <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.value}</div>
@@ -310,7 +310,7 @@ export default function FormBuilder() {
             {previewForm.fields.map(field => (
               <div key={field.id}>
                 <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', display: 'block', marginBottom: 6 }}>
-                  {field.label} {field.required && <span style={{ color: '#ef4444' }}>*</span>}
+                  {field.label} {field.required && <span style={{ color: '#C62828' }}>*</span>}
                 </label>
                 {renderFieldPreview(field)}
               </div>
@@ -325,14 +325,14 @@ export default function FormBuilder() {
 
       {/* Editor */}
       {editing && editingForm && !preview && (
-        <div style={{ ...cardBase, border: '2px solid #8b5cf6' }}>
+        <div style={{ ...cardBase, border: '2px solid #0D47A1' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <div>
               <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>Editing: {editingForm.name}</div>
               <div style={{ fontSize: 11, color: 'var(--text3)' }}>{editingForm.fields.length} fields · {editingForm.category}</div>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
-              <button onClick={() => setPreview(editing)} style={{ ...btnPrimary, background: '#8b5cf6', fontSize: 11, padding: '6px 12px' }}><Eye size={12} style={{ marginRight: 4 }} /> Preview</button>
+              <button onClick={() => setPreview(editing)} style={{ ...btnPrimary, background: '#0D47A1', fontSize: 11, padding: '6px 12px' }}><Eye size={12} style={{ marginRight: 4 }} /> Preview</button>
               <button onClick={() => setEditing(null)} style={{ ...btnPrimary, background: 'var(--bg3)', color: 'var(--text2)', fontSize: 11, padding: '6px 12px' }}>Done</button>
             </div>
           </div>
@@ -351,7 +351,7 @@ export default function FormBuilder() {
                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{field.label}</div>
                   <div style={{ fontSize: 10, color: 'var(--text3)' }}>{FIELD_TYPES.find(ft => ft.type === field.type)?.label || field.type}{field.required ? ' · Required' : ''}{field.options.length > 0 ? ` · ${field.options.length} options` : ''}</div>
                 </div>
-                <Trash2 size={14} color="#ef4444" style={{ cursor: 'pointer' }} onClick={() => removeField(editing, field.id)} />
+                <Trash2 size={14} color="#C62828" style={{ cursor: 'pointer' }} onClick={() => removeField(editing, field.id)} />
               </div>
             );
           })}
@@ -391,10 +391,10 @@ export default function FormBuilder() {
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{f.name}</div>
                   {f.description && <p style={{ fontSize: 11, color: 'var(--text2)', margin: '4px 0', lineHeight: 1.4 }}>{f.description}</p>}
                   <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 6 }}>
-                    <span style={pillStyle('#8b5cf6')}>{f.category}</span>
-                    <span style={pillStyle(f.published ? '#10b981' : '#f59e0b')}>{f.published ? 'Published' : 'Draft'}</span>
+                    <span style={pillStyle('#0D47A1')}>{f.category}</span>
+                    <span style={pillStyle(f.published ? '#1565C0' : '#1976D2')}>{f.published ? 'Published' : 'Draft'}</span>
                     <span style={pillStyle('#6b7280')}>{f.fields.length} fields</span>
-                    <span style={pillStyle('#3b82f6')}>{f.responses?.length || f.responseCount || 0} responses</span>
+                    <span style={pillStyle('#2196F3')}>{f.responses?.length || f.responseCount || 0} responses</span>
                   </div>
                   <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 6 }}>Created: {f.createdDate}</div>
                 </div>
@@ -403,16 +403,16 @@ export default function FormBuilder() {
                 <button onClick={() => { setEditing(f.id); setPreview(null); }} style={{ fontSize: 11, color: 'var(--brand)', background: 'none', border: '1px solid var(--brand)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Edit3 size={11} /> Edit
                 </button>
-                <button onClick={() => { setPreview(f.id); setEditing(null); setPreviewData({}); }} style={{ fontSize: 11, color: '#8b5cf6', background: 'none', border: '1px solid #8b5cf6', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <button onClick={() => { setPreview(f.id); setEditing(null); setPreviewData({}); }} style={{ fontSize: 11, color: '#0D47A1', background: 'none', border: '1px solid #0D47A1', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Eye size={11} /> Preview
                 </button>
-                <button onClick={() => togglePublish(f.id)} style={{ fontSize: 11, color: f.published ? '#f59e0b' : '#10b981', background: 'none', border: `1px solid ${f.published ? '#f59e0b' : '#10b981'}`, borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}>
+                <button onClick={() => togglePublish(f.id)} style={{ fontSize: 11, color: f.published ? '#1976D2' : '#1565C0', background: 'none', border: `1px solid ${f.published ? '#1976D2' : '#1565C0'}`, borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600 }}>
                   {f.published ? 'Unpublish' : 'Publish'}
                 </button>
                 <button onClick={() => duplicateForm(f.id)} style={{ fontSize: 11, color: 'var(--text3)', background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Copy size={11} /> Duplicate
                 </button>
-                <button onClick={() => deleteForm(f.id)} style={{ fontSize: 11, color: '#ef4444', background: 'none', border: '1px solid #ef4444', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit', marginLeft: 'auto' }}>
+                <button onClick={() => deleteForm(f.id)} style={{ fontSize: 11, color: '#C62828', background: 'none', border: '1px solid #C62828', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit', marginLeft: 'auto' }}>
                   <Trash2 size={11} />
                 </button>
               </div>

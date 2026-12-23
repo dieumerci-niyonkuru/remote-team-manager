@@ -82,8 +82,8 @@ export default function WorkLifeBalance() {
     return { avgHours: avgHours.toFixed(1), totalBreaks, overtimeDays, balanceScore, todayHours: todayHours.toFixed(1), daysTracked: last7.length };
   }, [log, todayEntry]);
 
-  const scoreColor = stats.balanceScore >= 70 ? '#10b981' : stats.balanceScore >= 40 ? '#f59e0b' : '#ef4444';
-  const hoursColor = parseFloat(stats.todayHours) > MAX_HEALTHY ? '#ef4444' : parseFloat(stats.todayHours) > 7 ? '#f59e0b' : '#10b981';
+  const scoreColor = stats.balanceScore >= 70 ? '#1565C0' : stats.balanceScore >= 40 ? '#1976D2' : '#C62828';
+  const hoursColor = parseFloat(stats.todayHours) > MAX_HEALTHY ? '#C62828' : parseFloat(stats.todayHours) > 7 ? '#1976D2' : '#1565C0';
 
   const tips = useMemo(() => {
     const t = [];
@@ -98,14 +98,14 @@ export default function WorkLifeBalance() {
   return (
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-        <Sunset size={16} style={{ color: '#f59e0b' }} />
+        <Sunset size={16} style={{ color: '#1976D2' }} />
         <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Work-Life Balance</span>
       </div>
 
       {/* Clock in/out */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', background: 'var(--bg3)', borderRadius: 10, marginBottom: 14, border: '1px solid var(--border)' }}>
-        <div style={{ width: 40, height: 40, borderRadius: 10, background: clockedIn ? 'rgba(16,185,129,0.1)' : 'rgba(100,116,139,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          {clockedIn ? <Sun size={18} style={{ color: '#10b981' }} /> : <Moon size={18} style={{ color: '#64748b' }} />}
+        <div style={{ width: 40, height: 40, borderRadius: 10, background: clockedIn ? 'rgba(21,101,192,0.1)' : 'rgba(100,116,139,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          {clockedIn ? <Sun size={18} style={{ color: '#1565C0' }} /> : <Moon size={18} style={{ color: '#64748b' }} />}
         </div>
         <div style={{ flex: 1 }}>
           <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)', margin: 0 }}>
@@ -125,7 +125,7 @@ export default function WorkLifeBalance() {
           <button onClick={clockedIn ? handleClockOut : handleClockIn}
             style={{
               padding: '6px 14px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit',
-              background: clockedIn ? '#ef4444' : '#10b981', color: '#fff',
+              background: clockedIn ? '#C62828' : '#1565C0', color: '#fff',
             }}>
             {clockedIn ? 'Clock Out' : 'Clock In'}
           </button>
@@ -137,7 +137,7 @@ export default function WorkLifeBalance() {
         {[
           { label: 'Balance', value: stats.balanceScore, suffix: '', color: scoreColor, icon: <CheckCircle2 size={10} /> },
           { label: 'Avg hours', value: stats.avgHours, suffix: 'h', color: 'var(--brand)', icon: <Clock size={10} /> },
-          { label: 'Breaks', value: stats.totalBreaks, suffix: '', color: '#10b981', icon: <Coffee size={10} /> },
+          { label: 'Breaks', value: stats.totalBreaks, suffix: '', color: '#1565C0', icon: <Coffee size={10} /> },
         ].map((s, i) => (
           <div key={i} style={{ padding: '8px 6px', background: 'var(--bg3)', borderRadius: 8, textAlign: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, marginBottom: 2 }}>
@@ -173,7 +173,7 @@ export default function WorkLifeBalance() {
                 <div style={{
                   width: '100%', borderRadius: 4, transition: '0.3s',
                   height: Math.max(4, (d.hours / 12) * 48),
-                  background: d.hours > MAX_HEALTHY ? '#ef4444' : d.hours > 0 ? '#10b981' : 'var(--bg3)',
+                  background: d.hours > MAX_HEALTHY ? '#C62828' : d.hours > 0 ? '#1565C0' : 'var(--bg3)',
                   opacity: d.isToday ? 1 : 0.7,
                   border: d.isToday ? '1px solid var(--brand)' : 'none',
                 }} title={`${d.hours.toFixed(1)}h`} />
@@ -184,7 +184,7 @@ export default function WorkLifeBalance() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 9, color: 'var(--text3)' }}>
           <span>Healthy: ≤{MAX_HEALTHY}h</span>
-          <span style={{ color: '#ef4444' }}>Overtime: &gt;{MAX_HEALTHY}h</span>
+          <span style={{ color: '#C62828' }}>Overtime: &gt;{MAX_HEALTHY}h</span>
         </div>
       </div>
 

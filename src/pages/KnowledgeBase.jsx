@@ -16,13 +16,13 @@ const getData = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY))
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'decision', label: 'Decision', emoji: '🗳️', color: '#3b82f6' },
-  { key: 'architecture', label: 'Architecture', emoji: '🏗️', color: '#8b5cf6' },
-  { key: 'process', label: 'Process', emoji: '⚙️', color: '#10b981' },
-  { key: 'learning', label: 'Learning', emoji: '📚', color: '#f59e0b' },
-  { key: 'troubleshooting', label: 'Troubleshooting', emoji: '🔧', color: '#ef4444' },
+  { key: 'decision', label: 'Decision', emoji: '🗳️', color: '#2196F3' },
+  { key: 'architecture', label: 'Architecture', emoji: '🏗️', color: '#0D47A1' },
+  { key: 'process', label: 'Process', emoji: '⚙️', color: '#1565C0' },
+  { key: 'learning', label: 'Learning', emoji: '📚', color: '#1976D2' },
+  { key: 'troubleshooting', label: 'Troubleshooting', emoji: '🔧', color: '#C62828' },
   { key: 'snippet', label: 'Code Snippet', emoji: '💻', color: '#2196F3' },
-  { key: 'faq', label: 'FAQ', emoji: '❓', color: '#ec4899' },
+  { key: 'faq', label: 'FAQ', emoji: '❓', color: '#2196F3' },
   { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
 ];
 
@@ -194,7 +194,7 @@ export default function KnowledgeBase() {
             const cat = CATEGORIES.find(c => c.key === item.category) || CATEGORIES[7];
             const isExpanded = expanded === item.id;
             return (
-              <div key={item.id} style={{ background: 'var(--bg2)', border: `1px solid ${item.starred ? 'rgba(245,158,11,0.3)' : 'var(--border)'}`, borderRadius: 12, overflow: 'hidden', borderLeft: `3px solid ${cat.color}` }}>
+              <div key={item.id} style={{ background: 'var(--bg2)', border: `1px solid ${item.starred ? 'rgba(25,118,210,0.3)' : 'var(--border)'}`, borderRadius: 12, overflow: 'hidden', borderLeft: `3px solid ${cat.color}` }}>
                 <div style={{ padding: '12px 16px', cursor: 'pointer', display: 'flex', alignItems: 'flex-start', gap: 10 }}
                   onClick={() => viewEntry(item.id)}>
                   <span style={{ fontSize: 18, flexShrink: 0, marginTop: 2 }}>{cat.emoji}</span>
@@ -218,8 +218,8 @@ export default function KnowledgeBase() {
                   </div>
                   <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                     <button onClick={e => { e.stopPropagation(); toggleStar(item.id); }}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: item.starred ? '#f59e0b' : 'var(--text3)', padding: 2, display: 'flex' }}>
-                      {item.starred ? <Star size={14} fill="#f59e0b" /> : <Star size={14} />}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: item.starred ? '#1976D2' : 'var(--text3)', padding: 2, display: 'flex' }}>
+                      {item.starred ? <Star size={14} fill="#1976D2" /> : <Star size={14} />}
                     </button>
                     {isExpanded ? <ChevronUp size={14} style={{ color: 'var(--text3)' }} /> : <ChevronDown size={14} style={{ color: 'var(--text3)' }} />}
                   </div>
@@ -263,7 +263,7 @@ export default function KnowledgeBase() {
                           </button>
                           <button onClick={() => deleteEntry(item.id)}
                             style={{ padding: '5px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg3)', cursor: 'pointer', fontSize: 10, fontWeight: 600, color: 'var(--text3)', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4 }}
-                            onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                            onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                             onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                             <Trash2 size={10} /> Delete
                           </button>

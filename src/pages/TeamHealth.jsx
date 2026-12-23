@@ -18,22 +18,22 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const DIMENSIONS = [
-  { key: 'morale', label: 'Team Morale', emoji: '😊', color: '#f59e0b', desc: 'Overall happiness and motivation' },
-  { key: 'collaboration', label: 'Collaboration', emoji: '🤝', color: '#3b82f6', desc: 'How well the team works together' },
-  { key: 'velocity', label: 'Delivery Speed', emoji: '🚀', color: '#8b5cf6', desc: 'Shipping pace and predictability' },
+  { key: 'morale', label: 'Team Morale', emoji: '😊', color: '#1976D2', desc: 'Overall happiness and motivation' },
+  { key: 'collaboration', label: 'Collaboration', emoji: '🤝', color: '#2196F3', desc: 'How well the team works together' },
+  { key: 'velocity', label: 'Delivery Speed', emoji: '🚀', color: '#0D47A1', desc: 'Shipping pace and predictability' },
   { key: 'quality', label: 'Code Quality', emoji: '💎', color: '#2196F3', desc: 'Bug rate, tech debt, test coverage' },
-  { key: 'communication', label: 'Communication', emoji: '💬', color: '#10b981', desc: 'Info flow and transparency' },
-  { key: 'worklife', label: 'Work-Life Balance', emoji: '⚖️', color: '#ec4899', desc: 'Sustainable pace and burnout risk' },
-  { key: 'learning', label: 'Learning & Growth', emoji: '📚', color: '#14b8a6', desc: 'Skill development opportunities' },
-  { key: 'alignment', label: 'Goal Alignment', emoji: '🎯', color: '#ef4444', desc: 'Team clarity on priorities' },
+  { key: 'communication', label: 'Communication', emoji: '💬', color: '#1565C0', desc: 'Info flow and transparency' },
+  { key: 'worklife', label: 'Work-Life Balance', emoji: '⚖️', color: '#2196F3', desc: 'Sustainable pace and burnout risk' },
+  { key: 'learning', label: 'Learning & Growth', emoji: '📚', color: '#2196F3', desc: 'Skill development opportunities' },
+  { key: 'alignment', label: 'Goal Alignment', emoji: '🎯', color: '#C62828', desc: 'Team clarity on priorities' },
 ];
 
 const RATINGS = [
-  { value: 1, label: 'Critical', color: '#dc2626', icon: <Frown size={14} /> },
-  { value: 2, label: 'Poor', color: '#ef4444', icon: <Frown size={14} /> },
-  { value: 3, label: 'Needs Work', color: '#f59e0b', icon: <Meh size={14} /> },
-  { value: 4, label: 'Good', color: '#10b981', icon: <Smile size={14} /> },
-  { value: 5, label: 'Excellent', color: '#059669', icon: <Smile size={14} /> },
+  { value: 1, label: 'Critical', color: '#C62828', icon: <Frown size={14} /> },
+  { value: 2, label: 'Poor', color: '#C62828', icon: <Frown size={14} /> },
+  { value: 3, label: 'Needs Work', color: '#1976D2', icon: <Meh size={14} /> },
+  { value: 4, label: 'Good', color: '#1565C0', icon: <Smile size={14} /> },
+  { value: 5, label: 'Excellent', color: '#1565C0', icon: <Smile size={14} /> },
 ];
 
 export default function TeamHealth() {
@@ -76,19 +76,19 @@ export default function TeamHealth() {
     : '—';
 
   const getHealthColor = (score) => {
-    if (score >= 4) return '#10b981';
-    if (score >= 3) return '#f59e0b';
-    return '#ef4444';
+    if (score >= 4) return '#1565C0';
+    if (score >= 3) return '#1976D2';
+    return '#C62828';
   };
 
   const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' };
   const pillStyle = (c) => ({ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: `${c}14`, color: c });
 
   const noteTypes = [
-    { key: 'win', label: 'Win', emoji: '🎉', color: '#10b981' },
-    { key: 'concern', label: 'Concern', emoji: '⚠️', color: '#f59e0b' },
-    { key: 'action', label: 'Action Item', emoji: '📋', color: '#3b82f6' },
-    { key: 'shoutout', label: 'Shoutout', emoji: '🌟', color: '#8b5cf6' },
+    { key: 'win', label: 'Win', emoji: '🎉', color: '#1565C0' },
+    { key: 'concern', label: 'Concern', emoji: '⚠️', color: '#1976D2' },
+    { key: 'action', label: 'Action Item', emoji: '📋', color: '#2196F3' },
+    { key: 'shoutout', label: 'Shoutout', emoji: '🌟', color: '#0D47A1' },
   ];
 
   return (
@@ -96,7 +96,7 @@ export default function TeamHealth() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Heart size={22} style={{ color: '#ef4444' }} /> Team Health
+            <Heart size={22} style={{ color: '#C62828' }} /> Team Health
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {data.checks.length} health checks &middot; Overall: {overallScore}/5
@@ -190,8 +190,8 @@ export default function TeamHealth() {
                           <div style={{ fontSize: 24, fontWeight: 800, color: rating.color }}>{score}</div>
                           {trend !== 0 && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-end' }}>
-                              {trend > 0 ? <TrendingUp size={10} style={{ color: '#10b981' }} /> : <TrendingDown size={10} style={{ color: '#ef4444' }} />}
-                              <span style={{ fontSize: 9, color: trend > 0 ? '#10b981' : '#ef4444', fontWeight: 700 }}>
+                              {trend > 0 ? <TrendingUp size={10} style={{ color: '#1565C0' }} /> : <TrendingDown size={10} style={{ color: '#C62828' }} />}
+                              <span style={{ fontSize: 9, color: trend > 0 ? '#1565C0' : '#C62828', fontWeight: 700 }}>
                                 {trend > 0 ? '+' : ''}{trend}
                               </span>
                             </div>
@@ -208,16 +208,16 @@ export default function TeamHealth() {
 
               {/* Alerts */}
               {DIMENSIONS.filter(d => (latestCheck.ratings[d.key] || 3) <= 2).length > 0 && (
-                <div style={{ ...cardBase, borderLeft: '4px solid #ef4444' }}>
+                <div style={{ ...cardBase, borderLeft: '4px solid #C62828' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                    <AlertTriangle size={14} style={{ color: '#ef4444' }} />
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#ef4444' }}>Attention Needed</span>
+                    <AlertTriangle size={14} style={{ color: '#C62828' }} />
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#C62828' }}>Attention Needed</span>
                   </div>
                   {DIMENSIONS.filter(d => (latestCheck.ratings[d.key] || 3) <= 2).map(d => (
                     <div key={d.key} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 0' }}>
                       <span>{d.emoji}</span>
                       <span style={{ fontSize: 12, color: 'var(--text)' }}>{d.label}</span>
-                      <span style={{ fontSize: 11, color: '#ef4444', fontWeight: 700 }}>{latestCheck.ratings[d.key]}/5</span>
+                      <span style={{ fontSize: 11, color: '#C62828', fontWeight: 700 }}>{latestCheck.ratings[d.key]}/5</span>
                     </div>
                   ))}
                 </div>
@@ -248,7 +248,7 @@ export default function TeamHealth() {
                   </div>
                   <button onClick={() => deleteCheck(check.id)}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={12} />
                   </button>
@@ -310,7 +310,7 @@ export default function TeamHealth() {
                   </div>
                   <button onClick={() => deleteNote(note.id)}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={12} />
                   </button>

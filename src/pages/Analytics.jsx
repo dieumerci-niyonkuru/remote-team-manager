@@ -247,11 +247,11 @@ export default function Analytics() {
               {/* Stats Row */}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 {[
-                  { label: 'Team Health', value: `${teamHealthScore}`, icon: <Heart size={16} />, color: teamHealthScore >= 70 ? '#10b981' : teamHealthScore >= 40 ? '#f59e0b' : '#ef4444', suffix: '%' },
+                  { label: 'Team Health', value: `${teamHealthScore}`, icon: <Heart size={16} />, color: teamHealthScore >= 70 ? '#1565C0' : teamHealthScore >= 40 ? '#1976D2' : '#C62828', suffix: '%' },
                   { label: 'Projects', value: projects.length, icon: <FolderKanban size={16} />, color: 'var(--brand)' },
-                  { label: 'Tasks Done', value: completedTasks, icon: <CheckSquare size={16} />, color: '#10b981' },
-                  { label: 'Team Members', value: members.length, icon: <Users size={16} />, color: '#8b5cf6' },
-                  { label: 'Productivity', value: productivity, icon: <TrendingUp size={16} />, color: '#f59e0b', suffix: '%' },
+                  { label: 'Tasks Done', value: completedTasks, icon: <CheckSquare size={16} />, color: '#1565C0' },
+                  { label: 'Team Members', value: members.length, icon: <Users size={16} />, color: '#0D47A1' },
+                  { label: 'Productivity', value: productivity, icon: <TrendingUp size={16} />, color: '#1976D2', suffix: '%' },
                 ].map((s, i) => (
                   <HoverCard key={i}>
                     <div className="flex items-center justify-between mb-2">
@@ -270,15 +270,15 @@ export default function Analytics() {
                     <BarChart3 size={14} style={{ color: 'var(--brand)' }} /> Task Breakdown
                   </h3>
                   <BarChart data={[
-                    { label: 'Done', value: completedTasks, color: '#10b981' },
+                    { label: 'Done', value: completedTasks, color: '#1565C0' },
                     { label: 'Active', value: inProgressTasks, color: 'var(--brand)' },
                     { label: 'To Do', value: todoTasks, color: '#6b7280' },
-                    { label: 'Overdue', value: overdueTasks, color: '#ef4444' },
+                    { label: 'Overdue', value: overdueTasks, color: '#C62828' },
                   ]} />
                   <div style={{ display: 'flex', gap: 16, justifyContent: 'center', marginTop: 12 }}>
                     {[
-                      { label: 'Completed', color: '#10b981' }, { label: 'In Progress', color: 'var(--brand)' },
-                      { label: 'To Do', color: '#6b7280' }, { label: 'Overdue', color: '#ef4444' },
+                      { label: 'Completed', color: '#1565C0' }, { label: 'In Progress', color: 'var(--brand)' },
+                      { label: 'To Do', color: '#6b7280' }, { label: 'Overdue', color: '#C62828' },
                     ].map((l, i) => (
                       <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--text3)' }}>
                         <span style={{ width: 8, height: 8, borderRadius: '50%', background: l.color }} /> {l.label}
@@ -299,10 +299,10 @@ export default function Analytics() {
                         <div key={i}>
                           <div className="flex items-center justify-between mb-1">
                             <span style={{ fontSize: 12, color: 'var(--text)', fontWeight: 600 }}>{p.name}</span>
-                            <span style={{ fontSize: 12, fontWeight: 700, color: p.progress >= 70 ? '#10b981' : p.progress >= 40 ? '#f59e0b' : 'var(--text3)' }}>{p.progress}%</span>
+                            <span style={{ fontSize: 12, fontWeight: 700, color: p.progress >= 70 ? '#1565C0' : p.progress >= 40 ? '#1976D2' : 'var(--text3)' }}>{p.progress}%</span>
                           </div>
                           <div style={{ height: 6, background: 'var(--bg3)', borderRadius: 3, overflow: 'hidden' }}>
-                            <div style={{ height: '100%', width: `${p.progress}%`, background: p.progress >= 70 ? '#10b981' : p.progress >= 40 ? '#f59e0b' : 'var(--brand)', borderRadius: 3, transition: 'width 0.3s' }} />
+                            <div style={{ height: '100%', width: `${p.progress}%`, background: p.progress >= 70 ? '#1565C0' : p.progress >= 40 ? '#1976D2' : 'var(--brand)', borderRadius: 3, transition: 'width 0.3s' }} />
                           </div>
                         </div>
                       ))}
@@ -319,7 +319,7 @@ export default function Analytics() {
                   </h3>
                   <div style={{ textAlign: 'center' }}>
                     <ProgressRing value={productivity} size={80} stroke={6}
-                      color={productivity >= 70 ? '#10b981' : productivity >= 40 ? '#f59e0b' : '#ef4444'} />
+                      color={productivity >= 70 ? '#1565C0' : productivity >= 40 ? '#1976D2' : '#C62828'} />
                     <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 8 }}>
                       {completedTasks} of {taskList.length} tasks completed
                     </div>
@@ -337,9 +337,9 @@ export default function Analytics() {
                       { label: 'Blocked Projects', value: projectStats.filter(p => p.overdue > 2).length, threshold: 1, icon: <AlertTriangle size={12} /> },
                     ].map((r, i) => (
                       <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ color: r.value >= r.threshold ? '#ef4444' : '#10b981' }}>{r.icon}</span>
+                        <span style={{ color: r.value >= r.threshold ? '#C62828' : '#1565C0' }}>{r.icon}</span>
                         <span style={{ flex: 1, fontSize: 12, color: 'var(--text3)' }}>{r.label}</span>
-                        <span style={{ fontSize: 14, fontWeight: 800, color: r.value >= r.threshold ? '#ef4444' : '#10b981' }}>{r.value}</span>
+                        <span style={{ fontSize: 14, fontWeight: 800, color: r.value >= r.threshold ? '#C62828' : '#1565C0' }}>{r.value}</span>
                       </div>
                     ))}
                   </div>
@@ -371,9 +371,9 @@ export default function Analytics() {
               {/* Burnout Summary */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
-                  { label: 'High Risk', count: memberWorkloads.filter(m => m.burnoutRisk === 'high').length, color: '#ef4444', icon: <Flame size={20} />, desc: 'Need immediate attention' },
-                  { label: 'Medium Risk', count: memberWorkloads.filter(m => m.burnoutRisk === 'medium').length, color: '#f59e0b', icon: <AlertTriangle size={20} />, desc: 'Monitor closely' },
-                  { label: 'Healthy', count: memberWorkloads.filter(m => m.burnoutRisk === 'low').length, color: '#10b981', icon: <Heart size={20} />, desc: 'Good balance' },
+                  { label: 'High Risk', count: memberWorkloads.filter(m => m.burnoutRisk === 'high').length, color: '#C62828', icon: <Flame size={20} />, desc: 'Need immediate attention' },
+                  { label: 'Medium Risk', count: memberWorkloads.filter(m => m.burnoutRisk === 'medium').length, color: '#1976D2', icon: <AlertTriangle size={20} />, desc: 'Monitor closely' },
+                  { label: 'Healthy', count: memberWorkloads.filter(m => m.burnoutRisk === 'low').length, color: '#1565C0', icon: <Heart size={20} />, desc: 'Good balance' },
                 ].map((s, i) => (
                   <HoverCard key={i}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -393,11 +393,11 @@ export default function Analytics() {
               {/* Individual Burnout Cards */}
               <HoverCard>
                 <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
-                  <Heart size={14} style={{ color: '#ef4444' }} /> Employee Wellbeing Monitor
+                  <Heart size={14} style={{ color: '#C62828' }} /> Employee Wellbeing Monitor
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {memberWorkloads.map((m, i) => {
-                    const riskColors = { high: '#ef4444', medium: '#f59e0b', low: '#10b981' };
+                    const riskColors = { high: '#C62828', medium: '#1976D2', low: '#1565C0' };
                     const riskIcons = { high: <Flame size={12} />, medium: <AlertTriangle size={12} />, low: <Heart size={12} /> };
                     const c = riskColors[m.burnoutRisk];
                     return (
@@ -414,16 +414,16 @@ export default function Analytics() {
                             <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--text3)' }}>
                               <span>{m.total} tasks assigned</span>
                               <span>{m.active} active</span>
-                              {m.overdue > 0 && <span style={{ color: '#ef4444' }}>{m.overdue} overdue</span>}
+                              {m.overdue > 0 && <span style={{ color: '#C62828' }}>{m.overdue} overdue</span>}
                             </div>
                           </div>
                           <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                            <div style={{ fontSize: 16, fontWeight: 800, color: m.completionRate >= 60 ? '#10b981' : '#f59e0b' }}>{m.completionRate}%</div>
+                            <div style={{ fontSize: 16, fontWeight: 800, color: m.completionRate >= 60 ? '#1565C0' : '#1976D2' }}>{m.completionRate}%</div>
                             <div style={{ fontSize: 9, color: 'var(--text3)' }}>completion</div>
                           </div>
                         </div>
                         {m.burnoutRisk === 'high' && (
-                          <div style={{ marginTop: 8, padding: '6px 10px', background: 'rgba(239,68,68,0.06)', borderRadius: 6, fontSize: 11, color: '#ef4444' }}>
+                          <div style={{ marginTop: 8, padding: '6px 10px', background: 'rgba(198,40,40,0.06)', borderRadius: 6, fontSize: 11, color: '#C62828' }}>
                             <strong>Recommendation:</strong> Consider redistributing {Math.max(1, m.total - 6)} tasks to lighter-loaded team members.
                             {m.overdue > 0 && ` Prioritize clearing ${m.overdue} overdue items.`}
                           </div>
@@ -437,7 +437,7 @@ export default function Analytics() {
               {/* Wellbeing Tips */}
               <HoverCard>
                 <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }} className="flex items-center gap-2">
-                  <Zap size={14} style={{ color: '#f59e0b' }} /> Wellbeing Recommendations
+                  <Zap size={14} style={{ color: '#1976D2' }} /> Wellbeing Recommendations
                 </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 10 }}>
                   {[
@@ -466,9 +466,9 @@ export default function Analytics() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
                   { label: 'Total Budget', value: `$${(projectStats.reduce((s, p) => s + p.estimatedBudget, 0) / 1000).toFixed(1)}k`, icon: <DollarSign size={16} />, color: 'var(--brand)' },
-                  { label: 'Spent', value: `$${(projectStats.reduce((s, p) => s + p.spentBudget, 0) / 1000).toFixed(1)}k`, icon: <ArrowUpRight size={16} />, color: '#f59e0b' },
-                  { label: 'On Budget', value: projectStats.filter(p => p.spentBudget <= p.estimatedBudget).length, icon: <CheckSquare size={16} />, color: '#10b981' },
-                  { label: 'Over Budget', value: projectStats.filter(p => p.spentBudget > p.estimatedBudget).length, icon: <AlertTriangle size={16} />, color: '#ef4444' },
+                  { label: 'Spent', value: `$${(projectStats.reduce((s, p) => s + p.spentBudget, 0) / 1000).toFixed(1)}k`, icon: <ArrowUpRight size={16} />, color: '#1976D2' },
+                  { label: 'On Budget', value: projectStats.filter(p => p.spentBudget <= p.estimatedBudget).length, icon: <CheckSquare size={16} />, color: '#1565C0' },
+                  { label: 'Over Budget', value: projectStats.filter(p => p.spentBudget > p.estimatedBudget).length, icon: <AlertTriangle size={16} />, color: '#C62828' },
                 ].map((s, i) => (
                   <HoverCard key={i}>
                     <div className="flex items-center justify-between mb-2">
@@ -493,11 +493,11 @@ export default function Analytics() {
                     const budgetRatio = p.estimatedBudget > 0 ? (p.spentBudget / p.estimatedBudget) * 100 : 0;
                     const overBudget = budgetRatio > 100;
                     return (
-                      <div key={i} style={{ ...miniCard, borderLeft: `3px solid ${overBudget ? '#ef4444' : budgetRatio > 80 ? '#f59e0b' : '#10b981'}` }}>
+                      <div key={i} style={{ ...miniCard, borderLeft: `3px solid ${overBudget ? '#C62828' : budgetRatio > 80 ? '#1976D2' : '#1565C0'}` }}>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                           <div>
                             <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{p.name}</span>
-                            <span style={{ marginLeft: 8, ...pillStyle(overBudget ? '#ef4444' : '#10b981', overBudget ? 'rgba(239,68,68,0.1)' : 'rgba(16,185,129,0.1)') }}>
+                            <span style={{ marginLeft: 8, ...pillStyle(overBudget ? '#C62828' : '#1565C0', overBudget ? 'rgba(198,40,40,0.1)' : 'rgba(21,101,192,0.1)') }}>
                               {overBudget ? 'Over budget' : 'On track'}
                             </span>
                           </div>
@@ -509,7 +509,7 @@ export default function Analytics() {
                           </div>
                           <div>
                             <span style={{ color: 'var(--text3)' }}>Spent: </span>
-                            <span style={{ fontWeight: 700, color: overBudget ? '#ef4444' : 'var(--text)' }}>${p.spentBudget.toLocaleString()}</span>
+                            <span style={{ fontWeight: 700, color: overBudget ? '#C62828' : 'var(--text)' }}>${p.spentBudget.toLocaleString()}</span>
                           </div>
                           <div>
                             <span style={{ color: 'var(--text3)' }}>Progress: </span>
@@ -517,7 +517,7 @@ export default function Analytics() {
                           </div>
                         </div>
                         <div style={{ height: 6, background: 'var(--bg)', borderRadius: 3, overflow: 'hidden' }}>
-                          <div style={{ height: '100%', width: `${Math.min(budgetRatio, 100)}%`, background: overBudget ? '#ef4444' : budgetRatio > 80 ? '#f59e0b' : '#10b981', borderRadius: 3, transition: 'width 0.3s' }} />
+                          <div style={{ height: '100%', width: `${Math.min(budgetRatio, 100)}%`, background: overBudget ? '#C62828' : budgetRatio > 80 ? '#1976D2' : '#1565C0', borderRadius: 3, transition: 'width 0.3s' }} />
                         </div>
                         <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 4, textAlign: 'right' }}>{Math.round(budgetRatio)}% of budget used</div>
                       </div>
@@ -533,21 +533,21 @@ export default function Analytics() {
             <div className="space-y-4">
               <HoverCard>
                 <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
-                  <Award size={14} style={{ color: '#f59e0b' }} /> Employee Contribution Portfolio
+                  <Award size={14} style={{ color: '#1976D2' }} /> Employee Contribution Portfolio
                 </h3>
                 <p style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 16 }}>Track individual contributions, completion rates, and impact across projects</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {memberWorkloads.map((m, i) => {
                     const isTopPerformer = m.completionRate >= 80 && m.total >= 3;
                     return (
-                      <div key={i} style={{ ...miniCard, borderLeft: `3px solid ${isTopPerformer ? '#f59e0b' : 'var(--brand)'}` }}>
+                      <div key={i} style={{ ...miniCard, borderLeft: `3px solid ${isTopPerformer ? '#1976D2' : 'var(--brand)'}` }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <div style={{ position: 'relative' }}>
                             <div style={{ width: 42, height: 42, borderRadius: '50%', background: 'rgba(25,118,210,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--brand)', fontSize: 15, fontWeight: 800 }}>
                               {m.name.charAt(0)}
                             </div>
                             {isTopPerformer && (
-                              <div style={{ position: 'absolute', top: -4, right: -4, width: 16, height: 16, borderRadius: '50%', background: '#f59e0b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <div style={{ position: 'absolute', top: -4, right: -4, width: 16, height: 16, borderRadius: '50%', background: '#1976D2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                 <Star size={9} style={{ color: '#fff' }} />
                               </div>
                             )}
@@ -555,15 +555,15 @@ export default function Analytics() {
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
                               <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{m.name}</span>
-                              {isTopPerformer && <span style={pillStyle('#f59e0b', 'rgba(245,158,11,0.1)')}>Top Performer</span>}
+                              {isTopPerformer && <span style={pillStyle('#1976D2', 'rgba(25,118,210,0.1)')}>Top Performer</span>}
                               <span style={pillStyle('var(--text3)', 'var(--bg3)')}>{m.role}</span>
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(80px, 1fr))', gap: 8, marginTop: 8 }}>
                               {[
                                 { label: 'Total', value: m.total, color: 'var(--brand)' },
-                                { label: 'Completed', value: m.done, color: '#10b981' },
-                                { label: 'Active', value: m.active, color: '#f59e0b' },
-                                { label: 'Overdue', value: m.overdue, color: '#ef4444' },
+                                { label: 'Completed', value: m.done, color: '#1565C0' },
+                                { label: 'Active', value: m.active, color: '#1976D2' },
+                                { label: 'Overdue', value: m.overdue, color: '#C62828' },
                               ].map((s, j) => (
                                 <div key={j} style={{ textAlign: 'center', padding: '4px 0' }}>
                                   <div style={{ fontSize: 16, fontWeight: 800, color: s.color }}>{s.value}</div>
@@ -574,7 +574,7 @@ export default function Analytics() {
                           </div>
                           <div style={{ textAlign: 'center', flexShrink: 0 }}>
                             <ProgressRing value={m.completionRate} size={52} stroke={4}
-                              color={m.completionRate >= 70 ? '#10b981' : m.completionRate >= 40 ? '#f59e0b' : '#ef4444'} />
+                              color={m.completionRate >= 70 ? '#1565C0' : m.completionRate >= 40 ? '#1976D2' : '#C62828'} />
                           </div>
                         </div>
                       </div>
@@ -590,26 +590,26 @@ export default function Analytics() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <HoverCard>
                   <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }} className="flex items-center gap-2">
-                    <TrendingUp size={14} style={{ color: '#10b981' }} /> Top Completers
+                    <TrendingUp size={14} style={{ color: '#1565C0' }} /> Top Completers
                   </h3>
                   {memberWorkloads.filter(m => m.done > 0).sort((a, b) => b.done - a.done).slice(0, 5).map((m, i) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-                      <span style={{ fontSize: 14, fontWeight: 800, color: i === 0 ? '#f59e0b' : i === 1 ? '#94a3b8' : i === 2 ? '#cd7f32' : 'var(--text3)', width: 20 }}>#{i + 1}</span>
+                      <span style={{ fontSize: 14, fontWeight: 800, color: i === 0 ? '#1976D2' : i === 1 ? '#94a3b8' : i === 2 ? '#cd7f32' : 'var(--text3)', width: 20 }}>#{i + 1}</span>
                       <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{m.name}</span>
-                      <span style={{ fontSize: 14, fontWeight: 800, color: '#10b981' }}>{m.done}</span>
+                      <span style={{ fontSize: 14, fontWeight: 800, color: '#1565C0' }}>{m.done}</span>
                     </div>
                   ))}
                 </HoverCard>
 
                 <HoverCard>
                   <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }} className="flex items-center gap-2">
-                    <Award size={14} style={{ color: '#f59e0b' }} /> Highest Completion Rate
+                    <Award size={14} style={{ color: '#1976D2' }} /> Highest Completion Rate
                   </h3>
                   {memberWorkloads.filter(m => m.total >= 2).sort((a, b) => b.completionRate - a.completionRate).slice(0, 5).map((m, i) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-                      <span style={{ fontSize: 14, fontWeight: 800, color: i === 0 ? '#f59e0b' : i === 1 ? '#94a3b8' : i === 2 ? '#cd7f32' : 'var(--text3)', width: 20 }}>#{i + 1}</span>
+                      <span style={{ fontSize: 14, fontWeight: 800, color: i === 0 ? '#1976D2' : i === 1 ? '#94a3b8' : i === 2 ? '#cd7f32' : 'var(--text3)', width: 20 }}>#{i + 1}</span>
                       <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{m.name}</span>
-                      <span style={{ fontSize: 14, fontWeight: 800, color: m.completionRate >= 70 ? '#10b981' : '#f59e0b' }}>{m.completionRate}%</span>
+                      <span style={{ fontSize: 14, fontWeight: 800, color: m.completionRate >= 70 ? '#1565C0' : '#1976D2' }}>{m.completionRate}%</span>
                     </div>
                   ))}
                   {memberWorkloads.filter(m => m.total >= 2).length === 0 && (
@@ -626,9 +626,9 @@ export default function Analytics() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
                   { label: 'Avg Velocity', value: `${avgVelocity}/wk`, icon: <Zap size={16} />, color: 'var(--brand)' },
-                  { label: 'Trend', value: velocityTrend > 0 ? `+${velocityTrend}` : `${velocityTrend}`, icon: velocityTrend >= 0 ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />, color: velocityTrend >= 0 ? '#10b981' : '#ef4444' },
-                  { label: 'Forecast', value: forecastDays ? `~${forecastDays}d` : 'N/A', icon: <Eye size={16} />, color: '#8b5cf6' },
-                  { label: 'Backlog', value: taskList.filter(t => t.status !== 'done' && t.status !== 'completed').length, icon: <Target size={16} />, color: '#f59e0b' },
+                  { label: 'Trend', value: velocityTrend > 0 ? `+${velocityTrend}` : `${velocityTrend}`, icon: velocityTrend >= 0 ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />, color: velocityTrend >= 0 ? '#1565C0' : '#C62828' },
+                  { label: 'Forecast', value: forecastDays ? `~${forecastDays}d` : 'N/A', icon: <Eye size={16} />, color: '#0D47A1' },
+                  { label: 'Backlog', value: taskList.filter(t => t.status !== 'done' && t.status !== 'completed').length, icon: <Target size={16} />, color: '#1976D2' },
                 ].map((s, i) => (
                   <HoverCard key={i}>
                     <div className="flex items-center justify-between mb-2">
@@ -645,16 +645,16 @@ export default function Analytics() {
                   <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
                     <Zap size={14} style={{ color: 'var(--brand)' }} /> Weekly Velocity
                   </h3>
-                  <BarChart height={140} data={sprintVelocity.map(w => ({ label: w.label, value: w.done, color: w.done >= avgVelocity ? '#10b981' : 'var(--brand)' }))} />
+                  <BarChart height={140} data={sprintVelocity.map(w => ({ label: w.label, value: w.done, color: w.done >= avgVelocity ? '#1565C0' : 'var(--brand)' }))} />
                   <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 10, fontSize: 10, color: 'var(--text3)' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981' }} /> Above avg</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: '#1565C0' }} /> Above avg</span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--brand)' }} /> Below avg</span>
                   </div>
                 </HoverCard>
 
                 <HoverCard>
                   <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
-                    <Activity size={14} style={{ color: '#f59e0b' }} /> Scope Change (Added vs Done)
+                    <Activity size={14} style={{ color: '#1976D2' }} /> Scope Change (Added vs Done)
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {sprintVelocity.map((w, i) => {
@@ -666,16 +666,16 @@ export default function Analytics() {
                             <span style={{ fontSize: 10, color: 'var(--text3)' }}>{w.added} added / {w.done} done</span>
                           </div>
                           <div style={{ display: 'flex', gap: 2, height: 8 }}>
-                            <div style={{ width: `${(w.added / max) * 50}%`, background: '#f59e0b', borderRadius: '4px 0 0 4px', minWidth: 2, transition: 'width 0.3s' }} />
-                            <div style={{ width: `${(w.done / max) * 50}%`, background: '#10b981', borderRadius: '0 4px 4px 0', minWidth: 2, transition: 'width 0.3s' }} />
+                            <div style={{ width: `${(w.added / max) * 50}%`, background: '#1976D2', borderRadius: '4px 0 0 4px', minWidth: 2, transition: 'width 0.3s' }} />
+                            <div style={{ width: `${(w.done / max) * 50}%`, background: '#1565C0', borderRadius: '0 4px 4px 0', minWidth: 2, transition: 'width 0.3s' }} />
                           </div>
                         </div>
                       );
                     })}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginTop: 10, fontSize: 10, color: 'var(--text3)' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: '#f59e0b' }} /> Added</span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981' }} /> Completed</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: '#1976D2' }} /> Added</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: '#1565C0' }} /> Completed</span>
                   </div>
                 </HoverCard>
               </div>
@@ -683,14 +683,14 @@ export default function Analytics() {
               {/* Priority distribution */}
               <HoverCard>
                 <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
-                  <AlertTriangle size={14} style={{ color: '#ef4444' }} /> Priority Distribution
+                  <AlertTriangle size={14} style={{ color: '#C62828' }} /> Priority Distribution
                 </h3>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                   {[
-                    { key: 'critical', label: 'Critical', color: '#ef4444' },
-                    { key: 'high', label: 'High', color: '#f59e0b' },
+                    { key: 'critical', label: 'Critical', color: '#C62828' },
+                    { key: 'high', label: 'High', color: '#1976D2' },
                     { key: 'medium', label: 'Medium', color: 'var(--brand)' },
-                    { key: 'low', label: 'Low', color: '#10b981' },
+                    { key: 'low', label: 'Low', color: '#1565C0' },
                     { key: 'none', label: 'No Priority', color: '#6b7280' },
                   ].map(p => (
                     <div key={p.key} style={{ background: 'var(--bg3)', borderRadius: 10, padding: '10px 12px', textAlign: 'center', borderTop: `3px solid ${p.color}` }}>
@@ -705,15 +705,15 @@ export default function Analytics() {
               {forecastDays !== null && (
                 <HoverCard>
                   <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }} className="flex items-center gap-2">
-                    <Eye size={14} style={{ color: '#8b5cf6' }} /> Completion Forecast
+                    <Eye size={14} style={{ color: '#0D47A1' }} /> Completion Forecast
                   </h3>
-                  <div style={{ background: 'rgba(139,92,246,0.06)', borderRadius: 10, padding: 16, textAlign: 'center', border: '1px solid rgba(139,92,246,0.15)' }}>
+                  <div style={{ background: 'rgba(13,71,161,0.06)', borderRadius: 10, padding: 16, textAlign: 'center', border: '1px solid rgba(13,71,161,0.15)' }}>
                     <p style={{ fontSize: 14, color: 'var(--text2)', margin: '0 0 8px' }}>
                       At the current velocity of <strong style={{ color: 'var(--brand)' }}>{avgVelocity} tasks/week</strong>,
-                      the remaining <strong style={{ color: '#f59e0b' }}>{taskList.filter(t => t.status !== 'done' && t.status !== 'completed').length} tasks</strong> will
+                      the remaining <strong style={{ color: '#1976D2' }}>{taskList.filter(t => t.status !== 'done' && t.status !== 'completed').length} tasks</strong> will
                       take approximately:
                     </p>
-                    <div style={{ fontSize: 32, fontWeight: 800, color: '#8b5cf6' }}>~{forecastDays} days</div>
+                    <div style={{ fontSize: 32, fontWeight: 800, color: '#0D47A1' }}>~{forecastDays} days</div>
                     <p style={{ fontSize: 11, color: 'var(--text3)', margin: '6px 0 0' }}>
                       Estimated completion: {new Date(Date.now() + forecastDays * 86400000).toLocaleDateString('en', { month: 'long', day: 'numeric', year: 'numeric' })}
                     </p>
@@ -729,9 +729,9 @@ export default function Analytics() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
                   { label: 'Avg Completion', value: `${timeInsights.avgCompletionDays}d`, icon: <Clock size={16} />, color: 'var(--brand)' },
-                  { label: 'Peak Day', value: timeInsights.peakDayName, icon: <TrendingUp size={16} />, color: '#10b981' },
-                  { label: 'Total Completed', value: completedTasks, icon: <CheckSquare size={16} />, color: '#8b5cf6' },
-                  { label: 'Overdue Rate', value: `${taskList.length > 0 ? Math.round((overdueTasks / taskList.length) * 100) : 0}%`, icon: <AlertTriangle size={16} />, color: '#ef4444' },
+                  { label: 'Peak Day', value: timeInsights.peakDayName, icon: <TrendingUp size={16} />, color: '#1565C0' },
+                  { label: 'Total Completed', value: completedTasks, icon: <CheckSquare size={16} />, color: '#0D47A1' },
+                  { label: 'Overdue Rate', value: `${taskList.length > 0 ? Math.round((overdueTasks / taskList.length) * 100) : 0}%`, icon: <AlertTriangle size={16} />, color: '#C62828' },
                 ].map((s, i) => (
                   <HoverCard key={i}>
                     <div className="flex items-center justify-between mb-2">
@@ -750,23 +750,23 @@ export default function Analytics() {
                   </h3>
                   <BarChart height={140} data={timeInsights.dayNames.map((name, i) => ({
                     label: name, value: timeInsights.dayDist[i],
-                    color: i === timeInsights.peakDay ? '#10b981' : 'var(--brand)'
+                    color: i === timeInsights.peakDay ? '#1565C0' : 'var(--brand)'
                   }))} />
                   <p style={{ fontSize: 10, color: 'var(--text3)', textAlign: 'center', marginTop: 8 }}>
-                    Your team is most productive on <strong style={{ color: '#10b981' }}>{timeInsights.peakDayName}s</strong>
+                    Your team is most productive on <strong style={{ color: '#1565C0' }}>{timeInsights.peakDayName}s</strong>
                   </p>
                 </HoverCard>
 
                 <HoverCard>
                   <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 16px' }} className="flex items-center gap-2">
-                    <Activity size={14} style={{ color: '#f59e0b' }} /> Task Lifecycle Analysis
+                    <Activity size={14} style={{ color: '#1976D2' }} /> Task Lifecycle Analysis
                   </h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {[
-                      { label: 'Quick wins (< 1 day)', count: taskList.filter(t => (t.status === 'done' || t.status === 'completed') && t.created_at && t.updated_at && (new Date(t.updated_at) - new Date(t.created_at)) < 86400000).length, color: '#10b981' },
+                      { label: 'Quick wins (< 1 day)', count: taskList.filter(t => (t.status === 'done' || t.status === 'completed') && t.created_at && t.updated_at && (new Date(t.updated_at) - new Date(t.created_at)) < 86400000).length, color: '#1565C0' },
                       { label: 'Standard (1-7 days)', count: taskList.filter(t => { if (t.status !== 'done' && t.status !== 'completed') return false; if (!t.created_at || !t.updated_at) return false; const d = new Date(t.updated_at) - new Date(t.created_at); return d >= 86400000 && d < 604800000; }).length, color: 'var(--brand)' },
-                      { label: 'Extended (7-30 days)', count: taskList.filter(t => { if (t.status !== 'done' && t.status !== 'completed') return false; if (!t.created_at || !t.updated_at) return false; const d = new Date(t.updated_at) - new Date(t.created_at); return d >= 604800000 && d < 2592000000; }).length, color: '#f59e0b' },
-                      { label: 'Long-running (30+ days)', count: taskList.filter(t => { if (t.status !== 'done' && t.status !== 'completed') return false; if (!t.created_at || !t.updated_at) return false; return (new Date(t.updated_at) - new Date(t.created_at)) >= 2592000000; }).length, color: '#ef4444' },
+                      { label: 'Extended (7-30 days)', count: taskList.filter(t => { if (t.status !== 'done' && t.status !== 'completed') return false; if (!t.created_at || !t.updated_at) return false; const d = new Date(t.updated_at) - new Date(t.created_at); return d >= 604800000 && d < 2592000000; }).length, color: '#1976D2' },
+                      { label: 'Long-running (30+ days)', count: taskList.filter(t => { if (t.status !== 'done' && t.status !== 'completed') return false; if (!t.created_at || !t.updated_at) return false; return (new Date(t.updated_at) - new Date(t.created_at)) >= 2592000000; }).length, color: '#C62828' },
                     ].map((item, i) => {
                       const max = Math.max(completedTasks, 1);
                       return (
@@ -788,7 +788,7 @@ export default function Analytics() {
               {/* Actionable Insights */}
               <HoverCard>
                 <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }} className="flex items-center gap-2">
-                  <Zap size={14} style={{ color: '#f59e0b' }} /> Time Optimization Tips
+                  <Zap size={14} style={{ color: '#1976D2' }} /> Time Optimization Tips
                 </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
                   {[

@@ -6,12 +6,12 @@ const getHabits = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) |
 const saveHabits = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const DEFAULT_HABITS = [
-  { name: 'Morning standup', icon: '☀️', color: '#f59e0b' },
-  { name: 'Code review', icon: '🔍', color: '#8b5cf6' },
-  { name: 'Exercise break', icon: '🏃', color: '#10b981' },
+  { name: 'Morning standup', icon: '☀️', color: '#1976D2' },
+  { name: 'Code review', icon: '🔍', color: '#0D47A1' },
+  { name: 'Exercise break', icon: '🏃', color: '#1565C0' },
   { name: 'Deep work block', icon: '🧠', color: '#1976D2' },
-  { name: 'Team check-in', icon: '👥', color: '#3b82f6' },
-  { name: 'Learning time', icon: '📚', color: '#ef4444' },
+  { name: 'Team check-in', icon: '👥', color: '#2196F3' },
+  { name: 'Learning time', icon: '📚', color: '#C62828' },
 ];
 
 export default function HabitTracker() {
@@ -80,16 +80,16 @@ export default function HabitTracker() {
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Flame size={16} style={{ color: '#ef4444' }} />
+          <Flame size={16} style={{ color: '#C62828' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Daily Habits</span>
           {habits.length > 0 && (
-            <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: completionRate === 100 ? 'rgba(16,185,129,0.1)' : 'var(--bg3)', color: completionRate === 100 ? '#10b981' : 'var(--text3)' }}>
+            <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: completionRate === 100 ? 'rgba(21,101,192,0.1)' : 'var(--bg3)', color: completionRate === 100 ? '#1565C0' : 'var(--text3)' }}>
               {totalCompletedToday}/{habits.length}
             </span>
           )}
         </div>
         <button onClick={() => setShowAdd(!showAdd)}
-          style={{ background: showAdd ? 'var(--bg3)' : '#ef4444', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 700, color: showAdd ? 'var(--text3)' : '#fff', padding: '5px 12px', borderRadius: 6, fontFamily: 'inherit' }}>
+          style={{ background: showAdd ? 'var(--bg3)' : '#C62828', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 700, color: showAdd ? 'var(--text3)' : '#fff', padding: '5px 12px', borderRadius: 6, fontFamily: 'inherit' }}>
           {showAdd ? 'Cancel' : '+ Add'}
         </button>
       </div>
@@ -109,7 +109,7 @@ export default function HabitTracker() {
               onKeyDown={e => { if (e.key === 'Enter') addHabit(newHabit); }}
               style={{ flex: 1, background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
             <button onClick={() => addHabit(newHabit)} disabled={!newHabit.trim()}
-              style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: newHabit.trim() ? '#ef4444' : 'var(--bg)', color: newHabit.trim() ? '#fff' : 'var(--text3)', cursor: newHabit.trim() ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>
+              style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: newHabit.trim() ? '#C62828' : 'var(--bg)', color: newHabit.trim() ? '#fff' : 'var(--text3)', cursor: newHabit.trim() ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>
               Add
             </button>
           </div>
@@ -155,7 +155,7 @@ export default function HabitTracker() {
                           style={{
                             width: 22, height: 22, borderRadius: 6, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: '0.15s',
                             border: done ? 'none' : '1px solid var(--border)',
-                            background: done ? (habit.color || '#10b981') : 'var(--bg3)',
+                            background: done ? (habit.color || '#1565C0') : 'var(--bg3)',
                             color: done ? '#fff' : 'var(--text3)',
                           }}>
                           {done ? <Check size={11} /> : ''}
@@ -165,10 +165,10 @@ export default function HabitTracker() {
                   })}
                   <div style={{ width: 36, textAlign: 'center' }}>
                     {streak > 0 ? (
-                      <span style={{ fontSize: 10, fontWeight: 800, color: '#f59e0b' }}>{streak}🔥</span>
+                      <span style={{ fontSize: 10, fontWeight: 800, color: '#1976D2' }}>{streak}🔥</span>
                     ) : (
                       <button onClick={() => deleteHabit(habit.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 2, display: 'flex' }}
-                        onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                        onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                         onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                         <Trash2 size={10} />
                       </button>
@@ -181,7 +181,7 @@ export default function HabitTracker() {
 
           {/* Today's progress */}
           <div style={{ marginTop: 12, height: 4, background: 'var(--bg3)', borderRadius: 2, overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${completionRate}%`, background: completionRate === 100 ? '#10b981' : '#f59e0b', borderRadius: 2, transition: 'width 0.3s' }} />
+            <div style={{ height: '100%', width: `${completionRate}%`, background: completionRate === 100 ? '#1565C0' : '#1976D2', borderRadius: 2, transition: 'width 0.3s' }} />
           </div>
           <p style={{ fontSize: 10, color: 'var(--text3)', margin: '4px 0 0', textAlign: 'center' }}>
             {completionRate === 100 ? '🎉 All habits done today!' : `${completionRate}% complete today`}

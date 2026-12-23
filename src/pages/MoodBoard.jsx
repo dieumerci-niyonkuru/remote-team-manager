@@ -7,39 +7,40 @@ import {
 
 const LS_KEY = 'rtm-moodboard';
 const SEED_MOOD = { boards: [
-  { id: 1, name: 'Brand Inspiration', color: '#3b82f6', created: Date.now()-14*86400000 },
-  { id: 2, name: 'UI Ideas', color: '#8b5cf6', created: Date.now()-7*86400000 },
+  { id: 1, name: 'Brand Inspiration', color: '#2196F3', created: Date.now()-14*86400000 },
+  { id: 2, name: 'UI Ideas', color: '#0D47A1', created: Date.now()-7*86400000 },
 ], cards: [
-  { id: 1, boardId: 1, type: 'note', content: 'Clean, minimal design with strong typography and lots of whitespace', color: '#3b82f6', starred: true, created: Date.now()-10*86400000 },
+  { id: 1, boardId: 1, type: 'note', content: 'Clean, minimal design with strong typography and lots of whitespace', color: '#2196F3', starred: true, created: Date.now()-10*86400000 },
   { id: 2, boardId: 1, type: 'color', content: '#1976D2', label: 'Brand Primary Blue', starred: false, created: Date.now()-9*86400000 },
-  { id: 3, boardId: 1, type: 'note', content: 'Inspiration: Linear, Vercel, Raycast - fast, keyboard-first interfaces', color: '#10b981', starred: true, created: Date.now()-8*86400000 },
-  { id: 4, boardId: 2, type: 'note', content: 'Sidebar with collapsible sections and icon-only mode', color: '#8b5cf6', starred: false, created: Date.now()-5*86400000 },
-  { id: 5, boardId: 2, type: 'note', content: 'Dashboard cards with subtle hover animations and micro-interactions', color: '#f59e0b', starred: false, created: Date.now()-3*86400000 },
+  { id: 3, boardId: 1, type: 'note', content: 'Inspiration: Linear, Vercel, Raycast - fast, keyboard-first interfaces', color: '#1565C0', starred: true, created: Date.now()-8*86400000 },
+  { id: 4, boardId: 2, type: 'note', content: 'Sidebar with collapsible sections and icon-only mode', color: '#0D47A1', starred: false, created: Date.now()-5*86400000 },
+  { id: 5, boardId: 2, type: 'note', content: 'Dashboard cards with subtle hover animations and micro-interactions', color: '#1976D2', starred: false, created: Date.now()-3*86400000 },
 ]};
 const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.boards?.length ? d : SEED_MOOD; } catch { return SEED_MOOD; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CARD_TYPES = [
-  { key: 'color', label: 'Color Swatch', icon: <Palette size={14} />, color: '#8b5cf6' },
-  { key: 'note', label: 'Text Note', icon: <Type size={14} />, color: '#3b82f6' },
+  { key: 'color', label: 'Color Swatch', icon: <Palette size={14} />, color: '#0D47A1' },
+  { key: 'note', label: 'Text Note', icon: <Type size={14} />, color: '#2196F3' },
   { key: 'reference', label: 'Reference Link', icon: <Hash size={14} />, color: '#2196F3' },
-  { key: 'idea', label: 'Idea', icon: <Star size={14} />, color: '#f59e0b' },
+  { key: 'idea', label: 'Idea', icon: <Star size={14} />, color: '#1976D2' },
 ];
 
 const BOARD_THEMES = [
-  { key: 'product', label: 'Product Design', emoji: '🎨', color: '#8b5cf6' },
-  { key: 'brand', label: 'Brand Identity', emoji: '💼', color: '#3b82f6' },
-  { key: 'campaign', label: 'Campaign', emoji: '📢', color: '#f59e0b' },
-  { key: 'ux', label: 'UX Research', emoji: '🔍', color: '#10b981' },
+  { key: 'product', label: 'Product Design', emoji: '🎨', color: '#0D47A1' },
+  { key: 'brand', label: 'Brand Identity', emoji: '💼', color: '#2196F3' },
+  { key: 'campaign', label: 'Campaign', emoji: '📢', color: '#1976D2' },
+  { key: 'ux', label: 'UX Research', emoji: '🔍', color: '#1565C0' },
   { key: 'feature', label: 'Feature Concept', emoji: '💡', color: '#2196F3' },
   { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
 ];
 
+// The brand blues, their light tints, and neutrals from navy to white.
 const PRESET_COLORS = [
-  '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16', '#22c55e',
-  '#10b981', '#14b8a6', '#2196F3', '#0ea5e9', '#3b82f6', '#6366f1',
-  '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e', '#1a1a2e',
-  '#16213e', '#0f3460', '#533483', '#2b2d42', '#8d99ae', '#edf2f4',
+  '#0D47A1', '#1565C0', '#1976D2', '#2196F3', '#42A5F5', '#90CAF9',
+  '#BBDEFB', '#E3F2FD', '#0a2540', '#1a1a2e', '#16213e', '#0f3460',
+  '#2b2d42', '#334155', '#475569', '#64748b', '#8d99ae', '#94a3b8',
+  '#cbd5e1', '#e2e8f0', '#edf2f4', '#f8fafc', '#ffffff', '#000000',
 ];
 
 export default function MoodBoard() {
@@ -51,7 +52,7 @@ export default function MoodBoard() {
   const [showAddCard, setShowAddCard] = useState(false);
   const [cardType, setCardType] = useState('note');
   const [cardContent, setCardContent] = useState('');
-  const [cardColor, setCardColor] = useState('#3b82f6');
+  const [cardColor, setCardColor] = useState('#2196F3');
   const [cardTags, setCardTags] = useState('');
   const [searchQ, setSearchQ] = useState('');
   const [view, setView] = useState('grid');
@@ -113,7 +114,7 @@ export default function MoodBoard() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Palette size={22} style={{ color: '#8b5cf6' }} /> Mood Boards
+            <Palette size={22} style={{ color: '#0D47A1' }} /> Mood Boards
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {data.boards.length} boards &middot; {data.cards.length} items &middot; Collect inspiration
@@ -128,10 +129,10 @@ export default function MoodBoard() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Boards', value: data.boards.length, icon: <Layers size={14} />, color: '#8b5cf6' },
-          { label: 'Items', value: data.cards.length, icon: <Grid3X3 size={14} />, color: '#3b82f6' },
-          { label: 'Liked', value: data.cards.filter(c => c.liked).length, icon: <Heart size={14} />, color: '#ef4444' },
-          { label: 'Starred', value: data.boards.filter(b => b.starred).length, icon: <Star size={14} />, color: '#f59e0b' },
+          { label: 'Boards', value: data.boards.length, icon: <Layers size={14} />, color: '#0D47A1' },
+          { label: 'Items', value: data.cards.length, icon: <Grid3X3 size={14} />, color: '#2196F3' },
+          { label: 'Liked', value: data.cards.filter(c => c.liked).length, icon: <Heart size={14} />, color: '#C62828' },
+          { label: 'Starred', value: data.boards.filter(b => b.starred).length, icon: <Star size={14} />, color: '#1976D2' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
@@ -178,15 +179,15 @@ export default function MoodBoard() {
                 <span>{theme.emoji}</span>
                 <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{b.name}</span>
                 <button onClick={e => { e.stopPropagation(); toggleBoardStar(b.id); }}
-                  style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: b.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                  {b.starred ? <Star size={10} fill="#f59e0b" /> : <StarOff size={10} />}
+                  style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', color: b.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                  {b.starred ? <Star size={10} fill="#1976D2" /> : <StarOff size={10} />}
                 </button>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: 10, color: 'var(--text3)' }}>{count} items</span>
                 <button onClick={e => { e.stopPropagation(); deleteBoard(b.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', fontSize: 10 }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={10} />
                 </button>
@@ -291,12 +292,12 @@ export default function MoodBoard() {
                     <span style={{ ...pillStyle(ct.color), fontSize: 8 }}>{ct.label}</span>
                     <div style={{ display: 'flex', gap: 4 }}>
                       <button onClick={() => toggleLike(card.id)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: card.liked ? '#ef4444' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                        <Heart size={12} fill={card.liked ? '#ef4444' : 'none'} />
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: card.liked ? '#C62828' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                        <Heart size={12} fill={card.liked ? '#C62828' : 'none'} />
                       </button>
                       <button onClick={() => deleteCard(card.id)}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                        onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                        onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                         onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                         <Trash2 size={12} />
                       </button>

@@ -17,21 +17,21 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'hardware', label: 'Hardware', emoji: '💻', color: '#3b82f6', icon: <Laptop size={14} /> },
-  { key: 'software', label: 'Software License', emoji: '📦', color: '#8b5cf6', icon: <Package size={14} /> },
+  { key: 'hardware', label: 'Hardware', emoji: '💻', color: '#2196F3', icon: <Laptop size={14} /> },
+  { key: 'software', label: 'Software License', emoji: '📦', color: '#0D47A1', icon: <Package size={14} /> },
   { key: 'server', label: 'Server / Cloud', emoji: '☁️', color: '#2196F3', icon: <Server size={14} /> },
-  { key: 'api_key', label: 'API Key / Secret', emoji: '🔑', color: '#f59e0b', icon: <Key size={14} /> },
-  { key: 'subscription', label: 'Subscription', emoji: '💳', color: '#ec4899', icon: <CreditCard size={14} /> },
-  { key: 'domain', label: 'Domain / SSL', emoji: '🌐', color: '#10b981' },
+  { key: 'api_key', label: 'API Key / Secret', emoji: '🔑', color: '#1976D2', icon: <Key size={14} /> },
+  { key: 'subscription', label: 'Subscription', emoji: '💳', color: '#2196F3', icon: <CreditCard size={14} /> },
+  { key: 'domain', label: 'Domain / SSL', emoji: '🌐', color: '#1565C0' },
   { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
 ];
 
 const STATUSES = [
-  { key: 'active', label: 'Active', color: '#10b981' },
-  { key: 'assigned', label: 'Assigned', color: '#3b82f6' },
-  { key: 'unassigned', label: 'Unassigned', color: '#f59e0b' },
-  { key: 'maintenance', label: 'Maintenance', color: '#8b5cf6' },
-  { key: 'expiring', label: 'Expiring', color: '#ef4444' },
+  { key: 'active', label: 'Active', color: '#1565C0' },
+  { key: 'assigned', label: 'Assigned', color: '#2196F3' },
+  { key: 'unassigned', label: 'Unassigned', color: '#1976D2' },
+  { key: 'maintenance', label: 'Maintenance', color: '#0D47A1' },
+  { key: 'expiring', label: 'Expiring', color: '#C62828' },
   { key: 'retired', label: 'Retired', color: '#6b7280' },
 ];
 
@@ -144,14 +144,14 @@ export default function AssetInventory() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
           { label: 'Total Assets', value: assets.length, icon: <Package size={14} />, color: 'var(--brand)' },
-          { label: 'Assigned', value: enriched.filter(a => a.effectiveStatus === 'assigned').length, icon: <Users size={14} />, color: '#3b82f6' },
-          { label: 'Expiring', value: expiring, icon: <AlertCircle size={14} />, color: '#ef4444' },
-          { label: 'Total Cost', value: totalCost > 0 ? `$${totalCost.toLocaleString()}` : '—', icon: <CreditCard size={14} />, color: '#10b981' },
+          { label: 'Assigned', value: enriched.filter(a => a.effectiveStatus === 'assigned').length, icon: <Users size={14} />, color: '#2196F3' },
+          { label: 'Expiring', value: expiring, icon: <AlertCircle size={14} />, color: '#C62828' },
+          { label: 'Total Cost', value: totalCost > 0 ? `$${totalCost.toLocaleString()}` : '—', icon: <CreditCard size={14} />, color: '#1565C0' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: s.label === 'Expiring' && expiring > 0 ? '#ef4444' : 'var(--text)' }}>{s.value}</div>
+              <div style={{ fontSize: 15, fontWeight: 800, color: s.label === 'Expiring' && expiring > 0 ? '#C62828' : 'var(--text)' }}>{s.value}</div>
               <div style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 600 }}>{s.label}</div>
             </div>
           </div>
@@ -227,7 +227,7 @@ export default function AssetInventory() {
           const isExpanded = expandedId === asset.id;
           const daysLeft = asset.expiryDate ? Math.ceil((asset.expiryDate - now) / 86400000) : null;
           return (
-            <div key={asset.id} style={{ ...cardBase, borderLeft: `4px solid ${asset.effectiveStatus === 'expiring' ? '#ef4444' : cat.color}` }}>
+            <div key={asset.id} style={{ ...cardBase, borderLeft: `4px solid ${asset.effectiveStatus === 'expiring' ? '#C62828' : cat.color}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
                 onClick={() => setExpandedId(isExpanded ? null : asset.id)}>
                 <span style={{ fontSize: 20 }}>{cat.emoji}</span>
@@ -238,7 +238,7 @@ export default function AssetInventory() {
                     <span style={pillStyle(st.color)}>{st.label}</span>
                     {asset.assignee && <span style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Users size={8} /> {asset.assignee}</span>}
                     {asset.cost && <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--brand)' }}>{asset.cost}</span>}
-                    {daysLeft !== null && daysLeft <= 30 && daysLeft > 0 && <span style={{ fontSize: 9, fontWeight: 700, color: '#ef4444' }}>{daysLeft}d left</span>}
+                    {daysLeft !== null && daysLeft <= 30 && daysLeft > 0 && <span style={{ fontSize: 9, fontWeight: 700, color: '#C62828' }}>{daysLeft}d left</span>}
                   </div>
                 </div>
                 <select value={asset.status} onChange={e => { e.stopPropagation(); updateStatus(asset.id, e.target.value); }}
@@ -248,7 +248,7 @@ export default function AssetInventory() {
                 </select>
                 <button onClick={e => { e.stopPropagation(); deleteAsset(asset.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={12} />
                 </button>
@@ -260,7 +260,7 @@ export default function AssetInventory() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
                     {asset.serial && <div><span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)' }}>Serial/Key</span><div style={{ fontSize: 11, color: 'var(--text)', fontFamily: 'monospace', marginTop: 2 }}>{asset.serial}</div></div>}
                     {asset.purchaseDate && <div><span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)' }}>Purchased</span><div style={{ fontSize: 11, color: 'var(--text)', marginTop: 2 }}>{new Date(asset.purchaseDate).toLocaleDateString()}</div></div>}
-                    {asset.expiryDate && <div><span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)' }}>Expires</span><div style={{ fontSize: 11, color: daysLeft <= 30 ? '#ef4444' : 'var(--text)', fontWeight: daysLeft <= 30 ? 700 : 400, marginTop: 2 }}>{new Date(asset.expiryDate).toLocaleDateString()}</div></div>}
+                    {asset.expiryDate && <div><span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)' }}>Expires</span><div style={{ fontSize: 11, color: daysLeft <= 30 ? '#C62828' : 'var(--text)', fontWeight: daysLeft <= 30 ? 700 : 400, marginTop: 2 }}>{new Date(asset.expiryDate).toLocaleDateString()}</div></div>}
                   </div>
                   {asset.notes && (
                     <div style={{ marginTop: 8, padding: '8px 12px', background: 'var(--bg3)', borderRadius: 8 }}>

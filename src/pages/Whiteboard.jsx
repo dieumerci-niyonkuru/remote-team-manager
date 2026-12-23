@@ -4,7 +4,7 @@ import {
   Minus, Plus, MousePointer2, Move, Palette, Maximize2, Minimize2
 } from 'lucide-react';
 
-const COLORS = ['#000000', '#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#ffffff'];
+const COLORS = ['#000000', '#0D47A1', '#1565C0', '#1976D2', '#2196F3', '#42A5F5', '#64748B', '#ffffff'];
 const TOOLS = [
   { id: 'select', icon: MousePointer2, label: 'Select' },
   { id: 'pen', icon: Pen, label: 'Draw' },
@@ -282,7 +282,7 @@ export default function Whiteboard() {
                     <span style={{ fontSize: 9, color: 'var(--text3)' }}>{(b.elements || []).length} items</span>
                     <button onClick={e => { e.stopPropagation(); deleteBoard(b.id); }}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                       <Trash2 size={10} />
                     </button>

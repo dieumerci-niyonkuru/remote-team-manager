@@ -7,22 +7,22 @@ import {
 
 const LS_KEY = 'rtm-bookmarks';
 const SEED_BOOKMARKS = { items: [
-  { id: 1, title: 'Project Dashboard', url: '/dashboard', folder: 'Work', color: '#3b82f6', created: Date.now()-7*86400000 },
-  { id: 2, title: 'Sprint Board', url: '/sprint-planning', folder: 'Work', color: '#10b981', created: Date.now()-5*86400000 },
-  { id: 3, title: 'API Documentation', url: '/wiki', folder: 'Reference', color: '#8b5cf6', created: Date.now()-14*86400000 },
-  { id: 4, title: 'Team Directory', url: '/team', folder: 'People', color: '#f59e0b', created: Date.now()-10*86400000 },
-  { id: 5, title: 'Analytics', url: '/analytics', folder: 'Work', color: '#ef4444', created: Date.now()-3*86400000 },
-], folders: [{ name: 'Work', color: '#3b82f6' }, { name: 'Reference', color: '#8b5cf6' }, { name: 'People', color: '#f59e0b' }] };
+  { id: 1, title: 'Project Dashboard', url: '/dashboard', folder: 'Work', color: '#2196F3', created: Date.now()-7*86400000 },
+  { id: 2, title: 'Sprint Board', url: '/sprint-planning', folder: 'Work', color: '#1565C0', created: Date.now()-5*86400000 },
+  { id: 3, title: 'API Documentation', url: '/wiki', folder: 'Reference', color: '#0D47A1', created: Date.now()-14*86400000 },
+  { id: 4, title: 'Team Directory', url: '/team', folder: 'People', color: '#1976D2', created: Date.now()-10*86400000 },
+  { id: 5, title: 'Analytics', url: '/analytics', folder: 'Work', color: '#C62828', created: Date.now()-3*86400000 },
+], folders: [{ name: 'Work', color: '#2196F3' }, { name: 'Reference', color: '#0D47A1' }, { name: 'People', color: '#1976D2' }] };
 const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.items?.length ? d : SEED_BOOKMARKS; } catch { return SEED_BOOKMARKS; } };
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#2196F3', '#6b7280'];
+const COLORS = ['#1976D2', '#1565C0', '#0D47A1', '#2196F3', '#42A5F5', '#90CAF9', '#64748B'];
 
 const DEFAULT_FOLDERS = [
-  { id: 1, name: 'Work', color: '#3b82f6', icon: '💼' },
-  { id: 2, name: 'Learning', color: '#10b981', icon: '📚' },
-  { id: 3, name: 'Tools', color: '#f59e0b', icon: '🔧' },
-  { id: 4, name: 'Inspiration', color: '#8b5cf6', icon: '✨' },
+  { id: 1, name: 'Work', color: '#2196F3', icon: '💼' },
+  { id: 2, name: 'Learning', color: '#1565C0', icon: '📚' },
+  { id: 3, name: 'Tools', color: '#1976D2', icon: '🔧' },
+  { id: 4, name: 'Inspiration', color: '#0D47A1', icon: '✨' },
 ];
 
 export default function Bookmarks() {
@@ -41,7 +41,7 @@ export default function Bookmarks() {
   const [filterFolder, setFilterFolder] = useState('all');
   const [showNewFolder, setShowNewFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
-  const [newFolderColor, setNewFolderColor] = useState('#3b82f6');
+  const [newFolderColor, setNewFolderColor] = useState('#2196F3');
   const [editingId, setEditingId] = useState(null);
   const [editTitle, setEditTitle] = useState('');
 
@@ -247,8 +247,8 @@ export default function Bookmarks() {
                   <span onClick={() => visitBookmark(item)} style={{ flex: 1, fontSize: 13, fontWeight: 700, color: 'var(--text)', cursor: item.url ? 'pointer' : 'default', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</span>
                 )}
                 <button onClick={() => toggleStar(item.id)}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: item.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                  <Star size={12} fill={item.starred ? '#f59e0b' : 'none'} />
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: item.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                  <Star size={12} fill={item.starred ? '#1976D2' : 'none'} />
                 </button>
               </div>
               {item.url && (
@@ -271,7 +271,7 @@ export default function Bookmarks() {
                 </button>
                 <button onClick={() => deleteBookmark(item.id)}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={10} />
                 </button>

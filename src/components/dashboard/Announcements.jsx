@@ -6,10 +6,10 @@ const getData = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || 
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TYPES = [
-  { key: 'update', label: 'Update', emoji: '📢', color: '#3b82f6' },
-  { key: 'important', label: 'Important', emoji: '🔴', color: '#ef4444' },
-  { key: 'celebration', label: 'Celebration', emoji: '🎉', color: '#f59e0b' },
-  { key: 'fyi', label: 'FYI', emoji: 'ℹ️', color: '#8b5cf6' },
+  { key: 'update', label: 'Update', emoji: '📢', color: '#2196F3' },
+  { key: 'important', label: 'Important', emoji: '🔴', color: '#C62828' },
+  { key: 'celebration', label: 'Celebration', emoji: '🎉', color: '#1976D2' },
+  { key: 'fyi', label: 'FYI', emoji: 'ℹ️', color: '#0D47A1' },
 ];
 
 export default function Announcements() {
@@ -53,14 +53,14 @@ export default function Announcements() {
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Megaphone size={16} style={{ color: '#3b82f6' }} />
+          <Megaphone size={16} style={{ color: '#2196F3' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Announcements</span>
           {items.length > 0 && (
-            <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 6, background: 'rgba(59,130,246,0.1)', color: '#3b82f6' }}>{items.length}</span>
+            <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 6, background: 'rgba(33,150,243,0.1)', color: '#2196F3' }}>{items.length}</span>
           )}
         </div>
         <button onClick={() => setShowNew(!showNew)}
-          style={{ background: showNew ? 'var(--bg3)' : '#3b82f6', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 700, color: showNew ? 'var(--text3)' : '#fff', padding: '5px 12px', borderRadius: 6, fontFamily: 'inherit' }}>
+          style={{ background: showNew ? 'var(--bg3)' : '#2196F3', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 700, color: showNew ? 'var(--text3)' : '#fff', padding: '5px 12px', borderRadius: 6, fontFamily: 'inherit' }}>
           {showNew ? 'Cancel' : '+ Post'}
         </button>
       </div>
@@ -81,7 +81,7 @@ export default function Announcements() {
             rows={2}
             style={{ width: '100%', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'none', marginBottom: 6 }} />
           <button onClick={addAnnouncement} disabled={!title.trim()}
-            style={{ width: '100%', padding: '8px', borderRadius: 8, border: 'none', background: title.trim() ? '#3b82f6' : 'var(--bg)', color: title.trim() ? '#fff' : 'var(--text3)', cursor: title.trim() ? 'pointer' : 'default', fontSize: 12, fontWeight: 700, fontFamily: 'inherit' }}>
+            style={{ width: '100%', padding: '8px', borderRadius: 8, border: 'none', background: title.trim() ? '#2196F3' : 'var(--bg)', color: title.trim() ? '#fff' : 'var(--text3)', cursor: title.trim() ? 'pointer' : 'default', fontSize: 12, fontWeight: 700, fontFamily: 'inherit' }}>
             Post Announcement
           </button>
         </div>
@@ -103,7 +103,7 @@ export default function Announcements() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ fontSize: 13 }}>{t.emoji}</span>
                   <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{a.title}</span>
-                  {a.pinned && <Pin size={10} style={{ color: '#f59e0b' }} />}
+                  {a.pinned && <Pin size={10} style={{ color: '#1976D2' }} />}
                   <span style={{ fontSize: 9, color: 'var(--text3)' }}>{timeAgo(a.created)}</span>
                   {a.body && (
                     <button onClick={() => { setExpanded(isExpanded ? null : a.id); if (!isExpanded) markSeen(a.id); }}
@@ -122,11 +122,11 @@ export default function Announcements() {
                   </button>
                   <span style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Eye size={8} /> {a.seen || 0}</span>
                   <span style={{ flex: 1 }} />
-                  <button onClick={() => togglePin(a.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: a.pinned ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                  <button onClick={() => togglePin(a.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: a.pinned ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
                     {a.pinned ? <PinOff size={10} /> : <Pin size={10} />}
                   </button>
                   <button onClick={() => deleteItem(a.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={10} />
                   </button>

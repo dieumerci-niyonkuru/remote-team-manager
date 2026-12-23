@@ -6,8 +6,8 @@ import {
 
 const LS_KEY = 'rtm-apiplay';
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
-const METHOD_COLORS = { GET: '#10b981', POST: '#3b82f6', PUT: '#f59e0b', PATCH: '#8b5cf6', DELETE: '#ef4444', HEAD: '#6b7280', OPTIONS: '#2196F3' };
-const STATUS_COLORS = { 2: '#10b981', 3: '#3b82f6', 4: '#f59e0b', 5: '#ef4444' };
+const METHOD_COLORS = { GET: '#1565C0', POST: '#2196F3', PUT: '#1976D2', PATCH: '#0D47A1', DELETE: '#C62828', HEAD: '#6b7280', OPTIONS: '#2196F3' };
+const STATUS_COLORS = { 2: '#1565C0', 3: '#2196F3', 4: '#1976D2', 5: '#C62828' };
 
 const load = () => {
   try {
@@ -174,7 +174,7 @@ export default function ApiPlayground() {
                 <div onClick={() => setExpandedColl(expandedColl === coll.id ? null : coll.id)}
                   style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 6, cursor: 'pointer', background: 'var(--bg2)', fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>
                   {expandedColl === coll.id ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-                  <Folder size={12} style={{ color: '#f59e0b' }} /> {coll.name}
+                  <Folder size={12} style={{ color: '#1976D2' }} /> {coll.name}
                   <span style={{ fontSize: 9, color: 'var(--text3)', marginLeft: 'auto' }}>{coll.requests.length}</span>
                 </div>
                 {expandedColl === coll.id && (
@@ -241,12 +241,12 @@ export default function ApiPlayground() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                     <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{activeReq.name}</span>
                     <button onClick={() => toggleStar(activeReq.collId, activeReq.id)}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: activeReq.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                      {activeReq.starred ? <Star size={12} fill="#f59e0b" /> : <StarOff size={12} />}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: activeReq.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                      {activeReq.starred ? <Star size={12} fill="#1976D2" /> : <StarOff size={12} />}
                     </button>
                     <button onClick={() => deleteRequest(activeReq.collId, activeReq.id)}
                       style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', marginLeft: 'auto' }}
-                      onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                       onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                       <Trash2 size={12} />
                     </button>
@@ -257,7 +257,7 @@ export default function ApiPlayground() {
                       {interpolate(activeReq.url)}
                     </div>
                     <button onClick={() => sendRequest(activeReq)} disabled={loading}
-                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 16px', borderRadius: 8, border: 'none', background: loading ? 'var(--bg3)' : '#10b981', color: loading ? 'var(--text3)' : '#fff', cursor: loading ? 'default' : 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'inherit' }}>
+                      style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '8px 16px', borderRadius: 8, border: 'none', background: loading ? 'var(--bg3)' : '#1565C0', color: loading ? 'var(--text3)' : '#fff', cursor: loading ? 'default' : 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'inherit' }}>
                       <Play size={12} /> {loading ? 'Sending...' : 'Send'}
                     </button>
                   </div>
@@ -283,7 +283,7 @@ export default function ApiPlayground() {
                         {response.status || 'ERR'}
                       </span>
                       <span style={{ fontSize: 12, color: 'var(--text3)' }}>{response.statusText}</span>
-                      <span style={pillStyle('#8b5cf6')}>{response.duration}ms</span>
+                      <span style={pillStyle('#0D47A1')}>{response.duration}ms</span>
                       <span style={pillStyle('#6b7280')}>{(response.size / 1024).toFixed(1)}KB</span>
                       <button onClick={() => copyText(response.body)}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', marginLeft: 'auto' }}>

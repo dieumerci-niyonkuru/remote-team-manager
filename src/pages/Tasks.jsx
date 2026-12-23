@@ -24,15 +24,15 @@ const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius:
 const STATUS_CONFIG = {
   todo: { label: 'To Do', variant: 'secondary', color: 'var(--text3)', icon: Circle },
   in_progress: { label: 'In Progress', variant: 'primary', color: 'var(--brand)', icon: Loader2 },
-  review: { label: 'Review', variant: 'warning', color: '#f59e0b', icon: Eye },
-  done: { label: 'Done', variant: 'success', color: '#10b981', icon: CheckCircle2 },
+  review: { label: 'Review', variant: 'warning', color: '#1976D2', icon: Eye },
+  done: { label: 'Done', variant: 'success', color: '#1565C0', icon: CheckCircle2 },
 };
 
 const STATUS_CYCLE = ['todo', 'in_progress', 'review', 'done'];
 
 const PRIORITY_CONFIG = {
-  urgent: { label: 'Urgent', variant: 'danger', color: '#ef4444' },
-  high: { label: 'High', variant: 'warning', color: '#f59e0b' },
+  urgent: { label: 'Urgent', variant: 'danger', color: '#C62828' },
+  high: { label: 'High', variant: 'warning', color: '#1976D2' },
   medium: { label: 'Medium', variant: 'primary', color: 'var(--brand)' },
   low: { label: 'Low', variant: 'ghost', color: 'var(--text3)' },
 };
@@ -231,9 +231,10 @@ export default function Tasks() {
           { label: 'Total', value: stats.total, icon: <CheckSquare size={12} />, color: 'var(--brand)' },
           { label: 'To Do', value: stats.todo, icon: <Circle size={12} />, color: 'var(--text3)' },
           { label: 'In Progress', value: stats.inProgress, icon: <Loader2 size={12} />, color: 'var(--brand)' },
-          { label: 'Done', value: stats.done, icon: <CheckCircle2 size={12} />, color: '#10b981' },
-          { label: 'Overdue', value: stats.overdue, icon: <AlertTriangle size={12} />, color: '#ef4444' },
-          { label: 'Rate', value: `${completionRate}%`, icon: <TrendingUp size={12} />, color: completionRate >= 70 ? '#10b981' : completionRate >= 40 ? '#f59e0b' : '#ef4444' },
+          { label: 'Done', value: stats.done, icon: <CheckCircle2 size={12} />, color: '#1565C0' },
+          { label: 'Overdue', value: stats.overdue, icon: <AlertTriangle size={12} />, color: '#C62828' },
+          // No tasks yet isn't a bad score: show a dash in grey, not 0% in red.
+          { label: 'Rate', value: tasks.length ? `${completionRate}%` : '—', icon: <TrendingUp size={12} />, color: !tasks.length ? 'var(--text3)' : completionRate >= 70 ? '#1565C0' : completionRate >= 40 ? '#1976D2' : '#C62828' },
         ].map((s, i) => (
           <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
             <span style={{ color: s.color }}>{s.icon}</span>
@@ -388,9 +389,9 @@ function TaskRow({ task: t, selected, onToggleSelect, onCycleStatus, onEdit, onD
       {t.due_date && (
         <span className="hidden sm:flex" style={{
           alignItems: 'center', gap: 3, flexShrink: 0, fontSize: 11, fontWeight: 600,
-          color: isOverdue ? '#ef4444' : isDueToday ? '#f59e0b' : 'var(--text3)',
+          color: isOverdue ? '#C62828' : isDueToday ? '#1976D2' : 'var(--text3)',
           padding: '2px 6px', borderRadius: 6,
-          background: isOverdue ? 'rgba(239,68,68,0.08)' : isDueToday ? 'rgba(245,158,11,0.08)' : 'transparent',
+          background: isOverdue ? 'rgba(198,40,40,0.08)' : isDueToday ? 'rgba(25,118,210,0.08)' : 'transparent',
         }}>
           {isOverdue && <AlertTriangle size={10} />}
           <Calendar size={10} />
@@ -503,7 +504,7 @@ function KanbanCard({ task: t, onCycleStatus, onEdit, onDelete, onDetail }) {
       </div>
 
       {t.due_date && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6, fontSize: 10, fontWeight: 600, color: isOverdue ? '#ef4444' : 'var(--text3)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6, fontSize: 10, fontWeight: 600, color: isOverdue ? '#C62828' : 'var(--text3)' }}>
           {isOverdue && <AlertTriangle size={9} />}
           <Calendar size={9} />
           {format(new Date(t.due_date), 'MMM d, yyyy')}
@@ -699,12 +700,12 @@ function TaskDetailModal({ task: t, onClose, onEdit, onCycleStatus }) {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
           {t.due_date && (
-            <div style={{ padding: 12, background: isOverdue ? 'rgba(239,68,68,0.06)' : 'var(--bg3)', borderRadius: 10, border: isOverdue ? '1px solid rgba(239,68,68,0.15)' : '1px solid var(--border)' }}>
+            <div style={{ padding: 12, background: isOverdue ? 'rgba(198,40,40,0.06)' : 'var(--bg3)', borderRadius: 10, border: isOverdue ? '1px solid rgba(198,40,40,0.15)' : '1px solid var(--border)' }}>
               <span style={{ fontSize: 11, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 4 }}><Calendar size={10} /> Due Date</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: isOverdue ? '#ef4444' : 'var(--text)', marginTop: 4, display: 'block' }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: isOverdue ? '#C62828' : 'var(--text)', marginTop: 4, display: 'block' }}>
                 {format(new Date(t.due_date), 'MMMM d, yyyy')}
               </span>
-              {isOverdue && <span style={{ fontSize: 11, color: '#ef4444', fontWeight: 600 }}>{differenceInDays(new Date(), new Date(t.due_date))} days overdue</span>}
+              {isOverdue && <span style={{ fontSize: 11, color: '#C62828', fontWeight: 600 }}>{differenceInDays(new Date(), new Date(t.due_date))} days overdue</span>}
             </div>
           )}
           {t.assignee && (

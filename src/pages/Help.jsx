@@ -834,7 +834,7 @@ const hpStyles = `
     display: block; font-size: 14px; font-weight: 600; color: var(--text);
     margin-bottom: 6px;
   }
-  .hp-cf-req { color: #dc2626; }
+  .hp-cf-req { color: #C62828; }
   .hp-cf-field input, .hp-cf-field textarea, .hp-cf-field select {
     width: 100%; padding: 11px 14px; border-radius: 10px; font-size: 14px;
     background: var(--bg); border: 1.5px solid var(--border);

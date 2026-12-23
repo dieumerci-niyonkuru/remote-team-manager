@@ -309,7 +309,7 @@ export default function Sidebar() {
       {/* Bottom: connection status */}
       <div className="px-3 py-2" style={{ borderTop: '1px solid var(--border)' }}>
         <div className="flex items-center gap-2 px-2 py-1">
-          <div style={{ width: 7, height: 7, borderRadius: '50%', background: status === 'open' || user ? 'var(--success)' : status === 'connecting' ? 'var(--warning)' : 'var(--danger)', boxShadow: status === 'open' || user ? '0 0 6px var(--success)' : 'none' }} />
+          <div style={{ width: 7, height: 7, borderRadius: '50%', background: status === 'open' || user ? '#2E7D32' : status === 'connecting' ? 'var(--warning)' : 'var(--danger)', boxShadow: status === 'open' || user ? '0 0 6px rgba(46,125,50,0.5)' : 'none' }} />
           {!collapsed && (
             <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               {status === 'open' || user ? 'Online' : status === 'connecting' ? 'Connecting...' : 'Offline'}

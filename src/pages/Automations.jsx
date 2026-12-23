@@ -33,29 +33,29 @@ function HoverCard({ children, style = {} }) {
 
 const TRIGGERS = [
   { value: 'task_created', label: 'Task Created', icon: <CheckSquare size={14} />, color: 'var(--brand)' },
-  { value: 'task_completed', label: 'Task Completed', icon: <CheckSquare size={14} />, color: '#10b981' },
-  { value: 'status_changed', label: 'Status Changed', icon: <RefreshCw size={14} />, color: '#f59e0b' },
-  { value: 'deadline_approaching', label: 'Deadline Approaching', icon: <Clock size={14} />, color: '#ef4444' },
-  { value: 'member_joined', label: 'Member Joined', icon: <Users size={14} />, color: '#8b5cf6' },
+  { value: 'task_completed', label: 'Task Completed', icon: <CheckSquare size={14} />, color: '#1565C0' },
+  { value: 'status_changed', label: 'Status Changed', icon: <RefreshCw size={14} />, color: '#1976D2' },
+  { value: 'deadline_approaching', label: 'Deadline Approaching', icon: <Clock size={14} />, color: '#C62828' },
+  { value: 'member_joined', label: 'Member Joined', icon: <Users size={14} />, color: '#0D47A1' },
   { value: 'comment_added', label: 'Comment Added', icon: <MessageSquare size={14} />, color: '#2196F3' },
-  { value: 'file_uploaded', label: 'File Uploaded', icon: <GitBranch size={14} />, color: '#f59e0b' },
+  { value: 'file_uploaded', label: 'File Uploaded', icon: <GitBranch size={14} />, color: '#1976D2' },
   { value: 'project_created', label: 'Project Created', icon: <Target size={14} />, color: 'var(--brand)' },
 ];
 
 const ACTIONS = [
-  { value: 'send_notification', label: 'Send Notification', icon: <Bell size={14} />, color: '#f59e0b' },
-  { value: 'send_email', label: 'Send Email', icon: <Mail size={14} />, color: '#ef4444' },
-  { value: 'assign_member', label: 'Assign Member', icon: <Users size={14} />, color: '#8b5cf6' },
-  { value: 'change_status', label: 'Change Status', icon: <RefreshCw size={14} />, color: '#10b981' },
+  { value: 'send_notification', label: 'Send Notification', icon: <Bell size={14} />, color: '#1976D2' },
+  { value: 'send_email', label: 'Send Email', icon: <Mail size={14} />, color: '#C62828' },
+  { value: 'assign_member', label: 'Assign Member', icon: <Users size={14} />, color: '#0D47A1' },
+  { value: 'change_status', label: 'Change Status', icon: <RefreshCw size={14} />, color: '#1565C0' },
   { value: 'send_message', label: 'Send Chat Message', icon: <MessageSquare size={14} />, color: '#2196F3' },
   { value: 'create_task', label: 'Create Follow-up Task', icon: <Plus size={14} />, color: 'var(--brand)' },
 ];
 
 const TEMPLATES = [
-  { name: 'Welcome New Members', desc: 'Send a welcome message when someone joins the workspace', trigger: 'member_joined', action: 'send_message', icon: <Users size={18} />, color: '#8b5cf6' },
-  { name: 'Deadline Reminder', desc: 'Notify assignees 24h before a task deadline', trigger: 'deadline_approaching', action: 'send_notification', icon: <Clock size={18} />, color: '#ef4444' },
-  { name: 'Task Completion Alert', desc: 'Notify the project manager when a task is completed', trigger: 'task_completed', action: 'send_notification', icon: <CheckSquare size={18} />, color: '#10b981' },
-  { name: 'Auto-Assign Reviewer', desc: 'Automatically assign a reviewer when task status changes to review', trigger: 'status_changed', action: 'assign_member', icon: <Shield size={18} />, color: '#f59e0b' },
+  { name: 'Welcome New Members', desc: 'Send a welcome message when someone joins the workspace', trigger: 'member_joined', action: 'send_message', icon: <Users size={18} />, color: '#0D47A1' },
+  { name: 'Deadline Reminder', desc: 'Notify assignees 24h before a task deadline', trigger: 'deadline_approaching', action: 'send_notification', icon: <Clock size={18} />, color: '#C62828' },
+  { name: 'Task Completion Alert', desc: 'Notify the project manager when a task is completed', trigger: 'task_completed', action: 'send_notification', icon: <CheckSquare size={18} />, color: '#1565C0' },
+  { name: 'Auto-Assign Reviewer', desc: 'Automatically assign a reviewer when task status changes to review', trigger: 'status_changed', action: 'assign_member', icon: <Shield size={18} />, color: '#1976D2' },
   { name: 'New Task Follow-up', desc: 'Create a code review task when a development task is created', trigger: 'task_created', action: 'create_task', icon: <Zap size={18} />, color: 'var(--brand)' },
   { name: 'Comment Notification', desc: 'Email team leads when a comment is added to high-priority tasks', trigger: 'comment_added', action: 'send_email', icon: <MessageSquare size={18} />, color: '#2196F3' },
 ];
@@ -173,9 +173,9 @@ export default function Automations() {
       <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
         {[
           { label: 'Total', value: items.length, icon: <Zap size={12} />, color: 'var(--brand)' },
-          { label: 'Active', value: activeAutomations.length, icon: <Play size={12} />, color: '#10b981' },
-          { label: 'Paused', value: pausedAutomations.length, icon: <Pause size={12} />, color: '#f59e0b' },
-          { label: 'Templates', value: TEMPLATES.length, icon: <Star size={12} />, color: '#8b5cf6' },
+          { label: 'Active', value: activeAutomations.length, icon: <Play size={12} />, color: '#1565C0' },
+          { label: 'Paused', value: pausedAutomations.length, icon: <Pause size={12} />, color: '#1976D2' },
+          { label: 'Templates', value: TEMPLATES.length, icon: <Star size={12} />, color: '#0D47A1' },
         ].map((s, i) => (
           <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
             <span style={{ color: s.color }}>{s.icon}</span>

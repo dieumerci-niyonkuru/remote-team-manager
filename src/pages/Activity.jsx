@@ -19,14 +19,14 @@ const pillStyle = (color, bg) => ({ display: 'inline-flex', alignItems: 'center'
 
 const ACT_CONFIG = {
   task_created: { icon: <CheckSquare size={14} />, color: 'var(--brand)', label: 'Task' },
-  task_completed: { icon: <CheckSquare size={14} />, color: '#10b981', label: 'Task' },
-  task_updated: { icon: <CheckSquare size={14} />, color: '#f59e0b', label: 'Task' },
-  comment_added: { icon: <MessageSquare size={14} />, color: '#8b5cf6', label: 'Comment' },
-  file_uploaded: { icon: <Upload size={14} />, color: '#f59e0b', label: 'File' },
-  member_joined: { icon: <Users size={14} />, color: '#10b981', label: 'Team' },
+  task_completed: { icon: <CheckSquare size={14} />, color: '#1565C0', label: 'Task' },
+  task_updated: { icon: <CheckSquare size={14} />, color: '#1976D2', label: 'Task' },
+  comment_added: { icon: <MessageSquare size={14} />, color: '#0D47A1', label: 'Comment' },
+  file_uploaded: { icon: <Upload size={14} />, color: '#1976D2', label: 'File' },
+  member_joined: { icon: <Users size={14} />, color: '#1565C0', label: 'Team' },
   member_invited: { icon: <Users size={14} />, color: 'var(--brand)', label: 'Team' },
   project_created: { icon: <GitBranch size={14} />, color: 'var(--brand)', label: 'Project' },
-  project_updated: { icon: <GitBranch size={14} />, color: '#f59e0b', label: 'Project' },
+  project_updated: { icon: <GitBranch size={14} />, color: '#1976D2', label: 'Project' },
 };
 
 function getActivityConfig(type) {
@@ -148,9 +148,9 @@ export default function Activity() {
         <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
           {[
             { label: 'Total Events', value: activities.length, icon: <ActIcon size={12} />, color: 'var(--brand)' },
-            { label: 'Today', value: activities.filter(a => a.created_at && isToday(new Date(a.created_at))).length, icon: <Clock size={12} />, color: '#10b981' },
-            { label: 'Task Events', value: (typeCounts['task_created'] || 0) + (typeCounts['task_completed'] || 0), icon: <CheckSquare size={12} />, color: '#f59e0b' },
-            { label: 'Team Events', value: (typeCounts['member_joined'] || 0) + (typeCounts['member_invited'] || 0), icon: <Users size={12} />, color: '#8b5cf6' },
+            { label: 'Today', value: activities.filter(a => a.created_at && isToday(new Date(a.created_at))).length, icon: <Clock size={12} />, color: '#1565C0' },
+            { label: 'Task Events', value: (typeCounts['task_created'] || 0) + (typeCounts['task_completed'] || 0), icon: <CheckSquare size={12} />, color: '#1976D2' },
+            { label: 'Team Events', value: (typeCounts['member_joined'] || 0) + (typeCounts['member_invited'] || 0), icon: <Users size={12} />, color: '#0D47A1' },
           ].map((s, i) => (
             <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
               <span style={{ color: s.color }}>{s.icon}</span>

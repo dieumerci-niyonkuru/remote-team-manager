@@ -14,14 +14,14 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'engineering', label: 'Engineering', emoji: '💻', color: '#3b82f6' },
-  { key: 'onboarding', label: 'Onboarding', emoji: '🚀', color: '#8b5cf6' },
-  { key: 'security', label: 'Security', emoji: '🔒', color: '#ef4444' },
+  { key: 'engineering', label: 'Engineering', emoji: '💻', color: '#2196F3' },
+  { key: 'onboarding', label: 'Onboarding', emoji: '🚀', color: '#0D47A1' },
+  { key: 'security', label: 'Security', emoji: '🔒', color: '#C62828' },
   { key: 'deployment', label: 'Deployment', emoji: '📦', color: '#2196F3' },
-  { key: 'incident', label: 'Incident Response', emoji: '🚨', color: '#f59e0b' },
-  { key: 'communication', label: 'Communication', emoji: '💬', color: '#10b981' },
-  { key: 'hr', label: 'HR & People', emoji: '👥', color: '#ec4899' },
-  { key: 'finance', label: 'Finance', emoji: '💰', color: '#14b8a6' },
+  { key: 'incident', label: 'Incident Response', emoji: '🚨', color: '#1976D2' },
+  { key: 'communication', label: 'Communication', emoji: '💬', color: '#1565C0' },
+  { key: 'hr', label: 'HR & People', emoji: '👥', color: '#2196F3' },
+  { key: 'finance', label: 'Finance', emoji: '💰', color: '#2196F3' },
   { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
 ];
 
@@ -150,9 +150,9 @@ export default function SOPs() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
           { label: 'Total SOPs', value: sops.length, icon: <BookOpen size={14} />, color: 'var(--brand)' },
-          { label: 'Categories', value: new Set(sops.map(s => s.category)).size, icon: <AlertCircle size={14} />, color: '#8b5cf6' },
-          { label: 'Starred', value: sops.filter(s => s.starred).length, icon: <Star size={14} />, color: '#f59e0b' },
-          { label: 'Total Views', value: sops.reduce((a, s) => a + (s.views || 0), 0), icon: <Eye size={14} />, color: '#10b981' },
+          { label: 'Categories', value: new Set(sops.map(s => s.category)).size, icon: <AlertCircle size={14} />, color: '#0D47A1' },
+          { label: 'Starred', value: sops.filter(s => s.starred).length, icon: <Star size={14} />, color: '#1976D2' },
+          { label: 'Total Views', value: sops.reduce((a, s) => a + (s.views || 0), 0), icon: <Eye size={14} />, color: '#1565C0' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
@@ -281,12 +281,12 @@ export default function SOPs() {
                     <span style={{ fontSize: 9, color: 'var(--text3)' }}>v{sop.version}</span>
                     {sop.owner && <span style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Users size={8} /> {sop.owner}</span>}
                     <span style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Eye size={8} /> {sop.views || 0}</span>
-                    {total > 0 && <span style={{ fontSize: 9, color: pct === 100 ? '#10b981' : 'var(--text3)' }}>{checked}/{total} steps</span>}
+                    {total > 0 && <span style={{ fontSize: 9, color: pct === 100 ? '#1565C0' : 'var(--text3)' }}>{checked}/{total} steps</span>}
                   </div>
                 </div>
                 <button onClick={e => { e.stopPropagation(); toggleStar(sop.id); }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: sop.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                  {sop.starred ? <Star size={14} fill="#f59e0b" /> : <StarOff size={14} />}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: sop.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                  {sop.starred ? <Star size={14} fill="#1976D2" /> : <StarOff size={14} />}
                 </button>
                 <button onClick={e => { e.stopPropagation(); duplicateSOP(sop); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
@@ -295,7 +295,7 @@ export default function SOPs() {
                 </button>
                 <button onClick={e => { e.stopPropagation(); deleteSOP(sop.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={12} />
                 </button>
@@ -311,10 +311,10 @@ export default function SOPs() {
                     <div style={{ marginBottom: 12 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                         <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)' }}>Progress</span>
-                        <span style={{ fontSize: 10, fontWeight: 700, color: pct === 100 ? '#10b981' : 'var(--brand)' }}>{pct}%</span>
+                        <span style={{ fontSize: 10, fontWeight: 700, color: pct === 100 ? '#1565C0' : 'var(--brand)' }}>{pct}%</span>
                       </div>
                       <div style={{ height: 4, background: 'var(--bg3)', borderRadius: 4 }}>
-                        <div style={{ height: '100%', width: `${pct}%`, background: pct === 100 ? '#10b981' : 'var(--brand)', borderRadius: 4, transition: 'width 0.3s' }} />
+                        <div style={{ height: '100%', width: `${pct}%`, background: pct === 100 ? '#1565C0' : 'var(--brand)', borderRadius: 4, transition: 'width 0.3s' }} />
                       </div>
                     </div>
                   )}
@@ -325,9 +325,9 @@ export default function SOPs() {
                       const done = sop.checklist?.[idx];
                       return (
                         <div key={idx} onClick={() => toggleCheck(sop.id, idx)}
-                          style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '6px 8px', borderRadius: 6, cursor: 'pointer', background: done ? '#10b98108' : 'transparent', transition: 'background 0.15s' }}>
-                          <div style={{ width: 18, height: 18, borderRadius: 4, border: done ? '2px solid #10b981' : '2px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1, background: done ? '#10b98114' : 'transparent' }}>
-                            {done && <CheckCircle2 size={12} style={{ color: '#10b981' }} />}
+                          style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '6px 8px', borderRadius: 6, cursor: 'pointer', background: done ? '#1565C008' : 'transparent', transition: 'background 0.15s' }}>
+                          <div style={{ width: 18, height: 18, borderRadius: 4, border: done ? '2px solid #1565C0' : '2px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1, background: done ? '#1565C014' : 'transparent' }}>
+                            {done && <CheckCircle2 size={12} style={{ color: '#1565C0' }} />}
                           </div>
                           <div>
                             <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--brand)', marginRight: 6 }}>{idx + 1}.</span>

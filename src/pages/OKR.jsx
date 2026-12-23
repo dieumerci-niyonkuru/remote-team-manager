@@ -267,11 +267,11 @@ export default function OKR() {
       <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
         {[
           { label: 'Objectives', value: objectives.length, icon: <Target size={12} />, color: 'var(--brand)' },
-          { label: 'Key Results', value: stats.totalKRs, icon: <BarChart3 size={12} />, color: '#8b5cf6' },
-          { label: 'Avg Progress', value: `${stats.avgProgress}%`, icon: <TrendingUp size={12} />, color: stats.avgProgress >= 60 ? '#10b981' : stats.avgProgress >= 30 ? '#f59e0b' : '#ef4444' },
-          { label: 'On Track', value: stats.onTrackKRs, icon: <CheckCircle2 size={12} />, color: '#10b981' },
-          { label: 'At Risk', value: stats.atRiskKRs, icon: <AlertTriangle size={12} />, color: '#f59e0b' },
-          { label: 'Off Track', value: stats.offTrackKRs, icon: <Circle size={12} />, color: '#ef4444' },
+          { label: 'Key Results', value: stats.totalKRs, icon: <BarChart3 size={12} />, color: '#0D47A1' },
+          { label: 'Avg Progress', value: `${stats.avgProgress}%`, icon: <TrendingUp size={12} />, color: stats.avgProgress >= 60 ? '#1565C0' : stats.avgProgress >= 30 ? '#1976D2' : '#C62828' },
+          { label: 'On Track', value: stats.onTrackKRs, icon: <CheckCircle2 size={12} />, color: '#1565C0' },
+          { label: 'At Risk', value: stats.atRiskKRs, icon: <AlertTriangle size={12} />, color: '#1976D2' },
+          { label: 'Off Track', value: stats.offTrackKRs, icon: <Circle size={12} />, color: '#C62828' },
         ].map((s, i) => (
           <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
             <span style={{ color: s.color }}>{s.icon}</span>
@@ -291,9 +291,9 @@ export default function OKR() {
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
           {[
             { key: 'all', label: 'All' },
-            { key: 'on_track', label: 'On Track', color: '#10b981' },
-            { key: 'at_risk', label: 'At Risk', color: '#f59e0b' },
-            { key: 'off_track', label: 'Off Track', color: '#ef4444' },
+            { key: 'on_track', label: 'On Track', color: '#1565C0' },
+            { key: 'at_risk', label: 'At Risk', color: '#1976D2' },
+            { key: 'off_track', label: 'Off Track', color: '#C62828' },
           ].map(f => (
             <button key={f.key} onClick={() => setStatusFilter(f.key)}
               style={{
@@ -314,10 +314,10 @@ export default function OKR() {
         <div style={{ padding: '14px 18px', background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>Overall OKR Progress</span>
-            <span style={{ fontSize: 14, fontWeight: 800, color: stats.avgProgress >= 60 ? '#10b981' : stats.avgProgress >= 30 ? '#f59e0b' : '#ef4444' }}>{stats.avgProgress}%</span>
+            <span style={{ fontSize: 14, fontWeight: 800, color: stats.avgProgress >= 60 ? '#1565C0' : stats.avgProgress >= 30 ? '#1976D2' : '#C62828' }}>{stats.avgProgress}%</span>
           </div>
           <div style={{ width: '100%', height: 8, background: 'var(--bg3)', borderRadius: 4, overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${stats.avgProgress}%`, background: stats.avgProgress >= 60 ? '#10b981' : stats.avgProgress >= 30 ? '#f59e0b' : '#ef4444', borderRadius: 4, transition: 'width 0.5s ease' }} />
+            <div style={{ height: '100%', width: `${stats.avgProgress}%`, background: stats.avgProgress >= 60 ? '#1565C0' : stats.avgProgress >= 30 ? '#1976D2' : '#C62828', borderRadius: 4, transition: 'width 0.5s ease' }} />
           </div>
         </div>
       )}

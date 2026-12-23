@@ -14,27 +14,27 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const STATUSES = [
-  { key: 'proposed', label: 'Proposed', color: '#f59e0b', emoji: '💭' },
-  { key: 'discussing', label: 'Discussing', color: '#3b82f6', emoji: '🗣️' },
-  { key: 'decided', label: 'Decided', color: '#10b981', emoji: '✅' },
-  { key: 'implemented', label: 'Implemented', color: '#8b5cf6', emoji: '🚀' },
-  { key: 'revisiting', label: 'Revisiting', color: '#ef4444', emoji: '🔄' },
+  { key: 'proposed', label: 'Proposed', color: '#1976D2', emoji: '💭' },
+  { key: 'discussing', label: 'Discussing', color: '#2196F3', emoji: '🗣️' },
+  { key: 'decided', label: 'Decided', color: '#1565C0', emoji: '✅' },
+  { key: 'implemented', label: 'Implemented', color: '#0D47A1', emoji: '🚀' },
+  { key: 'revisiting', label: 'Revisiting', color: '#C62828', emoji: '🔄' },
   { key: 'superseded', label: 'Superseded', color: '#6b7280', emoji: '📦' },
 ];
 
 const CATEGORIES = [
-  { key: 'architecture', label: 'Architecture', color: '#3b82f6', emoji: '🏗️' },
-  { key: 'product', label: 'Product', color: '#10b981', emoji: '📦' },
-  { key: 'process', label: 'Process', color: '#f59e0b', emoji: '⚙️' },
-  { key: 'hiring', label: 'Hiring', color: '#8b5cf6', emoji: '👥' },
-  { key: 'strategy', label: 'Strategy', color: '#ef4444', emoji: '🎯' },
+  { key: 'architecture', label: 'Architecture', color: '#2196F3', emoji: '🏗️' },
+  { key: 'product', label: 'Product', color: '#1565C0', emoji: '📦' },
+  { key: 'process', label: 'Process', color: '#1976D2', emoji: '⚙️' },
+  { key: 'hiring', label: 'Hiring', color: '#0D47A1', emoji: '👥' },
+  { key: 'strategy', label: 'Strategy', color: '#C62828', emoji: '🎯' },
   { key: 'tooling', label: 'Tooling', color: '#2196F3', emoji: '🔧' },
   { key: 'other', label: 'Other', color: '#6b7280', emoji: '📋' },
 ];
 
 const IMPACTS = [
-  { key: 'high', label: 'High Impact', color: '#ef4444' },
-  { key: 'medium', label: 'Medium', color: '#f59e0b' },
+  { key: 'high', label: 'High Impact', color: '#C62828' },
+  { key: 'medium', label: 'Medium', color: '#1976D2' },
   { key: 'low', label: 'Low Impact', color: '#6b7280' },
 ];
 
@@ -226,7 +226,7 @@ export default function DecisionLog() {
                 </select>
                 <button onClick={e => { e.stopPropagation(); deleteDecision(dec.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={12} />
                 </button>
@@ -250,8 +250,8 @@ export default function DecisionLog() {
                   )}
 
                   {dec.decision && (
-                    <div style={{ marginBottom: 10, padding: '10px', background: '#10b98110', borderRadius: 8, border: '1px solid #10b98130' }}>
-                      <h4 style={{ fontSize: 11, fontWeight: 700, color: '#10b981', margin: '0 0 4px', textTransform: 'uppercase' }}>Decision</h4>
+                    <div style={{ marginBottom: 10, padding: '10px', background: '#1565C010', borderRadius: 8, border: '1px solid #1565C030' }}>
+                      <h4 style={{ fontSize: 11, fontWeight: 700, color: '#1565C0', margin: '0 0 4px', textTransform: 'uppercase' }}>Decision</h4>
                       <p style={{ fontSize: 12, color: 'var(--text)', margin: 0, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{dec.decision}</p>
                     </div>
                   )}

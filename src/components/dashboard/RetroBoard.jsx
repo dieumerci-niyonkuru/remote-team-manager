@@ -6,9 +6,9 @@ const getData = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || 
 const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const COLUMNS = [
-  { key: 'went_well', label: 'Went Well', emoji: '🟢', color: '#10b981' },
-  { key: 'improve', label: 'To Improve', emoji: '🟡', color: '#f59e0b' },
-  { key: 'actions', label: 'Action Items', emoji: '🔴', color: '#ef4444' },
+  { key: 'went_well', label: 'Went Well', emoji: '🟢', color: '#1565C0' },
+  { key: 'improve', label: 'To Improve', emoji: '🟡', color: '#1976D2' },
+  { key: 'actions', label: 'Action Items', emoji: '🔴', color: '#C62828' },
 ];
 
 export default function RetroBoard() {
@@ -71,10 +71,10 @@ export default function RetroBoard() {
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <MessageCircle size={16} style={{ color: '#8b5cf6' }} />
+          <MessageCircle size={16} style={{ color: '#0D47A1' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Retro Board</span>
           {board && (
-            <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'rgba(139,92,246,0.1)', color: '#8b5cf6' }}>
+            <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'rgba(13,71,161,0.1)', color: '#0D47A1' }}>
               {board.name}
             </span>
           )}
@@ -87,7 +87,7 @@ export default function RetroBoard() {
             </button>
           )}
           <button onClick={() => setShowNew(!showNew)}
-            style={{ background: showNew ? 'var(--bg3)' : '#8b5cf6', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 700, color: showNew ? 'var(--text3)' : '#fff', padding: '5px 12px', borderRadius: 6, fontFamily: 'inherit' }}>
+            style={{ background: showNew ? 'var(--bg3)' : '#0D47A1', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 700, color: showNew ? 'var(--text3)' : '#fff', padding: '5px 12px', borderRadius: 6, fontFamily: 'inherit' }}>
             {showNew ? 'Cancel' : '+ New Sprint'}
           </button>
         </div>
@@ -99,7 +99,7 @@ export default function RetroBoard() {
             onKeyDown={e => { if (e.key === 'Enter') createBoard(); }}
             style={{ flex: 1, background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
           <button onClick={createBoard} disabled={!sprintName.trim()}
-            style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: sprintName.trim() ? '#8b5cf6' : 'var(--bg3)', color: sprintName.trim() ? '#fff' : 'var(--text3)', cursor: sprintName.trim() ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>
+            style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: sprintName.trim() ? '#0D47A1' : 'var(--bg3)', color: sprintName.trim() ? '#fff' : 'var(--text3)', cursor: sprintName.trim() ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>
             Create
           </button>
         </div>
@@ -122,11 +122,11 @@ export default function RetroBoard() {
               <div style={{ fontSize: 9, color: 'var(--text3)' }}>Items</div>
             </div>
             <div style={{ flex: 1, background: 'var(--bg3)', borderRadius: 8, padding: '6px 10px', textAlign: 'center' }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: '#8b5cf6' }}>{totalVotes}</div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: '#0D47A1' }}>{totalVotes}</div>
               <div style={{ fontSize: 9, color: 'var(--text3)' }}>Votes</div>
             </div>
             <div style={{ flex: 1, background: 'var(--bg3)', borderRadius: 8, padding: '6px 10px', textAlign: 'center' }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: '#ef4444' }}>{board.items.actions.length}</div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: '#C62828' }}>{board.items.actions.length}</div>
               <div style={{ fontSize: 9, color: 'var(--text3)' }}>Actions</div>
             </div>
           </div>
@@ -166,7 +166,7 @@ export default function RetroBoard() {
                         <span style={{ flex: 1 }} />
                         <button onClick={() => deleteItem(col.key, item.id)}
                           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                          onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                          onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                           onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                           <Trash2 size={9} />
                         </button>

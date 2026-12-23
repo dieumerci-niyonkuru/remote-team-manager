@@ -32,7 +32,7 @@ const miniCard = {
 };
 
 const ROLE_VARIANT = { owner: 'primary', admin: 'warning', member: 'secondary' };
-const ROLE_COLORS = { owner: '#1976D2', admin: '#f59e0b', member: '#8b5cf6' };
+const ROLE_COLORS = { owner: '#1976D2', admin: '#1976D2', member: '#0D47A1' };
 
 // WorkspaceMember.role on the backend is one of owner/manager/developer/viewer;
 // this page's badges/stats/filters use the friendlier owner/admin/member/guest
@@ -49,12 +49,12 @@ const SORT_OPTIONS = [
 ];
 
 const TEMPLATES = [
-  { name: 'Engineering Team', icon: <Code2 size={16} />, color: '#3b82f6', desc: 'Software development workspace' },
-  { name: 'Marketing Hub', icon: <Megaphone size={16} />, color: '#ec4899', desc: 'Campaigns and content' },
-  { name: 'Product Launch', icon: <Rocket size={16} />, color: '#f59e0b', desc: 'Go-to-market coordination' },
-  { name: 'Design Studio', icon: <Palette size={16} />, color: '#8b5cf6', desc: 'Creative collaboration' },
-  { name: 'Startup', icon: <TrendingUp size={16} />, color: '#10b981', desc: 'Early-stage team workspace' },
-  { name: 'Enterprise', icon: <Building2 size={16} />, color: '#6366f1', desc: 'Large org workspace' },
+  { name: 'Engineering Team', icon: <Code2 size={16} />, color: '#2196F3', desc: 'Software development workspace' },
+  { name: 'Marketing Hub', icon: <Megaphone size={16} />, color: '#2196F3', desc: 'Campaigns and content' },
+  { name: 'Product Launch', icon: <Rocket size={16} />, color: '#1976D2', desc: 'Go-to-market coordination' },
+  { name: 'Design Studio', icon: <Palette size={16} />, color: '#0D47A1', desc: 'Creative collaboration' },
+  { name: 'Startup', icon: <TrendingUp size={16} />, color: '#1565C0', desc: 'Early-stage team workspace' },
+  { name: 'Enterprise', icon: <Building2 size={16} />, color: '#1976D2', desc: 'Large org workspace' },
 ];
 
 const LS_KEY = 'rtm-starred-workspaces';
@@ -175,7 +175,7 @@ export default function Workspaces() {
         onMouseLeave={e => { if (!isActive) { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.borderLeftColor = ROLE_COLORS[roleLabel(w.role)] || 'var(--border)'; e.currentTarget.style.boxShadow = 'none'; } }}
         onClick={() => handleSelect(w)}
       >
-        {isActive && <div style={{ position: 'absolute', top: 10, right: 10, width: 7, height: 7, borderRadius: '50%', background: '#10b981', boxShadow: '0 0 6px #10b981' }} />}
+        {isActive && <div style={{ position: 'absolute', top: 10, right: 10, width: 7, height: 7, borderRadius: '50%', background: '#1565C0', boxShadow: '0 0 6px #1565C0' }} />}
 
         <div style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', marginBottom: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -183,15 +183,15 @@ export default function Workspaces() {
             <div>
               <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: 0, lineHeight: 1.3, display: 'flex', alignItems: 'center', gap: 6 }}>
                 {w.name}
-                {isActive && <span style={{ fontSize: 9, background: 'rgba(16,185,129,0.1)', color: '#10b981', padding: '2px 6px', borderRadius: 4, fontWeight: 600 }}>Active</span>}
+                {isActive && <span style={{ fontSize: 9, background: 'rgba(21,101,192,0.1)', color: '#1565C0', padding: '2px 6px', borderRadius: 4, fontWeight: 600 }}>Active</span>}
               </h3>
               {w.description && <p style={{ fontSize: 11, color: 'var(--text3)', margin: '3px 0 0', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{w.description}</p>}
             </div>
           </div>
           <div style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
             <button onClick={e => { e.stopPropagation(); toggleStar(w.id); }}
-              style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4, color: isStarred ? '#f59e0b' : 'var(--text3)', transition: '0.15s' }}>
-              {isStarred ? <Star size={14} fill="#f59e0b" /> : <StarOff size={14} />}
+              style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4, color: isStarred ? '#1976D2' : 'var(--text3)', transition: '0.15s' }}>
+              {isStarred ? <Star size={14} fill="#1976D2" /> : <StarOff size={14} />}
             </button>
             <button onClick={e => { e.stopPropagation(); setContextMenu(contextMenu === w.id ? null : w.id); }}
               style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4, color: 'var(--text3)' }}>
@@ -210,8 +210,8 @@ export default function Workspaces() {
               ...(w.role === 'owner' ? [{ label: 'Delete', icon: <Trash2 size={12} />, onClick: (e) => handleDelete(e, w), danger: true }] : []),
             ].map((item, i) => (
               <button key={i} onClick={item.onClick}
-                style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'transparent', border: 'none', padding: '9px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600, color: item.danger ? '#ef4444' : 'var(--text)', textAlign: 'left', transition: '0.1s' }}
-                onMouseEnter={e => e.currentTarget.style.background = item.danger ? 'rgba(239,68,68,0.06)' : 'var(--bg3)'}
+                style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', background: 'transparent', border: 'none', padding: '9px 14px', cursor: 'pointer', fontSize: 12, fontWeight: 600, color: item.danger ? '#C62828' : 'var(--text)', textAlign: 'left', transition: '0.1s' }}
+                onMouseEnter={e => e.currentTarget.style.background = item.danger ? 'rgba(198,40,40,0.06)' : 'var(--bg3)'}
                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                 {item.icon} {item.label}
               </button>
@@ -255,7 +255,7 @@ export default function Workspaces() {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{w.name}</span>
-            {isActive && <span style={{ fontSize: 9, background: 'rgba(16,185,129,0.1)', color: '#10b981', padding: '2px 6px', borderRadius: 4, fontWeight: 600 }}>Active</span>}
+            {isActive && <span style={{ fontSize: 9, background: 'rgba(21,101,192,0.1)', color: '#1565C0', padding: '2px 6px', borderRadius: 4, fontWeight: 600 }}>Active</span>}
             <Badge variant={ROLE_VARIANT[roleLabel(w.role)] || 'secondary'} size="xs">{roleLabel(w.role)}</Badge>
           </div>
           {w.description && <p style={{ fontSize: 11, color: 'var(--text3)', margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{w.description}</p>}
@@ -267,8 +267,8 @@ export default function Workspaces() {
         </div>
         <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
           <button onClick={e => { e.stopPropagation(); toggleStar(w.id); }}
-            style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4, color: isStarred ? '#f59e0b' : 'var(--text3)' }}>
-            {isStarred ? <Star size={13} fill="#f59e0b" /> : <StarOff size={13} />}
+            style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 4, color: isStarred ? '#1976D2' : 'var(--text3)' }}>
+            {isStarred ? <Star size={13} fill="#1976D2" /> : <StarOff size={13} />}
           </button>
           <ChevronRight size={14} style={{ color: 'var(--text3)' }} />
         </div>
@@ -296,10 +296,10 @@ export default function Workspaces() {
         {[
           { label: 'Total', value: workspaces.length, icon: <Briefcase size={12} />, color: 'var(--brand)' },
           { label: 'Owned', value: stats.owned, icon: <Crown size={12} />, color: '#1976D2' },
-          { label: 'Admin', value: stats.admin, icon: <Shield size={12} />, color: '#f59e0b' },
-          { label: 'Member', value: stats.member, icon: <Users size={12} />, color: '#8b5cf6' },
-          { label: 'Projects', value: stats.totalProjects, icon: <FolderKanban size={12} />, color: '#3b82f6' },
-          { label: 'Tasks', value: stats.totalTasks, icon: <CheckSquare size={12} />, color: '#10b981' },
+          { label: 'Admin', value: stats.admin, icon: <Shield size={12} />, color: '#1976D2' },
+          { label: 'Member', value: stats.member, icon: <Users size={12} />, color: '#0D47A1' },
+          { label: 'Projects', value: stats.totalProjects, icon: <FolderKanban size={12} />, color: '#2196F3' },
+          { label: 'Tasks', value: stats.totalTasks, icon: <CheckSquare size={12} />, color: '#1565C0' },
         ].map((s, i) => (
           <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
             <span style={{ color: s.color }}>{s.icon}</span>
@@ -376,9 +376,9 @@ export default function Workspaces() {
       </div>
 
       {error && (
-        <div style={{ ...cardBase, borderColor: 'rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.03)' }}>
+        <div style={{ ...cardBase, borderColor: 'rgba(198,40,40,0.2)', background: 'rgba(198,40,40,0.03)' }}>
           <p style={{ fontSize: 12, color: 'var(--danger)', fontWeight: 700 }}>{error}</p>
-          <button onClick={loadAll} style={{ marginTop: 8, background: 'var(--danger-subtle)', border: '1px solid rgba(239,68,68,0.15)', borderRadius: 6, padding: '5px 10px', color: 'var(--danger)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Retry</button>
+          <button onClick={loadAll} style={{ marginTop: 8, background: 'var(--danger-subtle)', border: '1px solid rgba(198,40,40,0.15)', borderRadius: 6, padding: '5px 10px', color: 'var(--danger)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Retry</button>
         </div>
       )}
 

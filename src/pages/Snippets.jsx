@@ -14,15 +14,15 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const LANGUAGES = [
-  { key: 'javascript', label: 'JavaScript', color: '#f59e0b', ext: 'js' },
-  { key: 'typescript', label: 'TypeScript', color: '#3b82f6', ext: 'ts' },
-  { key: 'python', label: 'Python', color: '#10b981', ext: 'py' },
-  { key: 'html', label: 'HTML', color: '#ef4444', ext: 'html' },
-  { key: 'css', label: 'CSS', color: '#8b5cf6', ext: 'css' },
+  { key: 'javascript', label: 'JavaScript', color: '#1976D2', ext: 'js' },
+  { key: 'typescript', label: 'TypeScript', color: '#2196F3', ext: 'ts' },
+  { key: 'python', label: 'Python', color: '#1565C0', ext: 'py' },
+  { key: 'html', label: 'HTML', color: '#C62828', ext: 'html' },
+  { key: 'css', label: 'CSS', color: '#0D47A1', ext: 'css' },
   { key: 'sql', label: 'SQL', color: '#2196F3', ext: 'sql' },
   { key: 'bash', label: 'Bash/Shell', color: '#6b7280', ext: 'sh' },
-  { key: 'json', label: 'JSON', color: '#ec4899', ext: 'json' },
-  { key: 'markdown', label: 'Markdown', color: '#14b8a6', ext: 'md' },
+  { key: 'json', label: 'JSON', color: '#2196F3', ext: 'json' },
+  { key: 'markdown', label: 'Markdown', color: '#2196F3', ext: 'md' },
   { key: 'go', label: 'Go', color: '#00ADD8', ext: 'go' },
   { key: 'rust', label: 'Rust', color: '#b7410e', ext: 'rs' },
   { key: 'java', label: 'Java', color: '#e76f00', ext: 'java' },
@@ -245,16 +245,16 @@ export default function Snippets() {
                   </div>
                 </div>
                 <button onClick={e => { e.stopPropagation(); copyCode(snippet); }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 6, border: 'none', background: isCopied ? '#10b981' : 'var(--brand)', color: '#fff', cursor: 'pointer', fontSize: 10, fontWeight: 700, fontFamily: 'inherit' }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 6, border: 'none', background: isCopied ? '#1565C0' : 'var(--brand)', color: '#fff', cursor: 'pointer', fontSize: 10, fontWeight: 700, fontFamily: 'inherit' }}>
                   {isCopied ? <><Check size={10} /> Copied</> : <><Copy size={10} /> Copy</>}
                 </button>
                 <button onClick={e => { e.stopPropagation(); toggleStar(snippet.id); }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: snippet.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                  {snippet.starred ? <Star size={14} fill="#f59e0b" /> : <StarOff size={14} />}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: snippet.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                  {snippet.starred ? <Star size={14} fill="#1976D2" /> : <StarOff size={14} />}
                 </button>
                 <button onClick={e => { e.stopPropagation(); deleteSnippet(snippet.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={13} />
                 </button>

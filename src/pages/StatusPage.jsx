@@ -19,11 +19,11 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const SERVICE_STATUSES = [
-  { key: 'operational', label: 'Operational', color: '#10b981', icon: <CheckCircle2 size={14} /> },
-  { key: 'degraded', label: 'Degraded', color: '#f59e0b', icon: <AlertTriangle size={14} /> },
-  { key: 'partial', label: 'Partial Outage', color: '#ef4444', icon: <AlertTriangle size={14} /> },
-  { key: 'major', label: 'Major Outage', color: '#dc2626', icon: <XCircle size={14} /> },
-  { key: 'maintenance', label: 'Maintenance', color: '#3b82f6', icon: <Clock size={14} /> },
+  { key: 'operational', label: 'Operational', color: '#1565C0', icon: <CheckCircle2 size={14} /> },
+  { key: 'degraded', label: 'Degraded', color: '#1976D2', icon: <AlertTriangle size={14} /> },
+  { key: 'partial', label: 'Partial Outage', color: '#C62828', icon: <AlertTriangle size={14} /> },
+  { key: 'major', label: 'Major Outage', color: '#C62828', icon: <XCircle size={14} /> },
+  { key: 'maintenance', label: 'Maintenance', color: '#2196F3', icon: <Clock size={14} /> },
 ];
 
 const SERVICE_ICONS = {
@@ -93,11 +93,11 @@ export default function StatusPage() {
   const deleteIncident = (id) => persist({ ...data, incidents: data.incidents.filter(i => i.id !== id) });
 
   const overallStatus = useMemo(() => {
-    if (data.services.some(s => s.status === 'major')) return { label: 'Major Outage', color: '#dc2626', icon: <XCircle size={20} /> };
-    if (data.services.some(s => s.status === 'partial')) return { label: 'Partial Outage', color: '#ef4444', icon: <AlertTriangle size={20} /> };
-    if (data.services.some(s => s.status === 'degraded')) return { label: 'Degraded Performance', color: '#f59e0b', icon: <AlertTriangle size={20} /> };
-    if (data.services.some(s => s.status === 'maintenance')) return { label: 'Under Maintenance', color: '#3b82f6', icon: <Clock size={20} /> };
-    return { label: 'All Systems Operational', color: '#10b981', icon: <CheckCircle2 size={20} /> };
+    if (data.services.some(s => s.status === 'major')) return { label: 'Major Outage', color: '#C62828', icon: <XCircle size={20} /> };
+    if (data.services.some(s => s.status === 'partial')) return { label: 'Partial Outage', color: '#C62828', icon: <AlertTriangle size={20} /> };
+    if (data.services.some(s => s.status === 'degraded')) return { label: 'Degraded Performance', color: '#1976D2', icon: <AlertTriangle size={20} /> };
+    if (data.services.some(s => s.status === 'maintenance')) return { label: 'Under Maintenance', color: '#2196F3', icon: <Clock size={20} /> };
+    return { label: 'All Systems Operational', color: '#1565C0', icon: <CheckCircle2 size={20} /> };
   }, [data.services]);
 
   const avgUptime = useMemo(() => {
@@ -146,7 +146,7 @@ export default function StatusPage() {
             <Plus size={12} /> Service
           </button>
           <button onClick={() => { setShowNewIncident(!showNewIncident); setShowNewService(false); }}
-            style={{ padding: '8px 14px', borderRadius: 10, border: 'none', background: '#ef4444', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4 }}>
+            style={{ padding: '8px 14px', borderRadius: 10, border: 'none', background: '#C62828', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4 }}>
             <AlertTriangle size={12} /> Report Issue
           </button>
         </div>
@@ -174,7 +174,7 @@ export default function StatusPage() {
         </div>
         <div style={{ display: 'flex', gap: 2 }}>
           {last30.map((d, i) => (
-            <div key={i} title={d.date} style={{ flex: 1, height: 20, borderRadius: 2, background: d.ok ? '#10b981' : '#ef4444', opacity: 0.8 }} />
+            <div key={i} title={d.date} style={{ flex: 1, height: 20, borderRadius: 2, background: d.ok ? '#1565C0' : '#C62828', opacity: 0.8 }} />
           ))}
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
@@ -203,8 +203,8 @@ export default function StatusPage() {
       )}
 
       {showNewIncident && (
-        <div style={{ ...cardBase, borderLeft: '4px solid #ef4444' }}>
-          <h3 style={{ fontSize: 14, fontWeight: 700, color: '#ef4444', margin: '0 0 10px' }}>Report Issue</h3>
+        <div style={{ ...cardBase, borderLeft: '4px solid #C62828' }}>
+          <h3 style={{ fontSize: 14, fontWeight: 700, color: '#C62828', margin: '0 0 10px' }}>Report Issue</h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
             <input value={incTitle} onChange={e => setIncTitle(e.target.value)} placeholder="Issue title..."
               style={{ gridColumn: '1 / -1', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 14, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
@@ -221,7 +221,7 @@ export default function StatusPage() {
             </select>
           </div>
           <button onClick={addIncident} disabled={!incTitle.trim()}
-            style={{ width: '100%', padding: '10px', borderRadius: 10, border: 'none', background: incTitle.trim() ? '#ef4444' : 'var(--bg3)', color: incTitle.trim() ? '#fff' : 'var(--text3)', cursor: incTitle.trim() ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>
+            style={{ width: '100%', padding: '10px', borderRadius: 10, border: 'none', background: incTitle.trim() ? '#C62828' : 'var(--bg3)', color: incTitle.trim() ? '#fff' : 'var(--text3)', cursor: incTitle.trim() ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, fontFamily: 'inherit' }}>
             Report Issue
           </button>
         </div>
@@ -244,7 +244,7 @@ export default function StatusPage() {
                 </select>
                 <button onClick={() => deleteService(svc.id)}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={11} />
                 </button>
@@ -262,11 +262,11 @@ export default function StatusPage() {
             {recentIncidents.map(inc => {
               const st = SERVICE_STATUSES.find(s => s.key === inc.severity) || SERVICE_STATUSES[1];
               return (
-                <div key={inc.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px', background: 'var(--bg3)', borderRadius: 8, borderLeft: `3px solid ${inc.status === 'resolved' ? '#10b981' : st.color}` }}>
+                <div key={inc.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px', background: 'var(--bg3)', borderRadius: 8, borderLeft: `3px solid ${inc.status === 'resolved' ? '#1565C0' : st.color}` }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{inc.title}</div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
-                      <span style={pillStyle(inc.status === 'resolved' ? '#10b981' : st.color)}>
+                      <span style={pillStyle(inc.status === 'resolved' ? '#1565C0' : st.color)}>
                         {inc.status === 'resolved' ? '✅ Resolved' : st.label}
                       </span>
                       {inc.service && <span style={{ fontSize: 9, color: 'var(--text3)' }}>{inc.service}</span>}
@@ -275,13 +275,13 @@ export default function StatusPage() {
                   </div>
                   {inc.status !== 'resolved' && (
                     <button onClick={() => resolveIncident(inc.id)}
-                      style={{ padding: '4px 10px', borderRadius: 6, border: 'none', background: '#10b981', color: '#fff', cursor: 'pointer', fontSize: 10, fontWeight: 700, fontFamily: 'inherit' }}>
+                      style={{ padding: '4px 10px', borderRadius: 6, border: 'none', background: '#1565C0', color: '#fff', cursor: 'pointer', fontSize: 10, fontWeight: 700, fontFamily: 'inherit' }}>
                       Resolve
                     </button>
                   )}
                   <button onClick={() => deleteIncident(inc.id)}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={11} />
                   </button>

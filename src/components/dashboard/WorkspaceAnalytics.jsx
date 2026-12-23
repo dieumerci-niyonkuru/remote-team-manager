@@ -41,7 +41,7 @@ export default function WorkspaceAnalytics({ tasks, projects, members }) {
           {velocity.map((v, i) => (
             <div key={i} className="flex-1 flex flex-col items-center gap-4 group">
               <div 
-                className="w-full rounded-xl transition-all duration-700 hover:brightness-125 relative group-hover:shadow-[0_0_20px_rgba(59,130,246,0.3)]"
+                className="w-full rounded-xl transition-all duration-700 hover:brightness-125 relative group-hover:shadow-[0_0_20px_rgba(33,150,243,0.3)]"
                 style={{ height: `${(v.value / maxVal) * 100}%`, background: 'linear-gradient(to top, var(--brand), var(--accent))' }}
               >
                 <div style={{ position: 'absolute', top: -40, left: '50%', transform: 'translateX(-50%)', background: 'var(--bg3)', color: 'var(--text)', padding: '4px 8px', borderRadius: 6, fontSize: 10, fontWeight: 700, opacity: 0, transition: 'opacity 0.15s', whiteSpace: 'nowrap' }}

@@ -7,9 +7,9 @@ import {
 const LS_KEY = 'rtm-servicedesk';
 const CATEGORIES = ['Hardware', 'Software', 'Network', 'Access & Permissions', 'Email', 'Security', 'Onboarding', 'General'];
 const PRIORITIES = ['Critical', 'High', 'Medium', 'Low'];
-const PRIORITY_COLORS = { Critical: '#ef4444', High: '#f59e0b', Medium: '#3b82f6', Low: '#6b7280' };
+const PRIORITY_COLORS = { Critical: '#C62828', High: '#1976D2', Medium: '#2196F3', Low: '#6b7280' };
 const STATUSES = ['Open', 'In Progress', 'Waiting on User', 'Escalated', 'Resolved', 'Closed'];
-const STATUS_COLORS = { Open: '#3b82f6', 'In Progress': '#f59e0b', 'Waiting on User': '#8b5cf6', Escalated: '#ef4444', Resolved: '#10b981', Closed: '#6b7280' };
+const STATUS_COLORS = { Open: '#2196F3', 'In Progress': '#1976D2', 'Waiting on User': '#0D47A1', Escalated: '#C62828', Resolved: '#1565C0', Closed: '#6b7280' };
 
 const load = () => {
   try {
@@ -126,10 +126,10 @@ export default function ServiceDesk() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
         {[
           { label: 'Total Tickets', value: stats.total, color: '#6b7280' },
-          { label: 'Open', value: stats.open, color: '#3b82f6' },
-          { label: 'Resolved', value: stats.resolved, color: '#10b981' },
-          { label: 'Critical Active', value: stats.critical, color: '#ef4444' },
-          { label: 'Avg Response', value: stats.avgResponseTime, color: '#f59e0b' },
+          { label: 'Open', value: stats.open, color: '#2196F3' },
+          { label: 'Resolved', value: stats.resolved, color: '#1565C0' },
+          { label: 'Critical Active', value: stats.critical, color: '#C62828' },
+          { label: 'Avg Response', value: stats.avgResponseTime, color: '#1976D2' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '12px 14px', textAlign: 'center' }}>
             <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.value}</div>
@@ -193,7 +193,7 @@ export default function ServiceDesk() {
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{ticket.subject}</span>
-                  {ticket.starred && <span style={{ color: '#f59e0b' }}>★</span>}
+                  {ticket.starred && <span style={{ color: '#1976D2' }}>★</span>}
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--text2)', marginTop: 2 }}>
                   {ticket.requester} · {ticket.category} · {ticket.updatedDate}
@@ -204,7 +204,7 @@ export default function ServiceDesk() {
               <select value={ticket.status} onChange={e => { e.stopPropagation(); updateStatus(ticket.id, e.target.value); }} onClick={e => e.stopPropagation()} style={{ ...inputStyle, width: 'auto', fontSize: 11, padding: '4px 6px' }}>
                 {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
               </select>
-              <Trash2 size={14} color="#ef4444" style={{ cursor: 'pointer', flexShrink: 0 }} onClick={e => { e.stopPropagation(); deleteTicket(ticket.id); }} />
+              <Trash2 size={14} color="#C62828" style={{ cursor: 'pointer', flexShrink: 0 }} onClick={e => { e.stopPropagation(); deleteTicket(ticket.id); }} />
             </div>
 
             {expanded === ticket.id && (

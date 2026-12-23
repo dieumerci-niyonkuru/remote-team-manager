@@ -6,12 +6,12 @@ const getKudos = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) ||
 const saveKudos = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d.slice(-100))); } catch {} };
 
 const BADGES = [
-  { emoji: '⭐', label: 'Star Player', color: '#f59e0b' },
-  { emoji: '🔥', label: 'On Fire', color: '#ef4444' },
-  { emoji: '🧠', label: 'Big Brain', color: '#8b5cf6' },
-  { emoji: '🤝', label: 'Team Spirit', color: '#10b981' },
+  { emoji: '⭐', label: 'Star Player', color: '#1976D2' },
+  { emoji: '🔥', label: 'On Fire', color: '#C62828' },
+  { emoji: '🧠', label: 'Big Brain', color: '#0D47A1' },
+  { emoji: '🤝', label: 'Team Spirit', color: '#1565C0' },
   { emoji: '🚀', label: 'Ship It', color: '#1976D2' },
-  { emoji: '💪', label: 'Power Move', color: '#f97316' },
+  { emoji: '💪', label: 'Power Move', color: '#1976D2' },
 ];
 
 export default function KudosWall({ userName, teamMembers = [] }) {
@@ -52,12 +52,12 @@ export default function KudosWall({ userName, teamMembers = [] }) {
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Award size={16} style={{ color: '#f59e0b' }} />
+          <Award size={16} style={{ color: '#1976D2' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Kudos Wall</span>
           <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', background: 'var(--bg3)', padding: '2px 7px', borderRadius: 6 }}>{kudos.length}</span>
         </div>
         <button onClick={() => setShowForm(!showForm)}
-          style={{ background: showForm ? 'var(--bg3)' : '#f59e0b', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 700, color: showForm ? 'var(--text3)' : '#fff', padding: '5px 12px', borderRadius: 6, fontFamily: 'inherit' }}>
+          style={{ background: showForm ? 'var(--bg3)' : '#1976D2', border: 'none', cursor: 'pointer', fontSize: 10, fontWeight: 700, color: showForm ? 'var(--text3)' : '#fff', padding: '5px 12px', borderRadius: 6, fontFamily: 'inherit' }}>
           {showForm ? 'Cancel' : '+ Give Kudos'}
         </button>
       </div>
@@ -87,7 +87,7 @@ export default function KudosWall({ userName, teamMembers = [] }) {
             <button onClick={handleSend} disabled={!recipient.trim() || !message.trim() || !selectedBadge}
               style={{
                 padding: '8px 14px', borderRadius: 8, border: 'none', cursor: (recipient.trim() && message.trim() && selectedBadge) ? 'pointer' : 'default',
-                background: (recipient.trim() && message.trim() && selectedBadge) ? '#f59e0b' : 'var(--bg)',
+                background: (recipient.trim() && message.trim() && selectedBadge) ? '#1976D2' : 'var(--bg)',
                 color: (recipient.trim() && message.trim() && selectedBadge) ? '#fff' : 'var(--text3)',
                 display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, fontFamily: 'inherit',
               }}>
@@ -123,11 +123,11 @@ export default function KudosWall({ userName, teamMembers = [] }) {
               <span style={{ fontSize: 20 }}>{k.badge?.emoji || '⭐'}</span>
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 12, margin: '0 0 2px', color: 'var(--text2)' }}>
-                  <strong style={{ color: 'var(--text)' }}>{k.from}</strong> → <strong style={{ color: k.badge?.color || '#f59e0b' }}>{k.to}</strong>
+                  <strong style={{ color: 'var(--text)' }}>{k.from}</strong> → <strong style={{ color: k.badge?.color || '#1976D2' }}>{k.to}</strong>
                 </p>
                 <p style={{ fontSize: 11, color: 'var(--text3)', margin: '0 0 2px', lineHeight: 1.4 }}>"{k.message}"</p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 9, color: 'var(--text3)' }}>
-                  <span style={{ padding: '1px 6px', background: `${k.badge?.color || '#f59e0b'}12`, borderRadius: 4, color: k.badge?.color || '#f59e0b', fontWeight: 600 }}>
+                  <span style={{ padding: '1px 6px', background: `${k.badge?.color || '#1976D2'}12`, borderRadius: 4, color: k.badge?.color || '#1976D2', fontWeight: 600 }}>
                     {k.badge?.label}
                   </span>
                   <span>{k.date} {k.time}</span>

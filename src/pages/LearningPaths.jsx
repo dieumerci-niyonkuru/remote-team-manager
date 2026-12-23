@@ -24,21 +24,21 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'engineering', label: 'Engineering', color: '#3b82f6', emoji: '💻' },
-  { key: 'design', label: 'Design', color: '#8b5cf6', emoji: '🎨' },
-  { key: 'product', label: 'Product', color: '#10b981', emoji: '📦' },
-  { key: 'leadership', label: 'Leadership', color: '#f59e0b', emoji: '👑' },
+  { key: 'engineering', label: 'Engineering', color: '#2196F3', emoji: '💻' },
+  { key: 'design', label: 'Design', color: '#0D47A1', emoji: '🎨' },
+  { key: 'product', label: 'Product', color: '#1565C0', emoji: '📦' },
+  { key: 'leadership', label: 'Leadership', color: '#1976D2', emoji: '👑' },
   { key: 'data', label: 'Data & Analytics', color: '#2196F3', emoji: '📊' },
-  { key: 'security', label: 'Security', color: '#ef4444', emoji: '🔒' },
-  { key: 'soft_skills', label: 'Soft Skills', color: '#ec4899', emoji: '🗣️' },
+  { key: 'security', label: 'Security', color: '#C62828', emoji: '🔒' },
+  { key: 'soft_skills', label: 'Soft Skills', color: '#2196F3', emoji: '🗣️' },
   { key: 'other', label: 'Other', color: '#6b7280', emoji: '📚' },
 ];
 
 const LEVELS = [
-  { key: 'beginner', label: 'Beginner', color: '#10b981' },
-  { key: 'intermediate', label: 'Intermediate', color: '#3b82f6' },
-  { key: 'advanced', label: 'Advanced', color: '#8b5cf6' },
-  { key: 'expert', label: 'Expert', color: '#ef4444' },
+  { key: 'beginner', label: 'Beginner', color: '#1565C0' },
+  { key: 'intermediate', label: 'Intermediate', color: '#2196F3' },
+  { key: 'advanced', label: 'Advanced', color: '#0D47A1' },
+  { key: 'expert', label: 'Expert', color: '#C62828' },
 ];
 
 const TEMPLATES = [
@@ -168,10 +168,10 @@ export default function LearningPaths() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Paths Completed', value: `${completedPaths}/${totalPaths}`, icon: <Award size={14} />, color: '#10b981' },
-          { label: 'Items Done', value: `${completedItems}/${totalItems}`, icon: <Check size={14} />, color: '#3b82f6' },
-          { label: 'Hours Invested', value: `${completedHours}h`, icon: <Clock size={14} />, color: '#8b5cf6' },
-          { label: 'Completion', value: totalItems > 0 ? `${Math.round((completedItems / totalItems) * 100)}%` : '0%', icon: <TrendingUp size={14} />, color: '#f59e0b' },
+          { label: 'Paths Completed', value: `${completedPaths}/${totalPaths}`, icon: <Award size={14} />, color: '#1565C0' },
+          { label: 'Items Done', value: `${completedItems}/${totalItems}`, icon: <Check size={14} />, color: '#2196F3' },
+          { label: 'Hours Invested', value: `${completedHours}h`, icon: <Clock size={14} />, color: '#0D47A1' },
+          { label: 'Completion', value: totalItems > 0 ? `${Math.round((completedItems / totalItems) * 100)}%` : '0%', icon: <TrendingUp size={14} />, color: '#1976D2' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
@@ -294,20 +294,20 @@ export default function LearningPaths() {
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: prog.pct === 100 ? '#10b981' : 'var(--brand)' }}>{prog.pct}%</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: prog.pct === 100 ? '#1565C0' : 'var(--brand)' }}>{prog.pct}%</div>
                   <div style={{ fontSize: 9, color: 'var(--text3)' }}>{prog.done}/{prog.total}</div>
                 </div>
-                {prog.pct === 100 && <Award size={16} style={{ color: '#f59e0b' }} />}
+                {prog.pct === 100 && <Award size={16} style={{ color: '#1976D2' }} />}
                 <button onClick={e => { e.stopPropagation(); deletePath(path.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={12} />
                 </button>
                 {isExpanded ? <ChevronUp size={14} style={{ color: 'var(--text3)' }} /> : <ChevronDown size={14} style={{ color: 'var(--text3)' }} />}
               </div>
               <div style={{ height: 4, background: 'var(--bg3)', borderRadius: 2, overflow: 'hidden', marginTop: 8 }}>
-                <div style={{ height: '100%', width: `${prog.pct}%`, background: prog.pct === 100 ? '#10b981' : cat.color, borderRadius: 2, transition: 'width 0.3s' }} />
+                <div style={{ height: '100%', width: `${prog.pct}%`, background: prog.pct === 100 ? '#1565C0' : cat.color, borderRadius: 2, transition: 'width 0.3s' }} />
               </div>
 
               {isExpanded && (
@@ -318,7 +318,7 @@ export default function LearningPaths() {
                     return (
                       <div key={it.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', background: done ? 'var(--bg3)' : 'var(--bg)', borderRadius: 6, marginBottom: 3, opacity: done ? 0.7 : 1 }}>
                         <button onClick={() => toggleComplete(path.id, it.id)}
-                          style={{ width: 20, height: 20, borderRadius: 6, border: done ? '2px solid #10b981' : '2px solid var(--border)', background: done ? '#10b981' : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }}>
+                          style={{ width: 20, height: 20, borderRadius: 6, border: done ? '2px solid #1565C0' : '2px solid var(--border)', background: done ? '#1565C0' : 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0 }}>
                           {done && <Check size={12} style={{ color: '#fff' }} />}
                         </button>
                         <span style={{ fontSize: 11, color: 'var(--text3)', minWidth: 16 }}>{i + 1}.</span>

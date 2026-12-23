@@ -152,7 +152,7 @@ export default function Onboarding() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'var(--bg)' }}>
       <div style={{ maxWidth: 480, width: '100%', textAlign: 'center' }}>
-        <div style={{ width: 72, height: 72, borderRadius: 18, background: 'var(--brand-bg, rgba(99,102,241,0.1))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+        <div style={{ width: 72, height: 72, borderRadius: 18, background: 'var(--brand-bg, rgba(25,118,210,0.1))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
           <Sparkles size={32} style={{ color: 'var(--brand)' }} />
         </div>
         <h1 style={{ fontSize: 26, fontWeight: 900, color: 'var(--text)', margin: '0 0 8px', letterSpacing: '-0.02em' }}>
@@ -205,7 +205,7 @@ export default function Onboarding() {
         {wizardStep === 0 && (
           <div>
             <div className="text-center mb-6">
-              <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--brand-bg, rgba(99,102,241,0.1))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+              <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--brand-bg, rgba(25,118,210,0.1))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
                 <Briefcase size={22} style={{ color: 'var(--brand)' }} />
               </div>
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: '0 0 6px' }}>Create your workspace</h2>
@@ -240,7 +240,7 @@ export default function Onboarding() {
         {wizardStep === 1 && (
           <div>
             <div className="text-center mb-6">
-              <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--accent-subtle, rgba(139,92,246,0.1))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+              <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--accent-subtle, rgba(13,71,161,0.1))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
                 <Mail size={22} style={{ color: 'var(--accent, #2196F3)' }} />
               </div>
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text)', margin: '0 0 6px' }}>Invite your team</h2>
@@ -274,14 +274,14 @@ export default function Onboarding() {
                     style={{
                       padding: '6px 10px',
                       borderRadius: 8,
-                      background: r.success ? 'var(--success-subtle, rgba(16,185,129,0.08))' : 'var(--error-subtle, rgba(239,68,68,0.08))',
+                      background: r.success ? 'var(--success-subtle, rgba(21,101,192,0.08))' : 'var(--error-subtle, rgba(198,40,40,0.08))',
                       fontSize: 12,
                     }}
                   >
                     {r.success ? (
-                      <CheckCircle2 size={14} style={{ color: 'var(--success, #10b981)', flexShrink: 0 }} />
+                      <CheckCircle2 size={14} style={{ color: 'var(--success, #1565C0)', flexShrink: 0 }} />
                     ) : (
-                      <XIcon size={14} style={{ color: 'var(--error, #ef4444)', flexShrink: 0 }} />
+                      <XIcon size={14} style={{ color: 'var(--error, #C62828)', flexShrink: 0 }} />
                     )}
                     <span style={{ color: 'var(--text)', fontWeight: 600, wordBreak: 'break-all' }}>{r.email}</span>
                     <span style={{ color: 'var(--text3)', marginLeft: 'auto', flexShrink: 0 }}>{r.message}</span>
@@ -295,8 +295,8 @@ export default function Onboarding() {
         {/* Step 3: Complete */}
         {wizardStep === 2 && (
           <div className="text-center">
-            <div style={{ width: 72, height: 72, borderRadius: 18, background: 'var(--success-subtle, rgba(16,185,129,0.1))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', animation: 'pulse 2s ease-in-out infinite' }}>
-              <PartyPopper size={32} style={{ color: 'var(--success, #10b981)' }} />
+            <div style={{ width: 72, height: 72, borderRadius: 18, background: 'var(--success-subtle, rgba(21,101,192,0.1))', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', animation: 'pulse 2s ease-in-out infinite' }}>
+              <PartyPopper size={32} style={{ color: 'var(--success, #1565C0)' }} />
             </div>
             <h2 style={{ fontSize: 20, fontWeight: 900, color: 'var(--text)', margin: '0 0 8px' }}>You're all set!</h2>
             <p style={{ fontSize: 14, color: 'var(--text3)', marginBottom: 8, lineHeight: 1.6 }}>

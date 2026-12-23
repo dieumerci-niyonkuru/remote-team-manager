@@ -22,10 +22,10 @@ const saveData = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d));
 
 const STATUSES = [
   { key: 'planned', label: 'Planned', color: '#6b7280', emoji: '📋' },
-  { key: 'in_progress', label: 'In Progress', color: '#3b82f6', emoji: '🔵' },
-  { key: 'review', label: 'In Review', color: '#f59e0b', emoji: '🟡' },
-  { key: 'done', label: 'Done', color: '#10b981', emoji: '✅' },
-  { key: 'cancelled', label: 'Cancelled', color: '#ef4444', emoji: '❌' },
+  { key: 'in_progress', label: 'In Progress', color: '#2196F3', emoji: '🔵' },
+  { key: 'review', label: 'In Review', color: '#1976D2', emoji: '🟡' },
+  { key: 'done', label: 'Done', color: '#1565C0', emoji: '✅' },
+  { key: 'cancelled', label: 'Cancelled', color: '#C62828', emoji: '❌' },
 ];
 
 const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
@@ -97,7 +97,7 @@ export default function Roadmap() {
     return map;
   }, [filtered]);
 
-  const priorityColors = { critical: '#ef4444', high: '#f59e0b', medium: '#3b82f6', low: '#6b7280' };
+  const priorityColors = { critical: '#C62828', high: '#1976D2', medium: '#2196F3', low: '#6b7280' };
 
   if (loading) return <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><LoadingSpinner size={28} /></div>;
 
@@ -216,7 +216,7 @@ export default function Roadmap() {
                           <span style={{ fontSize: 11 }}>{st.emoji}</span>
                           <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.title}</span>
                           <button onClick={() => deleteItem(item.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                            onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                            onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                             onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                             <Trash2 size={9} />
                           </button>
@@ -260,7 +260,7 @@ export default function Roadmap() {
                         <span style={{ fontSize: 9, color: 'var(--text3)' }}>{item.quarter}</span>
                         <span style={{ flex: 1 }} />
                         <button onClick={() => deleteItem(item.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                          onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                          onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                           onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                           <Trash2 size={9} />
                         </button>
@@ -290,9 +290,9 @@ export default function Roadmap() {
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name || p.title}</span>
                   <div style={{ width: 120, height: 6, background: 'var(--bg3)', borderRadius: 3, overflow: 'hidden', flexShrink: 0 }}>
-                    <div style={{ height: '100%', width: `${progress}%`, background: progress >= 70 ? '#10b981' : progress >= 40 ? '#f59e0b' : 'var(--brand)', borderRadius: 3, transition: 'width 0.3s' }} />
+                    <div style={{ height: '100%', width: `${progress}%`, background: progress >= 70 ? '#1565C0' : progress >= 40 ? '#1976D2' : 'var(--brand)', borderRadius: 3, transition: 'width 0.3s' }} />
                   </div>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: progress >= 70 ? '#10b981' : 'var(--text3)', width: 36, textAlign: 'right' }}>{progress}%</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: progress >= 70 ? '#1565C0' : 'var(--text3)', width: 36, textAlign: 'right' }}>{progress}%</span>
                   <span style={{ fontSize: 10, color: 'var(--text3)' }}>{done}/{pt.length}</span>
                 </div>
               );

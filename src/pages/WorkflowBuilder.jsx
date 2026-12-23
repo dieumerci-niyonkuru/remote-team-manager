@@ -7,26 +7,26 @@ import {
 
 const LS_KEY = 'rtm-workflows';
 const TRIGGERS = [
-  { type: 'task_created', label: 'Task Created', icon: CheckSquare, color: '#3b82f6' },
-  { type: 'task_completed', label: 'Task Completed', icon: CheckSquare, color: '#10b981' },
-  { type: 'task_overdue', label: 'Task Overdue', icon: AlertTriangle, color: '#ef4444' },
-  { type: 'member_joined', label: 'Member Joined', icon: Users, color: '#8b5cf6' },
-  { type: 'pr_opened', label: 'PR Opened', icon: GitBranch, color: '#f59e0b' },
+  { type: 'task_created', label: 'Task Created', icon: CheckSquare, color: '#2196F3' },
+  { type: 'task_completed', label: 'Task Completed', icon: CheckSquare, color: '#1565C0' },
+  { type: 'task_overdue', label: 'Task Overdue', icon: AlertTriangle, color: '#C62828' },
+  { type: 'member_joined', label: 'Member Joined', icon: Users, color: '#0D47A1' },
+  { type: 'pr_opened', label: 'PR Opened', icon: GitBranch, color: '#1976D2' },
   { type: 'schedule', label: 'On Schedule', icon: Clock, color: '#2196F3' },
   { type: 'webhook', label: 'Webhook Received', icon: Globe, color: '#6b7280' },
-  { type: 'form_submitted', label: 'Form Submitted', icon: FileText, color: '#ec4899' },
+  { type: 'form_submitted', label: 'Form Submitted', icon: FileText, color: '#2196F3' },
 ];
 const ACTIONS = [
-  { type: 'send_email', label: 'Send Email', icon: Mail, color: '#3b82f6' },
-  { type: 'send_notification', label: 'Send Notification', icon: Bell, color: '#f59e0b' },
-  { type: 'send_message', label: 'Send Chat Message', icon: MessageSquare, color: '#8b5cf6' },
-  { type: 'create_task', label: 'Create Task', icon: CheckSquare, color: '#10b981' },
+  { type: 'send_email', label: 'Send Email', icon: Mail, color: '#2196F3' },
+  { type: 'send_notification', label: 'Send Notification', icon: Bell, color: '#1976D2' },
+  { type: 'send_message', label: 'Send Chat Message', icon: MessageSquare, color: '#0D47A1' },
+  { type: 'create_task', label: 'Create Task', icon: CheckSquare, color: '#1565C0' },
   { type: 'assign_member', label: 'Assign Member', icon: Users, color: '#2196F3' },
   { type: 'update_status', label: 'Update Status', icon: Database, color: '#6b7280' },
-  { type: 'wait', label: 'Wait / Delay', icon: Clock, color: '#f97316' },
-  { type: 'condition', label: 'If/Else Condition', icon: GitBranch, color: '#ec4899' },
-  { type: 'webhook_call', label: 'Call Webhook', icon: Globe, color: '#14b8a6' },
-  { type: 'log_entry', label: 'Log Entry', icon: FileText, color: '#a855f7' },
+  { type: 'wait', label: 'Wait / Delay', icon: Clock, color: '#1976D2' },
+  { type: 'condition', label: 'If/Else Condition', icon: GitBranch, color: '#2196F3' },
+  { type: 'webhook_call', label: 'Call Webhook', icon: Globe, color: '#2196F3' },
+  { type: 'log_entry', label: 'Log Entry', icon: FileText, color: '#0D47A1' },
 ];
 const CATEGORIES = ['Project Management', 'Communication', 'HR & People', 'DevOps', 'Sales', 'Support', 'Custom'];
 
@@ -187,9 +187,9 @@ export default function WorkflowBuilder() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
         {[
           { label: 'Total Workflows', value: stats.total, color: '#6b7280' },
-          { label: 'Active', value: stats.active, color: '#10b981' },
-          { label: 'Total Runs', value: stats.totalRuns.toLocaleString(), color: '#3b82f6' },
-          { label: 'Total Steps', value: stats.totalSteps, color: '#8b5cf6' },
+          { label: 'Active', value: stats.active, color: '#1565C0' },
+          { label: 'Total Runs', value: stats.totalRuns.toLocaleString(), color: '#2196F3' },
+          { label: 'Total Steps', value: stats.totalSteps, color: '#0D47A1' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '12px 14px', textAlign: 'center' }}>
             <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.value}</div>
@@ -240,7 +240,7 @@ export default function WorkflowBuilder() {
 
       {/* Editor */}
       {editing && editingWf && (
-        <div style={{ ...cardBase, border: '2px solid #8b5cf6' }}>
+        <div style={{ ...cardBase, border: '2px solid #0D47A1' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <div>
               <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text)' }}>{editingWf.name}</div>
@@ -286,7 +286,7 @@ export default function WorkflowBuilder() {
                       </div>
                     )}
                   </div>
-                  <Trash2 size={14} color="#ef4444" style={{ cursor: 'pointer' }} onClick={() => removeStep(editing, step.id)} />
+                  <Trash2 size={14} color="#C62828" style={{ cursor: 'pointer' }} onClick={() => removeStep(editing, step.id)} />
                 </div>
               </div>
             );
@@ -318,15 +318,15 @@ export default function WorkflowBuilder() {
             return (
               <div key={wf.id} style={{ ...cardBase, opacity: wf.active ? 1 : 0.7 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Star size={14} fill={wf.starred ? '#f59e0b' : 'none'} color={wf.starred ? '#f59e0b' : 'var(--text3)'} style={{ cursor: 'pointer', flexShrink: 0 }} onClick={() => toggleStar(wf.id)} />
+                  <Star size={14} fill={wf.starred ? '#1976D2' : 'none'} color={wf.starred ? '#1976D2' : 'var(--text3)'} style={{ cursor: 'pointer', flexShrink: 0 }} onClick={() => toggleStar(wf.id)} />
                   <div style={{ width: 28, height: 28, borderRadius: 7, background: `${trigInfo.color}20`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <trigInfo.icon size={14} color={trigInfo.color} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{wf.name}</span>
-                      <span style={pillStyle(wf.active ? '#10b981' : '#6b7280')}>{wf.active ? 'Active' : 'Paused'}</span>
-                      <span style={pillStyle('#8b5cf6')}>{wf.category}</span>
+                      <span style={pillStyle(wf.active ? '#1565C0' : '#6b7280')}>{wf.active ? 'Active' : 'Paused'}</span>
+                      <span style={pillStyle('#0D47A1')}>{wf.category}</span>
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--text2)', marginTop: 2 }}>{wf.description}</div>
                     <div style={{ display: 'flex', gap: 8, marginTop: 4, fontSize: 10, color: 'var(--text3)' }}>
@@ -355,14 +355,14 @@ export default function WorkflowBuilder() {
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                    <button onClick={() => toggleActive(wf.id)} style={{ background: 'none', border: `1px solid ${wf.active ? '#ef4444' : '#10b981'}`, borderRadius: 6, padding: '4px 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: wf.active ? '#ef4444' : '#10b981', fontWeight: 600, fontFamily: 'inherit' }}>
+                    <button onClick={() => toggleActive(wf.id)} style={{ background: 'none', border: `1px solid ${wf.active ? '#C62828' : '#1565C0'}`, borderRadius: 6, padding: '4px 8px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: wf.active ? '#C62828' : '#1565C0', fontWeight: 600, fontFamily: 'inherit' }}>
                       {wf.active ? <><Pause size={11} /> Pause</> : <><Play size={11} /> Activate</>}
                     </button>
                     <button onClick={() => setEditing(wf.id)} style={{ background: 'none', border: '1px solid var(--brand)', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', fontSize: 11, color: 'var(--brand)', fontWeight: 600, fontFamily: 'inherit' }}>Edit</button>
                     <button onClick={() => duplicateWorkflow(wf.id)} style={{ background: 'none', border: '1px solid var(--border)', borderRadius: 6, padding: '4px 8px', cursor: 'pointer', fontSize: 11, color: 'var(--text3)', fontFamily: 'inherit' }}>
                       <Copy size={11} />
                     </button>
-                    <Trash2 size={14} color="#ef4444" style={{ cursor: 'pointer' }} onClick={() => deleteWorkflow(wf.id)} />
+                    <Trash2 size={14} color="#C62828" style={{ cursor: 'pointer' }} onClick={() => deleteWorkflow(wf.id)} />
                   </div>
                 </div>
               </div>

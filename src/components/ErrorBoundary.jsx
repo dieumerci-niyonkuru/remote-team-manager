@@ -87,9 +87,9 @@ export default class ErrorBoundary extends Component {
             <details style={{ marginTop: 8, maxWidth: 600, width: '100%' }}>
               <summary style={{ fontSize: 12, color: '#94a3b8', cursor: 'pointer' }}>Technical details</summary>
               <pre style={{
-                marginTop: 8, padding: 14, background: 'rgba(239,68,68,0.06)',
-                border: '1px solid rgba(239,68,68,0.15)', borderRadius: 10,
-                fontSize: 11, color: '#dc2626', textAlign: 'left', overflow: 'auto', whiteSpace: 'pre-wrap',
+                marginTop: 8, padding: 14, background: 'rgba(198,40,40,0.06)',
+                border: '1px solid rgba(198,40,40,0.15)', borderRadius: 10,
+                fontSize: 11, color: '#C62828', textAlign: 'left', overflow: 'auto', whiteSpace: 'pre-wrap',
               }}>
                 {this.state.error.toString()}
               </pre>

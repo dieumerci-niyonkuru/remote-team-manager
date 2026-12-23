@@ -6,7 +6,7 @@ import {
 
 const LS_KEY = 'rtm-proposals';
 const STATUSES = ['Draft','In Review','Sent','Accepted','Rejected','Expired'];
-const STATUS_COLORS = { Draft:'#6b7280', 'In Review':'#f59e0b', Sent:'#3b82f6', Accepted:'#10b981', Rejected:'#ef4444', Expired:'#8b5cf6' };
+const STATUS_COLORS = { Draft:'#6b7280', 'In Review':'#1976D2', Sent:'#2196F3', Accepted:'#1565C0', Rejected:'#C62828', Expired:'#0D47A1' };
 const CURRENCIES = { USD:'$', EUR:'€', GBP:'£' };
 
 const load = () => {
@@ -112,7 +112,7 @@ export default function ProposalBuilder() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FileEdit size={22} style={{ color: '#8b5cf6' }} /> Proposal Builder
+            <FileEdit size={22} style={{ color: '#0D47A1' }} /> Proposal Builder
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>{data.proposals.length} proposals &middot; ${stats.totalValue.toLocaleString()} total value</p>
         </div>
@@ -125,10 +125,10 @@ export default function ProposalBuilder() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Pipeline Value', value: `$${stats.totalValue.toLocaleString()}`, color: '#3b82f6', icon: <DollarSign size={14} /> },
-          { label: 'Total', value: stats.total, color: '#8b5cf6', icon: <FileEdit size={14} /> },
-          { label: 'Pending', value: stats.pending, color: '#f59e0b', icon: <Clock size={14} /> },
-          { label: 'Won', value: stats.accepted, color: '#10b981', icon: <CheckCircle size={14} /> },
+          { label: 'Pipeline Value', value: `$${stats.totalValue.toLocaleString()}`, color: '#2196F3', icon: <DollarSign size={14} /> },
+          { label: 'Total', value: stats.total, color: '#0D47A1', icon: <FileEdit size={14} /> },
+          { label: 'Pending', value: stats.pending, color: '#1976D2', icon: <Clock size={14} /> },
+          { label: 'Won', value: stats.accepted, color: '#1565C0', icon: <CheckCircle size={14} /> },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '10px 14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
@@ -183,7 +183,7 @@ export default function ProposalBuilder() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>{p.title}</span>
-                    {p.starred && <Star size={10} fill="#f59e0b" stroke="#f59e0b" />}
+                    {p.starred && <Star size={10} fill="#1976D2" stroke="#1976D2" />}
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 2 }}>{p.client} &middot; {p.createdAt}</div>
                   <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
@@ -197,11 +197,11 @@ export default function ProposalBuilder() {
                   {p.validUntil && <div style={{ fontSize: 10, color: 'var(--text3)' }}>Valid until {p.validUntil}</div>}
                 </div>
                 <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                  <button onClick={e => { e.stopPropagation(); toggleStar(p.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: p.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                    {p.starred ? <Star size={12} fill="#f59e0b" /> : <StarOff size={12} />}
+                  <button onClick={e => { e.stopPropagation(); toggleStar(p.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: p.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                    {p.starred ? <Star size={12} fill="#1976D2" /> : <StarOff size={12} />}
                   </button>
                   <button onClick={e => { e.stopPropagation(); deleteProposal(p.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}><Trash2 size={12} /></button>
                 </div>
               </div>
@@ -250,8 +250,8 @@ export default function ProposalBuilder() {
                     <Plus size={10} /> Add line item
                   </button>
 
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '10px 12px', background: '#10b98110', borderRadius: 8 }}>
-                    <span style={{ fontSize: 14, fontWeight: 800, color: '#10b981' }}>Total: {cs}{total.toLocaleString()}</span>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '10px 12px', background: '#1565C010', borderRadius: 8 }}>
+                    <span style={{ fontSize: 14, fontWeight: 800, color: '#1565C0' }}>Total: {cs}{total.toLocaleString()}</span>
                   </div>
                 </div>
               )}

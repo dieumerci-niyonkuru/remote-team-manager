@@ -7,9 +7,9 @@ import {
 const LS_KEY = 'rtm-sla';
 const SLA_TYPES = ['Uptime','Response Time','Resolution Time','Throughput','Error Rate','Availability'];
 const STATUSES = ['Healthy','Warning','Breached','Paused'];
-const STATUS_COLORS = { Healthy:'#10b981', Warning:'#f59e0b', Breached:'#ef4444', Paused:'#6b7280' };
+const STATUS_COLORS = { Healthy:'#1565C0', Warning:'#1976D2', Breached:'#C62828', Paused:'#6b7280' };
 const PRIORITIES = ['Critical','High','Medium','Low'];
-const PRIORITY_COLORS = { Critical:'#ef4444', High:'#f59e0b', Medium:'#3b82f6', Low:'#6b7280' };
+const PRIORITY_COLORS = { Critical:'#C62828', High:'#1976D2', Medium:'#2196F3', Low:'#6b7280' };
 
 const load = () => {
   try {
@@ -110,10 +110,10 @@ export default function SLAMonitor() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Compliance', value: `${stats.compliance}%`, color: stats.compliance >= 95 ? '#10b981' : stats.compliance >= 80 ? '#f59e0b' : '#ef4444', icon: <ShieldCheck size={14} /> },
-          { label: 'SLAs Met', value: `${stats.met}/${stats.active}`, color: '#10b981', icon: <CheckCircle size={14} /> },
-          { label: 'Warnings', value: stats.warnings, color: '#f59e0b', icon: <AlertTriangle size={14} /> },
-          { label: 'Breached', value: stats.breached, color: '#ef4444', icon: <TrendingDown size={14} /> },
+          { label: 'Compliance', value: `${stats.compliance}%`, color: stats.compliance >= 95 ? '#1565C0' : stats.compliance >= 80 ? '#1976D2' : '#C62828', icon: <ShieldCheck size={14} /> },
+          { label: 'SLAs Met', value: `${stats.met}/${stats.active}`, color: '#1565C0', icon: <CheckCircle size={14} /> },
+          { label: 'Warnings', value: stats.warnings, color: '#1976D2', icon: <AlertTriangle size={14} /> },
+          { label: 'Breached', value: stats.breached, color: '#C62828', icon: <TrendingDown size={14} /> },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, padding: '10px 14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
@@ -187,7 +187,7 @@ export default function SLAMonitor() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{sla.name}</span>
-                        {sla.starred && <Star size={10} fill="#f59e0b" stroke="#f59e0b" />}
+                        {sla.starred && <Star size={10} fill="#1976D2" stroke="#1976D2" />}
                       </div>
                       <div style={{ display: 'flex', gap: 4, marginTop: 4, flexWrap: 'wrap' }}>
                         <span style={pillStyle(sc)}>{sla.status}</span>
@@ -198,25 +198,25 @@ export default function SLAMonitor() {
                     </div>
                     <div style={{ textAlign: 'right', flexShrink: 0, minWidth: 120 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4, justifyContent: 'flex-end' }}>
-                        <span style={{ fontSize: 20, fontWeight: 800, color: met ? '#10b981' : '#ef4444' }}>{sla.current}</span>
+                        <span style={{ fontSize: 20, fontWeight: 800, color: met ? '#1565C0' : '#C62828' }}>{sla.current}</span>
                         <span style={{ fontSize: 11, color: 'var(--text3)' }}>{sla.unit}</span>
-                        {trend !== 0 && (trend > 0 ? <TrendingUp size={12} style={{ color: '#10b981' }} /> : <TrendingDown size={12} style={{ color: '#ef4444' }} />)}
+                        {trend !== 0 && (trend > 0 ? <TrendingUp size={12} style={{ color: '#1565C0' }} /> : <TrendingDown size={12} style={{ color: '#C62828' }} />)}
                       </div>
                       <div style={{ fontSize: 10, color: 'var(--text3)' }}>target: {sla.target}{sla.unit}</div>
                     </div>
                     <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-                      <button onClick={e => { e.stopPropagation(); toggleStar(sla.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: sla.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                        {sla.starred ? <Star size={12} fill="#f59e0b" /> : <StarOff size={12} />}
+                      <button onClick={e => { e.stopPropagation(); toggleStar(sla.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: sla.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                        {sla.starred ? <Star size={12} fill="#1976D2" /> : <StarOff size={12} />}
                       </button>
                       <button onClick={e => { e.stopPropagation(); deleteSLA(sla.id); }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                        onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                        onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                         onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}><Trash2 size={12} /></button>
                     </div>
                   </div>
 
                   {/* Compliance bar */}
                   <div style={{ marginTop: 8, height: 4, background: 'var(--bg3)', borderRadius: 4, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${compliance}%`, background: met ? '#10b981' : '#ef4444', borderRadius: 4, transition: 'width 0.3s' }} />
+                    <div style={{ height: '100%', width: `${compliance}%`, background: met ? '#1565C0' : '#C62828', borderRadius: 4, transition: 'width 0.3s' }} />
                   </div>
 
                   {isExp && (
@@ -237,7 +237,7 @@ export default function SLAMonitor() {
                               const h = max > 0 ? (v / max) * 100 : 50;
                               const metThis = sla.type === 'Error Rate' ? v <= sla.target : (sla.type === 'Response Time' || sla.type === 'Resolution Time' || sla.type === 'Throughput') ? v <= sla.target : v >= sla.target;
                               return (
-                                <div key={i} title={`${v}${sla.unit}`} style={{ flex: 1, height: `${h}%`, minHeight: 4, background: metThis ? '#10b981' : '#ef4444', borderRadius: 2, transition: 'height 0.3s' }} />
+                                <div key={i} title={`${v}${sla.unit}`} style={{ flex: 1, height: `${h}%`, minHeight: 4, background: metThis ? '#1565C0' : '#C62828', borderRadius: 2, transition: 'height 0.3s' }} />
                               );
                             })}
                           </div>
@@ -257,12 +257,12 @@ export default function SLAMonitor() {
           {data.incidents.map(inc => {
             const sla = data.slas.find(s => s.id === inc.slaId);
             return (
-              <div key={inc.id} style={{ ...cardBase, borderLeft: '4px solid #ef4444' }}>
+              <div key={inc.id} style={{ ...cardBase, borderLeft: '4px solid #C62828' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{sla?.name || 'Unknown SLA'}</div>
                     <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
-                      <span style={pillStyle('#ef4444')}>Breach</span>
+                      <span style={pillStyle('#C62828')}>Breach</span>
                       <span style={pillStyle('#6b7280')}>{inc.duration}</span>
                     </div>
                     <p style={{ fontSize: 12, color: 'var(--text2)', margin: '6px 0 0', lineHeight: 1.5 }}>{inc.note}</p>

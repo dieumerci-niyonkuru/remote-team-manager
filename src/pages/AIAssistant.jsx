@@ -32,9 +32,9 @@ function ErrorState({ message, onRetry }) {
 
 function RiskBadge({ level }) {
   const map = {
-    high: { color: '#ef4444', bg: 'rgba(239,68,68,0.1)', icon: <AlertTriangle size={10} /> },
-    medium: { color: '#f59e0b', bg: 'rgba(245,158,11,0.1)', icon: <Shield size={10} /> },
-    low: { color: '#10b981', bg: 'rgba(16,185,129,0.1)', icon: <CheckCircle2 size={10} /> },
+    high: { color: '#C62828', bg: 'rgba(198,40,40,0.1)', icon: <AlertTriangle size={10} /> },
+    medium: { color: '#1976D2', bg: 'rgba(25,118,210,0.1)', icon: <Shield size={10} /> },
+    low: { color: '#1565C0', bg: 'rgba(21,101,192,0.1)', icon: <CheckCircle2 size={10} /> },
   };
   const s = map[level] || map.low;
   return <span style={pillStyle(s.color, s.bg)}>{s.icon} {level}</span>;
@@ -143,12 +143,12 @@ function TimeZoneWidget() {
                 const localH = (now.getUTCHours() + offset + 24) % 24;
                 const isWork = localH >= 9 && localH < 18;
                 return (
-                  <div key={tz} style={{ ...miniCard, flex: '1 1 100px', textAlign: 'center', borderColor: isWork ? 'rgba(16,185,129,0.3)' : 'var(--border)', background: isWork ? 'rgba(16,185,129,0.04)' : 'var(--bg3)' }}>
-                    <div style={{ fontSize: 15, fontWeight: 800, color: isWork ? '#10b981' : 'var(--text)' }}>
+                  <div key={tz} style={{ ...miniCard, flex: '1 1 100px', textAlign: 'center', borderColor: isWork ? 'rgba(21,101,192,0.3)' : 'var(--border)', background: isWork ? 'rgba(21,101,192,0.04)' : 'var(--bg3)' }}>
+                    <div style={{ fontSize: 15, fontWeight: 800, color: isWork ? '#1565C0' : 'var(--text)' }}>
                       {String(Math.floor(localH)).padStart(2, '0')}:{String(now.getUTCMinutes()).padStart(2, '0')}
                     </div>
                     <div style={{ fontSize: 9, color: 'var(--text3)', marginTop: 2 }}>{tz.split(' ')[1]}</div>
-                    <div style={{ fontSize: 8, color: isWork ? '#10b981' : 'var(--text3)', marginTop: 1 }}>
+                    <div style={{ fontSize: 8, color: isWork ? '#1565C0' : 'var(--text3)', marginTop: 1 }}>
                       {isWork ? 'Working hours' : localH >= 18 ? 'Evening' : localH >= 6 ? 'Morning' : 'Night'}
                     </div>
                   </div>
@@ -513,8 +513,8 @@ export default function AIAssistant() {
               </div>
               <div>
                 <h3 style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)', margin: 0 }}>AI Assistant</h3>
-                <p style={{ fontSize: 10, color: '#10b981', margin: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#10b981', display: 'inline-block' }} /> Online
+                <p style={{ fontSize: 10, color: '#2E7D32', margin: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#2E7D32', display: 'inline-block' }} /> Online
                 </p>
               </div>
             </div>
@@ -598,18 +598,18 @@ export default function AIAssistant() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
           {/* Team Health Score */}
           <div style={{ ...cardBase, gridColumn: '1 / -1' }}>
-            <div style={sectionTitle}><Heart size={16} style={{ color: '#ef4444' }} /> Team Health Score</div>
+            <div style={sectionTitle}><Heart size={16} style={{ color: '#C62828' }} /> Team Health Score</div>
             {dataLoading ? <div className="flex justify-center py-6"><LoadingSpinner size={24} /></div> : (
               <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
                 <ProgressRing value={teamHealth.healthScore} size={80} stroke={6}
-                  color={teamHealth.healthScore >= 70 ? '#10b981' : teamHealth.healthScore >= 40 ? '#f59e0b' : '#ef4444'} />
+                  color={teamHealth.healthScore >= 70 ? '#1565C0' : teamHealth.healthScore >= 40 ? '#1976D2' : '#C62828'} />
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, flex: 1 }}>
                   {[
-                    { label: 'Team Velocity', value: `${teamHealth.velocity}%`, icon: <TrendingUp size={12} />, color: teamHealth.velocity >= 50 ? '#10b981' : '#f59e0b' },
+                    { label: 'Team Velocity', value: `${teamHealth.velocity}%`, icon: <TrendingUp size={12} />, color: teamHealth.velocity >= 50 ? '#1565C0' : '#1976D2' },
                     { label: 'Avg Completion', value: `${teamHealth.avgCompletion}%`, icon: <Target size={12} />, color: 'var(--brand)' },
-                    { label: 'Overloaded', value: teamHealth.overloaded, icon: <Flame size={12} />, color: teamHealth.overloaded > 0 ? '#ef4444' : '#10b981' },
-                    { label: 'Idle Members', value: teamHealth.idle, icon: <Clock size={12} />, color: teamHealth.idle > 0 ? '#f59e0b' : '#10b981' },
-                    { label: 'Overdue Tasks', value: teamHealth.overdueTasks, icon: <AlertTriangle size={12} />, color: teamHealth.overdueTasks > 0 ? '#ef4444' : '#10b981' },
+                    { label: 'Overloaded', value: teamHealth.overloaded, icon: <Flame size={12} />, color: teamHealth.overloaded > 0 ? '#C62828' : '#1565C0' },
+                    { label: 'Idle Members', value: teamHealth.idle, icon: <Clock size={12} />, color: teamHealth.idle > 0 ? '#1976D2' : '#1565C0' },
+                    { label: 'Overdue Tasks', value: teamHealth.overdueTasks, icon: <AlertTriangle size={12} />, color: teamHealth.overdueTasks > 0 ? '#C62828' : '#1565C0' },
                     { label: 'Active Members', value: teamHealth.totalActive, icon: <Users size={12} />, color: 'var(--brand)' },
                   ].map((s, i) => (
                     <div key={i} style={miniCard}>
@@ -628,7 +628,7 @@ export default function AIAssistant() {
           {/* AI Insights */}
           <div style={cardBase}>
             <div className="flex items-center justify-between mb-3">
-              <div style={sectionTitle}><Lightbulb size={16} style={{ color: '#f59e0b' }} /> AI Insights</div>
+              <div style={sectionTitle}><Lightbulb size={16} style={{ color: '#1976D2' }} /> AI Insights</div>
               {!insightsLoading && <button onClick={loadInsights} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 2, display: 'flex' }}><RefreshCw size={13} /></button>}
             </div>
             {insightsLoading ? <div className="flex justify-center py-8"><LoadingSpinner size={24} /></div>
@@ -642,7 +642,7 @@ export default function AIAssistant() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                       {insights.recommendations.map((rec, i) => (
                         <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                          <Lightbulb size={12} style={{ color: '#f59e0b', marginTop: 2, flexShrink: 0 }} />
+                          <Lightbulb size={12} style={{ color: '#1976D2', marginTop: 2, flexShrink: 0 }} />
                           <span style={{ fontSize: 12, color: 'var(--text)', lineHeight: 1.5 }}>{typeof rec === 'string' ? rec : rec.text || rec.message || JSON.stringify(rec)}</span>
                         </div>
                       ))}
@@ -696,7 +696,7 @@ export default function AIAssistant() {
                 {workloadData.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: 20, color: 'var(--text3)', fontSize: 12 }}>No team members found</div>
                 ) : workloadData.map((m, i) => {
-                  const loadColors = { overloaded: '#ef4444', balanced: '#10b981', light: '#f59e0b', idle: '#6b7280' };
+                  const loadColors = { overloaded: '#C62828', balanced: '#1565C0', light: '#1976D2', idle: '#6b7280' };
                   const loadLabels = { overloaded: 'Overloaded', balanced: 'Balanced', light: 'Light Load', idle: 'Idle' };
                   const c = loadColors[m.load];
                   return (
@@ -713,7 +713,7 @@ export default function AIAssistant() {
                           <span>{m.taskCount} tasks</span>
                           <span>{m.inProgress} active</span>
                           <span>{m.completedCount} done</span>
-                          {m.overdueTasks > 0 && <span style={{ color: '#ef4444' }}>{m.overdueTasks} overdue</span>}
+                          {m.overdueTasks > 0 && <span style={{ color: '#C62828' }}>{m.overdueTasks} overdue</span>}
                         </div>
                         <div style={{ marginTop: 6, height: 4, background: 'var(--bg)', borderRadius: 2, overflow: 'hidden' }}>
                           <div style={{ height: '100%', width: `${Math.min(m.taskCount * 10, 100)}%`, background: c, borderRadius: 2, transition: 'width 0.3s' }} />
@@ -732,13 +732,13 @@ export default function AIAssistant() {
 
           {/* Redistribution Suggestions */}
           <div style={cardBase}>
-            <div style={sectionTitle}><Zap size={16} style={{ color: '#f59e0b' }} /> Redistribution Suggestions</div>
+            <div style={sectionTitle}><Zap size={16} style={{ color: '#1976D2' }} /> Redistribution Suggestions</div>
             {workloadData.filter(w => w.load === 'overloaded').length > 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {workloadData.filter(w => w.load === 'overloaded').map((m, i) => {
                   const targets = workloadData.filter(w => w.load === 'light' || w.load === 'idle');
                   return (
-                    <div key={i} style={{ ...miniCard, borderLeft: '3px solid #f59e0b' }}>
+                    <div key={i} style={{ ...miniCard, borderLeft: '3px solid #1976D2' }}>
                       <div style={{ fontSize: 12, color: 'var(--text)', marginBottom: 4 }}>
                         <strong>{m.name}</strong> has {m.taskCount} tasks ({m.overdueTasks} overdue)
                       </div>
@@ -755,8 +755,8 @@ export default function AIAssistant() {
               </div>
             ) : (
               <div style={{ textAlign: 'center', padding: 20 }}>
-                <CheckCircle2 size={24} style={{ color: '#10b981', margin: '0 auto 8px' }} />
-                <div style={{ fontSize: 12, color: '#10b981', fontWeight: 600 }}>Workload is balanced</div>
+                <CheckCircle2 size={24} style={{ color: '#1565C0', margin: '0 auto 8px' }} />
+                <div style={{ fontSize: 12, color: '#1565C0', fontWeight: 600 }}>Workload is balanced</div>
                 <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 4 }}>No redistribution needed</div>
               </div>
             )}
@@ -767,9 +767,9 @@ export default function AIAssistant() {
             <div style={sectionTitle}><Activity size={16} style={{ color: 'var(--brand)' }} /> Team Capacity</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {[
-                { label: 'Overloaded', count: workloadData.filter(w => w.load === 'overloaded').length, color: '#ef4444' },
-                { label: 'Balanced', count: workloadData.filter(w => w.load === 'balanced').length, color: '#10b981' },
-                { label: 'Light Load', count: workloadData.filter(w => w.load === 'light').length, color: '#f59e0b' },
+                { label: 'Overloaded', count: workloadData.filter(w => w.load === 'overloaded').length, color: '#C62828' },
+                { label: 'Balanced', count: workloadData.filter(w => w.load === 'balanced').length, color: '#1565C0' },
+                { label: 'Light Load', count: workloadData.filter(w => w.load === 'light').length, color: '#1976D2' },
                 { label: 'Idle', count: workloadData.filter(w => w.load === 'idle').length, color: '#6b7280' },
               ].map((s, i) => (
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -797,7 +797,7 @@ export default function AIAssistant() {
                 {projectRisks.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: 20, color: 'var(--text3)', fontSize: 12 }}>No projects found</div>
                 ) : projectRisks.map((p, i) => (
-                  <div key={i} style={{ ...miniCard, borderLeft: `3px solid ${p.riskLevel === 'high' ? '#ef4444' : p.riskLevel === 'medium' ? '#f59e0b' : '#10b981'}` }}>
+                  <div key={i} style={{ ...miniCard, borderLeft: `3px solid ${p.riskLevel === 'high' ? '#C62828' : p.riskLevel === 'medium' ? '#1976D2' : '#1565C0'}` }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>{p.name}</span>
@@ -807,18 +807,18 @@ export default function AIAssistant() {
                     </div>
                     <div style={{ display: 'flex', gap: 16, fontSize: 11, color: 'var(--text3)', marginBottom: 8 }}>
                       <span>{p.total} tasks</span>
-                      <span style={{ color: '#10b981' }}>{p.done} done</span>
-                      {p.overdue > 0 && <span style={{ color: '#ef4444' }}>{p.overdue} overdue</span>}
-                      {p.blocked > 0 && <span style={{ color: '#f59e0b' }}>{p.blocked} blocked</span>}
+                      <span style={{ color: '#1565C0' }}>{p.done} done</span>
+                      {p.overdue > 0 && <span style={{ color: '#C62828' }}>{p.overdue} overdue</span>}
+                      {p.blocked > 0 && <span style={{ color: '#1976D2' }}>{p.blocked} blocked</span>}
                     </div>
                     <div style={{ height: 6, background: 'var(--bg)', borderRadius: 3, overflow: 'hidden', marginBottom: 8 }}>
-                      <div style={{ height: '100%', width: `${p.progress}%`, background: p.riskLevel === 'high' ? '#ef4444' : p.riskLevel === 'medium' ? '#f59e0b' : '#10b981', borderRadius: 3, transition: 'width 0.3s' }} />
+                      <div style={{ height: '100%', width: `${p.progress}%`, background: p.riskLevel === 'high' ? '#C62828' : p.riskLevel === 'medium' ? '#1976D2' : '#1565C0', borderRadius: 3, transition: 'width 0.3s' }} />
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                       {p.reasons.map((r, j) => (
                         <span key={j} style={pillStyle(
-                          r === 'On track' ? '#10b981' : '#f59e0b',
-                          r === 'On track' ? 'rgba(16,185,129,0.1)' : 'rgba(245,158,11,0.1)'
+                          r === 'On track' ? '#1565C0' : '#1976D2',
+                          r === 'On track' ? 'rgba(21,101,192,0.1)' : 'rgba(25,118,210,0.1)'
                         )}>
                           {r === 'On track' ? <CheckCircle2 size={9} /> : <AlertTriangle size={9} />} {r}
                         </span>
@@ -834,9 +834,9 @@ export default function AIAssistant() {
           <div style={cardBase}>
             <div style={sectionTitle}><BarChart2 size={16} style={{ color: 'var(--brand)' }} /> Risk Summary</div>
             {[
-              { label: 'High Risk', count: projectRisks.filter(p => p.riskLevel === 'high').length, color: '#ef4444' },
-              { label: 'Medium Risk', count: projectRisks.filter(p => p.riskLevel === 'medium').length, color: '#f59e0b' },
-              { label: 'Low Risk', count: projectRisks.filter(p => p.riskLevel === 'low').length, color: '#10b981' },
+              { label: 'High Risk', count: projectRisks.filter(p => p.riskLevel === 'high').length, color: '#C62828' },
+              { label: 'Medium Risk', count: projectRisks.filter(p => p.riskLevel === 'medium').length, color: '#1976D2' },
+              { label: 'Low Risk', count: projectRisks.filter(p => p.riskLevel === 'low').length, color: '#1565C0' },
             ].map((s, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
                 <div style={{ width: 10, height: 10, borderRadius: '50%', background: s.color }} />
@@ -848,7 +848,7 @@ export default function AIAssistant() {
 
           {/* Recommendations */}
           <div style={cardBase}>
-            <div style={sectionTitle}><Lightbulb size={16} style={{ color: '#f59e0b' }} /> AI Recommendations</div>
+            <div style={sectionTitle}><Lightbulb size={16} style={{ color: '#1976D2' }} /> AI Recommendations</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {projectRisks.filter(p => p.riskLevel !== 'low').length > 0 ? (
                 projectRisks.filter(p => p.riskLevel !== 'low').slice(0, 5).map((p, i) => (
@@ -861,8 +861,8 @@ export default function AIAssistant() {
                 ))
               ) : (
                 <div style={{ textAlign: 'center', padding: 16 }}>
-                  <CheckCircle2 size={20} style={{ color: '#10b981', margin: '0 auto 8px' }} />
-                  <div style={{ fontSize: 12, color: '#10b981', fontWeight: 600 }}>All projects on track</div>
+                  <CheckCircle2 size={20} style={{ color: '#1565C0', margin: '0 auto 8px' }} />
+                  <div style={{ fontSize: 12, color: '#1565C0', fontWeight: 600 }}>All projects on track</div>
                 </div>
               )}
             </div>
@@ -878,7 +878,7 @@ export default function AIAssistant() {
             <p style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 16 }}>Daily standup without the meeting — AI summarizes blockers and progress</p>
             {checkinSubmitted ? (
               <div style={{ textAlign: 'center', padding: 24 }}>
-                <CheckCircle2 size={32} style={{ color: '#10b981', margin: '0 auto 12px' }} />
+                <CheckCircle2 size={32} style={{ color: '#1565C0', margin: '0 auto 12px' }} />
                 <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>Check-in Submitted!</div>
                 <div style={{ fontSize: 12, color: 'var(--text3)', marginBottom: 16 }}>Your team will see your update</div>
                 <Button variant="ghost" size="sm" onClick={() => { setCheckinSubmitted(false); setCheckinAnswers({}); }}>Submit Another</Button>
@@ -941,7 +941,7 @@ export default function AIAssistant() {
 
           {/* Team Mood */}
           <div style={cardBase}>
-            <div style={sectionTitle}><Heart size={16} style={{ color: '#ef4444' }} /> Team Wellbeing</div>
+            <div style={sectionTitle}><Heart size={16} style={{ color: '#C62828' }} /> Team Wellbeing</div>
             <div style={{ textAlign: 'center', padding: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginBottom: 16 }}>
                 {['😊', '😐', '😰', '🔥', '😴'].map((emoji, i) => (
@@ -1073,7 +1073,7 @@ export default function AIAssistant() {
                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{w.time}</div>
                   <div style={{ fontSize: 11, color: 'var(--text3)' }}>{w.label}</div>
                 </div>
-                <span style={pillStyle('#10b981', 'rgba(16,185,129,0.1)')}>{w.coverage} overlap</span>
+                <span style={pillStyle('#1565C0', 'rgba(21,101,192,0.1)')}>{w.coverage} overlap</span>
               </div>
             ))}
           </div>
@@ -1087,7 +1087,7 @@ export default function AIAssistant() {
               'Schedule overlapping hours for real-time collaboration',
             ].map((tip, i) => (
               <div key={i} style={{ ...miniCard, marginBottom: 6, display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                <Lightbulb size={12} style={{ color: '#f59e0b', marginTop: 2, flexShrink: 0 }} />
+                <Lightbulb size={12} style={{ color: '#1976D2', marginTop: 2, flexShrink: 0 }} />
                 <span style={{ fontSize: 12, color: 'var(--text)', lineHeight: 1.5 }}>{tip}</span>
               </div>
             ))}

@@ -24,11 +24,11 @@ const miniCard = { padding: '10px 14px', background: 'var(--bg3)', borderRadius:
 
 const FILE_CATEGORIES = {
   all: { label: 'All Files', icon: FolderOpen, color: 'var(--brand)' },
-  documents: { label: 'Documents', icon: FileText, color: '#3b82f6', exts: ['pdf', 'doc', 'docx', 'txt', 'md', 'rtf', 'odt', 'xls', 'xlsx', 'csv', 'ppt', 'pptx'] },
-  images: { label: 'Images', icon: FileImage, color: '#8b5cf6', exts: ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'bmp', 'ico'] },
-  videos: { label: 'Videos', icon: FileVideo, color: '#ef4444', exts: ['mp4', 'avi', 'mov', 'wmv', 'mkv', 'webm'] },
-  audio: { label: 'Audio', icon: Music, color: '#f59e0b', exts: ['mp3', 'wav', 'ogg', 'flac', 'aac', 'm4a'] },
-  code: { label: 'Code', icon: FileCode, color: '#10b981', exts: ['js', 'jsx', 'ts', 'tsx', 'py', 'java', 'cpp', 'c', 'html', 'css', 'json', 'xml', 'yml', 'yaml'] },
+  documents: { label: 'Documents', icon: FileText, color: '#2196F3', exts: ['pdf', 'doc', 'docx', 'txt', 'md', 'rtf', 'odt', 'xls', 'xlsx', 'csv', 'ppt', 'pptx'] },
+  images: { label: 'Images', icon: FileImage, color: '#0D47A1', exts: ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'bmp', 'ico'] },
+  videos: { label: 'Videos', icon: FileVideo, color: '#C62828', exts: ['mp4', 'avi', 'mov', 'wmv', 'mkv', 'webm'] },
+  audio: { label: 'Audio', icon: Music, color: '#1976D2', exts: ['mp3', 'wav', 'ogg', 'flac', 'aac', 'm4a'] },
+  code: { label: 'Code', icon: FileCode, color: '#1565C0', exts: ['js', 'jsx', 'ts', 'tsx', 'py', 'java', 'cpp', 'c', 'html', 'css', 'json', 'xml', 'yml', 'yaml'] },
   archives: { label: 'Archives', icon: Archive, color: 'var(--text3)', exts: ['zip', 'rar', '7z', 'tar', 'gz'] },
 };
 
@@ -41,30 +41,30 @@ const SORT_OPTIONS = [
 ];
 
 const FILE_ICONS = {
-  pdf: { icon: FileText, color: '#ef4444' },
-  doc: { icon: FileText, color: '#3b82f6' },
-  docx: { icon: FileText, color: '#3b82f6' },
-  xls: { icon: FileText, color: '#10b981' },
-  xlsx: { icon: FileText, color: '#10b981' },
-  csv: { icon: FileText, color: '#10b981' },
-  ppt: { icon: FileText, color: '#f59e0b' },
-  pptx: { icon: FileText, color: '#f59e0b' },
-  png: { icon: Image, color: '#8b5cf6' },
-  jpg: { icon: Image, color: '#8b5cf6' },
-  jpeg: { icon: Image, color: '#8b5cf6' },
-  gif: { icon: Image, color: '#8b5cf6' },
-  svg: { icon: Image, color: '#8b5cf6' },
-  webp: { icon: Image, color: '#8b5cf6' },
-  mp4: { icon: Film, color: '#ef4444' },
-  mov: { icon: Film, color: '#ef4444' },
-  mp3: { icon: Music, color: '#f59e0b' },
-  wav: { icon: Music, color: '#f59e0b' },
+  pdf: { icon: FileText, color: '#C62828' },
+  doc: { icon: FileText, color: '#2196F3' },
+  docx: { icon: FileText, color: '#2196F3' },
+  xls: { icon: FileText, color: '#1565C0' },
+  xlsx: { icon: FileText, color: '#1565C0' },
+  csv: { icon: FileText, color: '#1565C0' },
+  ppt: { icon: FileText, color: '#1976D2' },
+  pptx: { icon: FileText, color: '#1976D2' },
+  png: { icon: Image, color: '#0D47A1' },
+  jpg: { icon: Image, color: '#0D47A1' },
+  jpeg: { icon: Image, color: '#0D47A1' },
+  gif: { icon: Image, color: '#0D47A1' },
+  svg: { icon: Image, color: '#0D47A1' },
+  webp: { icon: Image, color: '#0D47A1' },
+  mp4: { icon: Film, color: '#C62828' },
+  mov: { icon: Film, color: '#C62828' },
+  mp3: { icon: Music, color: '#1976D2' },
+  wav: { icon: Music, color: '#1976D2' },
   zip: { icon: Archive, color: 'var(--text3)' },
   rar: { icon: Archive, color: 'var(--text3)' },
-  js: { icon: FileCode, color: '#f59e0b' },
-  ts: { icon: FileCode, color: '#3b82f6' },
-  py: { icon: FileCode, color: '#3b82f6' },
-  json: { icon: FileCode, color: '#10b981' },
+  js: { icon: FileCode, color: '#1976D2' },
+  ts: { icon: FileCode, color: '#2196F3' },
+  py: { icon: FileCode, color: '#2196F3' },
+  json: { icon: FileCode, color: '#1565C0' },
 };
 
 function getFileIconComponent(name) {
@@ -291,10 +291,10 @@ export default function Files() {
       <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
         {[
           { label: 'Total Files', value: stats.total, icon: <FolderOpen size={12} />, color: 'var(--brand)' },
-          { label: 'Storage', value: formatSize(stats.totalSize), icon: <HardDrive size={12} />, color: '#8b5cf6' },
-          { label: 'Documents', value: stats.documents, icon: <FileText size={12} />, color: '#3b82f6' },
-          { label: 'Images', value: stats.images, icon: <FileImage size={12} />, color: '#8b5cf6' },
-          { label: 'Videos', value: stats.videos, icon: <FileVideo size={12} />, color: '#ef4444' },
+          { label: 'Storage', value: formatSize(stats.totalSize), icon: <HardDrive size={12} />, color: '#0D47A1' },
+          { label: 'Documents', value: stats.documents, icon: <FileText size={12} />, color: '#2196F3' },
+          { label: 'Images', value: stats.images, icon: <FileImage size={12} />, color: '#0D47A1' },
+          { label: 'Videos', value: stats.videos, icon: <FileVideo size={12} />, color: '#C62828' },
         ].map((s, i) => (
           <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
             <span style={{ color: s.color }}>{s.icon}</span>
@@ -370,13 +370,13 @@ export default function Files() {
                 onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
                 <div style={{ position: 'absolute', top: 6, left: 6, display: 'flex', gap: 2 }}>
                   <button onClick={e => { e.stopPropagation(); toggleStar(f.id); }}
-                    style={{ background: 'var(--bg3)', border: 'none', borderRadius: 4, padding: 3, cursor: 'pointer', color: isStarred ? '#f59e0b' : 'var(--text3)', display: 'flex', opacity: isStarred ? 1 : 0.5 }}>
-                    <Star size={10} style={isStarred ? { fill: '#f59e0b' } : {}} />
+                    style={{ background: 'var(--bg3)', border: 'none', borderRadius: 4, padding: 3, cursor: 'pointer', color: isStarred ? '#1976D2' : 'var(--text3)', display: 'flex', opacity: isStarred ? 1 : 0.5 }}>
+                    <Star size={10} style={isStarred ? { fill: '#1976D2' } : {}} />
                   </button>
                 </div>
                 <button onClick={e => { e.stopPropagation(); handleDelete(f.id, name); }}
                   style={{ position: 'absolute', top: 6, right: 6, background: 'var(--bg3)', border: 'none', borderRadius: 4, padding: 3, cursor: 'pointer', color: 'var(--text3)', display: 'flex', opacity: 0.6, transition: 'opacity 0.15s' }}
-                  onMouseEnter={e => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.color = '#ef4444'; }}
+                  onMouseEnter={e => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.color = '#C62828'; }}
                   onMouseLeave={e => { e.currentTarget.style.opacity = '0.6'; e.currentTarget.style.color = 'var(--text3)'; }}>
                   <Trash2 size={10} />
                 </button>
@@ -411,8 +411,8 @@ export default function Files() {
               <div key={f.id || i} style={{ ...cardBase, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 12, transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s' }}
                 onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 4px 12px -4px rgba(0,0,0,0.15)'; }}
                 onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = ''; }}>
-                <button onClick={() => toggleStar(f.id)} style={{ background: 'none', border: 'none', padding: 2, cursor: 'pointer', color: isStarred ? '#f59e0b' : 'var(--text3)', display: 'flex', flexShrink: 0 }}>
-                  <Star size={13} style={isStarred ? { fill: '#f59e0b' } : {}} />
+                <button onClick={() => toggleStar(f.id)} style={{ background: 'none', border: 'none', padding: 2, cursor: 'pointer', color: isStarred ? '#1976D2' : 'var(--text3)', display: 'flex', flexShrink: 0 }}>
+                  <Star size={13} style={isStarred ? { fill: '#1976D2' } : {}} />
                 </button>
                 {getFileIconComponent(name)}
                 <div className="flex-1 min-w-0">
@@ -426,7 +426,7 @@ export default function Files() {
                   {isPreviewable(name) && <button onClick={() => openPreview(f)} style={{ background: 'transparent', border: 'none', color: 'var(--brand)', cursor: 'pointer', padding: 4, display: 'flex' }}><Eye size={13} /></button>}
                   <a href={getFileUrl(f)} download={name} target="_blank" rel="noreferrer" style={{ background: 'transparent', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, display: 'flex', textDecoration: 'none' }}><Download size={13} /></a>
                   <button onClick={() => handleDelete(f.id, name)} style={{ background: 'transparent', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, display: 'flex', transition: 'color 0.15s' }}
-                    onMouseEnter={e => { e.currentTarget.style.color = '#ef4444'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
+                    onMouseEnter={e => { e.currentTarget.style.color = '#C62828'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text3)'; }}>
                     <Trash2 size={13} />
                   </button>
                 </div>

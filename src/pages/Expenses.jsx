@@ -16,20 +16,20 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'software', label: 'Software', color: '#3b82f6', emoji: '💻' },
-  { key: 'hardware', label: 'Hardware', color: '#8b5cf6', emoji: '🖥️' },
-  { key: 'travel', label: 'Travel', color: '#10b981', emoji: '✈️' },
-  { key: 'meals', label: 'Meals', color: '#f59e0b', emoji: '🍔' },
+  { key: 'software', label: 'Software', color: '#2196F3', emoji: '💻' },
+  { key: 'hardware', label: 'Hardware', color: '#0D47A1', emoji: '🖥️' },
+  { key: 'travel', label: 'Travel', color: '#1565C0', emoji: '✈️' },
+  { key: 'meals', label: 'Meals', color: '#1976D2', emoji: '🍔' },
   { key: 'office', label: 'Office Supply', color: '#2196F3', emoji: '📎' },
-  { key: 'training', label: 'Training', color: '#ec4899', emoji: '📚' },
+  { key: 'training', label: 'Training', color: '#2196F3', emoji: '📚' },
   { key: 'other', label: 'Other', color: '#6b7280', emoji: '📦' },
 ];
 
 const STATUSES = [
-  { key: 'pending', label: 'Pending', color: '#f59e0b', icon: <Clock size={12} /> },
-  { key: 'approved', label: 'Approved', color: '#10b981', icon: <CheckCircle2 size={12} /> },
-  { key: 'rejected', label: 'Rejected', color: '#ef4444', icon: <XCircle size={12} /> },
-  { key: 'reimbursed', label: 'Reimbursed', color: '#3b82f6', icon: <DollarSign size={12} /> },
+  { key: 'pending', label: 'Pending', color: '#1976D2', icon: <Clock size={12} /> },
+  { key: 'approved', label: 'Approved', color: '#1565C0', icon: <CheckCircle2 size={12} /> },
+  { key: 'rejected', label: 'Rejected', color: '#C62828', icon: <XCircle size={12} /> },
+  { key: 'reimbursed', label: 'Reimbursed', color: '#2196F3', icon: <DollarSign size={12} /> },
 ];
 
 export default function Expenses() {
@@ -136,10 +136,10 @@ export default function Expenses() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Total Spent', value: fmt(totalSpent), icon: <DollarSign size={14} />, color: '#3b82f6' },
-          { label: 'Pending', value: fmt(pending), icon: <Clock size={14} />, color: '#f59e0b' },
-          { label: 'Approved', value: fmt(approved), icon: <CheckCircle2 size={14} />, color: '#10b981' },
-          { label: 'This Month', value: fmt(data.expenses.filter(e => { const d = new Date(e.date); const n = new Date(); return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear(); }).reduce((s, e) => s + e.amount, 0)), icon: <Calendar size={14} />, color: '#8b5cf6' },
+          { label: 'Total Spent', value: fmt(totalSpent), icon: <DollarSign size={14} />, color: '#2196F3' },
+          { label: 'Pending', value: fmt(pending), icon: <Clock size={14} />, color: '#1976D2' },
+          { label: 'Approved', value: fmt(approved), icon: <CheckCircle2 size={14} />, color: '#1565C0' },
+          { label: 'This Month', value: fmt(data.expenses.filter(e => { const d = new Date(e.date); const n = new Date(); return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear(); }).reduce((s, e) => s + e.amount, 0)), icon: <Calendar size={14} />, color: '#0D47A1' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
@@ -243,7 +243,7 @@ export default function Expenses() {
                   </select>
                   <button onClick={() => deleteExpense(expense.id)}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                    onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                     onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                     <Trash2 size={13} />
                   </button>
@@ -280,14 +280,14 @@ export default function Expenses() {
                       style={{ background: 'var(--brand)', border: 'none', borderRadius: 6, padding: '5px 10px', color: '#fff', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>Set</button>
                   </div>
                 )}
-                <div style={{ fontSize: 20, fontWeight: 800, color: over ? '#ef4444' : 'var(--text)' }}>{fmt(spent)}</div>
+                <div style={{ fontSize: 20, fontWeight: 800, color: over ? '#C62828' : 'var(--text)' }}>{fmt(spent)}</div>
                 {budget > 0 && (
                   <>
                     <div style={{ fontSize: 10, color: 'var(--text3)', margin: '2px 0 6px' }}>of {fmt(budget)} budget</div>
                     <div style={{ height: 6, background: 'var(--bg3)', borderRadius: 3, overflow: 'hidden' }}>
-                      <div style={{ height: '100%', width: `${pct}%`, background: over ? '#ef4444' : pct > 80 ? '#f59e0b' : cat.color, borderRadius: 3, transition: 'width 0.3s' }} />
+                      <div style={{ height: '100%', width: `${pct}%`, background: over ? '#C62828' : pct > 80 ? '#1976D2' : cat.color, borderRadius: 3, transition: 'width 0.3s' }} />
                     </div>
-                    <div style={{ fontSize: 10, color: over ? '#ef4444' : 'var(--text3)', fontWeight: 600, marginTop: 4 }}>
+                    <div style={{ fontSize: 10, color: over ? '#C62828' : 'var(--text3)', fontWeight: 600, marginTop: 4 }}>
                       {over ? `Over by ${fmt(spent - budget)}` : `${fmt(budget - spent)} remaining`}
                     </div>
                   </>

@@ -17,18 +17,18 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const DIMENSIONS = [
-  { key: 'communication', label: 'Communication', emoji: '💬', color: '#3b82f6' },
-  { key: 'teamwork', label: 'Teamwork', emoji: '🤝', color: '#8b5cf6' },
-  { key: 'leadership', label: 'Leadership', emoji: '👑', color: '#f59e0b' },
+  { key: 'communication', label: 'Communication', emoji: '💬', color: '#2196F3' },
+  { key: 'teamwork', label: 'Teamwork', emoji: '🤝', color: '#0D47A1' },
+  { key: 'leadership', label: 'Leadership', emoji: '👑', color: '#1976D2' },
   { key: 'technical', label: 'Technical Skills', emoji: '💻', color: '#2196F3' },
-  { key: 'initiative', label: 'Initiative', emoji: '🚀', color: '#10b981' },
-  { key: 'reliability', label: 'Reliability', emoji: '🎯', color: '#ef4444' },
-  { key: 'growth', label: 'Growth Mindset', emoji: '📈', color: '#14b8a6' },
-  { key: 'creativity', label: 'Creativity', emoji: '💡', color: '#ec4899' },
+  { key: 'initiative', label: 'Initiative', emoji: '🚀', color: '#1565C0' },
+  { key: 'reliability', label: 'Reliability', emoji: '🎯', color: '#C62828' },
+  { key: 'growth', label: 'Growth Mindset', emoji: '📈', color: '#2196F3' },
+  { key: 'creativity', label: 'Creativity', emoji: '💡', color: '#2196F3' },
 ];
 
 const CYCLE_STATUS = [
-  { key: 'active', label: 'Active', color: '#10b981' },
+  { key: 'active', label: 'Active', color: '#1565C0' },
   { key: 'closed', label: 'Closed', color: '#6b7280' },
 ];
 
@@ -108,14 +108,14 @@ export default function Feedback360() {
 
   const cardBase = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' };
   const pillStyle = (c) => ({ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 20, background: `${c}14`, color: c });
-  const getColor = (v) => v >= 4 ? '#10b981' : v >= 3 ? '#f59e0b' : '#ef4444';
+  const getColor = (v) => v >= 4 ? '#1565C0' : v >= 3 ? '#1976D2' : '#C62828';
 
   return (
     <div className="p-4 md:p-6 space-y-5" style={{ background: 'var(--bg)', minHeight: '100vh' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <MessageCircleHeart size={22} style={{ color: '#ec4899' }} /> 360° Feedback
+            <MessageCircleHeart size={22} style={{ color: '#2196F3' }} /> 360° Feedback
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', margin: '4px 0 0' }}>
             {data.cycles.length} cycles &middot; {data.reviews.length} reviews &middot; Peer-driven growth
@@ -130,10 +130,10 @@ export default function Feedback360() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Active Cycles', value: data.cycles.filter(c => c.status === 'active').length, icon: <Zap size={14} />, color: '#10b981' },
-          { label: 'Total Reviews', value: data.reviews.length, icon: <MessageCircleHeart size={14} />, color: '#ec4899' },
-          { label: 'People Reviewed', value: new Set(data.reviews.map(r => r.reviewee)).size, icon: <Users size={14} />, color: '#3b82f6' },
-          { label: 'Anonymous', value: data.reviews.filter(r => r.anonymous).length, icon: <Shield size={14} />, color: '#8b5cf6' },
+          { label: 'Active Cycles', value: data.cycles.filter(c => c.status === 'active').length, icon: <Zap size={14} />, color: '#1565C0' },
+          { label: 'Total Reviews', value: data.reviews.length, icon: <MessageCircleHeart size={14} />, color: '#2196F3' },
+          { label: 'People Reviewed', value: new Set(data.reviews.map(r => r.reviewee)).size, icon: <Users size={14} />, color: '#2196F3' },
+          { label: 'Anonymous', value: data.reviews.filter(r => r.anonymous).length, icon: <Shield size={14} />, color: '#0D47A1' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
@@ -179,7 +179,7 @@ export default function Feedback360() {
                   {c.status === 'active' ? 'Close' : 'Reopen'}
                 </button>
                 <button onClick={e => { e.stopPropagation(); deleteCycle(c.id); }}
-                  style={{ padding: '2px 6px', borderRadius: 4, border: 'none', background: '#ef444414', color: '#ef4444', fontSize: 8, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  style={{ padding: '2px 6px', borderRadius: 4, border: 'none', background: '#C6282814', color: '#C62828', fontSize: 8, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
                   Delete
                 </button>
               </div>
@@ -244,9 +244,9 @@ export default function Feedback360() {
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   <textarea value={strengths} onChange={e => setStrengths(e.target.value)} placeholder="Key strengths..." rows={2}
-                    style={{ background: '#10b98108', border: '1px solid #10b98130', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
+                    style={{ background: '#1565C008', border: '1px solid #1565C030', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
                   <textarea value={improvements} onChange={e => setImprovements(e.target.value)} placeholder="Areas to improve..." rows={2}
-                    style={{ background: '#f59e0b08', border: '1px solid #f59e0b30', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
+                    style={{ background: '#1976D208', border: '1px solid #1976D230', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
                 </div>
                 <textarea value={comment} onChange={e => setComment(e.target.value)} placeholder="Additional comments..." rows={2}
                   style={{ background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: 8, padding: '8px 10px', color: 'var(--text)', fontSize: 12, outline: 'none', fontFamily: 'inherit', resize: 'none', boxSizing: 'border-box' }} />
@@ -316,16 +316,16 @@ export default function Feedback360() {
                           <div key={r.id} style={{ padding: '8px 12px', borderRadius: 8, background: 'var(--bg3)', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                             <div style={{ flex: 1 }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                                <span style={{ fontSize: 11, fontWeight: 700, color: r.anonymous ? '#8b5cf6' : 'var(--text)' }}>{r.reviewer}</span>
+                                <span style={{ fontSize: 11, fontWeight: 700, color: r.anonymous ? '#0D47A1' : 'var(--text)' }}>{r.reviewer}</span>
                                 <span style={pillStyle('#2196F3')}>{r.relationship}</span>
                               </div>
-                              {r.strengths && <p style={{ fontSize: 11, color: '#10b981', margin: '0 0 2px' }}>✓ {r.strengths}</p>}
-                              {r.improvements && <p style={{ fontSize: 11, color: '#f59e0b', margin: '0 0 2px' }}>△ {r.improvements}</p>}
+                              {r.strengths && <p style={{ fontSize: 11, color: '#1565C0', margin: '0 0 2px' }}>✓ {r.strengths}</p>}
+                              {r.improvements && <p style={{ fontSize: 11, color: '#1976D2', margin: '0 0 2px' }}>△ {r.improvements}</p>}
                               {r.comment && <p style={{ fontSize: 11, color: 'var(--text3)', margin: 0 }}>{r.comment}</p>}
                             </div>
                             <button onClick={() => deleteReview(r.id)}
                               style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex', flexShrink: 0 }}
-                              onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                              onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                               onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                               <Trash2 size={10} />
                             </button>

@@ -47,7 +47,7 @@ export default function VersionModal({ articleId, isOpen, onClose }) {
               </div>
               <button
                 onClick={() => handleRestore(rev.id)}
-                className="px-3 py-1 text-xs font-bold text-white bg-blue-600 rounded hover:bg-blue-700 transition"
+                className="px-3 py-1 text-xs font-bold text-white bg-[#1976D2] rounded hover:bg-[#1565C0] transition"
               >
                 Restore
               </button>

@@ -28,25 +28,25 @@ const load = () => {
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const TYPES = [
-  { key: 'employment', label: 'Employment', emoji: '👤', color: '#3b82f6' },
-  { key: 'nda', label: 'NDA', emoji: '🔒', color: '#8b5cf6' },
+  { key: 'employment', label: 'Employment', emoji: '👤', color: '#2196F3' },
+  { key: 'nda', label: 'NDA', emoji: '🔒', color: '#0D47A1' },
   { key: 'freelance', label: 'Freelance', emoji: '💼', color: '#2196F3' },
-  { key: 'vendor', label: 'Vendor / SaaS', emoji: '🏢', color: '#10b981' },
-  { key: 'partnership', label: 'Partnership', emoji: '🤝', color: '#f59e0b' },
-  { key: 'sla', label: 'SLA', emoji: '📊', color: '#ef4444' },
-  { key: 'ip', label: 'IP Assignment', emoji: '💡', color: '#ec4899' },
+  { key: 'vendor', label: 'Vendor / SaaS', emoji: '🏢', color: '#1565C0' },
+  { key: 'partnership', label: 'Partnership', emoji: '🤝', color: '#1976D2' },
+  { key: 'sla', label: 'SLA', emoji: '📊', color: '#C62828' },
+  { key: 'ip', label: 'IP Assignment', emoji: '💡', color: '#2196F3' },
   { key: 'other', label: 'Other', emoji: '📄', color: '#6b7280' },
 ];
 
 const STATUSES = [
   { key: 'draft', label: 'Draft', color: '#6b7280' },
-  { key: 'review', label: 'In Review', color: '#f59e0b' },
-  { key: 'pending', label: 'Pending Signature', color: '#3b82f6' },
-  { key: 'active', label: 'Active', color: '#10b981' },
-  { key: 'expiring', label: 'Expiring Soon', color: '#ef4444' },
+  { key: 'review', label: 'In Review', color: '#1976D2' },
+  { key: 'pending', label: 'Pending Signature', color: '#2196F3' },
+  { key: 'active', label: 'Active', color: '#1565C0' },
+  { key: 'expiring', label: 'Expiring Soon', color: '#C62828' },
   { key: 'expired', label: 'Expired', color: '#6b7280' },
-  { key: 'terminated', label: 'Terminated', color: '#dc2626' },
-  { key: 'renewed', label: 'Renewed', color: '#8b5cf6' },
+  { key: 'terminated', label: 'Terminated', color: '#C62828' },
+  { key: 'renewed', label: 'Renewed', color: '#0D47A1' },
 ];
 
 export default function Contracts() {
@@ -135,15 +135,15 @@ export default function Contracts() {
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
-          { label: 'Active', value: active, icon: <CheckCircle2 size={14} />, color: '#10b981' },
-          { label: 'Expiring Soon', value: expiring, icon: <AlertCircle size={14} />, color: '#ef4444' },
+          { label: 'Active', value: active, icon: <CheckCircle2 size={14} />, color: '#1565C0' },
+          { label: 'Expiring Soon', value: expiring, icon: <AlertCircle size={14} />, color: '#C62828' },
           { label: 'Total Contracts', value: contracts.length, icon: <FileSignature size={14} />, color: 'var(--brand)' },
-          { label: 'Total Value', value: totalValue > 0 ? `$${totalValue.toLocaleString()}` : '—', icon: <Shield size={14} />, color: '#8b5cf6' },
+          { label: 'Total Value', value: totalValue > 0 ? `$${totalValue.toLocaleString()}` : '—', icon: <Shield size={14} />, color: '#0D47A1' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: s.label === 'Expiring Soon' && expiring > 0 ? '#ef4444' : 'var(--text)' }}>{s.value}</div>
+              <div style={{ fontSize: 15, fontWeight: 800, color: s.label === 'Expiring Soon' && expiring > 0 ? '#C62828' : 'var(--text)' }}>{s.value}</div>
               <div style={{ fontSize: 10, color: 'var(--text3)', fontWeight: 600 }}>{s.label}</div>
             </div>
           </div>
@@ -152,9 +152,9 @@ export default function Contracts() {
 
       {/* Expiring Alert */}
       {expiring > 0 && (
-        <div style={{ ...cardBase, borderLeft: '4px solid #ef4444', display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px' }}>
-          <AlertCircle size={16} style={{ color: '#ef4444' }} />
-          <span style={{ fontSize: 12, color: '#ef4444', fontWeight: 700 }}>
+        <div style={{ ...cardBase, borderLeft: '4px solid #C62828', display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px' }}>
+          <AlertCircle size={16} style={{ color: '#C62828' }} />
+          <span style={{ fontSize: 12, color: '#C62828', fontWeight: 700 }}>
             {expiring} contract{expiring > 1 ? 's' : ''} expiring within 30 days
           </span>
         </div>
@@ -231,7 +231,7 @@ export default function Contracts() {
           const isExpanded = expandedId === c.id;
           const daysLeft = c.endDate ? Math.ceil((c.endDate - now) / 86400000) : null;
           return (
-            <div key={c.id} style={{ ...cardBase, borderLeft: `4px solid ${c.effectiveStatus === 'expiring' ? '#ef4444' : tp.color}` }}>
+            <div key={c.id} style={{ ...cardBase, borderLeft: `4px solid ${c.effectiveStatus === 'expiring' ? '#C62828' : tp.color}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
                 onClick={() => setExpandedId(isExpanded ? null : c.id)}>
                 <span style={{ fontSize: 20 }}>{tp.emoji}</span>
@@ -243,18 +243,18 @@ export default function Contracts() {
                     {c.party && <span style={{ fontSize: 9, color: 'var(--text3)', display: 'flex', alignItems: 'center', gap: 2 }}><Users size={8} /> {c.party}</span>}
                     {c.value && <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--brand)' }}>{c.value}</span>}
                     {daysLeft !== null && daysLeft > 0 && daysLeft <= 30 && (
-                      <span style={{ fontSize: 9, fontWeight: 700, color: '#ef4444' }}>{daysLeft}d left</span>
+                      <span style={{ fontSize: 9, fontWeight: 700, color: '#C62828' }}>{daysLeft}d left</span>
                     )}
-                    {c.autoRenew && <span style={{ fontSize: 8, color: '#10b981', fontWeight: 700 }}>AUTO-RENEW</span>}
+                    {c.autoRenew && <span style={{ fontSize: 8, color: '#1565C0', fontWeight: 700 }}>AUTO-RENEW</span>}
                   </div>
                 </div>
                 <button onClick={e => { e.stopPropagation(); toggleStar(c.id); }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: c.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                  {c.starred ? <Star size={14} fill="#f59e0b" /> : <StarOff size={14} />}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: c.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                  {c.starred ? <Star size={14} fill="#1976D2" /> : <StarOff size={14} />}
                 </button>
                 <button onClick={e => { e.stopPropagation(); deleteContract(c.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={12} />
                 </button>
@@ -270,7 +270,7 @@ export default function Contracts() {
                     </div>
                     <div>
                       <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)', textTransform: 'uppercase' }}>End Date</span>
-                      <div style={{ fontSize: 12, color: c.effectiveStatus === 'expiring' ? '#ef4444' : 'var(--text)', fontWeight: c.effectiveStatus === 'expiring' ? 700 : 400, marginTop: 2 }}>
+                      <div style={{ fontSize: 12, color: c.effectiveStatus === 'expiring' ? '#C62828' : 'var(--text)', fontWeight: c.effectiveStatus === 'expiring' ? 700 : 400, marginTop: 2 }}>
                         {c.endDate ? new Date(c.endDate).toLocaleDateString() : 'Perpetual'}
                       </div>
                     </div>

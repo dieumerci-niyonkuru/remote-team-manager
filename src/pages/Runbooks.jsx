@@ -34,21 +34,21 @@ const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); r
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [
-  { key: 'deployment', label: 'Deployment', emoji: '🚀', color: '#3b82f6' },
-  { key: 'incident', label: 'Incident Response', emoji: '🚨', color: '#ef4444' },
-  { key: 'scaling', label: 'Scaling', emoji: '📈', color: '#8b5cf6' },
+  { key: 'deployment', label: 'Deployment', emoji: '🚀', color: '#2196F3' },
+  { key: 'incident', label: 'Incident Response', emoji: '🚨', color: '#C62828' },
+  { key: 'scaling', label: 'Scaling', emoji: '📈', color: '#0D47A1' },
   { key: 'database', label: 'Database', emoji: '🗄️', color: '#2196F3' },
-  { key: 'monitoring', label: 'Monitoring', emoji: '📊', color: '#10b981' },
-  { key: 'security', label: 'Security', emoji: '🔒', color: '#f59e0b' },
-  { key: 'backup', label: 'Backup & Recovery', emoji: '💾', color: '#14b8a6' },
+  { key: 'monitoring', label: 'Monitoring', emoji: '📊', color: '#1565C0' },
+  { key: 'security', label: 'Security', emoji: '🔒', color: '#1976D2' },
+  { key: 'backup', label: 'Backup & Recovery', emoji: '💾', color: '#2196F3' },
   { key: 'other', label: 'Other', emoji: '📋', color: '#6b7280' },
 ];
 
 const SEVERITY = [
-  { key: 'critical', label: 'Critical', color: '#dc2626' },
-  { key: 'high', label: 'High', color: '#ef4444' },
-  { key: 'medium', label: 'Medium', color: '#f59e0b' },
-  { key: 'low', label: 'Low', color: '#10b981' },
+  { key: 'critical', label: 'Critical', color: '#C62828' },
+  { key: 'high', label: 'High', color: '#C62828' },
+  { key: 'medium', label: 'Medium', color: '#1976D2' },
+  { key: 'low', label: 'Low', color: '#1565C0' },
 ];
 
 const TEMPLATES = [
@@ -172,9 +172,9 @@ export default function Runbooks() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
         {[
           { label: 'Total Runbooks', value: runbooks.length, icon: <Terminal size={14} />, color: 'var(--brand)' },
-          { label: 'Critical', value: runbooks.filter(r => r.severity === 'critical').length, icon: <AlertTriangle size={14} />, color: '#dc2626' },
-          { label: 'Total Runs', value: runbooks.reduce((a, r) => a + (r.runs || 0), 0), icon: <Play size={14} />, color: '#10b981' },
-          { label: 'Starred', value: runbooks.filter(r => r.starred).length, icon: <Star size={14} />, color: '#f59e0b' },
+          { label: 'Critical', value: runbooks.filter(r => r.severity === 'critical').length, icon: <AlertTriangle size={14} />, color: '#C62828' },
+          { label: 'Total Runs', value: runbooks.reduce((a, r) => a + (r.runs || 0), 0), icon: <Play size={14} />, color: '#1565C0' },
+          { label: 'Starred', value: runbooks.filter(r => r.starred).length, icon: <Star size={14} />, color: '#1976D2' },
         ].map(s => (
           <div key={s.label} style={{ ...cardBase, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px' }}>
             <div style={{ color: s.color }}>{s.icon}</div>
@@ -313,16 +313,16 @@ export default function Runbooks() {
                   </div>
                 </div>
                 <button onClick={e => { e.stopPropagation(); toggleStar(rb.id); }}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: rb.starred ? '#f59e0b' : 'var(--text3)', padding: 0, display: 'flex' }}>
-                  {rb.starred ? <Star size={14} fill="#f59e0b" /> : <StarOff size={14} />}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: rb.starred ? '#1976D2' : 'var(--text3)', padding: 0, display: 'flex' }}>
+                  {rb.starred ? <Star size={14} fill="#1976D2" /> : <StarOff size={14} />}
                 </button>
                 <button onClick={e => { e.stopPropagation(); startRun(rb.id); }}
-                  style={{ padding: '3px 8px', borderRadius: 6, border: 'none', background: '#10b98114', color: '#10b981', fontSize: 9, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 3 }}>
+                  style={{ padding: '3px 8px', borderRadius: 6, border: 'none', background: '#1565C014', color: '#1565C0', fontSize: 9, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 3 }}>
                   <Play size={10} /> Run
                 </button>
                 <button onClick={e => { e.stopPropagation(); deleteRunbook(rb.id); }}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text3)', padding: 0, display: 'flex' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#C62828'}
                   onMouseLeave={e => e.currentTarget.style.color = 'var(--text3)'}>
                   <Trash2 size={12} />
                 </button>
@@ -336,10 +336,10 @@ export default function Runbooks() {
                     <div style={{ marginBottom: 10 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
                         <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--text3)' }}>Progress</span>
-                        <span style={{ fontSize: 10, fontWeight: 700, color: checked === total ? '#10b981' : 'var(--brand)' }}>{checked}/{total}</span>
+                        <span style={{ fontSize: 10, fontWeight: 700, color: checked === total ? '#1565C0' : 'var(--brand)' }}>{checked}/{total}</span>
                       </div>
                       <div style={{ height: 4, background: 'var(--bg3)', borderRadius: 4 }}>
-                        <div style={{ height: '100%', width: `${total > 0 ? (checked / total) * 100 : 0}%`, background: checked === total ? '#10b981' : 'var(--brand)', borderRadius: 4, transition: 'width 0.3s' }} />
+                        <div style={{ height: '100%', width: `${total > 0 ? (checked / total) * 100 : 0}%`, background: checked === total ? '#1565C0' : 'var(--brand)', borderRadius: 4, transition: 'width 0.3s' }} />
                       </div>
                     </div>
                   )}
@@ -347,10 +347,10 @@ export default function Runbooks() {
                     {rb.steps.map((step, idx) => {
                       const done = rb.checklist?.[idx];
                       return (
-                        <div key={idx} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '6px 8px', borderRadius: 6, background: done ? '#10b98108' : 'transparent' }}>
+                        <div key={idx} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '6px 8px', borderRadius: 6, background: done ? '#1565C008' : 'transparent' }}>
                           <div onClick={() => toggleCheck(rb.id, idx)}
-                            style={{ width: 18, height: 18, borderRadius: 4, border: done ? '2px solid #10b981' : '2px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1, cursor: 'pointer', background: done ? '#10b98114' : 'transparent' }}>
-                            {done && <CheckCircle2 size={12} style={{ color: '#10b981' }} />}
+                            style={{ width: 18, height: 18, borderRadius: 4, border: done ? '2px solid #1565C0' : '2px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1, cursor: 'pointer', background: done ? '#1565C014' : 'transparent' }}>
+                            {done && <CheckCircle2 size={12} style={{ color: '#1565C0' }} />}
                           </div>
                           <div style={{ flex: 1 }}>
                             <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--brand)', marginRight: 4 }}>{idx + 1}.</span>

@@ -32,7 +32,7 @@ export default function MarkdownEditor({ value, onChange, placeholder = 'Write s
         visibleDragbar={false}
         previewOptions={{ style: { backgroundColor: '#0b1429', color: '#e2e8f0' } }}
         textareaProps={{
-          className: 'bg-[#0b1429] text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500/40',
+          className: 'bg-[#0b1429] text-white placeholder-gray-500 focus:ring-2 focus:ring-[#1976D2]/40',
         }}
       />
     </div>

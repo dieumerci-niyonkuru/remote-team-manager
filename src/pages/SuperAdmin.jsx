@@ -52,15 +52,15 @@ const PLATFORM_MODULES = [
 ];
 
 const ROLES = [
-  { value: 'super_admin', label: 'Super Admin', color: '#dc2626', bg: 'rgba(220,38,38,0.08)' },
+  { value: 'super_admin', label: 'Super Admin', color: '#C62828', bg: 'rgba(198,40,40,0.08)' },
   { value: 'admin', label: 'Admin', color: '#1976D2', bg: 'rgba(25,118,210,0.08)' },
-  { value: 'manager', label: 'Manager', color: '#7c3aed', bg: 'rgba(124,58,237,0.08)' },
-  { value: 'member', label: 'Member', color: '#059669', bg: 'rgba(5,150,105,0.08)' },
+  { value: 'manager', label: 'Manager', color: '#0D47A1', bg: 'rgba(13,71,161,0.08)' },
+  { value: 'member', label: 'Member', color: '#1565C0', bg: 'rgba(21,101,192,0.08)' },
 ];
 
 const STATUSES = {
-  active: { label: 'Active', color: '#059669', bg: 'rgba(5,150,105,0.08)', icon: CheckCircle2 },
-  suspended: { label: 'Suspended', color: '#f59e0b', bg: 'rgba(245,158,11,0.08)', icon: AlertTriangle },
+  active: { label: 'Active', color: '#1565C0', bg: 'rgba(21,101,192,0.08)', icon: CheckCircle2 },
+  suspended: { label: 'Suspended', color: '#1976D2', bg: 'rgba(25,118,210,0.08)', icon: AlertTriangle },
   inactive: { label: 'Inactive', color: '#94a3b8', bg: 'rgba(148,163,184,0.08)', icon: XCircle },
 };
 
@@ -166,10 +166,10 @@ export default function SuperAdmin() {
         <div style={{
           display: 'flex', alignItems: 'center', gap: 8,
           padding: '8px 16px', borderRadius: 10,
-          background: 'rgba(220,38,38,0.06)', border: '1px solid rgba(220,38,38,0.15)',
+          background: 'rgba(198,40,40,0.06)', border: '1px solid rgba(198,40,40,0.15)',
         }}>
-          <Crown size={16} color="#dc2626" />
-          <span style={{ fontSize: 12, fontWeight: 700, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <Crown size={16} color="#C62828" />
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#C62828', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             Super Admin Access
           </span>
         </div>
@@ -207,9 +207,9 @@ export default function SuperAdmin() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 28 }}>
             {[
               { label: 'Total Users', value: stats.totalUsers, icon: Users, color: '#1976D2', bg: 'rgba(25,118,210,0.08)', trend: '+3 this month' },
-              { label: 'Active Now', value: stats.activeUsers, icon: Activity, color: '#059669', bg: 'rgba(5,150,105,0.08)', trend: `${Math.round(stats.activeUsers/stats.totalUsers*100)}% of total` },
-              { label: 'Suspended', value: stats.suspendedUsers, icon: AlertTriangle, color: '#f59e0b', bg: 'rgba(245,158,11,0.08)', trend: 'Needs review' },
-              { label: 'Active Modules', value: `${stats.enabledModules}/${stats.totalModules}`, icon: Settings, color: '#7c3aed', bg: 'rgba(124,58,237,0.08)', trend: `${stats.totalModules - stats.enabledModules} disabled` },
+              { label: 'Active Now', value: stats.activeUsers, icon: Activity, color: '#1565C0', bg: 'rgba(21,101,192,0.08)', trend: `${Math.round(stats.activeUsers/stats.totalUsers*100)}% of total` },
+              { label: 'Suspended', value: stats.suspendedUsers, icon: AlertTriangle, color: '#1976D2', bg: 'rgba(25,118,210,0.08)', trend: 'Needs review' },
+              { label: 'Active Modules', value: `${stats.enabledModules}/${stats.totalModules}`, icon: Settings, color: '#0D47A1', bg: 'rgba(13,71,161,0.08)', trend: `${stats.totalModules - stats.enabledModules} disabled` },
             ].map((stat, i) => {
               const Icon = stat.icon;
               return (
@@ -257,10 +257,10 @@ export default function SuperAdmin() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 {[
                   { label: 'Add User', icon: UserPlus, color: '#1976D2', action: () => setActiveTab('users') },
-                  { label: 'Manage Modules', icon: Settings, color: '#7c3aed', action: () => setActiveTab('modules') },
-                  { label: 'View Audit Log', icon: Activity, color: '#059669', action: () => setActiveTab('audit') },
-                  { label: 'Export Users', icon: Download, color: '#f59e0b', action: () => {} },
-                  { label: 'Security Settings', icon: Lock, color: '#dc2626', action: () => {} },
+                  { label: 'Manage Modules', icon: Settings, color: '#0D47A1', action: () => setActiveTab('modules') },
+                  { label: 'View Audit Log', icon: Activity, color: '#1565C0', action: () => setActiveTab('audit') },
+                  { label: 'Export Users', icon: Download, color: '#1976D2', action: () => {} },
+                  { label: 'Security Settings', icon: Lock, color: '#C62828', action: () => {} },
                   { label: 'Platform Settings', icon: Globe, color: '#1976D2', action: () => {} },
                 ].map((item, i) => {
                   const Icon = item.icon;
@@ -300,13 +300,13 @@ export default function SuperAdmin() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <div style={{
                       width: 32, height: 32, borderRadius: 8,
-                      background: log.type === 'role' ? 'rgba(25,118,210,0.08)' : log.type === 'module' ? 'rgba(124,58,237,0.08)' : log.type === 'security' ? 'rgba(220,38,38,0.08)' : 'rgba(5,150,105,0.08)',
+                      background: log.type === 'role' ? 'rgba(25,118,210,0.08)' : log.type === 'module' ? 'rgba(13,71,161,0.08)' : log.type === 'security' ? 'rgba(198,40,40,0.08)' : 'rgba(21,101,192,0.08)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}>
                       {log.type === 'role' && <Crown size={14} color="#1976D2" />}
-                      {log.type === 'module' && <Settings size={14} color="#7c3aed" />}
-                      {log.type === 'user' && <Users size={14} color="#059669" />}
-                      {log.type === 'security' && <Lock size={14} color="#dc2626" />}
+                      {log.type === 'module' && <Settings size={14} color="#0D47A1" />}
+                      {log.type === 'user' && <Users size={14} color="#1565C0" />}
+                      {log.type === 'security' && <Lock size={14} color="#C62828" />}
                     </div>
                     <div>
                       <p style={{ fontSize: 13, fontWeight: 600, color: '#0f172a', margin: 0 }}>{log.action}</p>
@@ -450,11 +450,11 @@ export default function SuperAdmin() {
                               style={{
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                                 width: 32, height: 32, borderRadius: 8,
-                                background: u.status === 'active' ? 'rgba(245,158,11,0.08)' : 'rgba(5,150,105,0.08)',
+                                background: u.status === 'active' ? 'rgba(25,118,210,0.08)' : 'rgba(21,101,192,0.08)',
                                 border: 'none', cursor: 'pointer', transition: 'all 0.15s',
                               }}
                             >
-                              {u.status === 'active' ? <UserMinus size={14} color="#f59e0b" /> : <UserPlus size={14} color="#059669" />}
+                              {u.status === 'active' ? <UserMinus size={14} color="#1976D2" /> : <UserPlus size={14} color="#1565C0" />}
                             </button>
                           )}
                           <button
@@ -579,13 +579,13 @@ export default function SuperAdmin() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
                   <div style={{
                     width: 36, height: 36, borderRadius: 10,
-                    background: log.type === 'role' ? 'rgba(25,118,210,0.08)' : log.type === 'module' ? 'rgba(124,58,237,0.08)' : log.type === 'security' ? 'rgba(220,38,38,0.08)' : 'rgba(5,150,105,0.08)',
+                    background: log.type === 'role' ? 'rgba(25,118,210,0.08)' : log.type === 'module' ? 'rgba(13,71,161,0.08)' : log.type === 'security' ? 'rgba(198,40,40,0.08)' : 'rgba(21,101,192,0.08)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}>
                     {log.type === 'role' && <Crown size={16} color="#1976D2" />}
-                    {log.type === 'module' && <Settings size={16} color="#7c3aed" />}
-                    {log.type === 'user' && <Users size={16} color="#059669" />}
-                    {log.type === 'security' && <Lock size={16} color="#dc2626" />}
+                    {log.type === 'module' && <Settings size={16} color="#0D47A1" />}
+                    {log.type === 'user' && <Users size={16} color="#1565C0" />}
+                    {log.type === 'security' && <Lock size={16} color="#C62828" />}
                   </div>
                   <div>
                     <p style={{ fontSize: 13.5, fontWeight: 600, color: '#0f172a', margin: 0 }}>{log.action}</p>

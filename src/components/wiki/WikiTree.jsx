@@ -21,7 +21,7 @@ export default function WikiTree({ articles, selectedId, onSelect }) {
         <li key={a.id}>
           <Button
             variant="ghost"
-            className={`w-full justify-start text-left px-4 py-2 rounded-lg transition-colors ${selectedId === a.id ? 'bg-blue-600 text-white' : 'text-gray-300 hover:bg-gray-800/50'}`}
+            className={`w-full justify-start text-left px-4 py-2 rounded-lg transition-colors ${selectedId === a.id ? 'bg-[#1976D2] text-white' : 'text-gray-300 hover:bg-gray-800/50'}`}
             leftIcon={<BookOpen size={16} className="mr-2" />}
             onClick={() => onSelect(a)}
           >

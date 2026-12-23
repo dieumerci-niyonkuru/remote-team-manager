@@ -85,7 +85,7 @@ export default function VideoLobby() {
             <span style={{ fontSize: 13, color: 'var(--text2)', fontFamily: 'monospace' }}>{newRoomId}</span>
             <button onClick={copyLink} style={{
               background: 'none', border: 'none', cursor: 'pointer', padding: 4,
-              color: copied ? '#10b981' : 'var(--text3)',
+              color: copied ? '#1565C0' : 'var(--text3)',
             }}>
               {copied ? <CheckCheck size={14} /> : <Copy size={14} />}
             </button>

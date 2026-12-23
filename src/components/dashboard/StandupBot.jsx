@@ -64,9 +64,9 @@ export default function StandupBot({ userName, teamMembers = [] }) {
     <div style={{ background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px,2vw,20px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: expanded ? 14 : 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <MessageCircle size={16} style={{ color: '#8b5cf6' }} />
+          <MessageCircle size={16} style={{ color: '#0D47A1' }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>Daily Standup</span>
-          {myEntry && <CheckCircle2 size={12} style={{ color: '#10b981' }} />}
+          {myEntry && <CheckCircle2 size={12} style={{ color: '#1565C0' }} />}
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <button onClick={() => setShowTeam(!showTeam)}
@@ -88,9 +88,9 @@ export default function StandupBot({ userName, teamMembers = [] }) {
                 Today's standup <span style={{ fontSize: 10, fontWeight: 500, color: 'var(--text3)' }}>submitted at {myEntry.time}</span>
               </p>
               {[
-                { label: 'Yesterday', text: myEntry.yesterday, color: '#10b981', icon: <CheckCircle2 size={10} /> },
+                { label: 'Yesterday', text: myEntry.yesterday, color: '#1565C0', icon: <CheckCircle2 size={10} /> },
                 { label: 'Today', text: myEntry.today, color: '#1976D2', icon: <Zap size={10} /> },
-                { label: 'Blockers', text: myEntry.blockers, color: '#ef4444', icon: <AlertTriangle size={10} /> },
+                { label: 'Blockers', text: myEntry.blockers, color: '#C62828', icon: <AlertTriangle size={10} /> },
               ].filter(r => r.text).map((r, i) => (
                 <div key={i} style={{ marginBottom: 8, padding: '8px 10px', background: 'var(--bg3)', borderRadius: 8, borderLeft: `3px solid ${r.color}` }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 3 }}>
@@ -104,7 +104,7 @@ export default function StandupBot({ userName, teamMembers = [] }) {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 700, color: '#10b981', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 700, color: '#1565C0', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
                   <CheckCircle2 size={10} /> What I did yesterday
                 </label>
                 <textarea value={yesterday} onChange={e => setYesterday(e.target.value)} placeholder="Completed feature X, fixed bug Y..." style={inputStyle} rows={2} />
@@ -116,7 +116,7 @@ export default function StandupBot({ userName, teamMembers = [] }) {
                 <textarea value={today} onChange={e => setToday(e.target.value)} placeholder="Working on feature Z, reviewing PRs..." style={inputStyle} rows={2} />
               </div>
               <div>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 700, color: '#ef4444', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, fontWeight: 700, color: '#C62828', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>
                   <AlertTriangle size={10} /> Blockers
                 </label>
                 <textarea value={blockers} onChange={e => setBlockers(e.target.value)} placeholder="Any blockers? (optional)" style={inputStyle} rows={1} />
@@ -124,7 +124,7 @@ export default function StandupBot({ userName, teamMembers = [] }) {
               <button onClick={handleSubmit} disabled={!yesterday.trim() && !today.trim()}
                 style={{
                   padding: '8px 14px', borderRadius: 8, border: 'none', cursor: (yesterday.trim() || today.trim()) ? 'pointer' : 'default',
-                  background: (yesterday.trim() || today.trim()) ? '#8b5cf6' : 'var(--bg3)',
+                  background: (yesterday.trim() || today.trim()) ? '#0D47A1' : 'var(--bg3)',
                   color: (yesterday.trim() || today.trim()) ? '#fff' : 'var(--text3)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, fontWeight: 700, fontFamily: 'inherit',
                 }}>
@@ -135,9 +135,9 @@ export default function StandupBot({ userName, teamMembers = [] }) {
 
           <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
             {[
-              { label: 'Streak', value: `${stats.streak}d`, color: '#f59e0b' },
-              { label: 'Submitted', value: stats.total, color: '#10b981' },
-              { label: 'w/ Blockers', value: stats.blockers, color: '#ef4444' },
+              { label: 'Streak', value: `${stats.streak}d`, color: '#1976D2' },
+              { label: 'Submitted', value: stats.total, color: '#1565C0' },
+              { label: 'w/ Blockers', value: stats.blockers, color: '#C62828' },
             ].map((s, i) => (
               <div key={i} style={{ flex: 1, padding: '7px 6px', background: 'var(--bg3)', borderRadius: 8, textAlign: 'center' }}>
                 <div style={{ fontSize: 13, fontWeight: 800, color: s.color }}>{s.value}</div>
@@ -157,7 +157,7 @@ export default function StandupBot({ userName, teamMembers = [] }) {
               <div key={i} style={{ marginBottom: 10, padding: '10px 12px', background: 'var(--bg3)', borderRadius: 10, border: '1px solid var(--border)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <div style={{ width: 24, height: 24, borderRadius: 7, background: 'linear-gradient(135deg, #8b5cf6, #6d28d9)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 10, fontWeight: 800 }}>
+                    <div style={{ width: 24, height: 24, borderRadius: 7, background: 'linear-gradient(135deg, #0D47A1, #0D47A1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 10, fontWeight: 800 }}>
                       {(entry.user || 'U').charAt(0).toUpperCase()}
                     </div>
                     <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>{entry.user}</span>
@@ -166,7 +166,7 @@ export default function StandupBot({ userName, teamMembers = [] }) {
                 </div>
                 {entry.yesterday && (
                   <p style={{ fontSize: 11, color: 'var(--text2)', margin: '0 0 4px', lineHeight: 1.5 }}>
-                    <span style={{ color: '#10b981', fontWeight: 700 }}>Done:</span> {entry.yesterday}
+                    <span style={{ color: '#1565C0', fontWeight: 700 }}>Done:</span> {entry.yesterday}
                   </p>
                 )}
                 {entry.today && (
@@ -175,7 +175,7 @@ export default function StandupBot({ userName, teamMembers = [] }) {
                   </p>
                 )}
                 {entry.blockers && (
-                  <p style={{ fontSize: 11, color: '#ef4444', margin: 0, lineHeight: 1.5 }}>
+                  <p style={{ fontSize: 11, color: '#C62828', margin: 0, lineHeight: 1.5 }}>
                     <span style={{ fontWeight: 700 }}>Blocked:</span> {entry.blockers}
                   </p>
                 )}

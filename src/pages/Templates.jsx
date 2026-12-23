@@ -30,27 +30,27 @@ const TEMPLATE_CATEGORIES = [
 
 const TEMPLATES = [
   { id: 1, name: 'Agency Management', icon: Briefcase, color: '#1976D2', category: 'featured', types: ['space'], desc: 'Manage client projects, timelines, and deliverables.', featured: true },
-  { id: 2, name: 'Bug Tracking', icon: Bug, color: '#ef4444', category: 'featured', types: ['list'], desc: 'Track bugs with priority, status, and assignees.', featured: true },
-  { id: 3, name: 'Content Management', icon: FileText, color: '#f59e0b', category: 'featured', types: ['folder'], desc: 'Plan, create, and publish content at scale.', featured: true },
+  { id: 2, name: 'Bug Tracking', icon: Bug, color: '#C62828', category: 'featured', types: ['list'], desc: 'Track bugs with priority, status, and assignees.', featured: true },
+  { id: 3, name: 'Content Management', icon: FileText, color: '#1976D2', category: 'featured', types: ['folder'], desc: 'Plan, create, and publish content at scale.', featured: true },
   { id: 4, name: 'Sprint Planning', icon: Rocket, color: '#1565C0', category: 'featured', types: ['space', 'list'], desc: 'Agile sprint board with backlog, velocity, and retros.', featured: true },
   { id: 5, name: 'Product Roadmap', icon: Target, color: '#2196F3', category: 'featured', types: ['space'], desc: 'Strategic product roadmap with milestones and releases.', featured: true },
-  { id: 6, name: 'Team Wiki', icon: BookOpen, color: '#10b981', category: 'featured', types: ['doc'], desc: 'Centralized knowledge base for your team.', featured: true },
-  { id: 7, name: 'OKR Tracker', icon: Target, color: '#8b5cf6', category: 'featured', types: ['list', 'view'], desc: 'Set and track objectives and key results.', featured: true },
+  { id: 6, name: 'Team Wiki', icon: BookOpen, color: '#1565C0', category: 'featured', types: ['doc'], desc: 'Centralized knowledge base for your team.', featured: true },
+  { id: 7, name: 'OKR Tracker', icon: Target, color: '#0D47A1', category: 'featured', types: ['list', 'view'], desc: 'Set and track objectives and key results.', featured: true },
   { id: 8, name: 'Project Kickoff', icon: Rocket, color: '#1976D2', category: 'remoteteam', types: ['space'], desc: 'Everything you need to start a new project.' },
-  { id: 9, name: 'Marketing Campaign', icon: Zap, color: '#f59e0b', category: 'remoteteam', types: ['folder'], desc: 'Plan and execute marketing campaigns.' },
-  { id: 10, name: 'Employee Onboarding', icon: UserCheck, color: '#10b981', category: 'remoteteam', types: ['space', 'list'], desc: 'Streamline new hire onboarding process.' },
+  { id: 9, name: 'Marketing Campaign', icon: Zap, color: '#1976D2', category: 'remoteteam', types: ['folder'], desc: 'Plan and execute marketing campaigns.' },
+  { id: 10, name: 'Employee Onboarding', icon: UserCheck, color: '#1565C0', category: 'remoteteam', types: ['space', 'list'], desc: 'Streamline new hire onboarding process.' },
   { id: 11, name: 'Sales Pipeline', icon: BarChart3, color: '#1976D2', category: 'remoteteam', types: ['list', 'view'], desc: 'Track leads, deals, and revenue pipeline.' },
-  { id: 12, name: 'Event Planning', icon: Calendar, color: '#8b5cf6', category: 'remoteteam', types: ['space'], desc: 'Coordinate events with tasks and timelines.' },
+  { id: 12, name: 'Event Planning', icon: Calendar, color: '#0D47A1', category: 'remoteteam', types: ['space'], desc: 'Coordinate events with tasks and timelines.' },
   { id: 13, name: 'Design System', icon: Layers, color: '#2196F3', category: 'remoteteam', types: ['doc'], desc: 'Document components, colors, and design tokens.' },
   { id: 14, name: 'Customer Support', icon: MessageSquare, color: '#1565C0', category: 'remoteteam', types: ['list'], desc: 'Manage support tickets and SLAs.' },
   { id: 15, name: 'Team Standup', icon: Users, color: '#42A5F5', category: 'remoteteam', types: ['list'], desc: 'Daily async standup with blockers and goals.' },
   { id: 16, name: 'Recruitment Pipeline', icon: UserCheck, color: '#1976D2', category: 'remoteteam', types: ['space', 'list'], desc: 'Manage job postings, candidates, and interviews.' },
-  { id: 17, name: 'Competitive Analysis', icon: Shield, color: '#f59e0b', category: 'remoteteam', types: ['doc'], desc: 'Compare competitors and track market position.' },
-  { id: 18, name: 'Benefits Dashboard', icon: Heart, color: '#ef4444', category: 'remoteteam', types: ['view'], desc: 'Track employee benefits and enrollment.' },
-  { id: 19, name: 'Release Notes', icon: FileText, color: '#10b981', category: 'remoteteam', types: ['doc'], desc: 'Changelog and release documentation.' },
+  { id: 17, name: 'Competitive Analysis', icon: Shield, color: '#1976D2', category: 'remoteteam', types: ['doc'], desc: 'Compare competitors and track market position.' },
+  { id: 18, name: 'Benefits Dashboard', icon: Heart, color: '#C62828', category: 'remoteteam', types: ['view'], desc: 'Track employee benefits and enrollment.' },
+  { id: 19, name: 'Release Notes', icon: FileText, color: '#1565C0', category: 'remoteteam', types: ['doc'], desc: 'Changelog and release documentation.' },
   { id: 20, name: 'Kanban Board', icon: Kanban, color: '#1976D2', category: 'remoteteam', types: ['list', 'view'], desc: 'Simple task board with customizable columns.' },
   { id: 21, name: 'Meeting Notes', icon: FileText, color: '#2196F3', category: 'remoteteam', types: ['doc'], desc: 'Structured meeting notes with action items.' },
-  { id: 22, name: 'Goal Setting', icon: Target, color: '#8b5cf6', category: 'remoteteam', types: ['list'], desc: 'Personal and team goals with milestones.' },
+  { id: 22, name: 'Goal Setting', icon: Target, color: '#0D47A1', category: 'remoteteam', types: ['list'], desc: 'Personal and team goals with milestones.' },
   { id: 23, name: 'Invoice Tracker', icon: FileText, color: '#1565C0', category: 'remoteteam', types: ['list'], desc: 'Track invoices, payments, and due dates.' },
   { id: 24, name: 'Product Launch', icon: Rocket, color: '#1976D2', category: 'remoteteam', types: ['space', 'folder'], desc: 'Go-to-market checklist and launch plan.' },
 ];
@@ -210,7 +210,7 @@ export default function Templates() {
             {filtered.map(tmpl => (
               <div key={tmpl.id} className="tmpl-card" onClick={() => handleUse(tmpl)}>
                 {tmpl.featured && (
-                  <div className="tmpl-card-star"><Star size={12} fill="#f59e0b" color="#f59e0b" /></div>
+                  <div className="tmpl-card-star"><Star size={12} fill="#1976D2" color="#1976D2" /></div>
                 )}
                 <div className="tmpl-card-preview" style={{ background: `${tmpl.color}08`, borderColor: `${tmpl.color}20` }}>
                   <tmpl.icon size={32} style={{ color: tmpl.color, opacity: 0.5 }} />
