@@ -30,7 +30,7 @@ const SHOWCASE_SECTIONS = [
   {
     eyebrow: 'Real-time Communication',
     title: 'CHAT, CALL & COLLABORATE LIKE YOU\'RE IN THE SAME ROOM',
-    desc: 'Real-time messaging with threads, file sharing and link previews, plus video calls with screen sharing. No more switching between apps.',
+    desc: 'Real-time messaging with threads, file sharing and link previews, plus video calls with screen sharing, live captions and recording. No more switching between apps.',
     color: '#1565C0',
     bg: 'linear-gradient(135deg, #0D47A1 0%, #1565C0 50%, #1976D2 100%)',
     textColor: '#fff',

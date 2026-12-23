@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import { calls } from '../services/api';
-import { Video, Plus, ArrowRight, Users, Copy, CheckCheck, Clock, Shield } from 'lucide-react';
+import { Video, Plus, ArrowRight, Users, Copy, CheckCheck, Clock, Shield, Captions } from 'lucide-react';
 
 // Hard to guess: 12 random letters and numbers from the browser's secure random source.
 function generateRoomId() {
@@ -48,7 +48,7 @@ export default function VideoLobby() {
   };
 
   return (
-    <div style={{ padding: '48px 24px', maxWidth: 800, margin: '0 auto' }}>
+    <div style={{ padding: '40px 24px', maxWidth: 1120, margin: '0 auto' }}>
       <div style={{ textAlign: 'center', marginBottom: 48 }}>
         <div style={{
           width: 64, height: 64, borderRadius: 16, margin: '0 auto 20px',
@@ -190,11 +190,12 @@ export default function VideoLobby() {
 
       <div style={{ marginTop: recentRooms.length > 0 ? 16 : 32, background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 16, padding: 24 }}>
         <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '0 0 12px' }}>Quick Tips</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 16 }}>
           {[
-            { icon: Copy, title: 'Share the room code', desc: 'Copy the room ID and send it to your team to join' },
-            { icon: Video, title: 'Camera & microphone', desc: 'Allow browser access to your camera and mic before joining' },
-            { icon: Shield, title: 'Secure meetings', desc: 'All calls are encrypted end-to-end with WebRTC' },
+            { icon: Copy, title: 'Share the link', desc: 'People who share a workspace with you can join, and so can anyone you ring in from the call. Nobody else can.' },
+            { icon: Video, title: 'Camera & microphone', desc: 'Allow them when your browser asks. No camera? Join with audio only, or just to listen and chat.' },
+            { icon: Captions, title: 'Captions, drawing, recording', desc: 'Turn on live captions, draw on a shared screen together, or record. Everyone sees when someone records.' },
+            { icon: Shield, title: 'Private by default', desc: 'Video and voice go straight between browsers, encrypted. Recordings and transcripts stay on your computer.' },
           ].map((tip, i) => (
             <div key={i} style={{ padding: 14, borderRadius: 10, background: 'var(--bg3)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>

@@ -60,7 +60,7 @@ const FEATURES_OVERVIEW = [
   { name: 'Projects', desc: 'Kanban boards, work plans and deadlines', icon: FolderKanban, to: '/projects' },
   { name: 'Tasks', desc: 'Create, assign, and track tasks with priorities and due dates', icon: CheckSquare, to: '/tasks' },
   { name: 'Team Chat', desc: 'Channels, DMs, threads, and file sharing', icon: MessageSquare, to: '/chat' },
-  { name: 'Video Meetings', desc: 'Video calls in the browser with screen sharing', icon: Video, to: '/call' },
+  { name: 'Video Meetings', desc: 'Calls with screen sharing, drawing, captions and recording', icon: Video, to: '/call' },
   { name: 'Wiki & Docs', desc: 'Shared pages and guides, with earlier versions kept', icon: BookOpen, to: '/wiki' },
   { name: 'AI Assistant', desc: 'AI-powered insights, summaries, and writing help', icon: Sparkles, to: '/ai' },
   { name: 'Calendar', desc: 'Shared team calendar with timezone support', icon: Calendar, to: '/calendar' },
@@ -155,6 +155,8 @@ const FAQ_ITEMS = [
   { q: 'Can I use RemoTeam on mobile?', a: 'Yes. RemoTeam works in the web browser on phones, tablets and computers. There is no app to install.' },
   { q: 'Does RemoTeam support multiple languages?', a: 'Yes. The language menu offers about 20 languages, including English, French, Kinyarwanda, Kiswahili, Spanish, Portuguese and Arabic. They are translated by Google Translate, which sends the page text to Google.' },
   { q: 'Can I integrate with tools I already use?', a: 'A few. From Connected Apps you can post updates to Slack, send them by email or to your own system with a webhook (which also works with Zapier or Make), and link GitHub, Notion or Google Drive.' },
+  { q: 'Who can join my call?', a: 'A call started in a chat is for the people in that chat, or everyone in the workspace for a public channel. A meeting link from Video Meetings is for people who share a workspace with you and anyone you ring into the call. Anyone else who opens the link is told they can\'t join.' },
+  { q: 'Can I record a call or get a transcript?', a: 'Yes. Record saves the call as a video file on your own computer, and everyone in the call sees that you are recording. Captions writes down what people say, and you can save the transcript from the Transcript tab. Captions work in Chrome and Edge, which send the audio to their speech service to turn it into text.' },
   { q: 'I deleted something by mistake. Can I get it back?', a: 'Yes, for 30 days. Deleted projects, tasks, wiki pages and notes go to the Trash: open it from Quick Tools at the bottom of the sidebar, or search for Trash. The person who deleted something, or a workspace owner or admin, can restore it. After 30 days it is deleted for good.' },
   { q: 'How do I get help if I\'m stuck?', a: 'Ask RemoTeam AI from the button at the top of any page, open a ticket in the Help Desk, or email or call us.' },
 ];

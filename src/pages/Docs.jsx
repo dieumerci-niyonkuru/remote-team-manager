@@ -47,7 +47,7 @@ const DOC_SECTIONS = [
       { title: 'Direct Messages', desc: 'One-to-one conversations with the same tools as channels: threads, reactions, files and pins.' },
       { title: 'Files & Links', desc: 'Send up to 10 files per message, 10 MB each. Pictures, PDFs, spreadsheets and text files open inside RemoTeam, and links show a preview card.' },
       { title: 'Threads & Reactions', desc: 'Reply in a thread to keep the channel tidy, react with any emoji, forward a message, save it for later or mark it unread.' },
-      { title: 'Video Calls', desc: 'Start a video call in the browser and share your screen. Calls work best for small groups.' },
+      { title: 'Video Calls', desc: 'Start a call from any chat or with a meeting link. Join with video, audio only or just to listen; share your screen and draw on it together; turn on captions or record. Calls work best for small groups.' },
       { title: 'Meeting Notes', desc: 'Write meeting notes and action points so the whole team knows what was decided.' },
     ],
   },

@@ -46,7 +46,7 @@ export const NAV_SECTIONS = [
         tour: 'Channels and direct messages with threads, reactions, pins and file sharing.' },
       { to: '/call', label: 'Video Calls', icon: Video,
         desc: 'Meet face to face and share your screen',
-        tour: 'Start a video call with screen sharing straight from your workspace.' },
+        tour: 'Start a meeting and send its link, or call from any chat. Join with video, audio only or just to listen. In the call you can share your screen and draw on it together, turn on live captions, and record to your computer; everyone sees when someone is recording.' },
       { to: '/calendar', i18n: 'nav.calendar', label: 'Calendar', icon: Calendar,
         desc: 'Meetings, events and deadlines',
         tour: 'Meetings, deadlines and team events, all in one calendar.' },
