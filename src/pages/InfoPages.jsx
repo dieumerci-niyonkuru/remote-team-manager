@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
+import { SITE_MAX } from '../styles/site';
 import {
   ArrowRight, Newspaper, Users, Briefcase, Mail, Phone,
   MapPin, Image, Palette, PenTool, Code, Heart, Shield, Globe,
@@ -7,6 +8,15 @@ import {
   Sparkles, Eye, Lock, Server, CheckCircle, Cpu, Accessibility,
   Monitor, Layers, FileText, TrendingUp, Target, Clock
 } from 'lucide-react';
+
+// Columns that fill every row evenly on a wide screen: six cards make two
+// rows of three, never a row of five with one left over. Medium screens
+// get two or three columns the same way; phones get one.
+function gridCols(n) {
+  const wide = n <= 5 ? Math.max(n, 1) : n % 3 === 0 ? 3 : n % 4 === 0 ? 4 : 4;
+  const medium = n <= 2 ? Math.max(n, 1) : n % 2 === 0 ? 2 : n % 3 === 0 ? 3 : 2;
+  return { '--cols': wide, '--cols-md': medium };
+}
 
 // These pages say only what is true today. Where there is nothing to show
 // yet (no blog posts, no customer stories, no open jobs), the page says so
@@ -287,7 +297,7 @@ export default function InfoPages() {
             <h1 className="ip-title">Page Not Found</h1>
             <p className="ip-desc">This page doesn't exist yet. Head back to the homepage or explore our features.</p>
             <div className="ip-cta-row">
-              <Link to="/" className="ip-cta-primary">Go Home <ArrowRight size={15} /></Link>
+              <Link to="/" className="fp-cta-primary">Go Home <ArrowRight size={15} /></Link>
             </div>
           </div>
         </section>
@@ -317,7 +327,7 @@ export default function InfoPages() {
               <div className="dash-heading-wrap">
                 <h2 className="dash-heading"><span className="dash-line" />Get in Touch<span className="dash-line" /></h2>
               </div>
-              <div className="ip-contact-grid">
+              <div className="ip-contact-grid" style={gridCols(CONTACT_INFO.length)}>
                 {CONTACT_INFO.map((c, i) => (
                   <div key={i} className="ip-contact-card">
                     <c.icon size={22} className="ip-contact-icon" />
@@ -337,7 +347,7 @@ export default function InfoPages() {
               <div className="dash-heading-wrap">
                 <h2 className="dash-heading"><span className="dash-line" />How Can We Help?<span className="dash-line" /></h2>
               </div>
-              <div className="ip-cards-grid">
+              <div className="ip-cards-grid" style={gridCols(CONTACT_CHANNELS.length)}>
                 {CONTACT_CHANNELS.map((ch, i) => (
                   <div key={i} className="ip-card">
                     <h3 className="ip-card-title">{ch.title}</h3>
@@ -361,7 +371,7 @@ export default function InfoPages() {
             <div className="dash-heading-wrap">
               <h2 className="dash-heading"><span className="dash-line" />{section.heading}<span className="dash-line" /></h2>
             </div>
-            <div className="ip-cards-grid">
+            <div className="ip-cards-grid" style={gridCols(section.cards.length)}>
               {section.cards.map((card, ci) => (
                 <div key={ci} className="ip-card">
                   <div className="ip-card-top">
@@ -387,30 +397,17 @@ export default function InfoPages() {
         </section>
       ))}
 
-      <section className="ip-bottom-cta">
-        <div className="ip-bottom-bg" aria-hidden="true">
-          <div className="ip-bottom-orb-1" />
-          <div className="ip-bottom-orb-2" />
-        </div>
-        <div className="ip-bottom-inner">
-          <Award size={32} className="ip-bottom-icon" />
-          <h2>Ready to try RemoTeam?</h2>
-          <p>Free for small teams, powerful for everyone.</p>
-          <div className="ip-cta-row">
-            <Link to="/register" className="ip-cta-primary">Open RemoTeam — Free <ArrowRight size={15} /></Link>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
 
 const ipStyles = `
-  .ip-root { min-height: 100vh; background: var(--bg); }
+  /* Sections line up with the top bar and footer (SITE_MAX less padding). */
+  .ip-root { background: var(--bg); }
 
   .ip-hero {
     position: relative; overflow: hidden;
-    padding: 20px clamp(20px,4vw,40px) 0;
+    padding: clamp(28px,4vw,48px) clamp(16px,3vw,40px) 8px;
     border-bottom: 1px solid var(--border);
   }
   .ip-hero-bg { display: none; }
@@ -420,11 +417,12 @@ const ipStyles = `
   .ip-tagline { font-size: clamp(15px,1.6vw,18px); font-weight: 500; color: var(--text2); margin: 0 0 20px; }
   .ip-desc { font-size: 15px; color: var(--text3); line-height: 1.6; margin: 0 auto 24px; max-width: 600px; }
 
-  .ip-section { padding: clamp(32px,4vh,48px) clamp(20px,4vw,40px); }
+  .ip-section { padding: clamp(32px,4vh,48px) clamp(16px,3vw,40px); }
   .ip-section-alt { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-  .ip-section-inner { max-width: 100%; margin: 0 auto; }
+  .ip-section-inner { max-width: ${SITE_MAX - 80}px; margin: 0 auto; }
 
-  .ip-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+  .ip-cards-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1099px) { .ip-cards-grid { grid-template-columns: repeat(var(--cols-md, 2), minmax(0, 1fr)); } }
   .ip-card { padding: 24px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; transition: background 0.15s, border-color 0.15s; }
   .ip-section-alt .ip-card { background: var(--bg2); }
   .ip-card:hover { background: var(--bg2); }
@@ -436,31 +434,18 @@ const ipStyles = `
   .ip-card-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 14px; font-weight: 700; color: #1976D2; text-decoration: none; transition: gap 0.15s; }
   .ip-card-link:hover { gap: 8px; }
 
-  .ip-contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 8px; }
+  .ip-contact-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 16px; margin-bottom: 8px; }
   .ip-contact-card { padding: 24px; border-radius: 8px; background: var(--bg2); border: 1px solid var(--border); text-align: center; transition: border-color 0.15s; }
   .ip-contact-card:hover { border-color: #1976D2; }
-  .ip-contact-icon { color: #1976D2; margin-bottom: 8px; }
+  .ip-contact-icon { color: #1976D2; display: block; margin: 0 auto 8px; }
   .ip-contact-label { font-size: 11px; font-weight: 800; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
   .ip-contact-value { font-size: 14px; font-weight: 700; color: var(--text); text-decoration: none; display: block; }
   a.ip-contact-value:hover { color: #1976D2; }
 
-  .ip-bottom-cta { position: relative; padding: clamp(40px,6vh,64px) clamp(20px,4vw,40px); text-align: center; overflow: hidden; background: #1565C0; }
-  .ip-bottom-bg { display: none; }
-  .ip-bottom-orb-1, .ip-bottom-orb-2 { display: none; }
-  .ip-bottom-inner { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
-  .ip-bottom-icon { color: rgba(255,255,255,0.8); margin-bottom: 14px; }
-  .ip-bottom-inner h2 { font-size: clamp(24px,3.5vw,36px); font-weight: 900; color: #fff; margin: 0 0 8px; letter-spacing: -0.03em; }
-  .ip-bottom-inner p { font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.6; margin: 0 0 24px; }
   .ip-cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  .ip-cta-primary { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 4px; background: #fff; color: #1565C0; font-size: 14px; font-weight: 800; text-decoration: none; transition: all 0.15s; border: none; }
-  .ip-cta-primary:hover { background: rgba(255,255,255,0.9); }
-  .ip-cta-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: 4px; background: transparent; border: 1px solid rgba(255,255,255,0.5); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; transition: all 0.15s; }
-  .ip-cta-secondary:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
 
-  @media (max-width: 600px) {
-    .ip-cards-grid { grid-template-columns: 1fr; }
-    .ip-contact-grid { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 699px) {
+    .ip-cards-grid, .ip-contact-grid { grid-template-columns: 1fr; }
     .ip-cta-row { flex-direction: column; width: 100%; }
-    .ip-cta-primary, .ip-cta-secondary { width: 100%; justify-content: center; }
   }
 `;

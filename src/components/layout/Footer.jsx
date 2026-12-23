@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { SITE_MAX, SITE_PAD } from '../../styles/site';
 
 const TwitterIcon = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
@@ -264,7 +265,7 @@ export default function Footer() {
         .ft-cta-content {
           position: relative;
           z-index: 1;
-          max-width: 1280px;
+          max-width: ${SITE_MAX}px;
           margin: 0 auto;
           text-align: center;
         }
@@ -302,9 +303,9 @@ export default function Footer() {
           align-items: center;
           justify-content: space-between;
           gap: 16px;
-          max-width: 1280px;
+          max-width: ${SITE_MAX}px;
           margin: 0 auto;
-          padding: 16px clamp(16px, 4vw, 32px);
+          padding: 16px ${SITE_PAD};
           border-bottom: 1px solid var(--border);
         }
         .ft-top-socials {
@@ -314,10 +315,10 @@ export default function Footer() {
 
         /* ── Main footer links ── */
         .ft-main {
-          padding: clamp(32px, 5vw, 56px) clamp(16px, 4vw, 32px) clamp(28px, 4vw, 40px);
+          padding: clamp(32px, 5vw, 56px) ${SITE_PAD} clamp(28px, 4vw, 40px);
         }
         .ft-main-inner {
-          max-width: 1280px;
+          max-width: ${SITE_MAX}px;
           margin: 0 auto;
           display: flex;
           align-items: flex-start;
@@ -399,9 +400,9 @@ export default function Footer() {
           border-top: 1px solid var(--border);
         }
         .ft-bottom-inner {
-          max-width: 1280px;
+          max-width: ${SITE_MAX}px;
           margin: 0 auto;
-          padding: 18px clamp(16px, 4vw, 32px);
+          padding: 18px ${SITE_PAD};
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -489,6 +490,7 @@ export default function Footer() {
         @media (max-width: 1024px) {
           .ft-main-inner {
             flex-direction: column;
+            align-items: stretch;
           }
           .ft-cols {
             grid-template-columns: repeat(3, 1fr);

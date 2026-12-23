@@ -1,7 +1,15 @@
 // Shared visual language for public marketing pages (About, Pricing, Help, Docs),
 // matching the flat-blue, left-aligned style used by the feature preview pages.
 // Pages opt in by prepending this into their own `<style>{...}</style>` block.
+import { SITE_MAX, SITE_PAD } from './site';
+
 export const MARKETING_SHARED_STYLES = `
+  /* The page width every section lines up on, with the top bar and footer. */
+  .site-wrap {
+    width: 100%; max-width: ${SITE_MAX}px; margin: 0 auto;
+    padding-left: ${SITE_PAD}; padding-right: ${SITE_PAD}; box-sizing: border-box;
+  }
+
   .fp-eyebrow {
     display: inline-flex; align-items: center; gap: 7px;
     color: #1565C0; font-size: 17px; font-weight: 800;

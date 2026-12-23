@@ -1,9 +1,10 @@
 // Privacy Policy, Terms of Use and Cookies & Storage, written from how
 // RemoTeam actually works. One page component, one route per document.
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, Cookie, FileText, Mail, ShieldCheck } from 'lucide-react';
+import { Accessibility, ArrowRight, Clock, Cookie, FileText, Lock, Mail, Printer, ShieldCheck } from 'lucide-react';
 import { MARKETING_SHARED_STYLES } from '../styles/marketingShared';
+import { SITE_MAX, SITE_PAD } from '../styles/site';
 
 const UPDATED = '22 December 2026';
 
@@ -217,10 +218,31 @@ const DOCS = {
 
 const TABS = [['/privacy', 'Privacy Policy', 'Privacy'], ['/terms', 'Terms of Use', 'Terms'], ['/cookies', 'Cookies & Storage', 'Cookies']];
 
+const RELATED = [
+  { to: '/privacy', label: 'Privacy Policy', icon: ShieldCheck },
+  { to: '/terms', label: 'Terms of Use', icon: FileText },
+  { to: '/cookies', label: 'Cookies & Storage', icon: Cookie },
+  { to: '/security-info', label: 'How we keep data safe', icon: Lock },
+  { to: '/accessibility-info', label: 'Accessibility', icon: Accessibility },
+];
+
+// Minutes to read at about 220 words a minute, counted from the text itself.
+function readingMinutes(doc) {
+  const text = [...doc.short];
+  doc.sections.forEach(s => s.blocks.forEach(b => {
+    if (b.p) text.push(b.p);
+    if (b.list) text.push(...b.list);
+    if (b.table) b.table.rows.forEach(r => text.push(...r));
+  }));
+  const words = text.join(' ').split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+}
+
 export default function Legal() {
   const { pathname, hash } = useLocation();
   const doc = DOCS[pathname] || DOCS['/privacy'];
   const Icon = doc.icon;
+  const minutes = useMemo(() => readingMinutes(doc), [doc]);
 
   useEffect(() => {
     document.title = `${doc.title} | RemoTeam`;
@@ -282,18 +304,37 @@ export default function Legal() {
             </section>
           ))}
         </article>
-      </div>
 
-      <section className="lg-contact">
-        <div className="dash-heading-wrap">
-          <h2 className="dash-heading"><span className="dash-line" />Questions?<span className="dash-line" /></h2>
-          <p className="dash-heading-sub">Ask us about your data or these terms. We reply in plain words.</p>
-        </div>
-        <div className="fp-cta-row">
-          <Link to="/contact" className="fp-cta-primary"><Mail size={15} /> Contact us</Link>
-          <Link to="/help" className="fp-cta-secondary">Help center <ArrowRight size={15} /></Link>
-        </div>
-      </section>
+        <aside className="lg-side" aria-label="About this document" data-legal-side>
+          <div className="lg-card">
+            <div className="lg-card-title">At a glance</div>
+            <dl className="lg-facts">
+              <div><dt>Last updated</dt><dd>{UPDATED}</dd></div>
+              <div><dt>Sections</dt><dd>{doc.sections.length}</dd></div>
+              <div><dt>Reading time</dt><dd><Clock size={13} aria-hidden="true" /> About {minutes} min</dd></div>
+            </dl>
+            <button type="button" className="lg-print" onClick={() => window.print()} data-legal-print>
+              <Printer size={15} aria-hidden="true" /> Print or save as PDF
+            </button>
+          </div>
+
+          <nav className="lg-card" aria-label="Related pages">
+            <div className="lg-card-title">Related</div>
+            <ul className="lg-related">
+              {RELATED.filter(r => r.to !== pathname).map(r => (
+                <li key={r.to}><Link to={r.to}><r.icon size={15} aria-hidden="true" />{r.label}<ArrowRight size={13} className="lg-related-go" aria-hidden="true" /></Link></li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="lg-card lg-card-ask" data-legal-contact>
+            <div className="lg-card-title">Questions?</div>
+            <p>Ask us about your data or these terms. We reply in plain words.</p>
+            <Link to="/contact" className="fp-cta-primary"><Mail size={15} aria-hidden="true" /> Contact us</Link>
+            <Link to="/help" className="lg-help-link">Help center <ArrowRight size={13} aria-hidden="true" /></Link>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
@@ -311,15 +352,41 @@ const styles = `
   .lg-tab.is-active { background: #1565C0; color: #fff; }
   .lg-tab-short { display: none; }
 
-  .lg-body { display: grid; grid-template-columns: 230px minmax(0, 760px); gap: 48px; justify-content: center; padding: 56px clamp(16px,4vw,40px) 48px; }
-  .lg-toc { position: sticky; top: 84px; align-self: start; }
+  /* Three columns on wide screens: contents, the document, and a side panel. */
+  .lg-body {
+    display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; grid-template-areas: 'toc article side';
+    gap: 48px; max-width: ${SITE_MAX}px; margin: 0 auto; box-sizing: border-box;
+    padding: 56px ${SITE_PAD} 64px;
+  }
+  .lg-toc { grid-area: toc; position: sticky; top: 84px; align-self: start; }
+  .lg-article { grid-area: article; }
+  .lg-side { grid-area: side; align-self: start; display: flex; flex-direction: column; gap: 16px; }
+  @media (min-width: 1280px) and (min-height: 820px) { .lg-side { position: sticky; top: 84px; } }
+  .lg-card { padding: 18px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--border); }
+  .lg-card-title { font-size: 12px; font-weight: 800; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .lg-facts { margin: 0 0 14px; display: grid; gap: 8px; }
+  .lg-facts div { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+  .lg-facts dt { color: var(--text3); }
+  .lg-facts dd { margin: 0; color: var(--text); font-weight: 700; display: inline-flex; align-items: center; gap: 5px; text-align: right; }
+  .lg-print { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .lg-print:hover { border-color: #1565C0; color: #1565C0; }
+  .lg-print:focus-visible, .lg-related a:focus-visible, .lg-help-link:focus-visible { outline: 2px solid #1976D2; outline-offset: 2px; }
+  .lg-related { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .lg-related a { display: flex; align-items: center; gap: 9px; padding: 8px 8px; margin: 0 -8px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; }
+  .lg-related a svg:first-child { color: #1976D2; flex-shrink: 0; }
+  .lg-related a:hover { background: rgba(25,118,210,0.08); color: #1565C0; }
+  .lg-related-go { margin-left: auto; color: var(--text3); }
+  .lg-card-ask p { font-size: 13.5px; color: var(--text2); line-height: 1.55; margin: 0 0 14px; }
+  .lg-card-ask .fp-cta-primary { width: 100%; justify-content: center; box-sizing: border-box; }
+  .lg-help-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; font-size: 13.5px; font-weight: 700; color: #1565C0; text-decoration: none; }
+  .lg-help-link:hover { text-decoration: underline; }
   .lg-toc-title { font-size: 12px; font-weight: 800; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
   .lg-toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--border); }
   .lg-toc a { display: flex; gap: 8px; padding: 6px 12px; margin-left: -2px; border-left: 2px solid transparent; font-size: 13.5px; color: var(--text2); text-decoration: none; line-height: 1.4; }
   .lg-toc a:hover { color: #1565C0; border-left-color: #1565C0; }
   .lg-toc a span { color: var(--text3); font-weight: 700; min-width: 16px; }
 
-  .lg-article { min-width: 0; font-size: 15.5px; line-height: 1.7; color: var(--text2); }
+  .lg-article { min-width: 0; font-size: 16px; line-height: 1.75; color: var(--text2); }
   .lg-article a { color: #1565C0; font-weight: 600; }
   .lg-short { padding: 20px 22px; border-radius: 14px; background: rgba(25,118,210,0.06); border: 1px solid rgba(25,118,210,0.22); margin-bottom: 36px; }
   .lg-short h2 { font-size: 17px; font-weight: 800; color: #0D47A1; margin: 0 0 8px; }
@@ -342,10 +409,14 @@ const styles = `
   .lg-table tbody th { color: var(--text); font-weight: 700; white-space: nowrap; }
   .lg-table tr:last-child th, .lg-table tr:last-child td { border-bottom: none; }
 
-  .lg-contact { padding: 48px clamp(16px,4vw,40px) 64px; background: var(--bg2); border-top: 1px solid var(--border); text-align: center; }
-
+  /* Medium screens: the side panel moves under the document as a row of cards. */
+  @media (max-width: 1279px) {
+    .lg-body { grid-template-columns: 230px minmax(0, 1fr); grid-template-areas: 'toc article' '. side'; gap: 40px; }
+    .lg-side { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  }
   @media (max-width: 900px) {
-    .lg-body { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 48px; }
+    .lg-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'toc' 'article' 'side'; gap: 20px; padding-top: 48px; }
+    .lg-side { grid-template-columns: minmax(0, 1fr); }
     .lg-toc { position: static; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg2); }
     .lg-toc ol { columns: 2; column-gap: 16px; border-left: none; }
     .lg-toc a { margin-left: 0; border-left: none; padding: 4px 0; }
@@ -357,7 +428,7 @@ const styles = `
     .lg-tab-short { display: inline; }
   }
   @media print {
-    .lg-tabs, .lg-toc, .lg-contact { display: none; }
+    .lg-tabs, .lg-toc, .lg-side { display: none; }
     .lg-body { display: block; padding: 0; }
   }
 `;

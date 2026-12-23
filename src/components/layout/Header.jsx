@@ -10,6 +10,7 @@ import { ChevronDown, Search, ArrowRight, Menu, X } from 'lucide-react'
 import RegionSwitcher from './RegionSwitcher'
 import SiteSearch from '../common/SiteSearch'
 import { PRODUCT_MEGA, SOLUTIONS_MEGA, ENTERPRISE_MEGA, RESOURCES_MEGA } from './megaMenuData'
+import { SITE_MAX, SITE_PAD } from '../../styles/site'
 
 export default function Header() {
   const { isAuth, user, logout, lang = 'en', setLang } = useStore()
@@ -126,7 +127,7 @@ export default function Header() {
         borderBottom: '1px solid rgba(255,255,255,0.1)',
         height: 64, transition: '0.3s ease'
       }}>
-        <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: 1300, margin: '0 auto', padding: '0 clamp(12px,3vw,24px)' }}>
+        <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: SITE_MAX, margin: '0 auto', padding: `0 ${SITE_PAD}` }}>
 
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', flexShrink: 0 }}>
             <img src="/remoteteam-logo.png" alt="RemoTeam" style={{ width: 38, height: 38, borderRadius: '50%', objectFit: 'cover', background: '#fff', padding: 2 }} />
@@ -322,9 +323,9 @@ export default function Header() {
           animation: mega-in 0.2s cubic-bezier(0.4,0,0.2,1);
         }
         .mega-inner {
-          max-width: 1300px;
+          max-width: ${SITE_MAX}px;
           margin: 0 auto;
-          padding: 32px clamp(20px, 4vw, 40px);
+          padding: 32px ${SITE_PAD};
           display: flex;
           gap: 40px;
         }
@@ -441,9 +442,9 @@ export default function Header() {
           border-top: 1px solid var(--border);
         }
         .mega-bottom-inner {
-          max-width: 1300px;
+          max-width: ${SITE_MAX}px;
           margin: 0 auto;
-          padding: 14px clamp(20px, 4vw, 40px);
+          padding: 14px ${SITE_PAD};
           display: flex;
           gap: 32px;
         }

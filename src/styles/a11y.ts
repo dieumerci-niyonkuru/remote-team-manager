@@ -1,17 +1,22 @@
 export const a11yStyles = `
-/* Skip to content link – hidden but visible on focus */
+/* Skip to content link: off screen until it gets keyboard focus. It's
+   moved fully out of view (its own height plus a margin), so no sliver
+   of it shows at the top of the page. */
 .skip-link {
   position: absolute;
-  top: -40px;
+  top: 0;
   left: 0;
-  background: #000;
+  transform: translateY(calc(-100% - 8px));
+  background: #0D47A1;
   color: #fff;
-  padding: 8px 16px;
+  padding: 10px 16px;
+  border-radius: 0 0 8px 0;
+  font-weight: 700;
   z-index: 10000;
-  transition: top 0.3s ease-in-out;
+  transition: transform 0.2s ease-in-out;
 }
 .skip-link:focus {
-  top: 0;
+  transform: none;
 }
 `;
 
