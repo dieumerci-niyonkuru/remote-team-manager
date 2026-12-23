@@ -92,6 +92,10 @@ function FileCard({ file, onOpen }) {
 // documents open in the viewer or download.
 function OneFile({ file, compact = false, onOpen }) {
   const m = asMsg(file);
+  // A picture that can't load (moved, deleted, offline) shows as a file card
+  // instead of an empty frame.
+  const [broken, setBroken] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   if (isVideo(m)) {
     return (
       <div style={{ width: compact ? 300 : 'min(420px, 100%)', maxWidth: '100%' }} data-video={file.name}>
@@ -108,14 +112,19 @@ function OneFile({ file, compact = false, onOpen }) {
       </div>
     );
   }
-  if (isImage(m)) {
+  if (isImage(m) && !broken) {
     return (
       <button type="button" onClick={e => { e.stopPropagation(); onOpen?.(); }} title={`Open ${file.name || 'picture'}`} data-image={file.name}
         style={{ display: 'inline-block', maxWidth: '100%', padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', borderRadius: 10 }}>
-        <img src={file.url} alt={file.name || 'Image'} loading="lazy"
-          style={compact
-            ? { display: 'block', height: 210, width: 'auto', maxWidth: 'min(300px, 100%)', borderRadius: 10, border: '1px solid var(--border)', objectFit: 'cover', background: 'var(--bg3)' }
-            : { display: 'block', maxWidth: 'min(360px, 100%)', maxHeight: 280, borderRadius: 10, border: '1px solid var(--border)', objectFit: 'cover', background: 'var(--bg3)' }} />
+        {/* Until it loads, a grey tile holds the place; without it, an
+            unloaded picture is 0px wide and shows as a thin line. */}
+        <img src={file.url} alt={file.name || 'Image'} loading="lazy" onLoad={() => setLoaded(true)} onError={() => setBroken(true)}
+          style={{
+            ...(compact
+              ? { display: 'block', height: 210, width: 'auto', maxWidth: 'min(300px, 100%)', borderRadius: 10, border: '1px solid var(--border)', objectFit: 'cover', background: 'var(--bg3)' }
+              : { display: 'block', maxWidth: 'min(360px, 100%)', maxHeight: 280, borderRadius: 10, border: '1px solid var(--border)', objectFit: 'cover', background: 'var(--bg3)' }),
+            ...(loaded ? null : { minWidth: compact ? 200 : 240, minHeight: compact ? undefined : 160 }),
+          }} />
       </button>
     );
   }
