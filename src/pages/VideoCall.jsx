@@ -280,7 +280,10 @@ export default function VideoCall() {
 
       const accessToken = localStorage.getItem('rtm_access');
       const wsProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-      const wsUrl = `${wsProtocol}://${window.location.host}/ws/call/${roomId}/?token=${accessToken}`;
+      // Same host rule as useWebSocket: VITE_WS_HOST when the site can't pass
+      // WebSockets on itself (Netlify), otherwise this page's host.
+      const wsHost = import.meta.env.VITE_WS_HOST || window.location.host;
+      const wsUrl = `${wsProtocol}://${wsHost}/ws/call/${roomId}/?token=${accessToken}`;
 
       const startCallTimer = () => {
         if (callTimerRef.current) clearInterval(callTimerRef.current);

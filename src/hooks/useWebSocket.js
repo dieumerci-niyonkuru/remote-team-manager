@@ -65,9 +65,9 @@ export default function useWebSocket(url, options = {}) {
       // VITE_WS_HOST is set in netlify.toml [build.environment] so that
       // WebSocket connections bypass Netlify (which cannot proxy WS traffic)
       // and connect directly to the Railway backend.
-      // In dev mode, fall back to localhost:8000 (Vite dev server proxies WS).
-      const host = import.meta.env.VITE_WS_HOST
-        || (import.meta.env.PROD ? window.location.host : 'localhost:8000');
+      // Otherwise use this page's host: in development the Vite server
+      // passes /ws on to the backend (see vite.config.js).
+      const host = import.meta.env.VITE_WS_HOST || window.location.host;
       const token = localStorage.getItem('rtm_access');
       fullUrl = `${protocol}://${host}${url}${url.includes('?') ? '&' : '?'}token=${token}`;
     }
