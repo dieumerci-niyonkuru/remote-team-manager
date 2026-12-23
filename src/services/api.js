@@ -380,6 +380,8 @@ export const wiki = {
 
 export const calls = {
   initiate: (room_id, user_ids = []) => api.post('/calls/initiate/', { room_id, user_ids }),
+  // Whether you may join a call, and its title, before joining.
+  check: room_id => api.get('/calls/check/', { params: { room: room_id } }),
 };
 
 // Who's online in your workspaces, and your own status: away, a status

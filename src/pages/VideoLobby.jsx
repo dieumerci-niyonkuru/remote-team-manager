@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
+import { calls } from '../services/api';
 import { Video, Plus, ArrowRight, Users, Copy, CheckCheck, Clock, Shield } from 'lucide-react';
 
+// Hard to guess: 12 random letters and numbers from the browser's secure random source.
 function generateRoomId() {
-  return 'room-' + Math.random().toString(36).substring(2, 8) + '-' + Date.now().toString(36).slice(-4);
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  const abc = 'abcdefghijkmnpqrstuvwxyz23456789';
+  const s = Array.from(bytes, b => abc[b % abc.length]).join('');
+  return `room-${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
 }
 
 export default function VideoLobby() {
@@ -17,9 +23,12 @@ export default function VideoLobby() {
     try { return JSON.parse(localStorage.getItem('rtm-recent-rooms') || '[]'); } catch { return []; }
   });
 
-  const startNewCall = () => {
+  const startNewCall = async () => {
     const rooms = [{ id: newRoomId, time: new Date().toISOString(), name: `Meeting by ${user?.first_name || 'You'}` }, ...recentRooms.slice(0, 4)];
     try { localStorage.setItem('rtm-recent-rooms', JSON.stringify(rooms)); } catch {}
+    // Claims the link for you, so people from your workspaces can join it
+    // and nobody else can. Joining claims it too, if this fails.
+    try { await calls.initiate(newRoomId, []); } catch { /* claimed on joining instead */ }
     navigate(`/call/${newRoomId}`);
   };
 
