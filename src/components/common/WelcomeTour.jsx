@@ -34,7 +34,7 @@ function buildSteps() {
   };
 
   return [
-    { title: 'Welcome to RemoTeam 👋', body: "Let's take a quick look at everything you can do here. Use Next or your arrow keys, and skip whenever you like." },
+    { title: 'Welcome to RemoTeam', body: "Let's take a quick look at everything you can do here. Use Next or your arrow keys, and skip whenever you like." },
     { target: '[data-tour="create-workspace"]', title: 'Start here', body: 'Create your first workspace: a home for one team, with its own projects, tasks, chat and meetings.' },
     { target: '[data-tour="menu"]', title: 'The menu', body: 'Every feature lives in this menu. Tap here to open it any time. We’ll open it for you now.', mobile: true },
     { target: '[data-tour="workspace-switcher"]', title: 'Your workspaces', body: 'Switch between teams or clients, or create a new workspace, from here.', placement: 'right', drawer: true },
@@ -51,8 +51,11 @@ function buildSteps() {
     groupStep('more'),
     { target: '[data-tour-section="admin"]', title: 'Admin', body: 'Workspace settings and the activity log. Only owners and admins see this section.', placement: 'right', drawer: true },
     { target: '[data-tour="search"]', title: 'Search', body: 'Find any project, task, message or person. Shortcut: Ctrl + K.' },
+    { target: '[data-ai-launcher]', title: 'RemoTeam AI', body: 'Ask RemoTeam AI to find things, sum up a long thread, or write a first draft of a message, task or plan.' },
+    { target: '.topbar-hide-mobile .gt-trigger', title: 'Language and region', body: 'Read RemoTeam in your own language: pick from 21 languages and 26 regions.' },
+    { target: '[data-timer-chip]', title: 'Timer', body: 'Start a timer for what you’re working on. It keeps running as you move around, and the time goes to Time Tracker when you stop.' },
     { target: '[data-tour="notifications"]', title: 'Notifications', body: 'Mentions, assignments and updates from your team land here.' },
-    { target: '[data-tour="account"]', title: 'Your account', body: 'Your profile, settings and Log out. You can replay this tour from here any time.' },
+    { target: '[data-tour="account"]', title: 'You and your status', body: 'Set a status, show you’re away, pause notifications or set your working hours. Your profile, settings and sign out are here too, and you can replay this tour any time.' },
     { target: '[data-tour="quick-actions"]', title: 'Quick actions', body: 'Create a project or a task, schedule a meeting or invite people, in one click.' },
     { target: '[data-tour="stats"]', title: 'Your numbers', body: 'Open, in-progress, completed and overdue tasks for this workspace. Click any card to jump to the work behind it.' },
     { target: '[data-tour="setup-checklist"]', title: 'Setup checklist', body: 'Follow these steps to get your workspace ready. Your numbers will appear here once work is underway.' },
