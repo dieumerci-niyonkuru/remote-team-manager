@@ -9,6 +9,7 @@ import hashlib
 import logging
 import mimetypes
 import os
+import re
 import uuid
 from datetime import timedelta
 
@@ -932,18 +933,41 @@ class MessageViewSet(viewsets.ModelViewSet):
 
 
 class CallRoomViewSet(viewsets.GenericViewSet):
-    """Creates and manages call room tokens for WebRTC sessions."""
+    """Call links. See apps.chat.signaling.call_access for who may join."""
     permission_classes = [permissions.IsAuthenticated]
 
     @action(detail=False, methods=['post'])
     def initiate(self, request):
-        room_id = request.data.get('room_id') or str(uuid.uuid4())[:8].upper()
-        user_ids = request.data.get('user_ids', [])
-        call_url = f'/call?room={room_id}'
+        """Start a call: claims a meeting link for you, and lets the people
+        you invite join it. Calls from chat follow the chat's members."""
+        from apps.presence.models import visible_user_ids
+        from .models import CallRoom
+        from .signaling import CHAT_CALL, MAX_KEY, call_access
+        room_id = str(request.data.get('room_id') or f'room-{uuid.uuid4().hex[:10]}')
+        if len(room_id) > MAX_KEY or not re.fullmatch(r'[\w-]+', room_id):
+            return Response({'error': 'That call link is not valid.'}, status=status.HTTP_400_BAD_REQUEST)
+        allowed, _title = call_access(request.user, room_id, claim=True)
+        if not allowed:
+            return Response({'error': "You can't start or join this call."}, status=status.HTTP_403_FORBIDDEN)
+        raw = request.data.get('user_ids') or []
+        wanted = {int(i) for i in raw if str(i).isdigit()} if isinstance(raw, list) else set()
+        invited = sorted(wanted & visible_user_ids(request.user) - {request.user.id})
+        if invited and not CHAT_CALL.match(room_id):
+            row = CallRoom.objects.filter(key=room_id).first()
+            if row is not None:
+                row.invited.add(*invited)
         return Response({
             'data': {
                 'room_id': room_id,
-                'call_url': call_url,
-                'invited_users': user_ids,
+                'call_url': f'/call/{room_id}',
+                'invited_users': invited,
             }
         }, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['get'])
+    def check(self, request):
+        """Whether you may join a call, and its title, before you join."""
+        from .signaling import call_access
+        room_id = str(request.query_params.get('room') or '')
+        allowed, title = call_access(request.user, room_id)
+        return Response({'data': {'allowed': allowed, 'title': title}})

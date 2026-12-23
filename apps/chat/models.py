@@ -163,3 +163,25 @@ class LinkPreview(models.Model):
     image = models.CharField(max_length=1000, blank=True)
     site_name = models.CharField(max_length=80, blank=True)
     fetched_at = models.DateTimeField()
+
+
+class CallRoom(models.Model):
+    """Who a call link belongs to. Calls started in chat (keys like
+    chat-<room id>-...) follow that chat's members and need no row; any other
+    link is claimed by whoever starts or first opens it, and then it is open
+    to the people who share a workspace with them and the people they ring."""
+    key = models.CharField(max_length=100, unique=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='call_rooms',
+    )
+    invited = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name='call_invites',
+        blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.key

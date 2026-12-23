@@ -149,6 +149,7 @@ def run_invite(decision, target=7):
     consumer.user = mock.Mock(id=1, username='amy@calls.test')
     consumer.user.get_full_name.return_value = 'Amy Caller'
     consumer.room_id = 'chat-9-abc'
+    consumer.group_name = 'call_chat-9-abc'
     consumer.channel_layer = Layer()
     replies, missed = [], []
 
@@ -158,7 +159,8 @@ def run_invite(decision, target=7):
     consumer.send = send
     with mock.patch('apps.chat.signaling.database_sync_to_async', plain_async), \
             mock.patch('apps.chat.signaling.ring_decision', return_value=decision), \
-            mock.patch('apps.chat.signaling.leave_missed_call', side_effect=lambda *args: missed.append(args)):
+            mock.patch('apps.chat.signaling.leave_missed_call', side_effect=lambda *args: missed.append(args)), \
+            mock.patch('apps.chat.signaling.note_invite'):
         async_to_sync(consumer.receive)(json.dumps({'type': 'call_invite', 'target_user_id': target}))
     return consumer.channel_layer.sent, replies, missed
 
