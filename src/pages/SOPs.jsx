@@ -11,7 +11,16 @@ const SEED_SOPS = [
   { id: 2, title: 'New Employee Onboarding', category: 'hr', content: '## Day 1\n- IT setup: laptop, accounts, VPN\n- HR paperwork\n- Meet buddy\n\n## Week 1\n- Architecture overview\n- First PR (small fix)\n- Team introductions\n\n## Month 1\n- Complete onboarding checklist\n- First solo feature', version: '1.5', owner: 'Emily Brown', starred: false, lastReviewed: new Date(Date.now()-14*86400000).toISOString().slice(0,10), created: Date.now()-90*86400000 },
   { id: 3, title: 'Incident Escalation', category: 'operations', content: '## Severity Levels\n- P1: All users affected → page on-call immediately\n- P2: Major feature down → notify team lead\n- P3: Minor impact → next business day\n- P4: Cosmetic → backlog', version: '3.0', owner: 'Alex Kim', starred: true, lastReviewed: new Date(Date.now()-3*86400000).toISOString().slice(0,10), created: Date.now()-120*86400000 },
 ];
-const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_SOPS; } catch { return SEED_SOPS; } };
+// The samples above (and older saved SOPs) keep their steps as text, not a
+// list. Turn each line into a step so the checklist works.
+const stepsFrom = (s) => (Array.isArray(s.steps) ? s.steps : String(s.content || '').split('\n')
+  .filter(l => !/^\s*#/.test(l))
+  .map(l => l.replace(/^\s*(\d+\.|[-*•])\s*/, '').trim()).filter(Boolean));
+const normalise = (s) => ({ ...s, steps: stepsFrom(s), checklist: s.checklist || {}, views: s.views || 0 });
+const load = () => {
+  try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return (d?.length ? d : SEED_SOPS).map(normalise); }
+  catch { return SEED_SOPS.map(normalise); }
+};
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const CATEGORIES = [

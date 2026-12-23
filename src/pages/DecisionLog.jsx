@@ -11,7 +11,25 @@ const SEED_DECISIONS = [
   { id: 2, title: 'Use PostgreSQL over MongoDB for new services', status: 'implemented', context: 'Need ACID transactions for payment and billing features. Relational data model fits better.', decision: 'PostgreSQL is the default database. MongoDB remains for event logs only.', participants: 'Sarah, Alex', date: new Date(Date.now()-30*86400000).toISOString().slice(0,10), created: Date.now()-30*86400000 },
   { id: 3, title: 'Weekly async standups vs daily sync standups', status: 'discussing', context: 'Remote team across 4 time zones. Sync standups exclude APAC members.', decision: '', participants: 'Full team', date: new Date(Date.now()-3*86400000).toISOString().slice(0,10), created: Date.now()-3*86400000 },
 ];
-const load = () => { try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d?.length ? d : SEED_DECISIONS; } catch { return SEED_DECISIONS; } };
+// Decisions are also saved by the dashboard's Decision log card, with fewer
+// fields, and the samples above have none of the counters. Fill in what's
+// missing so the page never trips over an older or simpler record.
+const toList = (v) => (Array.isArray(v) ? v : String(v || '').split(/[,\n]/).map(x => x.trim()).filter(Boolean));
+const normalise = (d) => ({
+  ...d,
+  status: d.status || 'proposed',
+  category: String(d.category || 'other').toLowerCase(),
+  impact: d.impact || 'medium',
+  votes: { up: d.votes?.up || 0, down: d.votes?.down || 0 },
+  views: d.views || 0,
+  owners: toList(d.owners ?? d.participants),
+  alternatives: toList(d.alternatives),
+  created: d.created || (d.date ? Date.parse(d.date) : Date.now()),
+});
+const load = () => {
+  try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return (d?.length ? d : SEED_DECISIONS).map(normalise); }
+  catch { return SEED_DECISIONS.map(normalise); }
+};
 const save = (d) => { try { localStorage.setItem(LS_KEY, JSON.stringify(d)); } catch {} };
 
 const STATUSES = [
