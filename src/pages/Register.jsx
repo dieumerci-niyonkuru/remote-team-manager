@@ -1,268 +1,349 @@
-import { useState } from 'react';
+// Sign up in three short steps: who RemoTeam is for, who you are, and a
+// password. The answer to the first step carries into "Create a workspace"
+// so it isn't asked twice.
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ArrowRight, Check } from 'lucide-react';
+import {
+  ArrowLeft, ArrowRight, Briefcase, Building2, Check, Eye, EyeOff, GraduationCap,
+  HeartHandshake, Info, Rocket, Sparkles, User, UserPlus,
+} from 'lucide-react';
+import toast from 'react-hot-toast';
 import { auth } from '../services/api';
 import { useStore } from '../store';
-import toast from 'react-hot-toast';
+import AuthLayout from '../components/auth/AuthLayout';
+import PasswordMeter from '../components/auth/PasswordMeter';
+
+// The same answers as "Who it's for" in Create a workspace, plus joining a team.
+const KINDS = [
+  { id: 'company', label: 'A company', desc: 'A team or department at work', Icon: Building2 },
+  { id: 'startup', label: 'A startup', desc: 'Building something new, fast', Icon: Rocket },
+  { id: 'school', label: 'School or class', desc: 'Students, teachers or a study group', Icon: GraduationCap },
+  { id: 'nonprofit', label: 'A nonprofit', desc: 'A charity, club or volunteers', Icon: HeartHandshake },
+  { id: 'freelance', label: 'Freelancer or agency', desc: 'Work you do for clients', Icon: Briefcase },
+  { id: 'personal', label: 'Just me', desc: 'My own work, study or goals', Icon: User },
+  { id: 'join', label: 'Joining my team', desc: 'Someone invited me to their workspace', Icon: UserPlus },
+  { id: 'other', label: 'Something else', desc: 'A family, community or side project', Icon: Sparkles },
+];
+
+const STEPS = [
+  { title: 'How will you use RemoTeam?', sub: 'We\'ll set up your first workspace to fit.', short: 'Your team' },
+  { title: 'Tell us about you', sub: 'Your team sees your name, never your email in place of it.', short: 'About you' },
+  { title: 'Secure your account', sub: 'Pick a password you don\'t use anywhere else.', short: 'Password' },
+];
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
+function firstError(data, key) {
+  const v = data?.[key];
+  return Array.isArray(v) ? v[0] : typeof v === 'string' ? v : '';
+}
 
 export default function Register() {
+  const [step, setStep] = useState(0);
+  const [kind, setKind] = useState('');
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', password: '', password2: '' });
+  const [errors, setErrors] = useState({});
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const { setUser } = useStore();
   const navigate = useNavigate();
+  const headingRef = useRef(null);
+  const firstRender = useRef(true);
 
-  const set = (k, v) => setForm(prev => ({ ...prev, [k]: v }));
-
-  const valid = form.first_name.trim() && form.email.trim() && form.password && form.password === form.password2 && form.password.length >= 8;
-
-  const handleSubmit = async e => {
-    e.preventDefault();
-    if (!valid) return;
-    setLoading(true);
-    try {
-      await auth.register({
-        first_name: form.first_name, last_name: form.last_name,
-        email: form.email, password: form.password, password2: form.password2,
-      });
-      const login = await auth.login({ email: form.email, password: form.password });
-      localStorage.setItem('rtm_access', login.data.access);
-      localStorage.setItem('rtm_refresh', login.data.refresh);
-      const me = await auth.me();
-      setUser(me.data);
-      toast.success('Welcome to RemoTeam!');
-      navigate('/dashboard');
-    } catch (err) {
-      const data = err.response?.data;
-      const msg = typeof data === 'string' ? data
-        : data?.email?.[0] || data?.password?.[0] || data?.detail || data?.error || 'Registration failed';
-      toast.error(msg);
-    } finally { setLoading(false); }
+  const set = (k, v) => {
+    setForm(prev => ({ ...prev, [k]: v }));
+    if (errors[k]) setErrors(prev => ({ ...prev, [k]: '' }));
   };
+
+  // After moving between steps, put focus on the step's heading so keyboard
+  // and screen reader users know the page changed.
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    headingRef.current?.focus();
+  }, [step]);
 
   const pwChecks = [
     { ok: form.password.length >= 8, text: 'At least 8 characters' },
-    { ok: form.password && form.password === form.password2, text: 'Passwords match' },
+    { ok: !!form.password && form.password === form.password2, text: 'Both passwords match' },
   ];
 
+  const checkStep = (i) => {
+    const e = {};
+    if (i === 1) {
+      if (!form.first_name.trim()) e.first_name = 'Add your first name so your team knows who you are.';
+      if (!form.email.trim()) e.email = 'Add the email you\'ll sign in with.';
+      else if (!EMAIL_RE.test(form.email.trim())) e.email = 'That doesn\'t look like an email address.';
+    }
+    if (i === 2) {
+      if (form.password.length < 8) e.password = 'Use at least 8 characters.';
+      if (form.password !== form.password2) e.password2 = 'The two passwords don\'t match.';
+    }
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const next = () => {
+    if (step === 0) { setStep(1); return; }
+    if (step === 1 && checkStep(1)) setStep(2);
+  };
+  const back = () => { setErrors({}); setStep(s => Math.max(0, s - 1)); };
+
+  const submit = async () => {
+    if (!checkStep(2)) return;
+    setLoading(true);
+    try {
+      const res = await auth.register({
+        first_name: form.first_name.trim(), last_name: form.last_name.trim(),
+        email: form.email.trim(), password: form.password, password2: form.password2,
+      });
+      let tokens = res?.data;
+      if (!tokens?.access) tokens = (await auth.login({ email: form.email.trim(), password: form.password })).data;
+      localStorage.setItem('rtm_access', tokens.access);
+      localStorage.setItem('rtm_refresh', tokens.refresh);
+      const me = await auth.me();
+      setUser(me.data);
+      try { if (kind) sessionStorage.setItem('rtm-signup-kind', kind); } catch { /* storage blocked */ }
+      toast.success(`Welcome to RemoTeam, ${form.first_name.trim()}!`);
+      navigate(kind === 'join' ? '/invitations' : '/dashboard');
+    } catch (err) {
+      const data = err.response?.data;
+      const emailErr = firstError(data, 'email');
+      const nameErr = firstError(data, 'first_name');
+      const pwErr = firstError(data, 'password') || firstError(data, 'password2');
+      if (emailErr || nameErr) {
+        setErrors({ email: emailErr, first_name: nameErr });
+        setStep(1);
+      } else if (pwErr) {
+        setErrors({ password: pwErr });
+      } else {
+        toast.error(typeof data === 'string' ? data : data?.detail || data?.error || 'We couldn\'t create your account. Try again.');
+      }
+    } finally { setLoading(false); }
+  };
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    if (step < 2) next();
+    else submit();
+  };
+
+  const s = STEPS[step];
   return (
-    <div className="auth-page">
-      <style>{authStyles}</style>
-      <div className="auth-container">
-        <div className="auth-header">
-          <Link to="/" className="auth-logo">
-            <img src="/remoteteam-logo.png" alt="RemoTeam" className="auth-logo-img" />
-            RemoTeam
-          </Link>
-          <h1>Create your workspace</h1>
-          <p className="auth-subtitle">Get started free — no credit card required</p>
+    <AuthLayout>
+      <style>{REG_CSS}</style>
+      <div className="auth-header">
+        <img src="/remoteteam-logo.png" alt="" className="auth-mark" />
+        <h1>Create your RemoTeam account</h1>
+        <p className="auth-subtitle">Free to start, no card needed.</p>
+      </div>
+
+      <div className="auth-card">
+        <div className="rg-progress" data-reg-progress={step + 1}>
+          <div className="rg-progress-top">
+            <span>Step {step + 1} of {STEPS.length}</span>
+            <span>{s.short}</span>
+          </div>
+          <div className="rg-bar" role="progressbar" aria-label="Sign-up progress" aria-valuemin={1} aria-valuemax={STEPS.length}
+            aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of ${STEPS.length}: ${s.short}`}>
+            {STEPS.map((_, i) => <span key={i} className={i <= step ? 'is-on' : ''} />)}
+          </div>
+          <ol className="rg-steps">
+            {STEPS.map((st, i) => (
+              <li key={st.short} className={i === step ? 'is-current' : i < step ? 'is-done' : ''}>
+                {i < step ? (
+                  <button type="button" onClick={() => { setErrors({}); setStep(i); }} data-reg-goto={i + 1}>
+                    <span className="rg-dot"><Check size={11} /></span>{st.short}
+                  </button>
+                ) : (
+                  <span aria-current={i === step ? 'step' : undefined}><span className="rg-dot">{i + 1}</span>{st.short}</span>
+                )}
+              </li>
+            ))}
+          </ol>
         </div>
 
-        <div className="auth-card">
-          <form onSubmit={handleSubmit} className="auth-form">
-            <div className="auth-name-row">
-              <div className="auth-field">
-                <label>First name <span className="auth-req">*</span></label>
-                <input type="text" required value={form.first_name} onChange={e => set('first_name', e.target.value)}
-                  placeholder="Dieu Merci" autoFocus autoComplete="given-name" />
-              </div>
-              <div className="auth-field">
-                <label>Last name</label>
-                <input type="text" value={form.last_name} onChange={e => set('last_name', e.target.value)}
-                  placeholder="Niyonkuru" autoComplete="family-name" />
-              </div>
-            </div>
+        <h2 className="rg-title" tabIndex={-1} ref={headingRef}>{s.title}</h2>
+        <p className="rg-sub">{s.sub}</p>
 
-            <div className="auth-field">
-              <label>Email address <span className="auth-req">*</span></label>
-              <input type="email" required value={form.email} onChange={e => set('email', e.target.value)}
-                placeholder="name@company.com" autoComplete="email" />
-            </div>
-
-            <div className="auth-field">
-              <label>Password <span className="auth-req">*</span></label>
-              <div className="auth-pw-wrap">
-                <input type={showPw ? 'text' : 'password'} required value={form.password}
-                  onChange={e => set('password', e.target.value)}
-                  placeholder="Create a password" autoComplete="new-password" />
-                <button type="button" className="auth-pw-toggle" onClick={() => setShowPw(!showPw)}>
-                  {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </div>
-
-            <div className="auth-field">
-              <label>Confirm password <span className="auth-req">*</span></label>
-              <div className="auth-pw-wrap">
-                <input type={showPw ? 'text' : 'password'} required value={form.password2}
-                  onChange={e => set('password2', e.target.value)}
-                  placeholder="Confirm your password" autoComplete="new-password" />
-              </div>
-            </div>
-
-            {form.password && (
-              <div className="auth-checks">
-                {pwChecks.map((c, i) => (
-                  <div key={i} className={`auth-check${c.ok ? ' ok' : ''}`}>
-                    <Check size={12} /> {c.text}
-                  </div>
+        <form onSubmit={onSubmit} className="auth-form" noValidate>
+          {step === 0 && (
+            <>
+              <div className="rg-kinds" role="radiogroup" aria-label="How will you use RemoTeam?">
+                {KINDS.map(k => (
+                  <button key={k.id} type="button" role="radio" aria-checked={kind === k.id}
+                    className={`rg-kind${kind === k.id ? ' is-on' : ''}`} data-reg-kind={k.id}
+                    onClick={() => setKind(k.id)}>
+                    <span className="rg-kind-icon" aria-hidden="true"><k.Icon size={18} /></span>
+                    <span className="rg-kind-text">
+                      <span className="rg-kind-label">{k.label}</span>
+                      <span className="rg-kind-desc">{k.desc}</span>
+                    </span>
+                    {kind === k.id && <span className="rg-kind-check" aria-hidden="true"><Check size={12} /></span>}
+                  </button>
                 ))}
               </div>
-            )}
-
-            <button type="submit" disabled={loading || !valid} className="auth-submit">
-              {loading ? (
-                <><span className="auth-spinner" /> Creating workspace...</>
-              ) : (<>Sign up for free <ArrowRight size={15} /></>)}
-            </button>
-          </form>
-
-          <div className="auth-divider">
-            <span>Or continue with</span>
-          </div>
-
-          <div className="auth-social-row">
-            {[
-              { name: 'Google', icon: <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.9 33.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.2-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.4 15.5 18.8 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.3 35.2 26.7 36 24 36c-5.3 0-9.8-3.4-11.4-8.1l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.8 39.3 44 34 44 24c0-1.3-.2-2.7-.4-3.9z"/></svg> },
-              { name: 'Microsoft', icon: <svg width="18" height="18" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg> },
-              { name: 'Apple', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg> },
-              { name: 'GitHub', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg> },
-            ].map(s => (
-              <button key={s.name} type="button" className="auth-social-btn"
-                onClick={() => toast(`${s.name} SSO coming soon!`)}>
-                {s.icon}
+              {kind === 'join' && (
+                <div className="rg-note" data-reg-join-note>
+                  <Info size={16} aria-hidden="true" />
+                  <p>
+                    <b>Have an invite link?</b> Open it from your email or chat: it creates your account and adds you
+                    to the team in one go. No link yet? Carry on, and you can join as soon as they invite you.
+                  </p>
+                </div>
+              )}
+              <div className="rg-actions">
+                <button type="submit" className="auth-submit" disabled={!kind} data-reg-next>
+                  Continue <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              </div>
+              <button type="button" className="rg-skip" onClick={() => { setKind(''); setStep(1); }} data-reg-skip>
+                Skip this for now
               </button>
-            ))}
-          </div>
+            </>
+          )}
 
-          <p className="auth-notice">
-            By signing up, you agree to the <Link to="/terms">Terms of Use</Link> and acknowledge the <Link to="/privacy">Privacy Policy</Link>.
-          </p>
-        </div>
+          {step === 1 && (
+            <>
+              <div className="rg-row">
+                <div className="auth-field">
+                  <label htmlFor="rg-first">First name <span className="auth-req" aria-hidden="true">*</span></label>
+                  <input id="rg-first" type="text" value={form.first_name} onChange={e => set('first_name', e.target.value)}
+                    placeholder="Amina" autoComplete="given-name" aria-required="true"
+                    aria-invalid={!!errors.first_name} aria-describedby={errors.first_name ? 'rg-first-err' : undefined} />
+                  {errors.first_name && <p className="auth-error" id="rg-first-err" role="alert">{errors.first_name}</p>}
+                </div>
+                <div className="auth-field">
+                  <label htmlFor="rg-last">Last name</label>
+                  <input id="rg-last" type="text" value={form.last_name} onChange={e => set('last_name', e.target.value)}
+                    placeholder="Uwase" autoComplete="family-name" />
+                </div>
+              </div>
+              <div className="auth-field">
+                <label htmlFor="rg-email">Email <span className="auth-req" aria-hidden="true">*</span></label>
+                <input id="rg-email" type="email" value={form.email} onChange={e => set('email', e.target.value)}
+                  placeholder="name@company.com" autoComplete="email" aria-required="true"
+                  aria-invalid={!!errors.email} aria-describedby={errors.email ? 'rg-email-err' : 'rg-email-hint'} />
+                {errors.email
+                  ? <p className="auth-error" id="rg-email-err" role="alert">{errors.email}{/already/i.test(errors.email) && <Link to="/login">Sign in instead</Link>}</p>
+                  : <p className="auth-hint" id="rg-email-hint">You'll sign in with this. We only use it for your account.</p>}
+              </div>
+              <div className="rg-actions">
+                <button type="button" className="auth-ghost" onClick={back} data-reg-back><ArrowLeft size={15} aria-hidden="true" /> Back</button>
+                <button type="submit" className="auth-submit" data-reg-next>Continue <ArrowRight size={15} aria-hidden="true" /></button>
+              </div>
+            </>
+          )}
 
-        <p className="auth-switch">
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
+          {step === 2 && (
+            <>
+              <input type="email" value={form.email} autoComplete="username" readOnly hidden />
+              <div className="auth-field">
+                <label htmlFor="rg-pw">Password <span className="auth-req" aria-hidden="true">*</span></label>
+                <div className="auth-pw-wrap">
+                  <input id="rg-pw" type={showPw ? 'text' : 'password'} value={form.password}
+                    onChange={e => set('password', e.target.value)} placeholder="Create a password"
+                    autoComplete="new-password" aria-required="true" aria-invalid={!!errors.password}
+                    aria-describedby="rg-pw-meter" />
+                  <button type="button" className="auth-pw-toggle" onClick={() => setShowPw(v => !v)}
+                    aria-label={showPw ? 'Hide password' : 'Show password'} aria-pressed={showPw}>
+                    {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+                <PasswordMeter value={form.password} id="rg-pw-meter" />
+                {errors.password && <p className="auth-error" role="alert">{errors.password}</p>}
+              </div>
+              <div className="auth-field">
+                <label htmlFor="rg-pw2">Confirm password <span className="auth-req" aria-hidden="true">*</span></label>
+                <input id="rg-pw2" type={showPw ? 'text' : 'password'} value={form.password2}
+                  onChange={e => set('password2', e.target.value)} placeholder="Type it again"
+                  autoComplete="new-password" aria-required="true" aria-invalid={!!errors.password2} />
+                {errors.password2 && <p className="auth-error" role="alert">{errors.password2}</p>}
+              </div>
+              <ul className="rg-checks" aria-label="Password requirements">
+                {pwChecks.map(c => (
+                  <li key={c.text} className={c.ok ? 'is-ok' : ''}><Check size={12} aria-hidden="true" /> {c.text}</li>
+                ))}
+              </ul>
+              <div className="rg-actions">
+                <button type="button" className="auth-ghost" onClick={back} disabled={loading} data-reg-back><ArrowLeft size={15} aria-hidden="true" /> Back</button>
+                <button type="submit" className="auth-submit" disabled={loading} data-reg-submit>
+                  {loading ? <><span className="auth-spinner" /> Creating your account...</> : <>Create account <ArrowRight size={15} aria-hidden="true" /></>}
+                </button>
+              </div>
+              <p className="auth-notice">
+                By creating an account, you agree to the <Link to="/terms">Terms of Use</Link> and acknowledge the <Link to="/privacy">Privacy Policy</Link>.
+              </p>
+            </>
+          )}
+        </form>
       </div>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </div>
+
+      <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
+    </AuthLayout>
   );
 }
 
-const authStyles = `
-  .auth-page {
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: var(--bg); padding: 24px;
-  }
-  .auth-container { width: 100%; max-width: 440px; }
+const REG_CSS = `
+  .rg-progress { margin-bottom: 20px; }
+  .rg-progress-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .rg-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .rg-bar span { height: 6px; border-radius: 999px; background: var(--bg3); transition: background 0.25s; }
+  .rg-bar span.is-on { background: linear-gradient(90deg, #1565C0, #1976D2); }
+  .rg-steps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .rg-steps li > span, .rg-steps li > button { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--text3); background: none; border: none; padding: 0; font-family: inherit; }
+  .rg-steps li > button { cursor: pointer; color: #1565C0; }
+  .rg-steps li > button:hover { text-decoration: underline; }
+  .rg-steps li.is-current > span { color: var(--text); }
+  .rg-dot { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; background: var(--bg3); color: var(--text3); flex-shrink: 0; }
+  .rg-steps li.is-current .rg-dot { background: #1565C0; color: #fff; }
+  .rg-steps li.is-done .rg-dot { background: rgba(25,118,210,0.14); color: #1565C0; }
 
-  .auth-header { text-align: center; margin-bottom: 28px; }
-  .auth-logo {
-    display: inline-flex; align-items: center; gap: 9px;
-    font-size: 20px; font-weight: 900; color: var(--text);
-    text-decoration: none; letter-spacing: -0.03em; margin-bottom: 16px;
-  }
-  .auth-logo-img { width: 32px; height: 32px; border-radius: 8px; }
-  .auth-header h1 {
-    font-size: 22px; font-weight: 800; color: var(--text);
-    margin: 0; letter-spacing: -0.02em;
-  }
-  .auth-subtitle {
-    font-size: 14px; color: var(--text3); margin: 6px 0 0;
-  }
+  .rg-title { font-size: 19px; font-weight: 900; color: var(--text); margin: 0; letter-spacing: -0.01em; outline: none; }
+  .rg-sub { font-size: 13.5px; color: var(--text2); margin: 4px 0 18px; line-height: 1.5; }
 
-  .auth-card {
-    background: var(--bg); border: 1px solid var(--border);
-    border-radius: 16px; padding: 28px;
+  .rg-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .rg-kind {
+    position: relative; display: flex; align-items: center; gap: 11px; text-align: left; width: 100%;
+    padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg);
+    cursor: pointer; font-family: inherit; color: var(--text); transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
   }
+  .rg-kind:hover { border-color: rgba(25,118,210,0.55); }
+  .rg-kind.is-on { border-color: #1565C0; background: rgba(25,118,210,0.06); box-shadow: 0 0 0 3px rgba(25,118,210,0.12); }
+  .rg-kind:focus-visible { outline: 2px solid #42A5F5; outline-offset: 2px; }
+  .rg-kind-icon { flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: rgba(25,118,210,0.1); color: #1565C0; }
+  .rg-kind.is-on .rg-kind-icon { background: #1565C0; color: #fff; }
+  .rg-kind-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-right: 14px; }
+  .rg-kind-label { font-size: 14px; font-weight: 800; }
+  .rg-kind-desc { font-size: 12px; color: var(--text3); line-height: 1.4; }
+  .rg-kind-check { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: #1565C0; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 
-  .auth-form { display: flex; flex-direction: column; gap: 16px; }
+  .rg-note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(25,118,210,0.07); border: 1px solid rgba(25,118,210,0.22); color: #1565C0; }
+  .rg-note svg { flex-shrink: 0; margin-top: 2px; }
+  .rg-note p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--text2); }
+  .rg-note b { color: var(--text); }
 
-  .auth-field label {
-    display: block; font-size: 14px; font-weight: 600; color: var(--text);
-    margin-bottom: 6px;
-  }
-  .auth-req { color: #dc2626; }
-  .auth-label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .auth-label-row label { margin-bottom: 0; }
-  .auth-forgot { font-size: 13px; color: var(--text2); text-decoration: underline; font-weight: 500; }
-  .auth-forgot:hover { color: var(--text); }
+  .rg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .rg-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .rg-actions .auth-submit { flex: 1; }
+  .rg-skip { align-self: center; background: none; border: none; color: var(--text3); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; text-decoration: underline; text-underline-offset: 3px; padding: 2px 4px; margin-top: -4px; }
+  .rg-skip:hover { color: #1565C0; }
+  .rg-skip:focus-visible { outline: 2px solid #42A5F5; outline-offset: 2px; }
+  .auth-error a { color: #1565C0; font-weight: 700; margin-left: 6px; }
 
-  .auth-field input, .auth-pw-wrap input {
-    width: 100%; padding: 11px 14px; border-radius: 10px; font-size: 14px;
-    background: var(--bg); border: 1.5px solid var(--border);
-    color: var(--text); outline: none; box-sizing: border-box;
-    font-family: inherit; transition: border-color 0.15s;
-  }
-  .auth-field input:focus, .auth-pw-wrap input:focus {
-    border-color: var(--text);
-  }
-  .auth-field input::placeholder, .auth-pw-wrap input::placeholder {
-    color: var(--text3);
-  }
 
-  .auth-pw-wrap { position: relative; }
-  .auth-pw-wrap input { padding-right: 42px; }
-  .auth-pw-toggle {
-    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-    background: none; border: none; color: var(--text3); cursor: pointer; padding: 2px;
-  }
-  .auth-pw-toggle:hover { color: var(--text); }
-
-  .auth-submit {
-    width: 100%; padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700;
-    background: var(--text); color: var(--bg); border: none;
-    cursor: pointer; font-family: inherit; transition: opacity 0.15s;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    margin-top: 4px;
-  }
-  .auth-submit:hover { opacity: 0.85; }
-  .auth-submit:disabled { opacity: 0.4; cursor: default; }
-  .auth-spinner {
-    width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.3);
-    border-top: 2px solid #fff; border-radius: 50%;
-    display: inline-block; animation: spin 0.7s linear infinite;
-  }
-
-  .auth-divider {
-    display: flex; align-items: center; gap: 14px; margin: 20px 0;
-  }
-  .auth-divider::before, .auth-divider::after {
-    content: ''; flex: 1; height: 1px; background: var(--border);
-  }
-  .auth-divider span { font-size: 12px; color: var(--text3); font-weight: 500; white-space: nowrap; }
-
-  .auth-social-row { display: flex; gap: 10px; }
-  .auth-social-btn {
-    flex: 1; padding: 10px; border-radius: 10px; background: var(--bg);
-    border: 1.5px solid var(--border); color: var(--text); cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: border-color 0.15s;
-  }
-  .auth-social-btn:hover { border-color: var(--text3); }
-
-  .auth-notice {
-    font-size: 12px; color: var(--text3); margin: 18px 0 0; text-align: center; line-height: 1.6;
-  }
-  .auth-notice a { color: var(--text2); text-decoration: underline; }
-  .auth-notice a:hover { color: var(--text); }
-
-  .auth-switch {
-    text-align: center; margin-top: 20px; font-size: 14px; color: var(--text3);
-  }
-  .auth-switch a { color: var(--text); font-weight: 700; text-decoration: none; }
-  .auth-switch a:hover { text-decoration: underline; }
-
-  .auth-name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-  .auth-checks {
-    display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 12px; margin-top: -4px;
-  }
-  .auth-check { display: flex; align-items: center; gap: 5px; color: var(--text3); }
-  .auth-check.ok { color: #10b981; }
-
-  @media (max-width: 480px) {
-    .auth-card { padding: 20px; }
-    .auth-name-row { grid-template-columns: 1fr; }
+  @media (max-width: 520px) {
+    .rg-row { grid-template-columns: minmax(0, 1fr); }
+    /* Two compact columns on phones, so Continue is in view sooner. */
+    .rg-kinds { gap: 8px; }
+    .rg-kind { gap: 8px; padding: 9px; min-height: 56px; }
+    .rg-kind-icon { width: 28px; height: 28px; border-radius: 8px; }
+    .rg-kind-icon svg { width: 15px; height: 15px; }
+    .rg-kind-text { padding-right: 0; }
+    .rg-kind-label { font-size: 13px; line-height: 1.25; overflow-wrap: normal; word-break: normal; }
+    /* The blue border and filled icon show the choice; no room for the tick. */
+    .rg-kind-check { display: none; }
+    .rg-kind-desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .rg-steps li > span, .rg-steps li > button { font-size: 11.5px; }
   }
 `;

@@ -58,8 +58,19 @@ const heroQuickActions = [
 ];
 
 export default function Dashboard() {
-  const { user, activeWorkspace, workspaces = [], setActiveWorkspace, setTourOpen } = useStore();
+  const { user, activeWorkspace, workspaces = [], setActiveWorkspace, setTourOpen, tourOpen } = useStore();
   const [showCreateWs, setShowCreateWs] = useState(false);
+  // "How will you use RemoTeam?" from sign up. Once the welcome tour is done,
+  // Create a workspace opens with that answer already picked.
+  const [signupKind, setSignupKind] = useState(() => {
+    try { return sessionStorage.getItem('rtm-signup-kind') || ''; } catch { return ''; }
+  });
+  useEffect(() => {
+    if (!signupKind || tourOpen || !user || user.has_completed_onboarding === false) return;
+    try { sessionStorage.removeItem('rtm-signup-kind'); } catch { /* storage blocked */ }
+    if (signupKind !== 'join' && !activeWorkspace && workspaces.length === 0) setShowCreateWs(true);
+    else setSignupKind('');
+  }, [signupKind, tourOpen, user, activeWorkspace, workspaces.length]);
 
   const [loading, setLoading] = useState(true);
   const [tasks, setTasks] = useState([]);
@@ -154,7 +165,7 @@ export default function Dashboard() {
         <div className="dash-welcome">
           <div className="dash-welcome-card">
             <span className="dash-welcome-badge">
-              👋 {workspaces.length > 0 ? `Welcome back, ${firstName}` : `Welcome to RemoTeam, ${firstName}`}
+              {workspaces.length > 0 ? `Welcome back, ${firstName}` : `Welcome to RemoTeam, ${firstName}`}
             </span>
             <h1 className="dash-welcome-title">
               {workspaces.length > 0 ? 'Pick a workspace to open' : "Let's create your first workspace"}
@@ -217,7 +228,7 @@ export default function Dashboard() {
               <RefreshCw size={13} />
             </button>
             <div className="dash-hero-content">
-              <h1 className="dash-hero-title">{getGreeting()}, {firstName}! 👋</h1>
+              <h1 className="dash-hero-title">{getGreeting()}, {firstName}</h1>
               <p className="dash-hero-desc">
                 {format(new Date(), 'EEEE, MMMM d')} in <strong>{activeWorkspace?.name}</strong> &mdash; here's what's happening with your team today.
               </p>
@@ -632,8 +643,9 @@ export default function Dashboard() {
 
       <CreateWorkspaceModal
         isOpen={showCreateWs}
-        onClose={() => setShowCreateWs(false)}
+        onClose={() => { setShowCreateWs(false); setSignupKind(''); }}
         onCreated={(newWs) => setActiveWorkspace(newWs)}
+        initialKind={signupKind}
       />
 
       <style>{`

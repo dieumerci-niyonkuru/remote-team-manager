@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { SITE_MAX, SITE_PAD } from '../../styles/site';
 
 const TwitterIcon = () => (
@@ -244,7 +244,12 @@ function FooterLangPicker() {
   );
 }
 
+// Pages where people are already signing in or up: no "Get Started" band.
+const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password', '/join/'];
+
 export default function Footer() {
+  const { pathname } = useLocation();
+  const onAuthPage = AUTH_PATHS.some(p => pathname === p || pathname.startsWith(p.endsWith('/') ? p : `${p}/`));
   const [openCols, setOpenCols] = useState({});
   const toggleCol = (title) => setOpenCols(prev => ({ ...prev, [title]: !prev[title] }));
 
@@ -532,6 +537,7 @@ export default function Footer() {
       `}</style>
 
       {/* ── CTA band ── */}
+      {!onAuthPage && (
       <div className="ft-cta-band">
         <div className="ft-cta-content">
           <h2>Try RemoTeam with your team for free</h2>
@@ -541,6 +547,7 @@ export default function Footer() {
           <path d="M0,0 L0,16 Q720,70 1440,8 L1440,0 Z" fill="var(--bg)" />
         </svg>
       </div>
+      )}
 
       {/* ── Top utility bar ── */}
       <div className="ft-top-bar">

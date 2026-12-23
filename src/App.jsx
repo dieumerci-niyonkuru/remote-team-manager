@@ -37,6 +37,7 @@ const About         = React.lazy(() => import('./pages/About'))
 const Onboarding    = React.lazy(() => import('./pages/Onboarding'))
 const VideoCall     = React.lazy(() => import('./pages/VideoCall'))
 const ForgotPassword  = React.lazy(() => import('./pages/ForgotPassword'))
+const ResetPassword   = React.lazy(() => import('./pages/ResetPassword'))
 const JoinWorkspace   = React.lazy(() => import('./pages/JoinWorkspace'))
 const Recruitment     = React.lazy(() => import('./pages/Recruitment'))
 const RecruitmentVacancy   = React.lazy(() => import('./pages/RecruitmentVacancy'))
@@ -142,6 +143,8 @@ function RouterContent() {
             <Route path="/login" element={<Public><Login /></Public>} />
             <Route path="/register" element={<Public><Register /></Public>} />
             <Route path="/forgot-password" element={<Public><ForgotPassword /></Public>} />
+            {/* Opened from the reset email; works signed in or out. */}
+            <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
             <Route path="/about" element={<About />} />
             <Route path="/help" element={<Help />} />
             <Route path="/pricing" element={<Pricing />} />

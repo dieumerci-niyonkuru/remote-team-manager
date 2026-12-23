@@ -133,7 +133,9 @@ const CSS = `
 
 const emptyAnswers = { kind: '', team_size: '', industry: '', purposes: [], school_role: '', school: '', course: '', about: '' };
 
-export default function CreateWorkspaceModal({ isOpen, onClose, onCreated }) {
+// initialKind: the "How will you use RemoTeam?" answer from sign up, so the
+// first question is already answered when the modal opens.
+export default function CreateWorkspaceModal({ isOpen, onClose, onCreated, initialKind = '' }) {
   const { setActiveWorkspace } = useStore();
   const [step, setStep] = useState(0);
   const [a, setA] = useState(emptyAnswers);
@@ -173,6 +175,14 @@ export default function CreateWorkspaceModal({ isOpen, onClose, onCreated }) {
   }, [isOpen, close]);
 
   useEffect(() => { bodyRef.current?.scrollTo?.(0, 0); setError(''); }, [step]);
+
+  useEffect(() => {
+    if (!isOpen || !initialKind || !DEFAULT_PURPOSES[initialKind]) return;
+    setA(prev => (prev.kind ? prev : {
+      ...prev, kind: initialKind, purposes: DEFAULT_PURPOSES[initialKind], team_size: initialKind === 'personal' ? '1' : prev.team_size,
+    }));
+    setStep(s => (s === 0 ? 1 : s));
+  }, [isOpen, initialKind]);
 
   // Templates, with the ones that fit the answers so far.
   useEffect(() => {

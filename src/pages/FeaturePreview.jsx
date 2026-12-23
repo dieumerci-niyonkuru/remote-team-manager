@@ -1056,7 +1056,8 @@ export default function FeaturePreview() {
             <Link to="/register" className="fp-cta-primary">
               Open RemoTeam <ArrowRight size={16} />
             </Link>
-            <Link to="/login" className="fp-cta-ghost">
+            {/* After signing in, come back to this page. */}
+            <Link to="/login" state={{ from: pathname }} className="fp-cta-ghost">
               Sign In <ChevronRight size={14} />
             </Link>
           </div>
