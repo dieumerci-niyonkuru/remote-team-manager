@@ -7,6 +7,40 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
 
 
+def display_name(user):
+    """Usernames are email addresses: never show one in place of a name."""
+    return user.get_full_name() or (user.username or '').split('@')[0] or 'Someone'
+
+
+def ring_decision(caller, target_id):
+    """(their first name, why not) for ringing target_id, where why not is
+    '' when the call may ring them. None when the caller doesn't share a
+    workspace with them: those people can't be rung at all."""
+    from apps.accounts.models import User
+    from apps.presence.models import ring_refusal, visible_user_ids
+    if target_id == caller.id or target_id not in visible_user_ids(caller):
+        return None
+    target = User.objects.select_related('presence').filter(id=target_id).first()
+    if target is None:
+        return None
+    return (target.first_name or display_name(target), ring_refusal(target))
+
+
+def leave_missed_call(caller, target_id, room_id):
+    """A call that didn't ring goes in their notifications, without a
+    pop-up, with the link to join while it's still on."""
+    from apps.accounts.models import User
+    from apps.notifications.models import create_and_push_notification
+    target = User.objects.filter(id=target_id).first()
+    if target is None:
+        return
+    create_and_push_notification(
+        recipient=target, actor=caller, verb='tried to call you',
+        description='It didn\u2019t ring because of your call settings. Join from here while the call is on.',
+        category='call', deep_link=f'/call/{room_id}', quiet=True,
+    )
+
+
 class CallSignalingConsumer(AsyncWebsocketConsumer):
 
     async def connect(self):
@@ -35,7 +69,7 @@ class CallSignalingConsumer(AsyncWebsocketConsumer):
             'payload': {
                 'type': 'user_joined',
                 'user': user.id,
-                'name': user.get_full_name() or user.username,
+                'name': display_name(user),
             }
         })
 
@@ -63,7 +97,7 @@ class CallSignalingConsumer(AsyncWebsocketConsumer):
                 'payload': {
                     'type': 'user_left',
                     'user': self.user.id if hasattr(self, 'user') else None,
-                    'name': self.user.get_full_name() if hasattr(self, 'user') else '',
+                    'name': display_name(self.user) if hasattr(self, 'user') else '',
                 }
             })
             await self.channel_layer.group_discard(self.group_name, self.channel_name)
@@ -81,20 +115,9 @@ class CallSignalingConsumer(AsyncWebsocketConsumer):
             await self.send(text_data=json.dumps({'type': 'pong'}))
             return
 
-        # Call invitation — notify specific user via their personal group
+        # Ring someone: see invite()
         if msg_type == 'call_invite':
-            target_user_id = data.get('target_user_id')
-            if target_user_id:
-                await self.channel_layer.group_send(f'notify_{target_user_id}', {
-                    'type': 'send_notification',
-                    'notification': {
-                        'type': 'incoming_call',
-                        'caller_id': self.user.id,
-                        'caller_name': self.user.get_full_name() or self.user.username,
-                        'room_id': self.room_id,
-                        'call_url': f'/call?room={self.room_id}',
-                    }
-                })
+            await self.invite(data.get('target_user_id'))
             return
 
         # All other signaling events — broadcast to room group
@@ -107,7 +130,7 @@ class CallSignalingConsumer(AsyncWebsocketConsumer):
             payload = {
                 'type': msg_type,
                 'user': self.user.id,
-                'name': self.user.get_full_name() or self.user.username,
+                'name': display_name(self.user),
             }
             # Pass through SDP data, candidate data, chat content, etc.
             for key in ('sdp', 'offer', 'answer', 'candidate', 'sdpMid', 'sdpMLineIndex', 'target_user_id', 'content'):
@@ -118,6 +141,39 @@ class CallSignalingConsumer(AsyncWebsocketConsumer):
                 'type': 'peer_event',
                 'payload': payload,
             })
+
+    async def invite(self, target_id):
+        """Ring someone you share a workspace with, if their call settings
+        allow it now; otherwise they get a quiet notification with the link.
+        The caller is told which happened (call_invite_result)."""
+        try:
+            target_id = int(target_id)
+        except (TypeError, ValueError):
+            return
+        decision = await database_sync_to_async(ring_decision)(self.user, target_id)
+        if decision is None:
+            await self.send(text_data=json.dumps({
+                'type': 'call_invite_result', 'target_user_id': target_id, 'rang': False, 'reason': 'unavailable',
+            }))
+            return
+        name, reason = decision
+        if reason:
+            await database_sync_to_async(leave_missed_call)(self.user, target_id, self.room_id)
+        else:
+            await self.channel_layer.group_send(f'notify_{target_id}', {
+                'type': 'send_notification',
+                'notification': {
+                    'type': 'incoming_call',
+                    'caller_id': self.user.id,
+                    'caller_name': display_name(self.user),
+                    'room_id': self.room_id,
+                    'call_url': f'/call/{self.room_id}',
+                },
+            })
+        await self.send(text_data=json.dumps({
+            'type': 'call_invite_result', 'target_user_id': target_id, 'name': name,
+            'rang': not reason, 'reason': reason,
+        }))
 
     async def peer_event(self, event):
         """Relay peer signaling events to this WebSocket client."""

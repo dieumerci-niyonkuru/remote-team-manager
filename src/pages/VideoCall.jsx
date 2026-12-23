@@ -11,6 +11,42 @@ import { pageBeforeCall } from '../utils/callReturn';
 
 const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }];
 
+// "Brian", "Brian and Chloe", "Brian, Chloe and 2 others"
+function namesText(names) {
+  const list = names.filter(Boolean);
+  if (list.length <= 1) return list[0] || 'They';
+  if (list.length === 2) return `${list[0]} and ${list[1]}`;
+  if (list.length === 3) return `${list[0]}, ${list[1]} and ${list[2]}`;
+  return `${list[0]}, ${list[1]} and ${list.length - 2} others`;
+}
+
+const NO_RING = {
+  not_taking_calls: who => `${who} isn't taking calls right now, so it didn't ring.`,
+  outside_hours: who => `It's outside ${who}'s working hours, so it didn't ring.`,
+  paused: who => `${who} has paused notifications, so it didn't ring.`,
+};
+
+// The server says, for each person the call invited, whether it rang them
+// or their call settings kept it quiet (call_invite_result). They're
+// gathered for a moment so a call to a whole channel shows one note.
+function collectRingResult(store, msg) {
+  if (msg.reason === 'unavailable') return; // not someone you work with
+  (msg.rang ? store.rang : store.quiet).push(msg);
+  clearTimeout(store.timer);
+  store.timer = setTimeout(() => {
+    if (store.rang.length) toast(`Ringing ${namesText(store.rang.map(m => m.name))}\u2026`, { id: 'call-ringing' });
+    if (store.quiet.length) {
+      const [first] = store.quiet;
+      const why = store.quiet.length === 1
+        ? (NO_RING[first.reason] || (who => `${who} can't be rung right now.`))(first.name || 'They')
+        : `${namesText(store.quiet.map(m => m.name))} didn't get a ring because of their call settings.`;
+      toast(`${why} The link is waiting in their notifications.`, { id: 'call-quiet', duration: 8000 });
+    }
+    store.rang = [];
+    store.quiet = [];
+  }, 600);
+}
+
 function VideoTile({ stream, name, isLocal, audioOff, videoOff, handRaised }) {
   const videoRef = useRef(null);
   useEffect(() => {
@@ -51,6 +87,7 @@ export default function VideoCall() {
   const navigate = useNavigate();
   const location = useLocation();
   const invitedUserIds = location.state?.invite || [];
+  const ringNotesRef = useRef({ rang: [], quiet: [], timer: null });
   const invitesSentRef = useRef(false);
   const { user, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
@@ -290,6 +327,7 @@ export default function VideoCall() {
           let msg;
           try { msg = JSON.parse(evt.data); } catch { return; }
 
+          if (msg.type === 'call_invite_result') { collectRingResult(ringNotesRef.current, msg); return; }
           if (msg.user == null || msg.user === user?.id) return;
 
           if (msg.type === 'user_joined') {

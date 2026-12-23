@@ -43,6 +43,15 @@ class User(AbstractUser):
     pause_outside_hours = models.BooleanField(default=False)
     # Kinds of notification they turned off (Notification.category values).
     notify_off = models.JSONField(default=list, blank=True)
+    # Who a call may ring: anyone they share a workspace with, the same but
+    # only during their working hours, or no one. A call that can't ring
+    # them leaves a quiet notification with the link instead.
+    CALLS_FROM_CHOICES = (
+        ('everyone', 'Anyone in my workspaces'),
+        ('working', 'Only during my working hours'),
+        ('nobody', 'No one'),
+    )
+    calls_from = models.CharField(max_length=10, choices=CALLS_FROM_CHOICES, default='everyone')
 
     @property
     def full_name(self) -> str:

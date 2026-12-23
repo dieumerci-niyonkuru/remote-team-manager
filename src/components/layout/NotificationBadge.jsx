@@ -16,22 +16,23 @@ import { kindOf, notificationHref, notificationText, announceNotificationsChange
 // useNavigate themselves: the bell (inside the router) passes it in.
 function IncomingCallToast({ t, callerName, roomId, onDismiss, navigate }) {
   return (
-    <div style={{
+    <div role="alertdialog" aria-label={`${callerName || 'Someone'} is calling you`} data-incoming-call={roomId} style={{
       display: 'flex', alignItems: 'center', gap: 12, background: 'var(--bg2)', border: '1px solid var(--border)',
-      borderRadius: 10, padding: '12px 14px', minWidth: 300, opacity: t.visible ? 1 : 0, transition: 'opacity 0.15s',
+      borderLeft: '4px solid var(--brand)', borderRadius: 10, padding: '12px 14px', minWidth: 300, maxWidth: 'calc(100vw - 32px)',
+      boxShadow: '0 10px 30px -10px rgba(13,71,161,0.35)', opacity: t.visible ? 1 : 0, transition: 'opacity 0.15s',
     }}>
       <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'rgba(25,118,210,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <PhoneCall size={16} style={{ color: 'var(--brand)' }} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{callerName || 'Someone'} started a SyncUp</div>
-        <div style={{ fontSize: 11, color: 'var(--text3)' }}>Incoming call</div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{callerName || 'Someone'} is calling you</div>
+        <div style={{ fontSize: 11.5, color: 'var(--text3)' }}>Incoming call</div>
       </div>
-      <button onClick={() => { onDismiss(); navigate(`/call/${roomId}`); }}
+      <button type="button" onClick={() => { onDismiss(); navigate(`/call/${roomId}`); }} data-incoming-join
         style={{ background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 12px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
         Join
       </button>
-      <button onClick={onDismiss} style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, display: 'flex' }}>
+      <button type="button" onClick={onDismiss} aria-label="Dismiss" title="Dismiss" style={{ background: 'none', border: 'none', color: 'var(--text3)', cursor: 'pointer', padding: 4, display: 'flex' }}>
         <X size={14} />
       </button>
     </div>
@@ -144,7 +145,7 @@ export default function NotificationBadge() {
         toast.custom(t => (
           <IncomingCallToast t={t} callerName={notification.caller_name} roomId={notification.room_id}
             onDismiss={() => toast.dismiss(t.id)} navigate={navigate} />
-        ), { duration: 25000 });
+        ), { id: `call-${notification.room_id}`, duration: 25000 });
         return;
       }
       setUnreadCount(prev => prev + 1);

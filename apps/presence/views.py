@@ -22,7 +22,8 @@ MAX_PAUSE = timedelta(days=31)
 MAX_STATUS_LIFE = timedelta(days=366)
 # Kinds of notification people may turn off. Invitations ('invite') and
 # notices about their account ('system') always arrive.
-SWITCHABLE = ('message', 'mention', 'task', 'project', 'comment', 'reaction', 'time_off', 'time', 'game', 'hiring')
+SWITCHABLE = ('message', 'mention', 'task', 'project', 'comment', 'reaction', 'time_off', 'time', 'game', 'hiring', 'call')
+CALLS_FROM = ('everyone', 'working', 'nobody')
 
 
 class Refusal(Exception):
@@ -124,6 +125,13 @@ def apply_changes(presence, user, data):
             user.pause_outside_hours = _yes(work.get('pause_outside_hours')) and bool(user.work_start and user.work_end)
             u_fields.add('pause_outside_hours')
 
+    if 'calls_from' in data:
+        choice = str(data.get('calls_from') or '')
+        if choice not in CALLS_FROM:
+            raise Refusal('Choose who can ring you from the list.')
+        user.calls_from = choice
+        u_fields.add('calls_from')
+
     if 'notify_off' in data:
         off = data.get('notify_off') or []
         if not isinstance(off, list) or any(c not in SWITCHABLE for c in off):
@@ -144,6 +152,7 @@ def my_presence(presence):
     data.update({
         'away': presence.away,
         'notify_off': list(user.notify_off or []),
+        'calls_from': user.calls_from or 'everyone',
         'work': {
             'start': user.work_start.strftime('%H:%M') if user.work_start else None,
             'end': user.work_end.strftime('%H:%M') if user.work_end else None,

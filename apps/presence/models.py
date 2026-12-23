@@ -94,6 +94,22 @@ def is_paused(user, presence=None):
     return bool(getattr(user, 'pause_outside_hours', False)) and working_now(user) is False
 
 
+def ring_refusal(user, presence=None, at=None):
+    """Why a call shouldn't ring this person now, or '' when it may.
+    'not_taking_calls': they set calls to ring no one.
+    'outside_hours': they take calls only in their working hours.
+    'paused': they paused notifications (or it's outside their hours and
+    they asked for quiet then), so calls stay quiet too."""
+    choice = getattr(user, 'calls_from', '') or 'everyone'
+    if choice == 'nobody':
+        return 'not_taking_calls'
+    if choice == 'working' and working_now(user, at) is False:
+        return 'outside_hours'
+    if is_paused(user, presence):
+        return 'paused'
+    return ''
+
+
 def work_of(user):
     if not (user.work_start and user.work_end):
         return None

@@ -1,10 +1,10 @@
-// Settings > Notifications: pause them now, set working hours (and pause
-// outside them), and choose what you're told about. Everything here is saved
+// Settings > Notifications: pause them now, who can ring you for calls, set
+// working hours (and pause outside them), and choose what you're told about. Everything here is saved
 // on the server, so it applies on every device you use.
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
-import { Bell, BellOff, Briefcase, Clock, Gamepad2, MessageSquare, Palmtree, UserPlus } from 'lucide-react';
+import { Bell, BellOff, Briefcase, Clock, Gamepad2, MessageSquare, Palmtree, PhoneCall, PhoneMissed, PhoneOff, UserPlus } from 'lucide-react';
 import { presence as presenceApi } from '../../services/api';
 import { usePresenceStore } from '../../store/presenceStore';
 import { DAY_NAMES, PAUSE_FOR, browserTimeZone, clockText, untilFor, whenText } from '../../utils/status';
@@ -21,6 +21,15 @@ const KINDS = [
   { key: 'time', cats: ['time_off', 'time'], Icon: Palmtree, title: 'Time off and time tracking', desc: 'Leave requests and answers, and Time Tracker reminders.' },
   { key: 'games', cats: ['game'], Icon: Gamepad2, title: 'Game Room', desc: 'When someone takes first place from you.' },
   { key: 'hiring', cats: ['hiring'], Icon: UserPlus, title: 'Hiring', desc: 'Interviews you’re part of.' },
+  { key: 'calls', cats: ['call'], Icon: PhoneMissed, title: 'Calls that didn’t ring', desc: 'When someone tried to call you while your settings kept the call quiet, with the link to join.' },
+];
+
+// Who a call or meeting may ring. A call that can't ring you leaves a quiet
+// notification with the link instead, so you can still join.
+const CALL_CHOICES = [
+  { key: 'everyone', Icon: PhoneCall, title: 'Anyone in my workspaces', desc: 'People you work with can ring you for a call or a meeting.', saved: 'Anyone in your workspaces can ring you.' },
+  { key: 'working', Icon: Clock, title: 'Only during my working hours', desc: 'Outside your working hours, calls don’t ring you.', saved: 'Calls will ring you only during your working hours.' },
+  { key: 'nobody', Icon: PhoneOff, title: 'No one', desc: 'Calls never ring you. You can still join from a link or from your notifications.', saved: 'Calls won’t ring you. You’ll find them in your notifications.' },
 ];
 
 const card = { background: 'var(--bg2)', border: '1px solid var(--border)', borderRadius: 12, padding: 'clamp(16px, 2vw, 24px)' };
@@ -125,7 +134,7 @@ export default function NotificationSettings({ zones = [] }) {
         <p style={p}>
           {me?.paused
             ? (pausedByHand ? `Paused until ${whenText(me.notifications_paused_until, now)}.` : 'Paused now: it’s outside your working hours.')
-            : 'Need to focus? While notifications are paused they still arrive in your list, without pop-ups. Calls still ring.'}
+            : 'Need to focus? While notifications are paused they still arrive in your list, without pop-ups, and calls don’t ring.'}
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {pausedByHand && (
@@ -140,6 +149,35 @@ export default function NotificationSettings({ zones = [] }) {
             </button>
           ))}
         </div>
+      </section>
+
+      {/* Calls */}
+      <section style={card} aria-labelledby="ns-calls">
+        <h2 id="ns-calls" style={h}><PhoneCall size={17} style={{ color: DARK }} /> Who can ring you</h2>
+        <p style={p}>Choose when calls and meetings can ring you. A call that can’t ring you waits in your notifications with the link, so you can still join.</p>
+        <div role="radiogroup" aria-labelledby="ns-calls" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {CALL_CHOICES.map(c => {
+            const on = (me?.calls_from || 'everyone') === c.key;
+            const needsHours = c.key === 'working' && !(me?.work?.start && me?.work?.end);
+            return (
+              <button key={c.key} type="button" role="radio" aria-checked={on} disabled={busy || !me} data-ns-calls={c.key}
+                onClick={() => { if (!on) save({ calls_from: c.key }, c.saved); }}
+                style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 14px', borderRadius: 10, textAlign: 'left', cursor: busy ? 'default' : 'pointer', fontFamily: 'inherit',
+                  border: `1.5px solid ${on ? BLUE : 'var(--border)'}`, background: on ? SOFT : 'var(--bg)', transition: 'border-color 0.15s, background 0.15s' }}>
+                <span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: '50%', border: `2px solid ${on ? BLUE : 'var(--text3)'}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1, boxSizing: 'border-box' }}>
+                  {on && <span style={{ width: 8, height: 8, borderRadius: '50%', background: BLUE }} />}
+                </span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5, fontWeight: 700, color: 'var(--text)' }}><c.Icon size={14} style={{ color: DARK }} /> {c.title}</span>
+                  <span style={{ display: 'block', fontSize: 12.5, color: 'var(--text3)', marginTop: 2, lineHeight: 1.45 }}>
+                    {c.desc}{needsHours && ' Set your working hours below first; until then calls ring as usual.'}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p style={{ ...p, margin: '12px 0 0', fontSize: 12.5, color: 'var(--text3)' }}>Calls also don’t ring while your notifications are paused.</p>
       </section>
 
       {/* Working hours */}
