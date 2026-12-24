@@ -116,7 +116,8 @@ export default function Wiki() {
     const totalViews = articles.reduce((s, a) => s + (a.views ?? 0), 0);
     const totalWords = articles.reduce((s, a) => s + (a.content || '').trim().split(/\s+/).length, 0);
     const catCount = new Set(articles.map(a => a.category).filter(Boolean)).size;
-    const authCount = new Set(articles.map(a => a.author?.id).filter(Boolean)).size;
+    // The API sends the author as a plain id; older data had an object.
+    const authCount = new Set(articles.map(a => a.author?.id ?? a.author).filter(Boolean)).size;
     return { totalViews, totalWords, catCount, authCount, bookmarkCount: bookmarks.length };
   }, [articles, bookmarks]);
 

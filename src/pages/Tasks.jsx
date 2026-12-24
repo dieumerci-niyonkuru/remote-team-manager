@@ -54,6 +54,9 @@ function displayName(u) {
   return [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || u.email || 'Unknown';
 }
 
+// The project's name, never its number.
+const projectName = (t) => t.project_name || t.project?.name || '';
+
 export default function Tasks() {
   const { activeWorkspace, workspaces, setActiveWorkspace, user, lang = 'en' } = useStore();
   const t = getT(lang || 'en');
@@ -189,7 +192,7 @@ export default function Tasks() {
     if (priorityFilter !== 'all') list = list.filter(t => t.priority === priorityFilter);
     if (search.trim()) {
       const q = search.toLowerCase();
-      list = list.filter(t => t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q) || (t.project?.name || '').toLowerCase().includes(q));
+      list = list.filter(t => t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q) || projectName(t).toLowerCase().includes(q));
     }
     list = [...list].sort((a, b) => {
       if (sortBy === 'newest') return new Date(b.created_at || 0) - new Date(a.created_at || 0);
@@ -380,9 +383,9 @@ function TaskRow({ task: t, selected, onToggleSelect, onCycleStatus, onEdit, onD
         {t.description && <p style={{ fontSize: 11, color: 'var(--text3)', margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.description}</p>}
       </div>
 
-      {t.project && (
+      {projectName(t) && (
         <span className="hidden sm:inline" style={{ fontSize: 11, color: 'var(--text3)', flexShrink: 0, padding: '2px 8px', background: 'var(--bg3)', borderRadius: 6, maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {t.project.name || t.project}
+          {projectName(t)}
         </span>
       )}
 
@@ -500,7 +503,7 @@ function KanbanCard({ task: t, onCycleStatus, onEdit, onDelete, onDetail }) {
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
         <Badge variant={pCfg.variant} size="xs"><Flag size={8} style={{ marginRight: 2 }} /> {pCfg.label}</Badge>
-        {t.project && <span style={{ fontSize: 10, color: 'var(--text3)', padding: '1px 6px', background: 'var(--bg3)', borderRadius: 4, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.project.name || t.project}</span>}
+        {projectName(t) && <span style={{ fontSize: 10, color: 'var(--text3)', padding: '1px 6px', background: 'var(--bg3)', borderRadius: 4, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{projectName(t)}</span>}
       </div>
 
       {t.due_date && (
@@ -688,7 +691,7 @@ function TaskDetailModal({ task: t, onClose, onEdit, onCycleStatus }) {
             <Badge variant={cfg.variant}>{cfg.label}</Badge>
           </button>
           <Badge variant={pCfg.variant}><Flag size={10} style={{ marginRight: 3 }} /> {pCfg.label}</Badge>
-          {t.project && <Badge variant="ghost">{t.project.name || t.project}</Badge>}
+          {projectName(t) && <Badge variant="ghost">{projectName(t)}</Badge>}
         </div>
 
         {t.description && (

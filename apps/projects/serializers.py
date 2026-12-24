@@ -104,6 +104,8 @@ class ReactionSerializer(serializers.ModelSerializer):
 
 class TaskSerializer(ConcurrencySafeUpdateMixin, serializers.ModelSerializer):
     assignee_name = serializers.ReadOnlyField(source='assignee.full_name')
+    # So the task list can say which project a task is in, by name.
+    project_name = serializers.ReadOnlyField(source='project.name')
     # So lists and calendars can show the picture of who is working on it.
     assignee_avatar_url = serializers.SerializerMethodField()
     activities = TaskActivitySerializer(many=True, read_only=True)
