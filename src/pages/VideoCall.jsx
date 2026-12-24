@@ -152,7 +152,7 @@ const CSS = `
 .vc-stagewrap{flex:1;min-width:0;display:flex;gap:8px;padding:0 8px 8px;min-height:0}
 .vc-stage{flex:1;min-width:0;min-height:0}
 .vc-strip{width:220px;flex:none;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
-.vc-strip>div{height:132px;flex:none}
+.vc-strip>div{height:132px !important;flex:none}
 .vc-grid{flex:1;min-width:0;display:grid;gap:8px;padding:0 8px 8px;min-height:0}
 .vc-panel{width:340px;flex:none;background:#0B1628;border-left:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;height:100vh;color:#fff}
 .vc-tabs{display:flex;gap:4px;padding:10px 10px 0;border-bottom:1px solid rgba(255,255,255,0.08)}
@@ -168,7 +168,7 @@ const CSS = `
 .vc-panel input[type="text"]{background:rgba(255,255,255,0.06) !important;color:#fff !important}
 .vc-panel input[type="text"]::placeholder{color:rgba(255,255,255,0.42)}
 @media (max-width:860px){.vc-ctrl-label{display:none}.vc-ctrl{min-width:46px}.vc-title{max-width:55vw}}
-@media (max-width:760px){.vc-stagewrap{flex-direction:column}.vc-strip{width:auto;height:112px;flex-direction:row;overflow-x:auto;overflow-y:hidden}.vc-strip>div{width:150px;height:100%}.vc-panel{position:fixed;inset:0;width:auto;z-index:80}}
+@media (max-width:760px){.vc-stagewrap{flex-direction:column}.vc-strip{width:auto;height:112px;flex-direction:row;overflow-x:auto;overflow-y:hidden}.vc-strip>div{width:150px !important;height:100% !important}.vc-panel{position:fixed;inset:0;width:auto;z-index:80}}
 `;
 
 function VideoTile({ id, stream, name, isLocal, mirror, audioOff, videoOff, handRaised, speaking, note, register, label }) {
