@@ -1,52 +1,18 @@
-const CACHE_NAME = 'remoteteam-v1';
-const STATIC_ASSETS = ['/', '/index.html'];
+// RemoTeam service worker.
+//
+// It caches nothing. Pages, scripts and files always come from the network, so a
+// new release reaches everyone straight away. Its one job is to show a friendly
+// page when someone opens RemoTeam with no connection.
+//
+// An older version served everything from a cache first, which kept people on
+// stale releases. Activating this one deletes those caches.
 
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS).catch(() => {}))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
-    ))
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', e => {
-  // Never intercept non-GET requests (POST login/register go straight to network)
-  if (e.request.method !== 'GET') return;
-  // Never cache API calls — always hit the network
-  if (e.request.url.includes('/api/')) return;
-
-  e.respondWith(
-    caches.match(e.request).then(cached => {
-      if (cached) return cached;
-
-      return fetch(e.request)
-        .then(response => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
-          }
-          return response;
-        })
-        .catch(async () => {
-          // Network failed — try to serve /index.html from cache as offline fallback.
-          // Guard against caches.match returning undefined (empty cache on first load)
-          // to avoid "Failed to convert value to 'Response'" TypeError.
-          const fallback = await caches.match('/index.html');
-          return fallback || new Response(
-            `<!DOCTYPE html>
+const OFFLINE_PAGE = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RemoteTeam | Offline</title>
+<title>RemoTeam | Offline</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f8fafc;color:#0f172a}
@@ -79,13 +45,31 @@ body{min-height:100vh;display:flex;align-items:center;justify-content:center;fon
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
 Try Again
 </button>
-<div class="offline-hint">RemoteTeam Manager</div>
+<div class="offline-hint">RemoTeam</div>
 </div>
 </body>
-</html>`,
-            { status: 200, headers: { 'Content-Type': 'text/html' } }
-          );
-        });
-    })
+</html>`;
+
+self.addEventListener('install', () => self.skipWaiting());
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.mode !== 'navigate') return;
+  const path = new URL(request.url).pathname;
+  // Downloads and API pages go straight to the server, untouched.
+  if (path.startsWith('/api/') || path.startsWith('/media/')) return;
+  event.respondWith(
+    fetch(request).catch(() => new Response(OFFLINE_PAGE, {
+      status: 503,
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+    }))
   );
 });

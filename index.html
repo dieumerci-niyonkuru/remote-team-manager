@@ -17,49 +17,44 @@
     <meta name="apple-mobile-web-app-title" content="RemoTeam" />
     <meta name="description" content="Enterprise workspace management platform for remote teams" />
 
-    <!-- AUTO SW CLEANUP: runs before any cached JS, cannot be blocked by SW -->
+    <!-- Service worker: /sw.js caches nothing and only shows a page when offline. -->
     <script>
       (function() {
         if (!('serviceWorker' in navigator)) return;
-
-        // When a new SW takes over (our self-destruct SW calls skipWaiting),
-        // controllerchange fires on THIS page — auto reload to get fresh files
+        // Reload only when a new worker replaces an older one, so someone on an
+        // old cached release gets the new one. Never on a first visit, where
+        // a reload would wipe whatever they had started typing.
+        var hadWorker = !!navigator.serviceWorker.controller;
+        var reloading = false;
         navigator.serviceWorker.addEventListener('controllerchange', function() {
-          console.log('[SW] Controller changed — reloading for fresh assets');
+          if (!hadWorker || reloading) return;
+          reloading = true;
           window.location.reload();
         });
-
-        // Force unregister all existing SWs and clear all caches on every load.
-        // Uses a flag so it only force-reloads once per session.
-        navigator.serviceWorker.getRegistrations().then(function(regs) {
-          if (regs.length === 0) return;
-          var promises = regs.map(function(r) { return r.unregister(); });
-          return Promise.all(promises)
-            .then(function() { return caches.keys(); })
-            .then(function(keys) {
-              return Promise.all(keys.map(function(k) { return caches.delete(k); }));
-            })
-            .then(function() {
-              if (!sessionStorage.getItem('sw_cleared')) {
-                sessionStorage.setItem('sw_cleared', '1');
-                window.location.reload();
-              }
-            });
+        window.addEventListener('load', function() {
+          // update() checks for a newer sw.js now; register() alone may not.
+          navigator.serviceWorker.register('/sw.js').then(function(r) { return r.update(); }).catch(function() {});
+          // Nothing uses the Cache API now; clear what old releases left behind.
+          if (window.caches) caches.keys().then(function(keys) { keys.forEach(function(k) { caches.delete(k); }); }).catch(function() {});
         });
       })();
     </script>
-    <!-- Google Translate -->
+    <!-- Google Translate. Loaded async, so a slow or blocked Google never holds up the app. -->
     <script>
       function googleTranslateElementInit() {
-        new google.translate.TranslateElement({
-          pageLanguage: 'en',
-          includedLanguages: 'en,fr,es,de,pt,ar,zh-CN,zh-TW,ja,ko,hi,rw,sw,ru,it,nl,pl,tr,vi,th,id',
-          layout: google.translate.TranslateElement.InlineLayout.HORIZONTAL,
-          autoDisplay: false
-        }, 'google_translate_element');
+        var start = function () {
+          new google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: 'en,fr,es,de,pt,ar,zh-CN,zh-TW,ja,ko,hi,rw,sw,ru,it,nl,pl,tr,vi,th,id',
+            layout: google.translate.TranslateElement.InlineLayout.HORIZONTAL,
+            autoDisplay: false
+          }, 'google_translate_element');
+        };
+        if (document.getElementById('google_translate_element')) start();
+        else document.addEventListener('DOMContentLoaded', start);
       }
     </script>
-    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script async src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     <style>
       /* Hide default Google Translate top bar */
       .goog-te-banner-frame { display: none !important; height: 0 !important; visibility: hidden !important; }
@@ -162,13 +157,6 @@
     <div id="google_translate_element"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {});
-        });
-      }
-    </script>
   </body>
 </html>
 

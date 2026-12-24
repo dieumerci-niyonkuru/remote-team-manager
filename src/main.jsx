@@ -14,12 +14,4 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <App />
 )
 
-// Register PWA Service Worker
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(registrations => {
-    for (let registration of registrations) {
-      registration.unregister()
-      console.log('SW unregistered successfully')
-    }
-  })
-}
+// The service worker is registered in index.html.
