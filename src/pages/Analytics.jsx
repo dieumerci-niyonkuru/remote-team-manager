@@ -30,7 +30,7 @@ function ProgressRing({ value, size = 56, stroke = 5, color = 'var(--brand)' }) 
   const circ = 2 * Math.PI * r;
   const offset = circ - (value / 100) * circ;
   return (
-    <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
+    <svg width={size} height={size} style={{ display: 'block', margin: '0 auto', transform: 'rotate(-90deg)' }}>
       <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--bg3)" strokeWidth={stroke} />
       <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={stroke}
         strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
@@ -319,7 +319,7 @@ export default function Analytics() {
                   </h3>
                   <div style={{ textAlign: 'center' }}>
                     <ProgressRing value={productivity} size={80} stroke={6}
-                      color={productivity >= 70 ? '#1565C0' : productivity >= 40 ? '#1976D2' : '#C62828'} />
+                      color={productivity >= 70 ? '#1565C0' : '#1976D2'} />
                     <div style={{ fontSize: 12, color: 'var(--text3)', marginTop: 8 }}>
                       {completedTasks} of {taskList.length} tasks completed
                     </div>
@@ -574,7 +574,7 @@ export default function Analytics() {
                           </div>
                           <div style={{ textAlign: 'center', flexShrink: 0 }}>
                             <ProgressRing value={m.completionRate} size={52} stroke={4}
-                              color={m.completionRate >= 70 ? '#1565C0' : m.completionRate >= 40 ? '#1976D2' : '#C62828'} />
+                              color={m.completionRate >= 70 ? '#1565C0' : '#1976D2'} />
                           </div>
                         </div>
                       </div>

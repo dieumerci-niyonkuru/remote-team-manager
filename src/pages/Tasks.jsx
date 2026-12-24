@@ -235,9 +235,9 @@ export default function Tasks() {
           { label: 'To Do', value: stats.todo, icon: <Circle size={12} />, color: 'var(--text3)' },
           { label: 'In Progress', value: stats.inProgress, icon: <Loader2 size={12} />, color: 'var(--brand)' },
           { label: 'Done', value: stats.done, icon: <CheckCircle2 size={12} />, color: '#1565C0' },
-          { label: 'Overdue', value: stats.overdue, icon: <AlertTriangle size={12} />, color: '#C62828' },
-          // No tasks yet isn't a bad score: show a dash in grey, not 0% in red.
-          { label: 'Rate', value: tasks.length ? `${completionRate}%` : '—', icon: <TrendingUp size={12} />, color: !tasks.length ? 'var(--text3)' : completionRate >= 70 ? '#1565C0' : completionRate >= 40 ? '#1976D2' : '#C62828' },
+          { label: 'Overdue', value: stats.overdue, icon: <AlertTriangle size={12} />, color: stats.overdue ? '#C62828' : 'var(--text3)' },
+          // How far along the work is, not a mark: a low number isn't a problem, so never red.
+          { label: 'Rate', value: tasks.length ? `${completionRate}%` : '—', icon: <TrendingUp size={12} />, color: !tasks.length ? 'var(--text3)' : completionRate >= 70 ? '#1565C0' : '#1976D2' },
         ].map((s, i) => (
           <div key={i} style={{ ...miniCard, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
             <span style={{ color: s.color }}>{s.icon}</span>

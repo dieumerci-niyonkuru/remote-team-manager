@@ -1267,7 +1267,7 @@ export default function Chat() {
               {intro}
               {days.map(day => (
                 <section key={day.key} data-day={day.label}>
-                  <div style={{ position: 'sticky', top: 6, zIndex: 20, transform: 'translateZ(0)', height: 0, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+                  <div style={{ position: 'sticky', top: 6, zIndex: 20, transform: 'translateZ(0)', height: 0, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', pointerEvents: 'none' }}>
                     <span className="rtm-day-pill" style={{ marginTop: 4 }}>{day.label}</span>
                   </div>
                   <div aria-hidden="true" style={{ display: 'flex', alignItems: 'center', padding: '16px 16px 8px' }}><span style={{ flex: 1, height: 1, background: 'var(--border)' }} /></div>

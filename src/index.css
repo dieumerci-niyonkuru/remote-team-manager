@@ -1360,7 +1360,8 @@ img, video, canvas, svg { transition: none !important; }
 [class*="light"] .text-gray-400 { color: var(--text2) !important; }
 [class*="light"] .text-gray-500 { color: var(--text3) !important; }
 [class*="light"] .text-gray-600 { color: var(--text3) !important; }
-[class*="light"] .text-white { color: var(--text) !important; }
+/* White titles written for a dark page. Anything on its own blue (buttons, badges) stays white. */
+[class*="light"] .text-white:not([class*="bg-[#1565C0]"]):not([class*="bg-[#1976D2]"]) { color: var(--text) !important; }
 [class*="light"] .border-gray-700,
 [class*="light"] .border-gray-800 { border-color: var(--border2) !important; }
 
