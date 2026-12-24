@@ -45,7 +45,7 @@ export default function Schedule() {
     } finally {
       setLoading(false);
     }
-  }, [activeWorkspace]);
+  }, [activeWorkspace?.id]);
 
   useEffect(() => { load(); }, [load]);
 

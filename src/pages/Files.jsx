@@ -130,7 +130,7 @@ export default function Files() {
   });
   const fileInputRef = useRef(null);
 
-  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
+  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace?.id]);
   useEffect(() => { try { localStorage.setItem('rtm-starred-files', JSON.stringify(starred)); } catch {} }, [starred]);
 
   const load = async () => {

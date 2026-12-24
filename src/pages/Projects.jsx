@@ -142,7 +142,7 @@ export default function Projects() {
 
   useEffect(() => {
     if (activeWorkspace) loadProjects();
-  }, [activeWorkspace]);
+  }, [activeWorkspace?.id]);
 
   useEffect(() => {
     try { localStorage.setItem('rtm-starred-projects', JSON.stringify(starred)); } catch {}

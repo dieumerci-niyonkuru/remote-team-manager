@@ -53,7 +53,7 @@ export default function Roadmap() {
   useEffect(() => {
     if (activeWorkspace) loadData();
     else setLoading(false);
-  }, [activeWorkspace]);
+  }, [activeWorkspace?.id]);
 
   const loadData = async () => {
     setLoading(true);

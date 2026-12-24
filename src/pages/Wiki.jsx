@@ -75,7 +75,7 @@ export default function Wiki() {
   const [bookmarks, setBookmarks] = useState(getBookmarks);
   const [demoMode, setDemoMode] = useState(false);
 
-  useEffect(() => { if (activeWorkspace && view === 'list') load(); }, [activeWorkspace, view]);
+  useEffect(() => { if (activeWorkspace && view === 'list') load(); }, [activeWorkspace?.id, view]);
 
   const load = async () => {
     setLoading(true);

@@ -67,7 +67,7 @@ export default function Analytics() {
   const [members, setMembers] = useState([]);
   const [activeTab, setActiveTab] = useState('overview');
 
-  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
+  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace?.id]);
 
   const load = async () => {
     setLoading(true);

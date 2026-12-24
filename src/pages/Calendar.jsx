@@ -99,7 +99,7 @@ export default function Calendar() {
   const [showDetail, setShowDetail] = useState(null);
   const [form, setForm] = useState({ title: '', date: '', startTime: '09:00', endTime: '10:00', type: 'meeting', color: '#1976D2', description: '', location: '' });
 
-  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
+  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace?.id]);
 
   const load = async () => {
     setLoading(true);

@@ -76,7 +76,7 @@ export default function Tasks() {
 
   useEffect(() => {
     if (activeWorkspace) loadTasks();
-  }, [activeWorkspace]);
+  }, [activeWorkspace?.id]);
 
 
   // Only real tasks. If the server can't be reached the page says so.

@@ -74,7 +74,7 @@ export default function Activity() {
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState('all');
 
-  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
+  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace?.id]);
 
   const load = async () => {
     setLoading(true);

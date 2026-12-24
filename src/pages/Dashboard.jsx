@@ -113,7 +113,7 @@ export default function Dashboard() {
     }
     load();
     return () => { cancelled = true; };
-  }, [activeWorkspace]);
+  }, [activeWorkspace?.id]);
 
   const firstName = user?.first_name || user?.name?.split(' ')[0] || 'there';
   // Every number below comes from this workspace's tasks only.

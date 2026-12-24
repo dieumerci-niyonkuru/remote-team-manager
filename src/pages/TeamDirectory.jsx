@@ -51,7 +51,7 @@ export default function TeamDirectory() {
   const [starred, setStarred] = useState(getStarred);
   const [profileVer, setProfileVer] = useState(0);
 
-  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
+  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace?.id]);
 
   const load = async () => {
     setLoading(true);

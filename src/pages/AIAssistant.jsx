@@ -257,7 +257,7 @@ export default function AIAssistant() {
       if (memRes.status === 'fulfilled') setAllMembers(Array.isArray(unwrapData(memRes.value)) ? unwrapData(memRes.value) : []);
     } catch {}
     finally { setDataLoading(false); }
-  }, [activeWorkspace]);
+  }, [activeWorkspace?.id]);
 
   useEffect(() => {
     loadInsights();

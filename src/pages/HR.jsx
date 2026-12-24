@@ -105,7 +105,7 @@ export default function HR() {
 
   const [pendingTimeOff, setPendingTimeOff] = useState(0);
 
-  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
+  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace?.id]);
 
   // Only real records from this workspace. If the server can't be reached
   // the page says so; it never fills in made-up people.

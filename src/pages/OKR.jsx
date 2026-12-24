@@ -43,7 +43,7 @@ export default function OKR() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [demoMode, setDemoMode] = useState(false);
 
-  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace]);
+  useEffect(() => { if (activeWorkspace) load(); }, [activeWorkspace?.id]);
 
   const load = async () => {
     setLoading(true);
