@@ -920,6 +920,12 @@ const FEATURES = {
   },
 };
 
+// Real screens, captured from a demo workspace with made-up people and projects.
+const SHOTS = {
+  '/dashboard': 'dashboard', '/projects': 'projects', '/tasks': 'tasks', '/chat': 'chat', '/call': 'call',
+  '/calendar': 'calendar', '/wiki': 'wiki', '/time-tracker': 'time-tracker', '/hr': 'hr', '/analytics': 'analytics', '/team': 'team',
+};
+
 export default function FeaturePreview() {
   const { pathname } = useLocation();
   const feature = FEATURES[pathname];
@@ -992,6 +998,10 @@ export default function FeaturePreview() {
               </div>
               <div className="fp-mockup-url">remoteam.app/{pathname.slice(1)}</div>
             </div>
+            {SHOTS[pathname] ? (
+              <img className="fp-mockup-shot" src={`/shots/${SHOTS[pathname]}.jpg`} width={1600} height={1000} loading="lazy"
+                alt={`${feature.name} in RemoTeam, in a demo workspace`} />
+            ) : (
             <div className="fp-mockup-body">
               <div className="fp-mockup-sidebar">
                 {[...Array(6)].map((_, i) => (
@@ -1016,8 +1026,9 @@ export default function FeaturePreview() {
                 </div>
               </div>
             </div>
+            )}
             <div className="fp-mockup-label">
-              <Icon size={14} /> {feature.name} Interface Preview
+              <Icon size={14} /> {SHOTS[pathname] ? `${feature.name}, as it looks in a demo workspace` : `${feature.name} Interface Preview`}
             </div>
           </div>
         </div>
@@ -1227,9 +1238,10 @@ const fpStyles = `
     width: 10px; height: 10px; border-radius: 50%;
     background: var(--border);
   }
-  .fp-mockup-dots span:first-child { background: #ff5f57; }
-  .fp-mockup-dots span:nth-child(2) { background: #febc2e; }
-  .fp-mockup-dots span:nth-child(3) { background: #28c840; }
+  .fp-mockup-dots span:first-child { background: #1976D2; }
+  .fp-mockup-dots span:nth-child(2) { background: #42A5F5; }
+  .fp-mockup-dots span:nth-child(3) { background: #90CAF9; }
+  .fp-mockup-shot { display: block; width: 100%; height: auto; background: var(--bg2); }
   .fp-mockup-url {
     flex: 1; text-align: center;
     font-size: 12px; font-weight: 600; color: var(--text3);

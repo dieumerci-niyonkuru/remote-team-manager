@@ -2,17 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import Dashboard from './Dashboard';
-import {
-  Zap, Shield, Globe, MessageSquare, Video, BarChart2, Target,
-  Check, Star, ArrowRight, Users, Layers, Sparkles,
-  ChevronDown, Monitor, Cpu, Calendar, FileText, Briefcase,
-  Heart, Headphones, Workflow, UserCheck,
-  Clock, BookOpen, Rocket, TrendingUp,
-  Play, ExternalLink,
-  Bot, Mic, LayoutDashboard, ClipboardList, Link2, Repeat,
-  Server, Plug, Code, PenTool, Kanban, Database,
-  Eye, Lightbulb, Handshake, Trophy, ShieldCheck
-} from 'lucide-react';
+import { Shield, Globe, MessageSquare, Video, BarChart2, Target, Check, Star, ArrowRight, Users, Layers, Sparkles, ChevronDown, Monitor, Cpu, Calendar, FileText, Briefcase, Heart, Headphones, Workflow, UserCheck, Clock, BookOpen, Rocket, TrendingUp, Play, Bot, Mic, LayoutDashboard, ClipboardList, Link2, Repeat, Server, Plug, Code, Kanban, Eye, Lightbulb, Handshake, Trophy, ShieldCheck } from 'lucide-react';
 
 /* ═══════════════════════ DATA ═══════════════════════ */
 
@@ -25,7 +15,7 @@ const SHOWCASE_SECTIONS = [
     bg: 'linear-gradient(135deg, #0c4a6e 0%, #1976D2 50%, #2196F3 100%)',
     textColor: '#fff',
     features: ['Drag & drop Kanban', 'Sprint velocity tracking', 'AI help with planning', 'Roadmap timeline'],
-    mockup: 'projects',
+    shot: 'projects', shotSize: [1200, 852],
   },
   {
     eyebrow: 'Real-time Communication',
@@ -35,7 +25,7 @@ const SHOWCASE_SECTIONS = [
     bg: 'linear-gradient(135deg, #0D47A1 0%, #1565C0 50%, #1976D2 100%)',
     textColor: '#fff',
     features: ['Threaded channels', 'Video calls & screen share', 'Typing indicators', 'Saved messages & bookmarks'],
-    mockup: 'chat',
+    shot: 'chat', shotSize: [1200, 897],
   },
   {
     eyebrow: 'People Operations',
@@ -45,7 +35,7 @@ const SHOWCASE_SECTIONS = [
     bg: 'linear-gradient(135deg, #0c4a6e 0%, #1976D2 50%, #42A5F5 100%)',
     textColor: '#fff',
     features: ['Interview pipeline', 'Payroll & benefits', '360° feedback', 'Leave & attendance'],
-    mockup: 'hr',
+    shot: 'hr', shotSize: [1200, 846],
   },
   {
     eyebrow: 'Business Intelligence',
@@ -55,7 +45,7 @@ const SHOWCASE_SECTIONS = [
     bg: 'linear-gradient(135deg, #0f172a 0%, #0D47A1 50%, #1565C0 100%)',
     textColor: '#fff',
     features: ['Capacity planner', 'SLA compliance', 'Vendor risk tracking', 'Client health scores'],
-    mockup: 'analytics',
+    shot: 'analytics', shotSize: [1200, 738],
   },
 ];
 
@@ -345,123 +335,10 @@ function ShowcaseSection({ section, index }) {
         </Link>
       </div>
       <div className="showcase-visual">
-        <MockupCard type={section.mockup} color={section.color} />
-      </div>
-    </div>
-  );
-}
-
-function MockupCard({ type, color }) {
-  const bars = type === 'projects' ? [
-    { w: '75%', label: 'Sprint 24', c: color },
-    { w: '45%', label: 'Sprint 25', c: '#2196F3' },
-    { w: '90%', label: 'Sprint 23', c: '#1565C0' },
-    { w: '60%', label: 'Sprint 22', c: '#42A5F5' },
-  ] : type === 'analytics' ? [
-    { w: '88%', label: 'Uptime', c: '#2196F3' },
-    { w: '62%', label: 'Response', c: color },
-    { w: '95%', label: 'Resolution', c: '#1565C0' },
-    { w: '40%', label: 'Throughput', c: '#1565C0' },
-  ] : null;
-
-  return (
-    <div className="mockup-card" style={{ borderColor: `${color}25` }}>
-      <div className="mockup-chrome">
-        <div className="mockup-dots">
-          <span style={{ background: '#C62828' }} /><span style={{ background: '#1976D2' }} /><span style={{ background: '#1565C0' }} />
-        </div>
-        <div className="mockup-url" style={{ background: `${color}10`, color }}>remoteam.app</div>
-      </div>
-      <div className="mockup-body">
-        {type === 'projects' && (
-          <>
-            <div className="mockup-header-row">
-              <div className="mockup-title-bar" style={{ background: color }} />
-              <div className="mockup-pill" style={{ background: `${color}15`, color }}>12 tasks</div>
-            </div>
-            <div className="mockup-kanban">
-              {['To Do', 'In Progress', 'Done'].map((col, ci) => (
-                <div key={col} className="mockup-col">
-                  <div className="mockup-col-header">{col}</div>
-                  {[...Array(ci === 1 ? 3 : 2)].map((_, j) => (
-                    <div key={j} className="mockup-task-card" style={{ borderLeftColor: ci === 2 ? '#2196F3' : ci === 1 ? color : '#6b7280' }}>
-                      <div className="mockup-line" style={{ width: `${50 + Math.random() * 40}%` }} />
-                      <div className="mockup-line short" />
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-        {type === 'chat' && (
-          <>
-            <div className="mockup-chat-sidebar">
-              <div className="mockup-chat-ch active"># general</div>
-              <div className="mockup-chat-ch"># engineering</div>
-              <div className="mockup-chat-ch"># design</div>
-              <div className="mockup-chat-ch"># random</div>
-            </div>
-            <div className="mockup-chat-main">
-              {[
-                { name: 'Sarah', msg: 'Just deployed the new feature!', time: '9:32 AM', avatar: '#1976D2' },
-                { name: 'David', msg: 'Looks great, running tests now.', time: '9:34 AM', avatar: '#1565C0' },
-                { name: 'Maya', msg: 'All green on staging.', time: '9:36 AM', avatar: '#2196F3' },
-              ].map(m => (
-                <div key={m.name} className="mockup-message">
-                  <div className="mockup-avatar" style={{ background: m.avatar }}>{m.name[0]}</div>
-                  <div>
-                    <div className="mockup-msg-header"><span className="mockup-msg-name">{m.name}</span><span className="mockup-msg-time">{m.time}</span></div>
-                    <div className="mockup-msg-text">{m.msg}</div>
-                  </div>
-                </div>
-              ))}
-              <div className="mockup-input-bar">Type a message...</div>
-            </div>
-          </>
-        )}
-        {type === 'hr' && (
-          <>
-            <div className="mockup-header-row">
-              <div className="mockup-title-bar" style={{ background: color }} />
-              <div className="mockup-pill" style={{ background: `${color}15`, color }}>72 employees</div>
-            </div>
-            <div className="mockup-team-grid">
-              {['Sarah Chen', 'David Kim', 'Maya J.', 'Tom Brown', 'Priya P.', 'Alex R.'].map((name, i) => (
-                <div key={name} className="mockup-team-card">
-                  <div className="mockup-team-avatar" style={{ background: ['#1976D2','#1565C0','#2196F3','#0D47A1','#42A5F5','#1565C0'][i] }}>{name[0]}</div>
-                  <div className="mockup-line" style={{ width: '70%', margin: '4px auto 0' }} />
-                  <div className="mockup-line short" style={{ width: '50%', margin: '3px auto 0' }} />
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-        {type === 'analytics' && (
-          <>
-            <div className="mockup-stats-row">
-              {[{ n: '12', l: 'Open tasks', c: '#2196F3' }, { n: '3', l: 'Due today', c: color }, { n: '86%', l: 'On track', c: '#1565C0' }].map(s => (
-                <div key={s.l} className="mockup-stat">
-                  <div style={{ fontSize: 16, fontWeight: 800, color: s.c }}>{s.n}</div>
-                  <div className="mockup-stat-label">{s.l}</div>
-                </div>
-              ))}
-            </div>
-            <div className="mockup-chart">
-              <svg viewBox="0 0 300 60" style={{ width: '100%', height: 60 }}>
-                <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.3" /><stop offset="100%" stopColor={color} stopOpacity="0" /></linearGradient></defs>
-                <path d="M0 50 Q30 40 60 35 T120 25 T180 30 T240 15 T300 10 V60 H0Z" fill="url(#ag)" />
-                <path d="M0 50 Q30 40 60 35 T120 25 T180 30 T240 15 T300 10" fill="none" stroke={color} strokeWidth="2" />
-              </svg>
-            </div>
-            {bars.map(b => (
-              <div key={b.label} className="mockup-bar-row">
-                <span className="mockup-bar-label">{b.label}</span>
-                <div className="mockup-bar-track"><div className="mockup-bar-fill" style={{ width: b.w, background: b.c }} /></div>
-              </div>
-            ))}
-          </>
-        )}
+        <figure className="showcase-shot">
+          <img src={`/shots/${section.shot}-main.jpg`} alt={`${section.eyebrow} in RemoTeam, in a demo workspace`}
+            width={section.shotSize[0]} height={section.shotSize[1]} loading="lazy" />
+        </figure>
       </div>
     </div>
   );
@@ -490,6 +367,13 @@ function FeatureMarquee() {
   );
 }
 
+// A step of the tour that shows a real screen, captured from a demo workspace
+// with made-up people and projects.
+const shotScene = (id, file, title, subtitle, color) => ({
+  id, title, subtitle, color, flush: true,
+  render: () => <img className="tour-shot" src={`/shots/${file}.jpg`} alt={`${title} in RemoTeam, in a demo workspace`} width={1600} height={1000} loading="lazy" />,
+});
+
 const TOUR_SCENES = [
   {
     id: 'intro',
@@ -506,141 +390,15 @@ const TOUR_SCENES = [
       </div>
     ),
   },
-  {
-    id: 'dashboard',
-    title: 'AI-Powered Dashboard',
-    subtitle: 'Everything at a glance — tasks, deadlines, team activity.',
-    color: '#1976D2',
-    render: () => (
-      <div className="tour-dashboard">
-        <div className="tour-topbar"><div className="tour-topbar-logo" /><div className="tour-topbar-title">Dashboard</div><div className="tour-topbar-avatar">S</div></div>
-        <div className="tour-greeting">Good morning, Sarah</div>
-        <div className="tour-stat-row">
-          {[{ n: '24', l: 'Tasks', c: '#1976D2' }, { n: '5', l: 'Active Projects', c: '#2196F3' }, { n: '12', l: 'Team Members', c: '#42A5F5' }, { n: '98%', l: 'On Track', c: '#1565C0' }].map(s => (
-            <div key={s.l} className="tour-stat-card"><div style={{ fontSize: 20, fontWeight: 800, color: s.c }}>{s.n}</div><div style={{ fontSize: 10, color: '#94a3b8', marginTop: 2 }}>{s.l}</div></div>
-          ))}
-        </div>
-        <div className="tour-chart-row">
-          <div className="tour-chart-box">
-            <div style={{ fontSize: 10, fontWeight: 700, color: '#94a3b8', marginBottom: 6 }}>Weekly Progress</div>
-            <svg viewBox="0 0 200 50" style={{ width: '100%', height: 50 }}>
-              <defs><linearGradient id="tcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1976D2" stopOpacity="0.3" /><stop offset="100%" stopColor="#1976D2" stopOpacity="0" /></linearGradient></defs>
-              <path d="M0 40 Q25 30 50 28 T100 20 T150 24 T200 10 V50 H0Z" fill="url(#tcg)" />
-              <path d="M0 40 Q25 30 50 28 T100 20 T150 24 T200 10" fill="none" stroke="#1976D2" strokeWidth="2" />
-            </svg>
-          </div>
-          <div className="tour-chart-box">
-            <div style={{ fontSize: 10, fontWeight: 700, color: '#94a3b8', marginBottom: 6 }}>AI Insights</div>
-            <div className="tour-insight"><Sparkles size={10} color="#42A5F5" /> 3 tasks at risk of missing deadline</div>
-            <div className="tour-insight"><TrendingUp size={10} color="#2196F3" /> Team velocity up 12% this sprint</div>
-            <div className="tour-insight"><Target size={10} color="#1565C0" /> 2 OKRs need attention</div>
-          </div>
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'projects',
-    title: 'Project Management',
-    subtitle: 'Kanban boards, sprints, drag & drop task tracking.',
-    color: '#2196F3',
-    render: () => (
-      <div className="tour-projects">
-        <div className="tour-topbar"><div className="tour-topbar-logo" /><div className="tour-topbar-title">Projects &gt; Sprint 24</div><div className="tour-pill" style={{ background: 'rgba(33,150,243,0.1)', color: '#2196F3' }}>12 tasks</div></div>
-        <div className="tour-kanban">
-          {[
-            { col: 'To Do', color: '#6b7280', cards: [{ t: 'Design new landing page', p: 'High', pc: '#1565C0' }, { t: 'Write API documentation', p: 'Med', pc: '#42A5F5' }] },
-            { col: 'In Progress', color: '#1976D2', cards: [{ t: 'Build user auth flow', p: 'High', pc: '#1565C0' }, { t: 'Setup CI/CD pipeline', p: 'Med', pc: '#42A5F5' }, { t: 'Create onboarding wizard', p: 'Low', pc: '#2196F3' }] },
-            { col: 'Review', color: '#1565C0', cards: [{ t: 'Payment integration', p: 'High', pc: '#1565C0' }] },
-            { col: 'Done', color: '#2196F3', cards: [{ t: 'Database schema design', p: 'High', pc: '#1565C0' }, { t: 'Setup project scaffolding', p: 'Med', pc: '#42A5F5' }] },
-          ].map(c => (
-            <div key={c.col} className="tour-kanban-col">
-              <div className="tour-kanban-header"><span className="tour-kanban-dot" style={{ background: c.color }} />{c.col} <span style={{ color: '#94a3b8', fontWeight: 500 }}>({c.cards.length})</span></div>
-              {c.cards.map((card, i) => (
-                <div key={i} className="tour-kanban-card" style={{ animationDelay: `${i * 0.15}s` }}>
-                  <div style={{ fontSize: 10, fontWeight: 600, color: '#e2e8f0' }}>{card.t}</div>
-                  <span className="tour-kanban-tag" style={{ background: `${card.pc}20`, color: card.pc }}>{card.p}</span>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'chat',
-    title: 'Real-time Chat',
-    subtitle: 'Channels, threads, file sharing — instant communication.',
-    color: '#1565C0',
-    render: () => (
-      <div className="tour-chat">
-        <div className="tour-chat-side">
-          <div style={{ fontSize: 10, fontWeight: 800, color: '#94a3b8', padding: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Channels</div>
-          {['# general', '# engineering', '# design', '# random', '# announcements'].map((ch, i) => (
-            <div key={ch} className={`tour-chat-channel ${i === 0 ? 'active' : ''}`}>{ch}</div>
-          ))}
-          <div style={{ fontSize: 10, fontWeight: 800, color: '#94a3b8', padding: '10px 0 6px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Direct</div>
-          {['Sarah Chen', 'David Kim'].map(n => (
-            <div key={n} className="tour-chat-channel"><span className="tour-online-dot" />{n}</div>
-          ))}
-        </div>
-        <div className="tour-chat-body">
-          <div className="tour-chat-header"># general</div>
-          {[
-            { name: 'Sarah', msg: 'Just deployed v2.4 to staging! Can everyone test the new dashboard?', time: '9:32 AM', color: '#1976D2' },
-            { name: 'David', msg: 'On it! Running the test suite now. Looking good so far.', time: '9:34 AM', color: '#1565C0' },
-            { name: 'Maya', msg: 'All 142 tests passing. Performance is 15% faster than v2.3.', time: '9:36 AM', color: '#2196F3' },
-            { name: 'Tom', msg: 'Great work team! Pushing to production at 2pm.', time: '9:38 AM', color: '#42A5F5' },
-          ].map((m, i) => (
-            <div key={i} className="tour-msg" style={{ animationDelay: `${i * 0.3}s` }}>
-              <div className="tour-msg-avatar" style={{ background: m.color }}>{m.name[0]}</div>
-              <div>
-                <div className="tour-msg-top"><span className="tour-msg-name">{m.name}</span><span className="tour-msg-time">{m.time}</span></div>
-                <div className="tour-msg-text">{m.msg}</div>
-              </div>
-            </div>
-          ))}
-          <div className="tour-chat-input"><MessageSquare size={12} color="#94a3b8" /> Type a message...</div>
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'hr',
-    title: 'HR & People Operations',
-    subtitle: 'Hiring, payroll, benefits, reviews — full employee lifecycle.',
-    color: '#42A5F5',
-    render: () => (
-      <div className="tour-hr">
-        <div className="tour-topbar"><div className="tour-topbar-logo" /><div className="tour-topbar-title">People Operations</div><div className="tour-pill" style={{ background: 'rgba(66,165,245,0.1)', color: '#42A5F5' }}>72 employees</div></div>
-        <div className="tour-hr-tabs">
-          {['Employees', 'Payroll', 'Benefits', 'Leave', 'Reviews'].map((t, i) => (
-            <div key={t} className={`tour-hr-tab ${i === 0 ? 'active' : ''}`}>{t}</div>
-          ))}
-        </div>
-        <div className="tour-hr-grid">
-          {[
-            { name: 'Sarah Chen', role: 'Sr. Engineer', dept: 'Engineering', status: 'Active', c: '#1976D2' },
-            { name: 'David Kim', role: 'Product Lead', dept: 'Product', status: 'Active', c: '#1565C0' },
-            { name: 'Maya Johnson', role: 'Designer', dept: 'Design', status: 'Active', c: '#2196F3' },
-            { name: 'Tom Brown', role: 'DevOps', dept: 'Engineering', status: 'On Leave', c: '#42A5F5' },
-            { name: 'Priya Patel', role: 'HR Manager', dept: 'People', status: 'Active', c: '#42A5F5' },
-            { name: 'Alex Rivera', role: 'QA Lead', dept: 'Engineering', status: 'Active', c: '#2196F3' },
-          ].map((emp, i) => (
-            <div key={i} className="tour-hr-card" style={{ animationDelay: `${i * 0.1}s` }}>
-              <div className="tour-hr-avatar" style={{ background: emp.c }}>{emp.name[0]}</div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: '#e2e8f0' }}>{emp.name}</div>
-                <div style={{ fontSize: 9, color: '#94a3b8' }}>{emp.role} · {emp.dept}</div>
-              </div>
-              <span className="tour-hr-status" style={{ background: emp.status === 'Active' ? 'rgba(33,150,243,0.15)' : 'rgba(66,165,245,0.15)', color: emp.status === 'Active' ? '#2196F3' : '#42A5F5' }}>{emp.status}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    ),
-  },
+  shotScene('dashboard', 'dashboard', 'Dashboard', 'Your day at a glance: open tasks, what is due soon, and progress.', '#1976D2'),
+  shotScene('projects', 'projects', 'Projects', 'Every project with its tasks, progress and the people on it.', '#2196F3'),
+  shotScene('tasks', 'tasks', 'Tasks', 'All tasks in one list, with project, due date, priority and status.', '#1565C0'),
+  shotScene('chat', 'chat', 'Chat', 'Channels, direct messages, threads, pins, files and links.', '#1976D2'),
+  shotScene('call', 'call', 'Video calls', 'Share your screen, draw on it together, with live captions and recording.', '#0D47A1'),
+  shotScene('calendar', 'calendar', 'Calendar', 'Meetings, events and task deadlines, with who is on each one.', '#2196F3'),
+  shotScene('time-tracker', 'time-tracker', 'Time tracker', 'Time your work, set your own goals, and see where the week went.', '#1565C0'),
+  shotScene('team', 'team', 'Team', 'Who is around, what they do, and what they are working on.', '#42A5F5'),
+  shotScene('analytics', 'analytics', 'Analytics', 'Progress, workload and risks across the whole workspace.', '#1976D2'),
   {
     id: 'tools',
     title: '47 Built-in Tools',
@@ -701,10 +459,10 @@ function ProductTour() {
     <div className="product-tour">
       <div className="tour-screen">
         <div className="tour-screen-chrome">
-          <div className="mockup-dots"><span style={{ background: '#C62828' }} /><span style={{ background: '#1976D2' }} /><span style={{ background: '#1565C0' }} /></div>
+          <div className="mockup-dots"><span style={{ background: '#1976D2' }} /><span style={{ background: '#42A5F5' }} /><span style={{ background: '#90CAF9' }} /></div>
           <div className="tour-url">remoteam.app/{scene.id === 'intro' ? '' : scene.id}</div>
         </div>
-        <div className="tour-viewport" key={sceneIdx}>
+        <div className={`tour-viewport${scene.flush ? ' flush' : ''}`} key={sceneIdx}>
           {scene.render()}
         </div>
         <div className="tour-info-bar">
@@ -902,7 +660,7 @@ export default function Home() {
       <section className="video-section">
         <div className="section-container" style={{ textAlign: 'center' }}>
           <h2 className="values-heading"><span className="values-dash" />Watch how teams use RemoTeam<span className="values-dash" /></h2>
-          <p className="section-subtitle">An interactive tour of the platform that replaces your entire tool stack.</p>
+          <p className="section-subtitle">Real screens from a demo workspace. Press play, or pick a step.</p>
           <ProductTour />
         </div>
       </section>
@@ -1083,9 +841,9 @@ export default function Home() {
 
         /* ── SHOWCASE ── */
         .showcase-section { padding: clamp(80px,12vw,140px) clamp(16px,4vw,24px); overflow: hidden; position: relative; }
-        .showcase { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: clamp(40px,6vw,100px); }
+        .showcase { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: clamp(40px,6vw,100px); }
         .showcase.reversed { flex-direction: row-reverse; }
-        .showcase-text { flex: 1.2; min-width: 280px; }
+        .showcase-text { flex: 1; min-width: 280px; }
         .showcase-eyebrow { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.15em; margin: 0 0 14px; }
         .showcase-title { font-size: clamp(28px,5vw,52px); font-weight: 900; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 20px; font-family: var(--font-display); text-transform: uppercase; }
         .showcase-desc { font-size: clamp(14px,1.5vw,17px); line-height: 1.7; margin: 0 0 24px; }
@@ -1094,50 +852,15 @@ export default function Home() {
         .showcase-check { width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid; }
         .showcase-cta { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; text-decoration: none; padding: 10px 20px; border-radius: 10px; border: 1px solid; transition: all 0.2s; }
         .showcase-cta:hover { transform: translateX(4px); background: rgba(255,255,255,0.15) !important; }
-        .showcase-visual { flex: 1; min-width: 300px; max-width: 520px; position: relative; }
+        .showcase-visual { flex: 1.5; min-width: 300px; max-width: 720px; position: relative; }
 
-        /* ── MOCKUPS ── */
-        .mockup-card { border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 12px 32px -8px rgba(0,0,0,0.3); background: #0f172a; }
-        .mockup-chrome { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #1e293b; border-bottom: 1px solid #334155; }
+        /* ── REAL SCREENS ── */
         .mockup-dots { display: flex; gap: 5px; }
         .mockup-dots span { width: 8px; height: 8px; border-radius: 50%; }
-        .mockup-url { font-size: 10px; padding: 3px 10px; border-radius: 5px; font-weight: 600; font-family: monospace; }
-        .mockup-body { padding: 14px; background: #0f172a; min-height: 200px; color: #e2e8f0; }
-        .mockup-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .mockup-title-bar { height: 8px; width: 100px; border-radius: 4px; }
-        .mockup-pill { font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 10px; }
-        .mockup-line { height: 6px; border-radius: 3px; background: #94a3b8; opacity: 0.2; }
-        .mockup-line.short { width: 50%; margin-top: 4px; }
-
-        .mockup-kanban { display: flex; gap: 8px; }
-        .mockup-col { flex: 1; }
-        .mockup-col-header { font-size: 9px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; }
-        .mockup-task-card { padding: 8px; background: #1e293b; border-radius: 6px; border-left: 3px solid; margin-bottom: 4px; }
-
-        .mockup-chat-sidebar { width: 100px; border-right: 1px solid #334155; padding: 8px 6px; float: left; height: 180px; }
-        .mockup-chat-ch { font-size: 10px; padding: 4px 6px; border-radius: 4px; color: #94a3b8; margin-bottom: 2px; font-weight: 500; }
-        .mockup-chat-ch.active { background: rgba(25,118,210,0.15); color: #42A5F5; font-weight: 700; }
-        .mockup-chat-main { margin-left: 108px; }
-        .mockup-message { display: flex; gap: 8px; margin-bottom: 10px; }
-        .mockup-avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff; flex-shrink: 0; }
-        .mockup-msg-header { display: flex; gap: 6px; align-items: baseline; }
-        .mockup-msg-name { font-size: 11px; font-weight: 700; color: #f1f5f9; }
-        .mockup-msg-time { font-size: 9px; color: #64748b; }
-        .mockup-msg-text { font-size: 11px; color: #cbd5e1; margin-top: 2px; line-height: 1.4; }
-        .mockup-input-bar { margin-top: 12px; padding: 8px 10px; border-radius: 6px; background: #1e293b; border: 1px solid #334155; font-size: 10px; color: #64748b; }
-
-        .mockup-team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .mockup-team-card { text-align: center; padding: 10px 6px; background: #1e293b; border-radius: 8px; }
-        .mockup-team-avatar { width: 28px; height: 28px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; }
-
-        .mockup-stats-row { display: flex; gap: 6px; margin-bottom: 10px; }
-        .mockup-stat { flex: 1; text-align: center; padding: 8px; background: #1e293b; border-radius: 8px; }
-        .mockup-stat-label { font-size: 9px; color: #94a3b8; margin-top: 2px; }
-        .mockup-chart { margin-bottom: 10px; border-radius: 8px; background: #1e293b; padding: 8px; }
-        .mockup-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-        .mockup-bar-label { font-size: 9px; color: #94a3b8; width: 60px; flex-shrink: 0; }
-        .mockup-bar-track { flex: 1; height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; }
-        .mockup-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s; }
+        .showcase-shot { margin: 0; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid rgba(255,255,255,0.35); box-shadow: 0 24px 48px -16px rgba(4,20,48,0.55); }
+        .showcase-shot img { display: block; width: 100%; height: auto; }
+        .tour-viewport.flush { padding: 0; min-height: 0; background: #fff; }
+        .tour-shot { display: block; width: 100%; height: auto; }
 
         /* ── TESTIMONIALS ── */
         .testimonials-section { padding: clamp(60px,10vw,100px) clamp(16px,4vw,24px); background: var(--bg); }
@@ -1183,7 +906,7 @@ export default function Home() {
 
         /* ── PRODUCT TOUR ── */
         .video-section { padding: clamp(60px,10vw,100px) clamp(16px,4vw,24px); background: var(--bg2); }
-        .product-tour { max-width: 800px; margin: 0 auto; position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+        .product-tour { max-width: 1100px; margin: 0 auto; position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
         .tour-screen { background: #0f172a; border-radius: 16px; overflow: hidden; }
         .tour-screen-chrome { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #1e293b; border-bottom: 1px solid #334155; }
         .tour-url { font-size: 10px; padding: 4px 12px; border-radius: 6px; background: #0f172a; color: #64748b; font-weight: 600; font-family: monospace; }
@@ -1201,7 +924,7 @@ export default function Home() {
         .tour-play-btn { width: 36px; height: 36px; border-radius: 50%; border: none; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
         .tour-play-btn:hover { transform: scale(1.1); }
         .tour-progress { display: flex; gap: 4px; padding: 8px 14px 12px; background: #1e293b; }
-        .tour-dot { flex: 1; height: 3px; border-radius: 2px; background: #334155; border: none; padding: 0; cursor: pointer; overflow: hidden; position: relative; }
+        .tour-dot { flex: 1; height: 3px; min-height: 0; border-radius: 2px; background: #334155; border: none; padding: 0; cursor: pointer; overflow: hidden; position: relative; }
         .tour-dot-fill { height: 100%; width: 0; border-radius: 2px; background: var(--dot-color, #1976D2); }
         .tour-dot.done .tour-dot-fill { width: 100%; }
         @keyframes tourFill { from { width: 0; } to { width: 100%; } }
@@ -1218,48 +941,10 @@ export default function Home() {
         .tour-intro-headline { font-size: clamp(20px,3vw,28px); font-weight: 800; color: #e2e8f0; letter-spacing: -0.03em; line-height: 1.15; text-align: center; }
         .tour-intro-sub { font-size: 12px; color: #64748b; font-weight: 600; margin-top: 4px; letter-spacing: 0.04em; text-align: center; }
 
-        .tour-topbar { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid #1e293b; margin-bottom: 12px; }
-        .tour-topbar-logo { width: 20px; height: 20px; border-radius: 6px; background: linear-gradient(135deg, #1976D2, #2196F3); }
-        .tour-topbar-title { font-size: 12px; font-weight: 700; color: #e2e8f0; flex: 1; }
-        .tour-topbar-avatar { width: 22px; height: 22px; border-radius: 50%; background: #1976D2; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 800; color: #fff; }
-        .tour-pill { font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 10px; }
-        .tour-greeting { font-size: 16px; font-weight: 800; color: #e2e8f0; margin-bottom: 12px; }
-        .tour-stat-row { display: flex; gap: 8px; margin-bottom: 12px; }
-        .tour-stat-card { flex: 1; padding: 10px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; text-align: center; }
-        .tour-chart-row { display: flex; gap: 8px; }
-        .tour-chart-box { flex: 1; padding: 10px; border-radius: 10px; background: #1e293b; border: 1px solid #334155; }
-        .tour-insight { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #94a3b8; padding: 4px 0; }
 
-        .tour-kanban { display: flex; gap: 8px; overflow-x: auto; }
-        .tour-kanban-col { flex: 1; min-width: 130px; }
-        .tour-kanban-header { font-size: 10px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
-        .tour-kanban-dot { width: 6px; height: 6px; border-radius: 50%; }
-        .tour-kanban-card { padding: 8px; background: #1e293b; border: 1px solid #334155; border-radius: 6px; margin-bottom: 4px; animation: tourSlideUp 0.4s ease both; }
-        .tour-kanban-tag { font-size: 8px; font-weight: 700; padding: 1px 5px; border-radius: 4px; display: inline-block; margin-top: 4px; }
         @keyframes tourSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-        .tour-chat { display: flex; min-height: 288px; }
-        .tour-chat-side { width: 120px; border-right: 1px solid #334155; padding: 10px 8px; flex-shrink: 0; }
-        .tour-chat-channel { font-size: 10px; padding: 4px 6px; border-radius: 4px; color: #64748b; margin-bottom: 2px; font-weight: 500; cursor: default; display: flex; align-items: center; gap: 5px; }
-        .tour-chat-channel.active { background: rgba(25,118,210,0.15); color: #42A5F5; font-weight: 700; }
-        .tour-online-dot { width: 5px; height: 5px; border-radius: 50%; background: #2196F3; flex-shrink: 0; }
-        .tour-chat-body { flex: 1; padding: 10px; display: flex; flex-direction: column; }
-        .tour-chat-header { font-size: 13px; font-weight: 800; color: #e2e8f0; padding-bottom: 8px; border-bottom: 1px solid #334155; margin-bottom: 8px; }
-        .tour-msg { display: flex; gap: 8px; margin-bottom: 10px; animation: tourSlideUp 0.4s ease both; }
-        .tour-msg-avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff; flex-shrink: 0; }
-        .tour-msg-top { display: flex; gap: 6px; align-items: baseline; }
-        .tour-msg-name { font-size: 11px; font-weight: 700; color: #e2e8f0; }
-        .tour-msg-time { font-size: 9px; color: #475569; }
-        .tour-msg-text { font-size: 11px; color: #94a3b8; margin-top: 2px; line-height: 1.4; }
-        .tour-chat-input { margin-top: auto; padding: 8px 10px; border-radius: 6px; background: #1e293b; border: 1px solid #334155; font-size: 10px; color: #475569; display: flex; align-items: center; gap: 6px; }
 
-        .tour-hr-tabs { display: flex; gap: 2px; margin-bottom: 12px; }
-        .tour-hr-tab { font-size: 10px; font-weight: 600; color: #64748b; padding: 5px 10px; border-radius: 6px; cursor: default; }
-        .tour-hr-tab.active { background: rgba(66,165,245,0.1); color: #42A5F5; font-weight: 700; }
-        .tour-hr-grid { display: flex; flex-direction: column; gap: 4px; }
-        .tour-hr-card { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #1e293b; border: 1px solid #334155; border-radius: 8px; animation: tourSlideUp 0.3s ease both; }
-        .tour-hr-avatar { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff; flex-shrink: 0; }
-        .tour-hr-status { font-size: 8px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
 
         .tour-tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; padding: 8px 0; }
         .tour-tool-card { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 6px; background: #1e293b; border: 1px solid #334155; border-radius: 10px; animation: tourSlideUp 0.3s ease both; transition: border-color 0.2s; }
@@ -1323,15 +1008,6 @@ export default function Home() {
           .showcase-visual { max-width: 100%; }
           .capabilities-grid { grid-template-columns: 1fr; gap: 32px; }
           .hero-banner-img { border-radius: 12px; }
-          .mockup-kanban { flex-direction: column; }
-          .mockup-chat-sidebar { display: none; }
-          .mockup-chat-main { margin-left: 0; }
-          .tour-chat-side { display: none; }
-          .tour-kanban { flex-wrap: wrap; }
-          .tour-kanban-col { min-width: calc(50% - 4px); }
-          .tour-stat-row { flex-wrap: wrap; }
-          .tour-stat-card { min-width: calc(50% - 4px); }
-          .tour-chart-row { flex-direction: column; }
           .tour-tools-grid { grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)); }
           .tour-info-left .tour-scene-sub { display: none; }
           .footer-columns { gap: 20px; }
