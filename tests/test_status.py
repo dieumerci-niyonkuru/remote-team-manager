@@ -252,3 +252,54 @@ def test_socket_roster_keeps_only_people_you_can_see():
     consumer.send = send
     async_to_sync(consumer.presence_update)({'type': 'presence_update', 'users': [{'id': 1}, {'id': 3}]})
     assert sent == [{'type': 'presence_update', 'users': [{'id': 1}]}]
+
+
+class OpenConnections:
+    """A channel layer that hands the 'still there?' check to whoever is connected."""
+
+    def __init__(self):
+        self.connected, self.sent = [], []
+
+    async def group_discard(self, group, name):
+        pass
+
+    async def group_send(self, group, event):
+        self.sent.append(event['type'])
+        if event['type'] == 'presence_check':
+            for consumer in self.connected:
+                await consumer.presence_check(event)
+
+
+def connect(user, layer):
+    consumer = PresenceConsumer()
+    consumer.user, consumer.channel_layer, consumer.channel_name, consumer.GRACE = user, layer, 'tab', 0
+    async_to_sync(consumer._mark_online)()
+    layer.connected.append(consumer)
+    return consumer
+
+
+def close(consumer, layer):
+    layer.connected.remove(consumer)
+    async_to_sync(consumer.disconnect)(1001)
+
+
+@pytest.mark.django_db
+def test_closing_one_of_two_tabs_keeps_you_online():
+    amy, layer = make_user('amy'), OpenConnections()
+    first, second = connect(amy, layer), connect(amy, layer)
+    close(first, layer)
+    assert Presence.objects.get(user=amy).is_online()
+    assert layer.sent == ['presence_check']  # nobody is told they left
+    close(second, layer)
+    assert not Presence.objects.get(user=amy).is_online()
+    assert layer.sent[-1] == 'presence_update'
+
+
+@pytest.mark.django_db
+def test_someone_elses_tab_does_not_keep_you_online():
+    amy, ben, layer = make_user('amy'), make_user('ben'), OpenConnections()
+    tab = connect(amy, layer)
+    connect(ben, layer)
+    close(tab, layer)
+    assert not Presence.objects.get(user=amy).is_online()
+    assert Presence.objects.get(user=ben).is_online()

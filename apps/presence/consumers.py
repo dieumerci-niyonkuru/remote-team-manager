@@ -1,3 +1,4 @@
+import asyncio
 import json
 import time
 
@@ -18,6 +19,7 @@ class PresenceConsumer(AsyncWebsocketConsumer):
     """
     GROUP_NAME = 'presence_global'
     VISIBLE_FOR = 60  # seconds
+    GRACE = 2  # seconds to hear from another tab before someone counts as gone
 
     async def connect(self):
         self.user = await self._authenticate()
@@ -35,11 +37,20 @@ class PresenceConsumer(AsyncWebsocketConsumer):
         if not getattr(self, 'user', None):
             return
         await self.channel_layer.group_discard(self.GROUP_NAME, self.channel_name)
-        # A second open tab for the same person turns them back online with
-        # its next heartbeat (every minute); connections aren't counted.
-        # Going offline keeps their away setting and status line.
-        await self._mark_offline()
-        await self._broadcast_roster()
+        # One tab closing doesn't mean they've gone. They may have another
+        # open, be on their phone too, or only be refreshing the page. Any
+        # other connection of theirs answers the check, and a refreshed page
+        # connects again; only if nothing is heard are they offline. Their
+        # away setting and status line are kept.
+        closed_at = now()
+        await self.channel_layer.group_send(self.GROUP_NAME, {'type': 'presence_check', 'user_id': self.user.id})
+        await asyncio.sleep(self.GRACE)
+        if await self._mark_offline(closed_at):
+            await self._broadcast_roster()
+
+    async def presence_check(self, event):
+        if event.get('user_id') == self.user.id:
+            await self._mark_online()
 
     async def receive(self, text_data=None, bytes_data=None):
         if not getattr(self, 'user', None):
@@ -101,9 +112,10 @@ class PresenceConsumer(AsyncWebsocketConsumer):
         presence.save(update_fields=['last_activity', 'status'])
 
     @database_sync_to_async
-    def _mark_offline(self):
+    def _mark_offline(self, closed_at):
+        """Marks them offline unless something was heard since closed_at."""
         from .models import Presence
-        Presence.objects.filter(user=self.user).update(status='offline')
+        return Presence.objects.filter(user=self.user, last_activity__lt=closed_at).update(status='offline') > 0
 
     @database_sync_to_async
     def _online_users_payload(self):
